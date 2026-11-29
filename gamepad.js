@@ -1,7 +1,7 @@
 // degenWars · gamepad (2026-11-26, owner's layout, built for the ROG Ally; any standard-mapping pad works:
 // Xbox, ROG Ally, Steam Deck, DualSense in Chrome or Edge). Console style: a gold highlight moves over the UI with
 // the left stick or D-pad and A presses what it is on. On the field, A grabs a unit, the stick carries it and A drops
-// it: on a matching unit it merges, on any other unit they swap places. Glyphs on the buttons show the shortcuts. The
+// it: on another unit they swap places (in Absorb mode it absorbs it). Glyphs on the buttons show the shortcuts. The
 // highlight and glyphs show only while the pad is the last input; touching the screen or moving a mouse hides them.
 //
 //   A  press / grab and drop a unit     B  back (close, put the unit back, cancel blast)
@@ -9,13 +9,13 @@
 //   LB battle   LT shop   RT battle speed   RB kit   Menu settings   View codex   right stick scrolls
 //
 // Loaded after the game script. The game's code lives in a block, so it hands this file window.dwGame: live R, view
-// and busy plus the actions it drives (autoPull, startBattle, mergeUnits, place, renderField...). Every action takes
+// and busy plus the actions it drives (autoPull, startBattle, absorbInto, place, renderField...). Every action takes
 // the same path as a tap.
 (() => {
 'use strict';
 if (!navigator.getGamepads) return;
 const G = window.dwGame; if (!G) return; // the game's bridge (end of the game block in game.src.html)
-const { bus, SFX, FX, SHEETS, canSpin, army, canMerge, clampDeploy, unitEl, rc, buzz, play, place, renderField, mergeUnits, scrap,
+const { bus, SFX, FX, SHEETS, canSpin, army, clampDeploy, unitEl, rc, buzz, play, place, renderField, scrap,
   startBattle, openSettings, autoPull, skipNow, stopAttract, armIdle, uname, leverGrab } = G;
 
 const BT = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
@@ -197,12 +197,12 @@ function grabTick(dt, ix, iy) {
   let hot = null, best = 4.5; // same reach as the touch drag
   for (const v of G.R.army) { if (v === u) continue; const d = Math.hypot((v.x - grab.x) / 1.4, v.y - grab.y); if (d < best) { best = d; hot = v; } }
   if (hot !== grab.hot) { if (grab.hot) unitEl(grab.hot.id)?.classList.remove('mergehot', 'swaphot', 'absorbhot'); grab.hot = hot; if (hot) { buzz(5); rumble(.15, 30); } }
-  if (hot) unitEl(hot.id)?.classList.add(G.R.absorb ? 'absorbhot' : canMerge(u, hot) ? 'mergehot' : 'swaphot');
+  if (hot) unitEl(hot.id)?.classList.add(G.R.absorb ? 'absorbhot' : 'swaphot');
   document.getElementById('field')?.classList.add('placing', 'dragging-on');
   const el = unitEl(u.id); // re-applied every frame: a re-render puts the unit back home otherwise
   if (el) { el.classList.add('dragging'); el.classList.remove('sel'); place(el, grab.x, grab.y, u.type); el.style.zIndex = 999; }
 }
-// drop=true: land it here (merge / swap / move). drop=false: put it back where it was.
+// drop=true: land it here (absorb / swap / move). drop=false: put it back where it was.
 function dropGrab(drop = true) {
   const g = grab; grab = null; if (!g || !G.R) return;
   document.querySelectorAll('#field .fu.mergehot,#field .fu.swaphot,#field .fu.absorbhot').forEach(o => o.classList.remove('mergehot', 'swaphot', 'absorbhot'));
@@ -212,7 +212,6 @@ function dropGrab(drop = true) {
   const hot = g.hot && G.R.army.includes(g.hot) ? g.hot : null, el = unitEl(u.id);
   el?.classList.remove('dragging');
   if (hot && G.R.absorb) { bus.emit('unit_drop', { unit: u.type, absorb: true }); curKey = `div[data-id="${hot.id}"]`; return G.absorbInto(u, hot); } // Absorb mode: any unit onto any other
-  if (hot && canMerge(u, hot)) { bus.emit('unit_drop', { unit: u.type, merge: true }); curKey = `div[data-id="${hot.id}"]`; return mergeUnits(u, hot); }
   G.R.sel = null;
   if (hot) { // swap: the carried unit takes the other's spot, the other walks to where the carried one started
     const hx = hot.x, hy = hot.y; hot.x = u.x; hot.y = u.y; u.x = hx; u.y = hy;
@@ -306,7 +305,7 @@ function rumble(m, ms) {
   for (const p of pads) { const a = p.vibrationActuator; if (a && a.playEffect) a.playEffect('dual-rumble', { duration: ms, weakMagnitude: Math.min(1, m), strongMagnitude: Math.min(1, m * .8) }).catch(() => {}); }
 }
 const RUMBLE = { lever_release: d => [.3 + .5 * (d.power || 0), 90], lever_denied: () => [.35, 60], slam_stop: () => [.4, 50], line_win: () => [.35, 70],
-  jackpot: () => [1, 450], merge: () => [.7, 160], life_lost: () => [.9, 300], absorb: () => [.35, 60], army_ok: () => [.5, 90], army_over: () => [.45, 120], final_kill: d => [d.boss ? 1 : .7, d.boss ? 420 : 260],
+  jackpot: () => [1, 450], merge: () => [.7, 160], star_up: () => [.7, 160], life_lost: () => [.9, 300], absorb: () => [.35, 60], army_ok: () => [.5, 90], army_over: () => [.45, 120], final_kill: d => [d.boss ? 1 : .7, d.boss ? 420 : 260],
   multikill: d => [Math.min(1, .2 + .12 * d.n), 50 + 15 * Math.min(6, d.n)], nudge_clunk: () => [.3, 45], lever_ratchet: () => [.12, 25], unit_drop: () => [.25, 40] };
 window.degenCues?.on('*', (e, d) => { const f = RUMBLE[e]; if (f) rumble(...f(d || {})); });
 
@@ -415,10 +414,10 @@ function paint(t) {
 
   let L = '';
   if (grab && G.R) {
-    const u = G.R.army.find(x => x.id === grab.id), act = grab.hot ? (canMerge(u, grab.hot) ? 'Merge' : 'Swap') : 'Drop';
+    const u = G.R.army.find(x => x.id === grab.id), act = grab.hot ? (G.R.absorb ? 'Absorb' : 'Swap') : 'Drop';
     L = `<span>${glyph('L')}Move</span><span>${glyph('A')}${act}</span><span>${glyph('B')}Put back</span><span>${glyph('Y')}Scrap</span>`;
   } else if (root.id === 'app' && inGame() && G.R.blast) L = `<span>${glyph('A')}Blast this symbol</span><span>${glyph('B')}Cancel</span>`;
-  else if (root.id === 'app' && cur && cur.matches('#field .fu[data-id]')) L = `<span>${glyph('A')}Grab</span><span>${glyph('L')}Carry it onto a match to merge</span>`;
+  else if (root.id === 'app' && cur && cur.matches('#field .fu[data-id]')) L = `<span>${glyph('A')}Grab</span><span>${glyph('L')}Carry it onto a unit to swap (Absorb mode: absorb)</span>`;
   if (L !== legendHTML) { legendHTML = L; legend.innerHTML = L; }
   legend.classList.toggle('on', !!L);
 }
