@@ -762,6 +762,15 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
 .hbtn::before{content:"";position:absolute;inset:-11px -4px}
 .hbtn.reelh{bottom:0;left:calc(6px + (100% - 12px) * (2 * var(--c) + 1) / 6);transform:translate(-50%,58%)}
 .hbtn.pin{left:50%;top:calc(50% + (100% - 12px) / 6 - 2px);transform:translate(-50%,-100%);min-width:40px;height:17px;font-size:8px;opacity:.94}
+.hbtn.merc{left:0;top:0;transform:translate(-30%,-60%)}
+/* Mercenary Terminal: hire 1 of 3 */
+.mercs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.merc-c{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:12px;background:linear-gradient(#2a2119,#1a140f);border:1px solid #6a5232;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 0 var(--uc);color:#e8d3a8;cursor:pointer;text-align:center;transition:transform .12s,box-shadow .12s}
+.merc-c:hover,.merc-c:focus-visible{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 14px -2px var(--uc)}
+.merc-c img{width:64px;height:64px;object-fit:contain}
+.merc-c b{font-size:15px}.merc-c small{font-size:11px;line-height:1.3;color:var(--mute)}
+.merc-c span{margin-top:auto;font-weight:700;font-size:12px;color:var(--gold)}
+@media(max-width:600px){.mercs{grid-template-columns:1fr}.merc-c{flex-direction:row;text-align:left}.merc-c img{width:44px;height:44px}}
 .hbtn.on{background:linear-gradient(#cf4a4f,#8e1f27);color:#fbe9e0;box-shadow:inset 0 0 0 1px #e0868a,0 0 10px rgba(255,90,60,.6)}
 .hbtn:disabled{opacity:.45}
 .reel.held{box-shadow:inset 0 0 0 3px #8a5590,inset 0 0 16px rgba(160,95,170,.75)}
@@ -1632,11 +1641,14 @@ const CORES=[
  {id:'hotstreak',n:'Hot Streak',r:1,m:'HS',d:'Each spin this turn that paid a line makes later spins 20% cheaper (stacks).'},
  {id:'rally',n:'Rally Banner',r:1,m:'RB',d:'Units summoned by a combo (2+ lines from one action) get +10% HP and damage.'},
  {id:'sticky',n:'Sticky Center',r:1,m:'SC',d:'Pin the centre cell so it holds through the next spin (once per turn).'},
+ {id:'merc',n:'Mercenary Terminal',r:1,m:'MT',d:'Pay 6 credits to hire 1 of 3 Lv1 units. 2 contracts when socketed, +2 every 10 waves and +1 per boss beaten (max 4). Not while over the allowance.'},
+ {id:'flywheel',n:'Flywheel Clutch',r:1,m:'FC',d:"The turn's first paying spin, nudge or blast gives a free spin. It doesn't use up a spin or raise the price."},
  {id:'chain',n:'Chain Reactor',r:2,m:'CR',d:'If a blast causes a line, you get a free blast (once per turn).'},
  {id:'holdlever',n:'Hold Lever',r:2,m:'HL',d:'Hold one whole reel through the next spin (once per turn).'},
  {id:'orderbook',n:'Orderbook',r:2,m:'OB',d:'See the next symbol waiting on top of each reel. Nudges stop being blind.'},
  {id:'fullboard',n:'Full Board Core',r:3,m:'FB',d:"Blast refills use the board's most common symbol 25% of the time."},
  {id:'gilded',n:'Gilded Mint',r:3,m:'GM',d:'Once per run, a board with 8 of 9 matching cells completes itself into a full board. Those units are Gilded: +25% HP and damage.'},
+ {id:'hopper',n:'Gravity Hopper',r:3,m:'GH',d:'Paying lines clear, the cells above drop and new symbols fall in. New lines through moved cells pay again: up to 2 cascades per action.'},
 ];
 const CORE=Object.fromEntries(CORES.map(c=>[c.id,c]));
 const RNAME=['Common','Rare','Epic','Legendary'],RTXT=['#ece4cf','#8fd0c8','#d2a6d6','#f6d987'],SCRAP=[5,10,20,40],CORE_PRICE=[25,40,60];
@@ -1736,7 +1748,7 @@ function costAt(n,streak=R.streak||0){
  if(n===0&&R.freeSpin&&hasCore('deadcat'))return 0;
  let c=10*Math.pow(has('damp')?Math.min(1.3,BAL.econ.grow):BAL.econ.grow,n);if(n===0&&hasCore('penny'))c=5;
  if(hasCore('hotstreak')&&streak)c*=Math.pow(.8,streak);return Math.round(c)}
-const spinCost=()=>costAt(R.spinsUsed);
+const spinCost=()=>R.flyFree?0:costAt(R.spinsUsed); // Flywheel Clutch: a held free spin costs nothing
 const army=()=>R.army;
 // rng: reel rolls pass the market-seeded SL.rng; everything else uses Math.random
 // Whale Magnet: the two lowest-weight symbols get +50% weight
@@ -1996,14 +2008,14 @@ const teaseOf=g=>TEASE.filter(l=>g[l[0]]===g[l[1]]);
 // ---- the army allowance and the spin state machine (docs/design.md "Overcapacity and absorption") ----
 // A spin is never refused while the army is within the allowance, even when its lines push it over: the extra units join
 // (overcapacity) and every unit fights. Over the allowance, paid spins lock (red OVER CAP) until the army is cut back to it by
-// absorbing, merging or scrapping; a free spin (Dead Cat) still rolls. Units take UNITS[t].size slots (1 unless set).
+// absorbing, merging or scrapping; a free spin (Dead Cat, Flywheel Clutch) still rolls, and a Flywheel spin doesn't count against the spin limit. Units take UNITS[t].size slots (1 unless set).
 const slotsOf=u=>UNITS[u.type].size||1,used=()=>R?R.army.reduce((s,u)=>s+slotsOf(u),0):0;
 const overCap=()=>!!R&&used()>cap();
 function spinState(){if(!R)return 'none';if(R.phase==='battle')return 'battle';if(busy)return 'busy';
- if(R.spinsUsed>=spinCap())return 'nospins';if(R.energy<spinCost())return 'energy';if(overCap()&&spinCost()>0)return 'over';return 'ready'}
+ if(R.spinsUsed>=spinCap()&&!R.flyFree)return 'nospins';if(R.energy<spinCost())return 'energy';if(overCap()&&spinCost()>0)return 'over';return 'ready'}
 const canSpin=()=>spinState()==='ready';
 // The last spin you can afford this turn always pays at least one line (owner rule). Shown on the SPIN button before you pull.
-const nextSpinCost=()=>costAt(R.spinsUsed+1); // Hot Streak can only grow, so this is the honest upper bound
+const nextSpinCost=()=>costAt(R.spinsUsed+(R.flyFree?0:1)); // Hot Streak can only grow, so this is the honest upper bound
 const airNext=()=>hasCore('airdrop')&&((R.spinRun||0)+1)%6===0;
 const lastPull=()=>!!R&&(R.spinsUsed+1>=spinCap()||R.energy-spinCost()<nextSpinCost());
 const MERGE_ENERGY=[0,0,10,20]; // energy refunded by a merge into Lv2 / Lv3
@@ -2243,15 +2255,15 @@ function seedDrop(){
 // ---- spin ----
 async function spin(power=.3){
  if(!canSpin())return;
- const cost=spinCost(),prev=R.grid.slice(),first=R.spinsUsed===0;
- const free=first&&cost===0,penny=first&&!free&&hasCore('penny'),hot=hasCore('hotstreak')&&R.streak>0?R.streak:0;
- R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=lastPull()||air;
+ const fly=!!R.flyFree,cost=spinCost(),prev=R.grid.slice(),first=R.spinsUsed===0; // fly: the Flywheel's free spin (no spin used, no price step)
+ const free=!fly&&first&&cost===0,penny=!fly&&first&&!free&&hasCore('penny'),hot=!fly&&hasCore('hotstreak')&&R.streak>0?R.streak:0;
+ R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=(!fly&&lastPull())||air; // a free spin is never the 'last pull' sure line
  // Hold Lever (a whole reel) and Sticky Center (the centre cell) keep their cells through this spin
  const held=new Set();let heldCol=-1;
  if(hasCore('holdlever')&&R.holdReel!=null&&R.holdUsed!==R.turn){heldCol=R.holdReel;[0,3,6].forEach(o=>held.add(o+heldCol));R.holdUsed=R.turn}
  const pin=hasCore('sticky')&&R.stickyHold&&R.stickyUsed!==R.turn;if(pin){held.add(4);R.stickyUsed=R.turn}
  R.holdReel=null;R.stickyHold=false;
- R.spinsUsed++;R.blast=false;R.chain=0;SL.nonce++;if(free)R.freeSpin=false;Codex.unlock('start','first-spin');
+ if(fly)R.flyFree=false;else R.spinsUsed++;R.blast=false;R.chain=0;SL.nonce++;if(free)R.freeSpin=false;Codex.unlock('start','first-spin');
  begin();payEnergy(cost);seedSpin();
  const forced=SL.force&&window.dwForce?window.dwForce(SL.force):null;
  const roll=()=>{const g=Array.from({length:9},()=>randSym(SL.rng));held.forEach(i=>g[i]=prev[i]);return g};
@@ -2260,7 +2272,7 @@ async function spin(power=.3){
  if(sure&&!forced)bus.emit('sure_win',{nonce:SL.nonce,airdrop:air});else if(lk)bus.emit('luck',{level:lk,dry:R.dry||0}); // cue log only (debug panel)
  const tz=heldCol===2?[]:teaseOf(g);
  bus.emit('spin_start',{cost,seed:SL.seed,nonce:SL.nonce,power:+power.toFixed(2),forced:SL.force||null});
- if(free)coreFire('deadcat','free spin');else if(penny)coreFire('penny','first spin costs 5');
+ if(fly)coreFire('flywheel','free spin');else if(free)coreFire('deadcat','free spin');else if(penny)coreFire('penny','first spin costs 5');
  if(hot)coreFire('hotstreak',`${hot} paid spin${hot>1?'s':''} · ${Math.round((1-Math.pow(.8,hot))*100)}% off`);
  if(heldCol>=0)coreFire('holdlever',`reel ${heldCol+1} held`);if(pin)coreFire('sticky','centre cell held');
  renderTape(false);SL.force='';seedDrop();renderControls();setChase(.9);
@@ -2369,8 +2381,17 @@ async function nudge(col,dir){
  end();
 }
 // ---- blast: charge, explode, gravity refill ----
-function refill(old,s,freshQ){const g=old.slice(),fall=new Array(9).fill(0);let q=0;
- for(let c=0;c<3;c++){const keepRows=[0,1,2].filter(r=>old[r*3+c]!==s),k=3-keepRows.length;
+// the dropped cells fall into place (blast and Gravity Hopper); returns how long the longest fall takes, in ms
+function dropAnim(fall){let longest=0;if(RM())return 0;
+ for(let j=0;j<9;j++){const f=fall[j],el=symEl(j);if(!f||!el)continue;
+  const c=j%3,r=Math.floor(j/3),d=200+110*Math.sqrt(f),delay=c*55+(2-r)*30;longest=Math.max(longest,d+delay);
+  track(el.animate([{transform:`translateY(${-f*100}%)`,easing:'cubic-bezier(.55,0,1,.45)'},{transform:'translateY(0)',offset:.74,easing:'ease-out'}, // gravity: accelerate down
+   {transform:'translateY(-7%)',offset:.87,easing:'ease-in'},{transform:'translateY(0)'}],{duration:d,delay,fill:'backwards'}))}
+ return longest}
+// refillCells: the cells in `clear` empty out, the cells above drop, freshQ fills from the top. fall[j] = rows cell j fell.
+const refill=(old,s,freshQ)=>refillCells(old,new Set(old.map((t,j)=>t===s?j:-1).filter(j=>j>=0)),freshQ); // a blast clears one symbol
+function refillCells(old,clear,freshQ){const g=old.slice(),fall=new Array(9).fill(0);let q=0;
+ for(let c=0;c<3;c++){const keepRows=[0,1,2].filter(r=>!clear.has(r*3+c)),k=3-keepRows.length;
   for(let r=0;r<k;r++){g[r*3+c]=freshQ[q++%freshQ.length];fall[r*3+c]=k}
   keepRows.forEach((orow,m)=>{const nr=k+m;g[nr*3+c]=old[orow*3+c];fall[nr*3+c]=nr-orow})}
  return {g,fall}}
@@ -2394,12 +2415,7 @@ async function blastSym(i){
    if(top){let n=0;fresh=fresh.map((t,q)=>SL.rng()<.25?(q<hit.length&&n++,top):t);if(n)coreFire('fullboard',`${n} × ${UNITS[top].n} fall in`,true)}}}
  const res=refill(old,s,fresh);
  R.grid=res.g;renderSlot();
- let longest=0;
- if(!RM())for(let j=0;j<9;j++){const f=res.fall[j];if(!f)continue;
-  const c=j%3,r=Math.floor(j/3),d=200+110*Math.sqrt(f),delay=c*55+(2-r)*30;longest=Math.max(longest,d+delay);
-  track(symEl(j).animate([{transform:`translateY(${-f*100}%)`,easing:'cubic-bezier(.55,0,1,.45)'},{transform:'translateY(0)',offset:.74,easing:'ease-out'}, // gravity: accelerate down
-   {transform:'translateY(-7%)',offset:.87,easing:'ease-in'},{transform:'translateY(0)'}],{duration:d,delay,fill:'backwards'}))}
- await wait(longest);
+ await wait(dropAnim(res.fall));
  bus.emit('blast_land');jolt();buzz(10);
  [0,1,2].forEach(c=>{const re=reelEl(c);if(re){const r_=rc(re);FX.dust(r_.x,r_.y+r_.h/2-6,2)}});
  R.peek=null;
@@ -2408,7 +2424,7 @@ async function blastSym(i){
  end();
 }
 // ---- evaluate + celebrate ----
-async function evaluate(src,moved){
+async function evaluate(src,moved,depth=0){ // depth: Gravity Hopper cascade step (0 = the action itself)
  // Gilded Mint: once per run, 8 of 9 matching cells complete themselves into a full board
  if(hasCore('gilded')&&!R.gildedUsed){const cnt={};R.grid.forEach(t=>cnt[t]=(cnt[t]||0)+1);const t=Object.keys(cnt).find(k=>cnt[k]===8);
   if(t){const i=R.grid.findIndex(x=>x!==t);R.grid[i]=t;R.gildedUsed=1;R.gildNow=1;renderSlot(j=>j===i?'gild snap':'gild');
@@ -2418,10 +2434,22 @@ async function evaluate(src,moved){
  // A spin pays every line. A nudge or blast pays only lines that run through a cell it moved (owner, 2026-11-25):
  // untouched lines elsewhere on the board don't pay again, but a line re-formed by a nudged/dropped symbol does.
  const mv=moved?(moved instanceof Set?moved:new Set(moved)):null;
- const pay=(src==='nudge'||src==='blast')&&mv?hits.filter(l=>l.some(i=>mv.has(i))):hits;
+ const pay=(src==='nudge'||src==='blast'||src==='cascade')&&mv?hits.filter(l=>l.some(i=>mv.has(i))):hits; // a cascade pays like a blast
  if(!pay.length){if(R.chain)bus.emit('chain_break',{chain:R.chain});R.chain=0;renderHeat();return false}
- R.chain++;R.dry=0;R.runPaid=1;await celebrate(pay,src);R.gildNow=0;return true;
+ R.chain++;R.dry=0;R.runPaid=1;await celebrate(pay,src);R.gildNow=0;
+ if(hasCore('flywheel')&&R.flyTurn!==R.turn){R.flyTurn=R.turn;R.flyFree=true;coreFire('flywheel','free spin ready',true);bus.emit('flywheel')}
+ if(hasCore('hopper')&&depth<2)await cascade(pay,depth);
+ return true;
 }
+// Gravity Hopper: the paying cells clear, the cells above drop and fresh (seeded) symbols fall in; new lines through moved cells pay
+async function cascade(pay,depth){
+ const clear=new Set(pay.flat());await wait(RM()?60:200);
+ clear.forEach(j=>{const el=symEl(j);if(!el)return;const c=rc(el);FX.sparks(c.x,c.y,8,.6);el.classList.add('gone')});
+ coreFire('hopper',`cascade ${depth+1} of 2`,true);bus.emit('cascade',{step:depth+1,cells:clear.size});buzz(12);
+ await wait(RM()?60:240);
+ const res=refillCells(R.grid,clear,Array.from({length:9},()=>randSym(SL.rng)));R.grid=res.g;renderSlot();
+ await wait(dropAnim(res.fall));jolt();R.peek=null;
+ await evaluate('cascade',new Set(res.fall.map((f,j)=>f?j:-1).filter(j=>j>=0)),depth+1)}
 const TIER=n=>n>=8?4:n>=3?3:n,HOLD=[0,420,650,950,1900];
 async function celebrate(pay,src){
  const n=pay.length,tier=TIER(n),syms=pay.map(l=>R.grid[l[0]]),chain=R.chain;
@@ -2441,7 +2469,7 @@ async function celebrate(pay,src){
  const over=Math.max(0,used()+n-cap()),units=[...new Set(syms)].map(t=>'+ '+UNITS[t].n).join(' ');
  const rally=n>=2&&hasCore('rally'),gild=!!R.gildNow;
  stamp(label,{cls:'t'+tier,sub:units,size:[1,.9,1.05,1.2,1.4][tier],hold:HOLD[tier]+250});
- if(chain>=2){stamp(`CHAIN ×${chain}`,{cls:'chain',sub:src==='nudge'?'nudge paid':src==='blast'?'blast paid':'',hold:HOLD[tier]+150});bus.emit('chain_'+Math.min(chain,6),{chain})}
+ if(chain>=2){stamp(`CHAIN ×${chain}`,{cls:'chain',sub:src==='nudge'?'nudge paid':src==='blast'?'blast paid':src==='cascade'?'cascade':'',hold:HOLD[tier]+150});bus.emit('chain_'+Math.min(chain,6),{chain})}
  shake([0,.2,.32,.5,.9][tier]+Math.min(.25,(chain-1)*.08));
  if(tier===4){const w=rc($('.window'));for(let k=0;k<14;k++)setTimeout(()=>FX.tokens(rr(w.x-w.w/2,w.x+w.w/2),w.y-w.h/2-20,9,1.1),k*90)}
  say(`${label}. ${units}.${over?` Army over the allowance by ${over}: absorb, merge or scrap to spin, nudge or blast again.`:''}`);
@@ -2783,11 +2811,26 @@ function coreStatus(id){if(!R)return '';
  if(id==='airdrop')return `<em>Spin ${(R.spinRun||0)%6}/6 · ${6-(R.spinRun||0)%6} to the drop</em>`;
  if(id==='gilded')return R.gildedUsed?'<em>Spent this run</em>':'<em>Ready (once per run)</em>';
  if(id==='hotstreak'&&R.streak)return `<em>${R.streak} paid spin${R.streak>1?'s':''} this turn</em>`;
- const used={sticky:R.stickyUsed,holdlever:R.holdUsed,magnet:R.magnetTurn,chain:R.chainTurn}[id];
+ if(id==='merc')return `<em>${mercLeft()} contract${mercLeft()===1?'':'s'} left · 6 credits each</em>`;
+ if(id==='flywheel'&&R.flyFree)return '<em>Free spin ready</em>';
+ const used={sticky:R.stickyUsed,holdlever:R.holdUsed,magnet:R.magnetTurn,chain:R.chainTurn,flywheel:R.flyTurn}[id];
  if(used!=null)return used===R.turn?'<em>Used this turn</em>':'<em>Ready this turn</em>';
  if(id==='deadcat'&&R.freeSpin&&R.spinsUsed===0)return '<em>Free spin ready</em>';
  return ''}
 let tipT=0;
+// Mercenary Terminal: contracts left (2 when first socketed); hire 1 of 3 distinct random Lv1 types for MERC_COST credits
+const MERC_COST=6,mercLeft=()=>R.merc??(R.merc=2);
+function openMerc(){if(busy||!R||!hasCore('merc')||mercLeft()<1)return;
+ if(overCap()){toast(`Over the army allowance: absorb or scrap ${used()-cap()} to hire`,'#ff8a6b');return}
+ if(R.credits<MERC_COST){toast(`Hiring costs ${MERC_COST} credits`,'#ff8a6b');return}
+ const pool=TYPES.slice(),pick=[0,1,2].map(()=>pool.splice(rnd(pool.length),1)[0]);bus.emit('merc_open',{offer:pick});
+ modal(`<h2>Mercenary Terminal</h2><p class="mute">Hire one for ${MERC_COST} credits. ${mercLeft()} contract${mercLeft()===1?'':'s'} left · you have ${R.credits} credits.</p>
+  <div class="mercs">${pick.map(t=>`<button class="merc-c" data-t="${t}" style="--uc:${UNITS[t].c}"><img src="art/s-${t}.webp" alt=""><b>${UNITS[t].n}</b><small>${UNITS[t].tip}</small><span>Hire · ${MERC_COST}c</span></button>`).join('')}</div>
+  <div class="mrow"><button class="btn" id="close">Not now</button></div>`,m=>{
+  m.querySelector('#close').onclick=closeModal;
+  m.querySelectorAll('.merc-c').forEach(b=>b.onclick=async()=>{const t=b.dataset.t;closeModal();R.credits-=MERC_COST;R.merc--;
+   coreFire('merc',`${UNITS[t].n} hired · ${R.merc} left`,true);bus.emit('merc_hire',{unit:t,left:R.merc});
+   begin();await summon(t,$('#rover .merc')||$('.window'));end()})})}
 function coreTip(el){const id=el.dataset.core;if(!id)return;$$('.ctip').forEach(t=>t.remove());
  const c=CORE[id],bag=el.classList.contains('cbag'),t=document.createElement('div');t.className='ctip rar'+c.r;
  t.innerHTML=`<i>${RNAME[c.r]} core${bag?' · in the bag (inactive)':''}</i><b>${c.n}</b>${c.d}${bag?'':coreStatus(id)}`;document.body.appendChild(t);
@@ -2800,9 +2843,11 @@ function renderRover(){const ro=$('#rover');if(!ro||!R)return;const man=R.phase!
  if(hasCore('orderbook'))[0,1,2].forEach(c=>{const t=peekOf(c);h+=`<span class="peek" style="--c:${c}" title="Orderbook: ${UNITS[t].n} waits on top of reel ${c+1}"><i>NEXT</i><img src="art/s-${t}.webp" alt="${UNITS[t].n}"></span>`});
  const hl=hasCore('holdlever')&&man&&R.holdUsed!==R.turn,st=hasCore('sticky')&&man&&R.stickyUsed!==R.turn;
  if(hl)[0,1,2].forEach(c=>{const on=R.holdReel===c;h+=`<button class="hbtn reelh ${on?'on':''}" data-h="${c}" style="--c:${c}" ${busy?'disabled':''} aria-pressed="${on}" title="Hold Lever: hold reel ${c+1} through the next spin (once per turn)">${on?'HELD':'HOLD'}</button>`});
+ if(hasCore('merc')&&man&&mercLeft()>0)h+=`<button class="hbtn merc" data-merc="1" ${busy?'disabled':''} title="Mercenary Terminal: hire 1 of 3 Lv1 units for 6 credits (${mercLeft()} contract${mercLeft()===1?'':'s'} left)">HIRE ×${mercLeft()}</button>`;
  if(st)h+=`<button class="hbtn pin ${R.stickyHold?'on':''}" data-pin="1" ${busy?'disabled':''} aria-pressed="${!!R.stickyHold}" title="Sticky Center: hold the centre cell through the next spin (once per turn)">${R.stickyHold?'PINNED':'PIN'}</button>`;
  ro.innerHTML=h;
  ro.querySelectorAll('[data-h]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busy)return;const c=+b.dataset.h;R.holdReel=R.holdReel===c?null:c;bus.emit('core_hold',{col:R.holdReel});renderRover()});
+ ro.querySelectorAll('[data-merc]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!busy)openMerc()});
  ro.querySelectorAll('[data-pin]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busy)return;R.stickyHold=!R.stickyHold;bus.emit('core_pin',{on:R.stickyHold});renderRover()});
  $$('#reels .reel').forEach((r,c)=>r.classList.toggle('held',hl&&R.holdReel===c));
  $$('#reels .sym.pinned').forEach(x=>x.classList.remove('pinned'));if(st&&R.stickyHold)symEl(4)?.classList.add('pinned');
@@ -3209,6 +3254,7 @@ function endWave(won){
  f.E.forEach(e=>{if(e.hp<=0)Codex.unlock(e.boss?'boss':'kill',e.t)});setTimeout(()=>Codex.flush(),1200);
  sloAfter(()=>setTimeout(()=>{
   if(won){const bonus=isBoss(R.wave)?10:isElite(R.wave)?5:0,cr=waveCredits(R.wave);R.credits+=cr-(f.paid||0); // kills already paid their share
+   if(isBoss(R.wave)&&hasCore('merc'))R.merc=Math.min(4,mercLeft()+1); // Mercenary Terminal: a boss beaten is one more contract
    if(R.wave>=R.depth)return finish(true); // final wave: the run ends, no core drop
    // no "wave cleared" screen (owner: distracting): roll straight into the next turn; the reward shows as a toast
    const tier=dropTier(R.wave),boss=isBoss(R.wave),show=()=>{closeModal();nextTurn();toast(`${boss?'Boss down · ':''}+${cr} credits${bonus?` (${boss?'boss':'elite'} bonus)`:''} · +${perTurn()} energy`,'#ffd23f')};
@@ -3223,7 +3269,8 @@ const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0);
 // the state half of nextTurn (no DOM), shared with the balance sim; returns which start-of-turn cores fired
 function turnAdvance(){
  R.wave++;R.turn++;R.phase='manage';R.energy=Math.min(bankCap(),R.energy+perTurn());R.spinsUsed=0;R.nudges=nudgesPerTurn();R.blasts=1;R.toasts=[];mtab='slot';R.chain=0;R.heat=0;shownEnergy=R.energy;
- R.streak=0;R.rerolls=0;R.peek=null;R.holdReel=null;R.stickyHold=false;
+ R.streak=0;R.rerolls=0;R.peek=null;R.holdReel=null;R.stickyHold=false;R.flyFree=false; // an unused Flywheel spin expires
+ if(hasCore('merc')&&R.wave%10===1)R.merc=Math.min(4,mercLeft()+2); // Mercenary Terminal: 2 more contracts every 10 waves
  const dead=hasCore('deadcat')&&!R.summonsTurn;R.freeSpin=dead;R.summonsTurn=0;
  const fuse=hasCore('fuse')&&R.turn%3===0;if(fuse)R.blasts++;
  return {dead,fuse}}
