@@ -1869,14 +1869,15 @@ const saveSettings=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(settings
 // ---- sound: Web Audio one-shots driven by the cue bus. Each file is decoded once (low latency on phones).
 // The context starts suspended until the first touch/key (browser autoplay rule).
 // Files live in audio/<name>.mp3. Until a file exists, hit/crit/explode/coin play a synthesized stand-in; lever stays silent.
+// The reel tick and clack are always synthesized (SFX.synth).
 // Every sound has a category (SFX.cat, unlisted = sfx). Each category is a gain bus under the master bus:
 //   music: looped tracks from audio/music/<name>.mp3 (SFX.music)  ·  sfx: game sounds  ·  ui: interface sounds (none yet)
-const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40}, // gap: min ms between two plays of one sound
- cat:{lever:'sfx',roll:'sfx',win:'sfx',lose:'sfx',hit:'sfx',crit:'sfx',explode:'sfx',coin:'sfx',heart:'sfx',beat:'sfx',multik:'sfx',slowmo:'sfx',absorb:'sfx',click:'ui',button:'ui'},
+const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42}, // gap: min ms between two plays of one sound
+ cat:{lever:'sfx',tick:'sfx',clack:'sfx',win:'sfx',hit:'sfx',crit:'sfx',explode:'sfx',coin:'sfx',heart:'sfx',beat:'sfx',multik:'sfx',slowmo:'sfx',absorb:'sfx',click:'ui',button:'ui'},
  CATS:[['music','Music'],['sfx','Effects'],['ui','Interface']], // category id, settings label
- trim:{hit:1.34,coin:1.47,win:1.19,roll:1.09,button:1.4,heart:1.2}, // per-file lift to one loudness: printed by tools/prep-audio.py (re-run it after changing audio/src);
+ trim:{hit:1.34,coin:1.47,win:1.19,button:1.4,heart:1.2}, // per-file lift to one loudness: printed by tools/prep-audio.py (re-run it after changing audio/src);
    // heart is held to 1.2 (the script says 1.91, but its long tail drags the average down and its crack already peaks at -1 dB)
- loops:{roll:[.5,4.6]}, // loop range in s inside the steady part, only reached by very long spins
+ loops:{}, // name: [start,end] loop range in s for a sound played with loop:true
  init(){if(this.ctx)return this.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{this.ctx=new AC()}catch(e){return null}
   const c=this.ctx;this.bus.master=c.createGain();this.bus.master.connect(c.destination);
   this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=22000;this.lp.connect(this.bus.master); // music only: muffled during the final kill
@@ -1930,19 +1931,29 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   else if(name==='absorb'){tone('sine',240,860,.2,.55);hiss(2600,1.1,.12,.22,'bandpass',.03);tone('triangle',1290,1290,.2,.16,.15)} // drawn in, then a ping
   else if(name==='slowmo'){tone('sine',210,38,.95,.9);tone('triangle',105,30,.8,.3,.02);hiss(380,.7,.8,.5,'lowpass')} // the world drops into slow motion
   else if(name==='heart'){hiss(2600,.7,.18,.7);tone('sine',70,30,.5,.8);tone('triangle',520,90,.55,.3)} // the crack (audio/heart.mp3 replaces it)
+  else if(name==='tick'){hiss(4800,3,.012,.9);tone('triangle',2300,1700,.016,.35)} // reel ratchet: one short dry tick per cell that passes
+  else if(name==='clack'){hiss(2400,1.4,.035,.8);tone('sine',300,110,.07,.7);tone('triangle',1500,800,.03,.3)} // a reel landing: a heavier clack
   else{out.disconnect();return null}
   return {out}}};
 window.degenSfx=SFX;
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{const c=SFX.init();if(c&&c.state==='suspended')c.resume();if(SFX.track&&SFX.track.el.paused)SFX.track.el.play().catch(()=>{})},{capture:true,passive:true}));
-['lever','roll','win','lose','hit','crit','explode','coin','heart','click','button'].forEach(n=>SFX.load(n,`audio/${n}.mp3`));
+['lever','win','hit','crit','explode','coin','heart','click','button'].forEach(n=>SFX.load(n,`audio/${n}.mp3`));
 bus.on('lever_release',d=>SFX.play('lever',{vol:.75+.25*(d.power||0)})); // harder pull = louder slam
-// the reels roll from the pull until the last reel lands (tease and slam-stop included: both just move that last stop)
-let rollSnd=null;const stopRoll=(ms=140)=>{if(rollSnd){rollSnd.stop(ms);rollSnd=null}};
-bus.on('spin_start',()=>{stopRoll(40);rollSnd=SFX.play('roll',{vol:.55,loop:true})});
-bus.on('reel_stop',d=>{if(d.col===2)stopRoll()});
-// result: win on any paying action (spin, nudge or blast; bigger tiers louder), lose only on a spin that paid nothing
-bus.on('win_start',d=>{stopRoll(60);SFX.play('win',{vol:.7+.075*Math.min(4,d.tier||1)})});
-bus.on('dud',()=>{stopRoll(60);SFX.play('lose',{vol:.7})});bus.on('near_miss',()=>{stopRoll(60);SFX.play('lose',{vol:.7})});
+// Reel clicks, like a prize wheel's flapper: a tick each time a spinning reel moves one cell, read off its strip's live transform.
+// Ticks from all reels share one voice (SFX.gap.tick), so it rattles at full speed and slows to tick... tick... as the last reel
+// eases in (tease and slam-stop included: they only change how the strip moves). Each landing reel clacks; a held reel stays quiet.
+const reelClicks={raf:0,at:{},
+ start(){this.stop();this.at={};const end=performance.now()+9000; // safety stop if the last reel never reports
+  const step=()=>{if(performance.now()>end)return this.stop();this.raf=requestAnimationFrame(step);
+   document.querySelectorAll('#reels>*').forEach((reel,col)=>{const s=reel.querySelector(':scope>.strip'),h=parseFloat(reel.style.height)/3;if(!s||!h)return;
+    const k=Math.floor(new DOMMatrixReadOnly(getComputedStyle(s).transform).m42/h);
+    if(this.at[col]!=null&&k!==this.at[col])SFX.play('tick',{vol:.8,rate:[.94,1,1.06][col]});this.at[col]=k})};
+  this.raf=requestAnimationFrame(step)},
+ stop(){cancelAnimationFrame(this.raf);this.raf=0}};
+bus.on('spin_start',()=>reelClicks.start());
+bus.on('reel_stop',d=>{if(!d.held)SFX.play('clack',{vol:.45,rate:[.96,1,1.04][d.col]});if(d.col===2)reelClicks.stop()});
+// result, like a real slot machine: a paying action (spin, nudge or blast) plays the win (bigger tiers louder); no line is silent
+bus.on('win_start',d=>SFX.play('win',{vol:.7+.075*Math.min(4,d.tier||1)}));
 // ---- motion + haptics ----
 const RMq=matchMedia('(prefers-reduced-motion: reduce)'),RM=()=>RMq.matches;
 const canBuzz=typeof navigator.vibrate==='function';

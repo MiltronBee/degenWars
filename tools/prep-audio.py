@@ -25,15 +25,14 @@ SRC, OUT = ROOT / 'audio' / 'src', ROOT / 'audio'
 TARGET_RMS, PEAK_CEIL = -18.0, -1.0  # dBFS
 MUSIC_LUFS, MUSIC_TP = -20.0, -1.5  # integrated loudness and true peak for music
 
-# name: (max length after the onset in s, fade-out in s). roll keeps only its steady part (the game loops it).
+# name: (max length after the onset in s, fade-out in s).
+# roll and lose were dropped (2026-11-29): the reels tick and a spin with no line is silent. Their originals stay in audio/src.
 CUTS = {
     'hit': (0.55, 0.15),
     'crit': (0.8, 0.2),
     'coin': (0.9, 0.2),
     'explode': (1.8, 0.8),
     'win': (3.0, 0.8),
-    'lose': (1.45, 0.1),
-    'roll': (5.0, 0.3),
     'lever': (1.0, 0.2),
     'heart': (1.0, 0.3),    # the crack when a heart is lost
     'click': (0.3, 0.05),   # menus

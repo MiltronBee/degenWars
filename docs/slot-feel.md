@@ -150,12 +150,12 @@ There's no real money, but these mechanics are exactly the ones regulators flagg
 | `energy_spend` | `{cost,left}` | tokens into a coin chute |
 | `seed_drop` | `{seed,price}` | ticker-tape chatter |
 | `market_tick` | `{price}` | faint split-flap |
-| `spin_start` | `{cost,seed,nonce,power,forced}` | reel motor spool-up (start of the loop) |
+| `spin_start` | `{cost,seed,nonce,power,forced}` | reel ticks start: one click per cell that passes, slowing as the reels land (built) |
 | `reel_stop` | `{col,tease}` | mechanical clunk, panned L/C/R |
 | `reel_line_preview` | `{col}` | small bell |
 | `tease_start` / `tease_end` | `{lines,double}` | rising tension drone / cut |
-| `near_miss` | `{lines}` | muted descending tone (not a win sound) |
-| `dud` | | lights-sag hum dip |
+| `near_miss` | `{lines}` | silence: a spin with no line makes no sound (owner, 2026-11-29) |
+| `dud` | | silence (as `near_miss`) |
 | `win_start` | `{lines,tier,chain,src,power}` | sting choice by tier |
 | `line_win` | `{index,of,sym,line}` | bell per line, pitch up with index |
 | `combo_2` … `combo_8` | `{lines}` | escalating chord layers |
