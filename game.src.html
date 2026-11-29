@@ -1391,7 +1391,7 @@ const saveSettings=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(settings
 // The reel tick and clack are always synthesized (SFX.synth).
 // Every sound has a category (SFX.cat, unlisted = sfx). Each category is a gain bus under the master bus:
 //   music: looped tracks from audio/music/<name>.mp3 (SFX.music)  ·  sfx: game sounds  ·  ui: interface sounds (none yet)
-const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42}, // gap: min ms between two plays of one sound
+const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42,clack:25}, // gap: min ms between two plays of one sound
  cat:{lever:'sfx',tick:'sfx',clack:'sfx',win:'sfx',hit:'sfx',crit:'sfx',explode:'sfx',coin:'sfx',heart:'sfx',beat:'sfx',multik:'sfx',slowmo:'sfx',absorb:'sfx',click:'ui',button:'ui'},
  CATS:[['music','Music'],['sfx','Effects'],['ui','Interface']], // category id, settings label
  trim:{hit:1.34,coin:1.47,win:1.19,button:1.4,heart:1.2}, // per-file lift to one loudness: printed by tools/prep-audio.py (re-run it after changing audio/src);
@@ -1439,8 +1439,9 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
  synth(name,vol,rate){const c=this.ctx,t=c.currentTime,out=c.createGain();out.gain.value=vol;out.connect(this.out(name));
   const env=(node,peak,dur,at=0)=>{const g=c.createGain();g.gain.setValueAtTime(peak,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+dur);node.connect(g).connect(out)};
   const tone=(type,f0,f1,dur,peak,at=0)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0*rate,t+at);o.frequency.exponentialRampToValueAtTime(f1*rate,t+at+dur);env(o,peak,dur,at);o.start(t+at);o.stop(t+at+dur+.02)};
-  const hiss=(f,q,dur,peak,type='bandpass',at=0)=>{let nb=this.nz[dur];if(!nb){nb=this.nz[dur]=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-   const s=c.createBufferSource(),bq=c.createBiquadFilter();s.buffer=nb;bq.type=type;bq.frequency.value=f*rate;bq.Q.value=q;s.connect(bq);env(bq,peak,dur,at);s.start(t+at)};
+  // noise: one shared 2 s buffer, played from a random offset so repeats (20 reel ticks a second) never sound identical; dur must stay under 2 s
+  const hiss=(f,q,dur,peak,type='bandpass',at=0)=>{let nb=this.nz.w;if(!nb){nb=this.nz.w=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+   const s=c.createBufferSource(),bq=c.createBiquadFilter();s.buffer=nb;bq.type=type;bq.frequency.value=f*rate;bq.Q.value=q;s.connect(bq);env(bq,peak,dur,at);s.start(t+at,Math.random()*(2-dur),dur)};
   if(name==='hit'){hiss(2200,.9,.07,.55);tone('triangle',190,70,.09,.6)}
   else if(name==='crit'){hiss(1200,.7,.16,.8);tone('square',150,45,.16,.35);tone('triangle',380,120,.1,.4)}
   else if(name==='explode'){hiss(700,.5,.55,.9,'lowpass');tone('sine',110,32,.45,.9)}
@@ -1450,8 +1451,8 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   else if(name==='absorb'){tone('sine',240,860,.2,.55);hiss(2600,1.1,.12,.22,'bandpass',.03);tone('triangle',1290,1290,.2,.16,.15)} // drawn in, then a ping
   else if(name==='slowmo'){tone('sine',210,38,.95,.9);tone('triangle',105,30,.8,.3,.02);hiss(380,.7,.8,.5,'lowpass')} // the world drops into slow motion
   else if(name==='heart'){hiss(2600,.7,.18,.7);tone('sine',70,30,.5,.8);tone('triangle',520,90,.55,.3)} // the crack (audio/heart.mp3 replaces it)
-  else if(name==='tick'){hiss(4800,3,.012,.9);tone('triangle',2300,1700,.016,.35)} // reel ratchet: one short dry tick per cell that passes
-  else if(name==='clack'){hiss(2400,1.4,.035,.8);tone('sine',300,110,.07,.7);tone('triangle',1500,800,.03,.3)} // a reel landing: a heavier clack
+  else if(name==='tick'){hiss(2800,1,.008,.85);tone('triangle',1350,420,.016,.65);tone('sine',520,220,.02,.4)} // reel ratchet, one per cell that passes: flapper snap + hollow body
+  else if(name==='clack'){hiss(1900,1.1,.018,.9);tone('triangle',950,260,.024,.65);tone('sine',210,75,.045,.85);hiss(3400,1.8,.012,.45,'bandpass',.014)} // a reel landing: brake thunk + latch settle
   else{out.disconnect();return null}
   return {out}}};
 window.degenSfx=SFX;
@@ -1460,13 +1461,16 @@ window.degenSfx=SFX;
 bus.on('lever_release',d=>SFX.play('lever',{vol:.75+.25*(d.power||0)})); // harder pull = louder slam
 // Reel clicks, like a prize wheel's flapper: a tick each time a spinning reel moves one cell, read off its strip's live transform.
 // Ticks from all reels share one voice (SFX.gap.tick), so it rattles at full speed and slows to tick... tick... as the last reel
-// eases in (tease and slam-stop included: they only change how the strip moves). Each landing reel clacks; a held reel stays quiet.
-const reelClicks={raf:0,at:{},
- start(){this.stop();this.at={};const end=performance.now()+9000; // safety stop if the last reel never reports
+// eases in (tease and slam-stop included: they only change how the strip moves). Only forward travel ticks: the wind-up that rocks
+// each reel back a quarter cell stays quiet. Each landing reel clacks; a held reel stays quiet. Reduced motion has no strip: clacks only.
+const reelClicks={raf:0,
+ start(){this.stop();if(RM())return;const end=performance.now()+9000,reels=[]; // end: safety stop if the last reel never reports
   const step=()=>{if(performance.now()>end)return this.stop();this.raf=requestAnimationFrame(step);
-   document.querySelectorAll('#reels>*').forEach((reel,col)=>{const s=reel.querySelector(':scope>.strip'),h=parseFloat(reel.style.height)/3;if(!s||!h)return;
-    const k=Math.floor(new DOMMatrixReadOnly(getComputedStyle(s).transform).m42/h);
-    if(this.at[col]!=null&&k!==this.at[col])SFX.play('tick',{vol:.8,rate:[.94,1,1.06][col]});this.at[col]=k})};
+   for(let col=0;col<3;col++){let r=reels[col]; // r: {s: the reel's strip (found once per spin), h: cell height, k: furthest cell reached}
+    if(!r){const reel=document.querySelector(`#reels>:nth-child(${col+1})`),s=reel&&reel.querySelector(':scope>.strip');if(!s)continue;r=reels[col]={s,h:parseFloat(reel.style.height)/3,k:null}}
+    if(!r.h||!r.s.isConnected)continue; // landed: the strip is gone
+    const k=Math.floor(new DOMMatrixReadOnly(getComputedStyle(r.s).transform).m42/r.h);
+    if(r.k==null||k>r.k){if(r.k!=null)SFX.play('tick',{vol:.45,rate:[.94,1,1.06][col]});r.k=k}}};
   this.raf=requestAnimationFrame(step)},
  stop(){cancelAnimationFrame(this.raf);this.raf=0}};
 bus.on('spin_start',()=>reelClicks.start());
