@@ -327,6 +327,18 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .fu.emerge{animation:emerge .7s ease-out}
 .fu.emerge::before{content:"";position:absolute;left:-30%;right:-30%;bottom:-10%;height:55%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(150,125,90,.75),rgba(110,90,60,.35) 60%,transparent);animation:dust .9s ease-out forwards}
 @keyframes emerge{from{opacity:0;filter:brightness(.15) blur(2px)}}
+/* summon beam-in (beamIn()): a column of light in the unit's colour (--bc) drops from above the field onto its foot point,
+   the unit stretches out of it, squashes and settles, and a ring flashes at its feet. --bd (negative) resumes it after a re-render. */
+.fu .beam,.fu .bring{position:absolute;pointer-events:none;left:calc(var(--fx,.5) * 100%);top:calc(var(--fy,.92) * 100%)}
+.fu .beam{width:46%;height:900%;transform-origin:50% 0;border-radius:0 0 50% 50%/0 0 10px 10px;background:linear-gradient(90deg,transparent 34%,#fff 50%,transparent 66%),linear-gradient(90deg,transparent,var(--bc) 50%,transparent);-webkit-mask:linear-gradient(to bottom,transparent,#000 45%);mask:linear-gradient(to bottom,transparent,#000 45%);mix-blend-mode:screen;animation:beamcol .78s cubic-bezier(.3,.7,.4,1) var(--bd,0ms) both}
+@keyframes beamcol{0%{transform:translate(-50%,-100%) scale(1,0);opacity:1}20%{transform:translate(-50%,-100%) scale(1,1)}42%{transform:translate(-50%,-100%) scale(1.3,1);opacity:1}100%{transform:translate(-50%,-100%) scale(0,1);opacity:0}}
+.fu .bring{width:var(--sw,70%);aspect-ratio:3.2;border-radius:50%;border:2px solid #fff;box-shadow:0 0 10px var(--bc),inset 0 0 8px var(--bc);animation:bring .6s ease-out calc(var(--bd,0ms) + 150ms) both}
+@keyframes bring{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+.fu.beamin .body{transform-origin:calc(var(--fx,.5) * 100%) calc(var(--fy,.92) * 100%);animation:beambody .62s cubic-bezier(.2,.8,.3,1) calc(var(--bd,0ms) + 120ms) both}
+@keyframes beambody{0%{opacity:0;transform:scale(.06,1.9);filter:brightness(5) saturate(0)}30%{opacity:1;transform:scale(.3,1.45);filter:brightness(3.5) saturate(.3)}55%{transform:scale(1.18,.84);filter:brightness(1.8)}75%{transform:scale(.96,1.05);filter:brightness(1.15)}100%{opacity:1;transform:none;filter:none}}
+.fu.beamin .hp,.fu.beamin .lv{animation:fadein .3s calc(var(--bd,0ms) + 520ms) both}
+@keyframes fadein{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fu .beam,.fu .bring{display:none}.fu.beamin .body,.fu.beamin .hp,.fu.beamin .lv{animation:none}}
 @keyframes dust{from{transform:scale(.4);opacity:.9}to{transform:scale(1.6) translateY(-20%);opacity:0}}
 .fu.dead{opacity:0;transform:translate(-50%,-82%) scale(.5) rotate(25deg);transition:opacity .5s,transform .5s;pointer-events:none}
 .fu.walk .body{animation:bob .32s ease-in-out infinite alternate}
@@ -1397,6 +1409,10 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
  trim:{hit:1.34,coin:1.47,win:1.19,button:1.4,heart:1.2}, // per-file lift to one loudness: printed by tools/prep-audio.py (re-run it after changing audio/src);
    // heart is held to 1.2 (the script says 1.91, but its long tail drags the average down and its crack already peaks at -1 dB)
  loops:{}, // name: [start,end] loop range in s for a sound played with loop:true
+ // summon beam-in voice per unit (synth 'beam_<type>'): r root of the materialise arpeggio, z beam sweep, t landing thud (Hz).
+ // Heavy units thud lower, fast ones zap higher, tech units chirp, the Commander adds a horn; rarer units get a longer arpeggio.
+ beamv:{soldier:{r:523,z:[1800,300],t:[140,42]},lancer:{r:392,z:[1500,240],t:[95,28]},sniper:{r:659,z:[2000,320],t:[130,40],chirp:1},
+  outrider:{r:587,z:[2400,420],t:[150,45]},drone:{r:784,z:[2600,500],t:[160,50]},hacker:{r:698,z:[2000,300],t:[130,40],chirp:1},commander:{r:440,z:[1500,220],t:[95,28],horn:1}},
  init(){if(this.ctx)return this.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{this.ctx=new AC()}catch(e){return null}
   const c=this.ctx;this.bus.master=c.createGain();this.bus.master.connect(c.destination);
   this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=22000;this.lp.connect(this.bus.master); // music only: muffled during the final kill
@@ -1452,6 +1468,12 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   else if(name==='slowmo'){tone('sine',210,38,.95,.9);tone('triangle',105,30,.8,.3,.02);hiss(380,.7,.8,.5,'lowpass')} // the world drops into slow motion
   else if(name==='heart'){hiss(2600,.7,.18,.7);tone('sine',70,30,.5,.8);tone('triangle',520,90,.55,.3)} // the crack (audio/heart.mp3 replaces it)
   else if(name==='tick'){hiss(2800,1,.008,.85);tone('triangle',1350,420,.016,.65);tone('sine',520,220,.02,.4)} // reel ratchet, one per cell that passes: flapper snap + hollow body
+  else if(name.slice(0,5)==='beam_'){const ty=name.slice(5),v=this.beamv[ty]||this.beamv.soldier;
+   tone('triangle',v.z[0],v.z[1],.16,.28);tone('square',v.z[0]*1.5,v.z[1]*1.5,.14,.05); // the beam drops
+   if(v.chirp)tone('sine',v.z[0]*2,v.z[0]*2.6,.07,.12,.03);
+   tone('sine',v.t[0],v.t[1],.2,.75,.15);hiss(1400,3,.05,.5,'bandpass',.15); // it lands
+   [1,1.26,1.5,2,2.52].slice(0,3+RAR(ty)).forEach((m,k)=>tone('triangle',v.r*m,v.r*m,.11,.2,.21+k*.055)); // and materialises
+   if(v.horn){tone('sawtooth',220,220,.16,.07,.2);tone('sawtooth',330,330,.16,.06,.2)}}
   else if(name==='clack'){hiss(1900,1.1,.018,.9);tone('triangle',950,260,.024,.65);tone('sine',210,75,.045,.85);hiss(3400,1.8,.012,.45,'bandpass',.014)} // a reel landing: brake thunk + latch settle
   else{out.disconnect();return null}
   return {out}}};
@@ -1477,6 +1499,7 @@ bus.on('spin_start',()=>reelClicks.start());
 bus.on('reel_stop',d=>{if(!d.held)SFX.play('clack',{vol:.45,rate:[.96,1,1.04][d.col]});if(d.col===2)reelClicks.stop()});
 // result, like a real slot machine: a paying action (spin, nudge or blast) plays the win (bigger tiers louder); no line is silent
 bus.on('win_start',d=>SFX.play('win',{vol:.7+.075*Math.min(4,d.tier||1)}));
+bus.on('summon',d=>SFX.play('beam_'+d.unit,{vol:.5,vary:.02})); // each unit type beams in with its own voice (SFX.beamv)
 // ---- motion + haptics ----
 const RMq=matchMedia('(prefers-reduced-motion: reduce)'),RM=()=>RMq.matches;
 const canBuzz=typeof navigator.vibrate==='function';
@@ -1958,9 +1981,21 @@ function bumpArmy(cls){
  if(cls)for(const el of [hu,$('#tabs [data-t=field]')]){if(!el)continue;el.classList.remove('bump','reject');void el.offsetWidth;el.classList.add(cls)}
 }
 // summon(type, fromEl): with fromEl the emblem flies from the reel to the army counter (returns a promise)
+// Summon beam-in: the unit drops onto its spot on the field in a column of light (CSS .beamin). renderField() re-applies
+// live beams (the next unit of a combo landing re-renders the field) with a negative delay (--bd), so none is cut short.
+const beams={}; // unit id -> start time
+function beamIn(id){beams[id]=performance.now();applyBeams()}
+function applyBeams(){const now=performance.now();
+ for(const id in beams){const dt=now-beams[id];if(dt>900){delete beams[id];continue}
+  const el=unitEl(id);if(!el||el.classList.contains('beamin'))continue;
+  el.style.setProperty('--bc',UNITS[R.army.find(u=>u.id===+id)?.type]?.c||'#9fe8ff');el.style.setProperty('--bd',-Math.round(dt)+'ms');
+  el.classList.add('beamin');el.insertAdjacentHTML('beforeend','<i class="beam"></i><i class="bring"></i>');
+  setTimeout(()=>{const e=unitEl(id);if(e){e.classList.remove('beamin');e.querySelectorAll('.beam,.bring').forEach(n=>n.remove())}},900-dt)}}
+// the field is on screen (desktop, or the phone's field tab): summons beam in there instead of flying to the army counter
+const fieldShown=()=>{const f=$('#field');if(!f||!f.offsetParent)return false;const r=f.getBoundingClientRect();return r.width>0&&r.bottom>40&&r.top<innerHeight-40};
 function summon(type,fromEl,mods={}){
- const u=UNITS[type],full=false;R.summonsTurn=(R.summonsTurn||0)+1;
- {const p=freeSpot(u.row);R.army.push({id:uid++,type,lvl:1,p:[],x:p.x,y:p.y,rally:mods.rally?1:0,gilded:mods.gild?1:0});Codex.unlock('summon',CX[type]||type)}
+ const u=UNITS[type],full=false,id=uid++;R.summonsTurn=(R.summonsTurn||0)+1;
+ {const p=freeSpot(u.row);R.army.push({id,type,lvl:1,p:[],x:p.x,y:p.y,rally:mods.rally?1:0,gilded:mods.gild?1:0});Codex.unlock('summon',CX[type]||type)}
  if(overCap())setTimeout(()=>{stamp('OVERCAPACITY',{cls:'grey',sub:`Army ${used()}/${cap()} · all of them fight · absorb, merge or scrap to spin, nudge or blast again`,hold:1300});bus.emit('army_over',{army:used(),cap:cap()})},200);
  const nArmy=army().length;
  if(!fromEl){toast(`+ ${u.n}`,u.c);return Promise.resolve()}
@@ -1968,13 +2003,23 @@ function summon(type,fromEl,mods={}){
   if(full){bus.emit('army_full',{unit:type,credits:3});bumpArmy('reject');if(tg){const c=rc(tg);FX.smoke(c.x,c.y,3,.5)}
    stamp('ARMY FULL',{cls:'grey',sub:`${u.n} scrapped · +3 credits`,hold:900});return} // deliberately not a celebration
   bumpArmy('bump');if(R.phase!=='battle')renderField();
-  if(tg){const c=rc(tg);FX.sparks(c.x,c.y,8,.5);FX.dust(c.x,c.y+c.h/2,2)}
-  bus.emit('summon',{unit:type,rarity:RAR(type),army:nArmy});buzz(10)};
- const tg=armyTarget();
- if(RM()||!tg||!fromEl.isConnected){land();return Promise.resolve()}
- const a=fromEl.getBoundingClientRect(),b=tg.getBoundingClientRect();
+  if(beam&&R.phase!=='battle'){beamIn(id);const el=unitEl(id);
+   if(el)setTimeout(()=>{const e=unitEl(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e),fx=parseFloat(cs.getPropertyValue('--fx'))||.5,fy=parseFloat(cs.getPropertyValue('--fy'))||.92;
+    FX.sparks(r.left+r.width*fx,r.top+r.height*fy,10,.6)},150)}
+  else if(tg){const c=rc(tg);FX.sparks(c.x,c.y,8,.5);FX.dust(c.x,c.y+c.h/2,2)}
+  bus.emit('summon',{unit:type,rarity:RAR(type),army:nArmy,beam:!!beam});buzz(10)};
+ const tg=armyTarget(),beam=!RM()&&R.phase!=='battle'&&fieldShown();
+ if(RM()||(!tg&&!beam)||!fromEl.isConnected){land();return Promise.resolve()}
+ const a=fromEl.getBoundingClientRect();
  const img=new Image();img.src=`art/s-${type}.webp`;img.className='flyer';img.alt='';
  Object.assign(img.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(img);
+ if(beam){ // the symbol beams up out of the reel, then the unit beams down onto the field
+  bus.emit('summon_fly',{unit:type,beam:true});
+  const an=track(img.animate([{transform:'translateY(0) scale(.9,.9)',opacity:1,filter:'brightness(1)'},
+   {transform:'translateY(-8%) scale(.7,1.25)',opacity:1,filter:'brightness(2.4)',offset:.35},
+   {transform:'translateY(-70%) scale(.08,2.4)',opacity:0,filter:'brightness(4)'}],{duration:240,easing:'cubic-bezier(.5,0,.9,.5)'}));
+  return an.finished.catch(()=>{}).then(()=>{img.remove();land()})}
+ const b=tg.getBoundingClientRect();
  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2),s=Math.max(.3,Math.min(b.height*1.4,b.width)/a.width);
  bus.emit('summon_fly',{unit:type});
  if(full)img.style.filter='grayscale(1) brightness(.6)';
@@ -3074,6 +3119,7 @@ function renderField(){
  if(!battle){$('#absorbBtn')&&($('#absorbBtn').onclick=toggleAbsorb);$('#lockU')&&($('#lockU').onclick=()=>toggleLock(s.id));
   const hb=$('#holdAbs');if(hb){hb.onpointerdown=e=>{e.preventDefault();holdStart(+hb.dataset.hold)};hb.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();holdStart(+hb.dataset.hold)}};hb.onclick=e=>e.preventDefault()}}
  placeAll();requestAnimationFrame(placeAll);
+ if(!battle)applyBeams(); // a summon beam still running survives the re-render
 }
 // Incursion progress line: one notch per wave, elite (5/15/25) and boss (10/20/30) markers, the current wave lit.
 function trackHTML(battle){const N=R.depth,w=R.wave;let o='';

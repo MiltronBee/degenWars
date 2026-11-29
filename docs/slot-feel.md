@@ -163,7 +163,7 @@ There's no real money, but these mechanics are exactly the ones regulators flagg
 | `stamp` | `{text,cls}` | rubber-stamp thunk |
 | `chain_2` … `chain_6` | `{chain}` | chain riser |
 | `chain_break` | `{chain}` | steam release |
-| `summon_fly` / `summon` | `{unit}` / `{unit,rarity,army}` | whoosh / unit "reporting" stamp + per-unit voice |
+| `summon_fly` / `summon` | `{unit,beam}` / `{unit,rarity,army,beam}` | built (2026-11-29): with the field on screen the symbol beams up out of the reel and the unit beams down onto its spot (`beamIn()`, CSS `.beamin`); each type has its own synthesized beam voice (`SFX.beamv`: sweep, thud, arpeggio longer for rarer units, Commander horn) |
 | `army_full` | `{unit,credits}` | rejected clank, coins |
 | `heat_up` / `heat_level_1..3` | `{heat,level}` | boiler pressure rising / whistle |
 | `nudge` / `nudge_clunk` / `nudge_reveal` | `{col}` / `{col}` / `{col,sym}` | motor, heavy clunk, shutter flip |
