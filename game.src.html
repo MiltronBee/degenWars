@@ -895,6 +895,14 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
 .oc-eff{flex:1;margin:5px 2px 8px;font-size:13px;line-height:1.35;color:#d0c2a4;text-align:center}
 .obadge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:#3a3028;color:#e0cfaa;border:1px solid #6a5232}
 .obadge.inst{background:#2a3a2c;color:#bfe0b0;border-color:#5a7a5a}
+.obadge.oup{background:#2c3a3a;color:#bfe8e0;border-color:#5a8a84}
+.ocard.oitem{border:2px solid var(--rc)}
+.oc-eff small{color:var(--mute);font-size:11px}
+.bm-odds b{font-weight:700}
+.sock .ilv{position:absolute;right:4px;top:3px;font:400 10px/1 'Russo One',sans-serif;color:var(--rl,#f6d987);text-shadow:0 1px 2px #000}
+.sock .ig,.oc-art .ig,.flyer .ig,.cflyer .ig{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;font:400 13px/1 'Russo One',sans-serif;font-style:normal;color:var(--rl,#f0dcb0);background:radial-gradient(circle at 35% 30%,#4a3a28,#1a120c);box-shadow:inset 0 0 0 2px var(--rc,#8a6a3a)}
+.sock .ig{width:30px;flex:none}.oc-art .ig{width:62%;margin:auto;font-size:26px}
+.sock .ssell{position:absolute;inset:0;border-radius:inherit;background:rgba(20,12,6,.88);color:#ffd23f;font:700 12px/1 'Chakra Petch',sans-serif;letter-spacing:.06em;border:2px solid #ffd23f}
 .obadge.ocb{background:var(--rc);color:#17120d;border-color:var(--rl)}
 .rar1 .obadge.core,.rar2 .obadge.ocb{color:#f3ead0}
 .olock{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;z-index:3;background:rgba(14,10,7,.75);border:1px solid #6a5232;color:#a8977a}
@@ -1124,17 +1132,34 @@ const THEMES=[
  {n:'Alien Swarm',units:[{t:'drone',n:'Saucer',hp:22,atk:6,cd:1300,role:'ranged'},{t:'grey',n:'Grey',hp:44,atk:9,cd:1200,role:'melee'}],boss:{t:'overlord',n:'Overlord',hp:190,atk:9,cd:1500,role:'splash'}},
  {n:'Rogue Machines',units:[{t:'scrap',n:'Scrapbot',hp:52,atk:7,cd:1300,role:'melee'},{t:'gunner',n:'Gunner',hp:30,atk:9,cd:1500,role:'ranged'}],boss:{t:'jugg',n:'Juggernaut',hp:260,atk:15,cd:1700,role:'melee'}},
 ];
+// Black Market items (Slotbound's shop, robot flavour). r: rarity 0-3 (Common/Rare/Epic/Legendary, as for cores), c: base price,
+// v: value at Lv1/Lv2/Lv3 (shown where d says {v}), max: top level (3 unless set), use: instant (no slot, no level),
+// m: monogram shown until painted art (art/i-<id>.webp) exists. Buying an item you own levels it up (offerPrice: +1/3 per level).
 const ITEMS=[
- {id:'cell',n:'Power Cell',d:'+8 energy every turn',c:8},
- {id:'gear',n:'Reverse Gear',d:'Nudge reels up as well as down',c:6},
- {id:'coil',n:'Nudge Coil',d:'+1 nudge every turn',c:9},
- {id:'damp',n:'Cost Dampener',d:'Spin cost grows 30% instead of 50%',c:11},
- {id:'kevlar',n:'Kevlar Weave',d:'+25% HP for your whole army',c:9},
- {id:'over',n:'Overclock',d:'+20% damage for your whole army',c:10},
- {id:'charge',n:'Blast Charge',d:'+1 blast this turn (used now)',c:4,use:1},
- {id:'recruit',n:'Recruit Papers',d:'Summon a random unit now',c:7,use:1},
- {id:'battery',n:'Battery Pack',d:'+20 energy now',c:5,use:1},
+ {id:'cell',n:'Power Cell',r:0,c:6,v:[8,13,18],d:'+{v} energy every turn'},
+ {id:'kevlar',n:'Kevlar Weave',r:0,c:7,v:[.25,.4,.55],d:'+{v} HP for your whole army'},
+ {id:'gear',n:'Reverse Gear',r:0,c:5,max:1,d:'Nudge reels up as well as down'},
+ {id:'salvage',n:'Salvage Claw',r:0,c:5,v:[2,4,6],m:'SC',d:'+{v} credits for every wave you win'},
+ {id:'optics',n:'Targeting Optics',r:0,c:6,v:[.14,.25,.38],m:'TO',d:'Ranged units (Grunt, Longshot, Wasp, Deployer) deal +{v} damage'},
+ {id:'servo',n:'Servo Actuators',r:0,c:6,v:[.12,.2,.3],m:'SA',d:'Melee units (Lancer, Outrider, Commander) attack {v} faster'},
+ {id:'battery',n:'Battery Pack',r:0,c:4,use:1,d:'+20 energy now'},
+ {id:'charge',n:'Blast Charge',r:0,c:4,use:1,d:'+1 blast this turn (used now)'},
+ {id:'coil',n:'Nudge Coil',r:1,c:8,v:[1,2,3],d:'Nudges every turn: +{v}'},
+ {id:'over',n:'Overclock',r:1,c:8,v:[.2,.35,.5],d:'+{v} damage for your whole army'},
+ {id:'flak',n:'Flak Plating',r:1,c:8,v:[.06,.11,.16],m:'FP',d:'Your army takes {v} less damage'},
+ {id:'gyro',n:'Gyro Stabilisers',r:1,c:8,v:[.04,.07,.1],m:'GS',d:'Your army dodges {v} of hits'},
+ {id:'ticker',n:'Insider Ticker',r:1,c:7,v:[1,2,3],m:'IT',d:'Free rerolls per stock: {v}'},
+ {id:'recruit',n:'Recruit Papers',r:1,c:7,use:1,d:'Summon a random unit now'},
+ {id:'damp',n:'Cost Dampener',r:2,c:11,v:[.35,.27,.2],d:'Spin cost grows {v} instead of 50%'},
+ {id:'nanites',n:'Nanite Swarm',r:2,c:10,v:[.03,.05,.07],m:'NS',d:'Units heal {v} of the damage they deal'},
+ {id:'fusion',n:'Fusion Catalyst',r:2,c:10,v:[1,2,3],m:'FU',d:'Each absorb gives +{v} extra Absorb LV'},
+ {id:'reactor',n:'Fusion Reactor',r:3,c:20,max:1,m:'FR',d:'+1 spin every turn'},
+ {id:'uplink',n:'Command Uplink',r:3,c:20,max:1,m:'CU',d:'+1 army allowance'},
+ {id:'heart',n:'Spare Heart',r:3,c:16,use:1,m:'SH',d:'Restore 1 heart (up to 3)'},
 ];
+const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const ifmt=x=>x<1?Math.round(x*100)+'%':String(x);
+const idesc=(id,L=1)=>{const it=ITEM[id];return it.v?it.d.replace('{v}',ifmt(it.v[Math.min(Math.max(1,L),it.v.length)-1])):it.d};
 const UPS=[
  {id:'cap',n:'Barracks',d:'+1 unit allowance',costs:[10,22,40]},
  {id:'energy',n:'Reactor',d:'+5 energy per turn',costs:[8,15,24,36,50]},
@@ -1206,7 +1231,7 @@ function esprite(t){
 
 // painted art (falls back to the SVG sprite if the image is missing)
 const symArt=t=>`<img class="art" src="art/s-${t}.webp" alt="" draggable="false" onerror="this.parentNode.classList.add('noart');this.remove()">`;
-const itemArt=id=>`<img src="art/i-${id}.webp" alt="" draggable="false" onerror="this.remove()">`;
+const itemArt=id=>ITEM[id]&&ITEM[id].m?`<i class="ig">${ITEM[id].m}</i>`:`<img src="art/i-${id}.webp" alt="" draggable="false" onerror="this.remove()">`; // monogram until painted
 // ---------- SPRITE SHEETS (pre-rendered 3D, tools/bake-unit.py + pack-unit.py) ----------
 // Every sheet carries px-per-metre, so all units share one world scale: the field is M_FIELD metres wide.
 const M_FIELD=28,AURA_R=12,SHEETS={};
@@ -1255,17 +1280,18 @@ const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catc
 let mtab='slot', R=null, view='home', pickLevel=meta.maxLevel, pickDepth=meta.lastDepth||10, busy=false, speed=1, uid=1;
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);
-const has=id=>R.items.filter(i=>i===id).length;
+const has=id=>!R||!R.items.includes(id)?0:(R.ilv&&R.ilv[id])||1; // an owned item's level (0 = not owned)
+const iv=id=>{const L=has(id),it=ITEM[id];return L&&it.v?it.v[L-1]:0}; // its value at that level
 const hasCore=id=>!!R&&!!R.cores&&R.cores.includes(id); // socketed only; the bag is inactive
-const cap=()=>5+meta.up.cap+(R&&R.capBonus||0), slotsMax=()=>2+meta.up.slots, spinCap=()=>3+meta.up.spins;
+const cap=()=>5+meta.up.cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+meta.up.slots, spinCap=()=>3+meta.up.spins+has('reactor');
 // energy income for the turn at wave w (BAL.econ.wave: income grows as the run goes deeper)
-const perTurn=(w=R.wave)=>BAL.econ.turn+Math.round(BAL.econ.wave*(w-1))+5*meta.up.energy+8*has('cell');
+const perTurn=(w=R.wave)=>BAL.econ.turn+Math.round(BAL.econ.wave*(w-1))+5*meta.up.energy+iv('cell');
 const bankCap=()=>BANK+(hasCore('vault')?40:0);
-const nudgesPerTurn=()=>1+meta.up.nudge+has('coil')+(hasCore('nudgemotor')?1:0);
+const nudgesPerTurn=()=>1+meta.up.nudge+iv('coil')+(hasCore('nudgemotor')?1:0);
 // cost of spin #n this turn: Dead Cat free spin, Penny Slot first spin 5, Hot Streak -20% per paid spin this turn
 function costAt(n,streak=R.streak||0){
  if(n===0&&R.freeSpin&&hasCore('deadcat'))return 0;
- let c=10*Math.pow(has('damp')?Math.min(1.3,BAL.econ.grow):BAL.econ.grow,n);if(n===0&&hasCore('penny'))c=5;
+ let c=10*Math.pow(has('damp')?Math.min(1+iv('damp'),BAL.econ.grow):BAL.econ.grow,n);if(n===0&&hasCore('penny'))c=5;
  if(hasCore('hotstreak')&&streak)c*=Math.pow(.8,streak);return Math.round(c)}
 const spinCost=()=>R.flyFree?0:costAt(R.spinsUsed); // Flywheel Clutch: a held free spin costs nothing
 const army=()=>R.army;
@@ -1291,7 +1317,8 @@ function stats(u){
  const mods=[];if(u.lvl>=2)mods.push(PATHS[u.type][u.p[0]]);if(u.lvl>=3)mods.push(TIER3[u.p[1]]);
  for(const k of['shield','charge','fly','orbs','aura'])if(b[k])f[k]=b[k];
  for(const m of mods){hp*=m.hp||1;atk*=m.atk||1;cd*=m.cd||1;heal*=m.heal||1;for(const k of['splash','all','dodge','taunt','charge','aura','extraOrb','orbPow'])if(m[k])f[k]=m[k]}
- hp*=1+.25*has('kevlar');atk*=1+.2*has('over');
+ hp*=1+iv('kevlar');atk*=1+iv('over');if(b.role==='melee')cd/=1+iv('servo');else atk*=1+iv('optics');
+ if(iv('flak'))f.dr=1-(1-(f.dr||0))*(1-iv('flak'));if(iv('gyro'))f.dodge=1-(1-(f.dodge||0))*(1-iv('gyro'));if(iv('nanites'))f.leech=(f.leech||0)+iv('nanites');
  if(u.rally){hp*=1.1;atk*=1.1} // Rally Banner
  if(u.gilded){hp*=1.25;atk*=1.25} // Gilded Mint
  const ab=abLv(u);if(ab){hp*=1+BAL.absorb.lv*ab;atk*=1+BAL.absorb.lv*ab} // Absorb LV
@@ -1380,10 +1407,19 @@ function makeWave(){
 }
 // Shop offers: {k:'item'|'core',id,lock,sold}. Locked offers stay (in place) through rerolls and into the next wave.
 // 3 item offers; each offer slot has a 5% chance to bring a core, shown as a 4th card (Common 60/Rare 30/Epic 10).
-function rollShop(forceCore){
+// Black Market stock (Slotbound's shop): 3 offers, new stock every 2 waves (restock), rerolls in between. Each offer rolls a
+// rarity from ITEM_ODDS for the wave, then an item of that rarity; owned items come back to level up until their top level.
+const ITEM_ODDS=[[1,85,15,0,0],[5,70,25,5,0],[11,62,28,10,0],[15,52,32,15,1],[21,45,35,18,2]]; // [from wave, Common, Rare, Epic, Legendary] %
+const itemOdds=(w=R.wave)=>ITEM_ODDS.filter(o=>w>=o[0]).pop().slice(1);
+const itemOk=it=>it.use?(it.id!=='heart'||R.lives<BAL.lives):has(it.id)<(it.max||3);
+function pickItem(ex){for(let r=rollRarity(itemOdds());r>=0;r--){const pool=ITEMS.filter(it=>it.r===r&&itemOk(it)&&!ex.includes(it.id));if(pool.length)return pool[rnd(pool.length)].id}
+ const any=ITEMS.filter(it=>itemOk(it)&&!ex.includes(it.id));return any.length?any[rnd(any.length)].id:null}
+const restock=()=>{if(R.wave%2===1)rollShop()}; // new stock on waves 1, 3, 5...
+const stockIn=()=>R.wave%2===1?2:1; // waves until the next new stock
+function rollShop(forceCore,reroll){
+ if(!reroll)R.rerolls=0; // a new stock resets the reroll price
  const old=R.offers||[],items=[0,1,2].map(i=>{const o=old[i];return o&&o.k==='item'&&o.lock&&!o.sold?o:null});
- const pool=ITEMS.filter(it=>!items.some(o=>o&&o.id===it.id));
- for(let i=0;i<3;i++)if(!items[i]&&pool.length)items[i]={k:'item',id:pool.splice(rnd(pool.length),1)[0].id};
+ for(let i=0;i<3;i++)if(!items[i]){const id=pickItem(items.filter(Boolean).map(o=>o.id));if(id)items[i]={k:'item',id}}
  let core=old.find(o=>o.k==='core'&&o.lock&&!o.sold&&!ownedCores().includes(o.id))||null;
  if(!core&&(forceCore||[0,1,2].some(()=>Math.random()<.05))){const id=pickCore(rollRarity([60,30,10,0]),ownedCores(),2);if(id)core={k:'core',id}}
  R.offers=[...items.filter(Boolean),...(core?[core]:[])];
@@ -2169,7 +2205,7 @@ function swapUnits(s,u){const [sx,sy,ux,uy]=[s.x,s.y,u.x,u.y];
 // into Absorb LV. Locked units are never consumed (absorb, Hold to absorb, scrap). absorbState() is the rule, shared with the sim.
 const impSlots=u=>BAL.absorb.slots[u.lvl],impN=u=>Object.keys(u.imp||{}).length;
 const impPlan=(s,u)=>u.imp&&u.imp[s.type]!=null?'level':impN(u)<impSlots(u)?'add':'full';
-const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+Object.values(s.imp||{}).reduce((a,b)=>a+b,0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)};
+const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+Object.values(s.imp||{}).reduce((a,b)=>a+b,0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)+iv('fusion')};
 // s is absorbed into u. choice (slots full): {replace:imprintId} or {convert:1}. Returns what happened, for the feedback.
 function absorbState(s,u,choice={convert:1}){
  const A=BAL.absorb,imp=u.imp||(u.imp={}),k=s.type,L=s.lvl,plan=impPlan(s,u);let gain=absorbGain(s),res=plan;
@@ -2447,26 +2483,30 @@ function openCache(tier,then,forced){
 }
 
 // ---------- BLACK MARKET: the stall ----------
-const offerPrice=o=>o.k==='core'?CORE_PRICE[CORE[o.id].r]:ITEMS.find(x=>x.id===o.id).c+Math.floor((R.wave-1)/10);
-const rerollCost=()=>2+(R.rerolls||0);
+const offerPrice=o=>o.k==='core'?CORE_PRICE[CORE[o.id].r]:Math.round(ITEM[o.id].c*(1+has(o.id)/3))+Math.floor((R.wave-1)/10); // the next level costs a third more
+const rerollCost=()=>{const n=R.rerolls||0,f=iv('ticker');return n<f?0:2+n-f}; // 2, then +1 each until the next new stock (Insider Ticker: the first few free)
 const UNLOCK=`<svg class="lk" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`;
 function offerState(o){if(o.sold)return 'sold';
- if(o.k==='core'){if(!freeCoreSlot())return 'full'}else if(!ITEMS.find(x=>x.id===o.id).use&&R.items.length>=slotsMax())return 'noslot';
+ if(o.k==='core'){if(!freeCoreSlot())return 'full'}else{const it=ITEM[o.id];if(!itemOk(it))return it.use?'hearts':'max';if(!it.use&&!has(o.id)&&R.items.length>=slotsMax())return 'noslot'}
  return R.credits<offerPrice(o)?'poor':'ok'}
 function offerHTML(o,k,deal){
- const st=offerState(o),p=offerPrice(o),core=o.k==='core',c=core&&CORE[o.id],it=!core&&ITEMS.find(x=>x.id===o.id),n=core?c.n:it.n;
- const tagTxt={ok:'Buy',poor:`need ${p-R.credits} more`,noslot:'no free slot',full:'core bag full',sold:'sold'}[st];
+ const st=offerState(o),p=offerPrice(o),core=o.k==='core',c=core&&CORE[o.id],it=!core&&ITEM[o.id],n=core?c.n:it.n,L=!core&&!it.use?has(o.id):0;
+ const tagTxt={ok:L?`Lv${L+1}`:'Buy',poor:`need ${p-R.credits} more`,noslot:'no free slot',full:'core bag full',sold:'sold',max:'top level',hearts:'hearts full'}[st];
  const lock=o.sold?'':`<button class="olock ${o.lock?'on':''}" data-lock="${k}" aria-pressed="${!!o.lock}" aria-label="${o.lock?'Unlock':'Lock'} ${n}: a locked offer is kept into the next wave" title="${o.lock?'Locked: kept into the next wave':'Lock: keep this offer into the next wave'}">${o.lock?LOCK:UNLOCK}</button>`;
  const tag=`<button class="otag" data-buy="${k}" ${st==='ok'?'':'disabled'} aria-label="Buy ${n} for ${p} credits${st==='ok'?'':' ('+tagTxt+')'}"><b>${p}<small>c</small></b><span>${tagTxt}</span></button>`;
  const sold=o.sold?`<span class="stamp osold ${o.fresh?'fresh':''}"><b>SOLD</b></span>`:'';o.fresh=0;
- if(core)return `<div class="ocard ocore rframe rar${c.r} ${st} ${o.lock?'locked':''} ${deal?'deal':''}" data-k="${k}" style="--d:${k}"><span class="cc-rib">${RNAME[c.r]}</span><div class="oc-art">${coreMedal(o.id)}</div><b class="oc-name">${c.n}</b><span class="obadge ocb">Slot core · ${o.sold?'owned':'socket or bag'}</span><p class="oc-eff">${c.d}</p>${o.lock?'<span class="olocked">Locked · kept next wave</span>':''}${lock}${tag}${sold}</div>`;
- return `<div class="ocard ${st} ${o.lock?'locked':''} ${deal?'deal':''}" data-k="${k}" style="--d:${k}"><div class="oc-art">${itemArt(it.id)}</div><b class="oc-name">${it.n}</b><span class="obadge ${it.use?'inst':''}">${it.use?'Instant':'Uses a slot'}</span><p class="oc-eff">${it.d}</p>${o.lock?'<span class="olocked">Locked · kept next wave</span>':''}${lock}${tag}${sold}</div>`}
+ if(core)return `<div class="ocard ocore rframe rar${c.r} ${st} ${o.lock?'locked':''} ${deal?'deal':''}" data-k="${k}" style="--d:${k}"><span class="cc-rib">${RNAME[c.r]}</span><div class="oc-art">${coreMedal(o.id)}</div><b class="oc-name">${c.n}</b><span class="obadge ocb">Slot core · ${o.sold?'owned':'socket or bag'}</span><p class="oc-eff">${c.d}</p>${o.lock?'<span class="olocked">Locked · kept into the next stock</span>':''}${lock}${tag}${sold}</div>`;
+ const up=L&&!o.sold,badge=it.use?'Instant':o.sold?`Owned · Lv${L}`:up?`Owned Lv${L} → Lv${L+1}`:(it.max||3)>1?'Uses a slot · Lv1':'Uses a slot';
+ return `<div class="ocard oitem rframe rar${it.r} ${st} ${o.lock?'locked':''} ${deal?'deal':''}" data-k="${k}" style="--d:${k}"><span class="cc-rib">${RNAME[it.r]}</span><div class="oc-art">${itemArt(it.id)}</div><b class="oc-name">${it.n}</b><span class="obadge ${it.use?'inst':up?'oup':''}">${badge}</span><p class="oc-eff">${idesc(it.id,o.sold?L:L+1)}${up&&it.v?` <small>(now ${ifmt(it.v[L-1])})</small>`:''}</p>${o.lock?'<span class="olocked">Locked · kept into the next stock</span>':''}${lock}${tag}${sold}</div>`}
 // The Quartermaster (art/qm-v1.webp, "the Clerk") reacts to what you do in the Black Market.
 const QM={line:'',last:{},L:{
  open:["Requisition window's open. No haggling.","Three offers, one stamp each. Next.","Stock's fresh. Mostly.","Sign here, here and here. Then pay."],
  buy:["Stamped. Don't lose it.","Approved. Pleasure doing business.","Filed under: yours now.","Receipt's in triplicate. Keep one."],
  core:["Core issued. Handle with gloves.","That one hums. Normal. Probably.","Socket it before it gets ideas."],
  reroll:["New stock, new paperwork.","Fine. Shuffling the shelves.","Rerolls cost more every time. Policy."],
+ sell:["Half price. Take it or leave it.","Scrap's scrap. Here's your cut.","Returned to stock. Minus handling."],
+ max:["That one's maxed out. Spend elsewhere.","Can't tune it past three. Regulations."],
+ hearts:["Your hearts are full. Save it."],
  lock:["Padlock's free. Don't get used to it.","Held for you. Next wave only."],
  unlock:["Released back to general stock."],
  poor:["Short again, soldier.","Credits first. Then we talk.","Form 12: insufficient funds. Denied."],
@@ -2478,33 +2518,44 @@ function qmSay(k){const a=QM.L[k];if(!a)return;let i=Math.floor(Math.random()*a.
  if(q){q.classList.remove('talk');void q.offsetWidth;q.classList.add('talk')}}
 function openShop(){if(!R||R.phase==='battle'||busy)return;stopAttract();bus.emit('shop_open',{offers:R.offers.length});
  $('#ovl').innerHTML=`<div class="ov bmov"><div class="bm" role="dialog" aria-modal="true" aria-labelledby="bmT"></div></div>`;QM.line='';drawShop(true);qmSay(R.offers.some(o=>!o.sold)?'open':'empty')}
-function drawShop(deal){const m=$('#ovl .bm');if(!m||!R)return;const sx=$('#bmCards')?.scrollLeft||0;
- m.innerHTML=`<div class="bm-awn" aria-hidden="true"></div><header class="bm-head"><div class="qm" id="qm" aria-hidden="true"><img src="art/qm-v1.webp" alt=""></div><div class="bm-tt"><h2 id="bmT">Black Market</h2><p class="qm-say" id="qmSay" role="status" aria-live="polite">${QM.line}</p><small>Wave ${R.wave} stock · padlock an offer to keep it into the next wave</small></div>
+let bmSell=null; // the owned item whose sell button shows in the Black Market
+function drawShop(deal){const m=$('#ovl .bm');if(!m||!R)return;if(bmSell&&!R.items.includes(bmSell))bmSell=null;const sx=$('#bmCards')?.scrollLeft||0;
+ m.innerHTML=`<div class="bm-awn" aria-hidden="true"></div><header class="bm-head"><div class="qm" id="qm" aria-hidden="true"><img src="art/qm-v1.webp" alt=""></div><div class="bm-tt"><h2 id="bmT">Black Market</h2><p class="qm-say" id="qmSay" role="status" aria-live="polite">${QM.line}</p><small class="bm-odds">${itemOdds().map((v,r)=>v?`<b style="color:${RTXT[r]}">${RNAME[r]} ${v}%</b>`:'').filter(Boolean).join(' · ')} · new stock ${stockIn()===1?'next wave':'in 2 waves'} · buy an item again to level it up</small></div>
   <span class="bm-cr" id="bmCr" title="Credits">${IC.credit}<b>${R.credits}</b><i>credits</i></span><button class="bm-x" id="bmX" aria-label="Close the Black Market">×</button></header>
   <div class="bm-cards" id="bmCards">${R.offers.map((o,k)=>offerHTML(o,k,deal)).join('')||'<p class="bm-empty">Sold out. Reroll for new stock.</p>'}</div>
   <div class="bm-foot"><div class="bm-owned"><div class="plabel"><span>Items · ${R.items.length}/${slotsMax()}</span><span>max ${ITEM_MAX}</span></div><div class="plabel"><span>Cores · ${R.cores.length}/${coreOpen()}</span><span>bag ${R.coreBag.length}/3</span></div>
-   <div class="sockets" id="bmSock">${socketsHTML()}</div><div class="corerow" id="bmCores">${coresHTML()}</div></div>
+   <div class="sockets" id="bmSock">${socketsHTML(bmSell)}</div><div class="corerow" id="bmCores">${coresHTML()}</div></div>
    <div class="bm-btns"><button class="btn" id="bmRe" ${R.credits<rerollCost()?'disabled':''}>Reroll<small>${rerollCost()} credits</small></button><button class="btn gold" id="bmDone">Done</button></div></div>`;
  const cs=$('#bmCards');if(cs&&!deal)cs.scrollLeft=sx;
  m.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(+b.dataset.buy));
  m.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{const o=R.offers[+b.dataset.lock];o.lock=!o.lock;bus.emit('shop_lock',{id:o.id,lock:o.lock});buzz(8);drawShop();qmSay(o.lock?'lock':'unlock')});
  m.querySelectorAll('.ocard').forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('[data-lock]'))return;const o=R.offers[+c.dataset.k],st=o&&offerState(o);if(st&&st!=='ok'&&st!=='sold')qmSay(st)}));
- $('#bmRe').onclick=()=>{const c=rerollCost();if(R.credits<c)return;R.credits-=c;R.rerolls=(R.rerolls||0)+1;rollShop();bus.emit('shop_reroll',{cost:c});drawShop(true);render(true);qmSay('reroll')};
+ $('#bmRe').onclick=()=>{const c=rerollCost();if(R.credits<c)return;R.credits-=c;R.rerolls=(R.rerolls||0)+1;rollShop(false,true);bus.emit('shop_reroll',{cost:c});drawShop(true);render(true);qmSay('reroll')};
  $('#bmDone').onclick=$('#bmX').onclick=()=>{closeModal();render()};
  $('#bmCores').onclick=e=>{const c=e.target.closest('[data-core]');if(c)coreTip(c)};
+ $('#bmSock').onclick=e=>{const b=e.target.closest('[data-sell]');if(b){sellItem(b.dataset.sell);bmSell=null;drawShop();render(true);qmSay('sell');return}
+  const it=e.target.closest('[data-item]');if(it){bmSell=bmSell===it.dataset.item?null:it.dataset.item;drawShop()}};
 }
 function tweenCredits(from,to){const el=$('#bmCr b');if(!el)return;const box=$('#bmCr');box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump');
  if(RM()){el.textContent=to;return}const t0=performance.now(),st=t=>{const k=Math.min(1,(t-t0)/380);if(el.isConnected)el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(st)};el.textContent=from;requestAnimationFrame(st)}
+// an item joins its slot at Lv1, or levels up if owned (Nudge Coil adds its extra nudges at once); paid counts toward the sell price
+function gainItem(id,paid){const b=iv(id),L=has(id);R.ilv=R.ilv||{};R.ipaid=R.ipaid||{};R.ipaid[id]=(R.ipaid[id]||0)+paid;
+ if(L)R.ilv[id]=L+1;else{R.items.push(id);R.ilv[id]=1}if(id==='coil')R.nudges+=iv('coil')-b}
+const sellPrice=id=>Math.floor((R.ipaid&&R.ipaid[id]||ITEM[id].c)/2); // half of everything paid for it
+function sellItem(id){const k=R.items.indexOf(id);if(k<0||R.phase==='battle'||busy)return;const g=sellPrice(id);
+ R.items.splice(k,1);delete R.ilv[id];if(R.ipaid)delete R.ipaid[id];R.credits+=g;if(id==='coil')R.nudges=Math.min(R.nudges,nudgesPerTurn());
+ bus.emit('shop_sell',{id,credits:g});toast(`${ITEM[id].n} sold · +${g} credits`,'#ffd23f')}
 function buy(k){const o=R.offers[k];if(!o||offerState(o)!=='ok')return;const p=offerPrice(o),from0=R.credits;
  const card=$(`.ocard[data-k="${k}"]`),fromR=card?.querySelector('.oc-art')?.getBoundingClientRect();
  R.credits-=p;o.sold=1;o.fresh=1;o.lock=false;let kind='use',d=null;
  if(o.k==='core'){d=freeCoreSlot();coreList(d.w).splice(d.k,0,o.id);kind='core';if(o.id==='nudgemotor'&&d.w==='s'&&R.phase!=='battle')R.nudges++;bus.emit('core_buy',{id:o.id,where:d.w})}
- else{const it=ITEMS.find(x=>x.id===o.id);Codex.unlock('item',it.id);Codex.unlock('item','first-purchase');
+ else{const it=ITEM[o.id];Codex.unlock('item',it.id);Codex.unlock('item','first-purchase');
   if(it.id==='charge')R.blasts++;else if(it.id==='recruit')summon(TYPES[rnd(TYPES.length)]);else if(it.id==='battery')R.energy=Math.min(bankCap(),R.energy+20);
-  else{R.items.push(it.id);if(it.id==='coil')R.nudges++;kind='slot'}}
+  else if(it.id==='heart'){R.lives=Math.min(BAL.lives,R.lives+1);toast('Heart restored','#ff6b6b')}
+  else{kind=has(it.id)?'up':'slot';gainItem(it.id,p)}}
  bus.emit('shop_buy',{id:o.id,kind:o.k,price:p});buzz([10,20,14]);
  drawShop();render(true);tweenCredits(from0,R.credits);qmSay(R.offers.every(x=>x.sold)?'empty':kind==='core'?'core':'buy');
- const tgt=kind==='slot'?$(`#bmSock .sock:nth-child(${R.items.length})`):kind==='core'?slotEl(d,'#bmCores'):null;
+ const tgt=kind==='slot'||kind==='up'?$(`#bmSock .sock:nth-child(${R.items.indexOf(o.id)+1})`):kind==='core'?slotEl(d,'#bmCores'):null;if(kind==='up')toast(`${ITEM[o.id].n} → Lv${has(o.id)}`,RTXT[ITEM[o.id].r]);
  if(kind==='core')toast(`◆ ${CORE[o.id].n} ${d.w==='s'?'socketed':'stored in the bag'}`,RTXT[CORE[o.id].r]);
  if(tgt&&!RM()){tgt.classList.add('pending');flyTo(kind==='core'?coreMedal(o.id):itemArt(o.id),fromR,tgt,kind==='core'?'rar'+CORE[o.id].r:'').then(()=>tgt.classList.remove('pending'))}
  else if(fromR){FX.sparks(fromR.left+fromR.width/2,fromR.top+fromR.height/2,16,.8);FX.smoke(fromR.left+fromR.width/2,fromR.top+fromR.height/2,3,.4)}
@@ -2784,11 +2835,11 @@ function endWave(won){
   }else finish(false);
  },fin?650:900));
 }
-const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0);
+const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0)+iv('salvage');
 // the state half of nextTurn (no DOM), shared with the balance sim; returns which start-of-turn cores fired
 function turnAdvance(){
  R.wave++;R.turn++;R.phase='manage';R.energy=Math.min(bankCap(),R.energy+perTurn());R.spinsUsed=0;R.nudges=nudgesPerTurn();R.blasts=1;R.toasts=[];mtab='slot';R.chain=0;R.heat=0;shownEnergy=R.energy;
- R.streak=0;R.rerolls=0;R.peek=null;R.holdReel=null;R.stickyHold=false;R.flyFree=false; // an unused Flywheel spin expires
+ R.streak=0;R.peek=null;R.holdReel=null;R.stickyHold=false;R.flyFree=false; // an unused Flywheel spin expires
  if(hasCore('merc')&&R.wave%10===1)R.merc=Math.min(4,mercLeft()+2); // Mercenary Terminal: 2 more contracts every 10 waves
  const dead=hasCore('deadcat')&&!R.summonsTurn;R.freeSpin=dead;R.summonsTurn=0;
  const fuse=hasCore('fuse')&&R.turn%3===0;if(fuse)R.blasts++;
@@ -2796,7 +2847,7 @@ function turnAdvance(){
 function nextTurn(){
  const {dead,fuse}=turnAdvance();
  bus.emit('turn_start',{turn:R.turn,energy:R.energy});
- makeWave();rollShop();render();
+ makeWave();restock();render();
  if(dead)coreFire('deadcat','no summons last turn · first spin free');
  if(fuse)coreFire('fuse','+1 blast this turn');
  if(hasCore('nudgemotor'))coreFire('nudgemotor','+1 nudge this turn');
@@ -2820,7 +2871,7 @@ function finish(won){
 const SIMP={ // the scripted player's choices
  path:{soldier:1,lancer:0,sniper:0,outrider:1,drone:1,hacker:1,commander:0}, // Grenadier, Bulwark, Marksman, Raider, Bomber, Overseer, Warlord
  t3:{lancer:0,commander:0}, // Hardened for the tanks, Overclocked for the rest
- item:{over:10,kevlar:9.5,cell:7,recruit:6,coil:5,damp:4,battery:3,charge:2.5,gear:1},
+ item:{over:10,kevlar:9.5,optics:8,uplink:8,reactor:7.5,flak:7,cell:7,servo:6.5,nanites:6.5,gyro:6,recruit:6,heart:5.5,coil:5,fusion:5,salvage:4.5,damp:4,ticker:3,battery:3,charge:2.5,gear:1},
  core:{gilded:10,fullboard:9,chain:8,orderbook:8,airdrop:7,rally:7,hotstreak:6,whale:6,magnet:5,recycler:4,nudgemotor:5,penny:4,vault:3,fuse:4,oilcan:3,deadcat:2,loose:1,sticky:0,holdlever:0},
 };
 function simSummon(type,mods={}){R.summonsTurn=(R.summonsTurn||0)+1;const p=freeSpot(UNITS[type].row);
@@ -2881,8 +2932,8 @@ function simAbsorbDown(){if(SIM.rookie&&!R.rkMerge)return;
   absorbState(d,r)}}
 function simBuy(k){const o=R.offers[k];R.credits-=offerPrice(o);o.sold=1;o.lock=false;
  if(o.k==='core'){const d=freeCoreSlot();coreList(d.w).splice(d.k,0,o.id);if(o.id==='nudgemotor'&&d.w==='s')R.nudges++;return}
- const it=ITEMS.find(x=>x.id===o.id);if(it.id==='charge')R.blasts++;else if(it.id==='recruit')simSummon(TYPES[rnd(TYPES.length)]);else if(it.id==='battery')R.energy=Math.min(bankCap(),R.energy+20);
- else{R.items.push(it.id);if(it.id==='coil')R.nudges++}}
+ const it=ITEM[o.id];if(it.id==='charge')R.blasts++;else if(it.id==='recruit')simSummon(TYPES[rnd(TYPES.length)]);else if(it.id==='battery')R.energy=Math.min(bankCap(),R.energy+20);
+ else if(it.id==='heart')R.lives=Math.min(BAL.lives,R.lives+1);else gainItem(it.id,offerPrice(o))}
 function simShop(){if(SIM.novice){const ok=R.offers.map((o,k)=>[o,k]).filter(([o])=>offerState(o)==='ok'&&o.k==='item');if(ok.length&&Math.random()<.5)simBuy(ok[rnd(ok.length)][1]);return}
  for(let rr=0;rr<3;rr++){
  for(;;){let best=-1,bv=0;R.offers.forEach((o,k)=>{if(offerState(o)!=='ok')return;
@@ -2890,7 +2941,7 @@ function simShop(){if(SIM.novice){const ok=R.offers.map((o,k)=>[o,k]).filter(([o
    if(o.id==='recruit'&&used()>=cap())v=0;if(o.id==='battery'&&R.energy>bankCap()-20)v=0;if(o.id==='charge'&&R.blasts>1)v=0;
    if(v>bv){bv=v;best=k}});
   if(best<0)break;simBuy(best)}
- if(R.credits>=rerollCost()+12){R.credits-=rerollCost();R.rerolls=(R.rerolls||0)+1;rollShop()}else break}}
+ if(R.credits>=rerollCost()+12){R.credits-=rerollCost();R.rerolls=(R.rerolls||0)+1;rollShop(false,true)}else break}}
 function simCache(tier){const ids=rollCache(tier).sort((a,b)=>SIMP.core[b]-SIMP.core[a]);const id=SIM.novice?ids[rnd(ids.length)]:ids[0];if(!id)return;
  const d=freeCoreSlot();if(d){coreList(d.w).splice(d.k,0,id);return}
  const worst=R.cores.reduce((a,b)=>SIMP.core[b]<SIMP.core[a]?b:a);if(SIMP.core[id]>SIMP.core[worst])R.cores[R.cores.indexOf(worst)]=id}
@@ -2928,10 +2979,10 @@ const SIM={dt:40,lines:0,novice:false,rookie:false,mergeP:.35,ap:2};
 function simRun(level,depth){
  R=freshRun(level,depth);makeWave();rollShop();const log=[];
  for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,q:b.q,k:b.k});
-  if(!b.won){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();rollShop();continue}return {died:R.wave,log}}
+  if(!b.won){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
   R.credits+=waveCredits(R.wave);if(R.wave>=R.depth)return {died:0,log};
   const tier=dropTier(R.wave);if(tier)simCache(tier);
-  turnAdvance();makeWave();rollShop()}}
+  turnAdvance();makeWave();restock()}}
 if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1}={}){
  SIM.dt=dt;SIM.ap=ap;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
  const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),death={};let clear=0;
@@ -2951,7 +3002,7 @@ if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n
     mults.forEach((m,i)=>{const e0=R.energy;SIM.probe=m;makeWave();SIM.probe=0;if(simBattle(false).won)win[R.wave][i]++;R.energy=e0}); // probe fights don't pay their energy drops
     R.enemies=real;simBattle(false); // the real wave, for its energy drops (the run goes on as if won)
     if(R.wave>=R.depth)break; // the run always goes on (as if won): unbiased army growth
-    R.credits+=waveCredits(R.wave);const tier=dropTier(R.wave);if(tier)simCache(tier);turnAdvance();makeWave();rollShop()}}}
+    R.credits+=waveCredits(R.wave);const tier=dropTier(R.wave);if(tier)simCache(tier);turnAdvance();makeWave();restock()}}}
   finally{SIM.probe=0;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0))}
   return {level,depth,up,n,mults,att,win}}};
 
@@ -2976,7 +3027,8 @@ const platesHTML=full=>UPS.map(u=>{const n=meta.up[u.id];return `<div class="pla
 const ITEM_MAX=5,CORE_COST=[0,300,800];
 const LOCK=`<svg class="lk" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 // item inventory: owned items, open empty sockets up to slotsMax(), locked sockets up to ITEM_MAX
-const socketsHTML=()=>R.items.map(id=>{const it=ITEMS.find(x=>x.id===id);return `<div class="sock f" tabindex="0" title="${it.n}: ${it.d}">${itemArt(id)}<span>${it.n}</span></div>`}).join('')
+// item sockets: art, name and level (I-III); in the Black Market a tapped item shows its sell button (sel = that item's id)
+const socketsHTML=sel=>R.items.map(id=>{const it=ITEM[id],L=has(id);return `<div class="sock f rar${it.r}" tabindex="0" data-item="${id}" title="${it.n}${(it.max||3)>1?' Lv'+L:''}: ${idesc(id,L)}">${itemArt(id)}<span>${it.n}</span>${(it.max||3)>1?`<b class="ilv">${ROMAN[L]}</b>`:''}${sel===id?`<button class="ssell" data-sell="${id}" aria-label="Sell ${it.n} for ${sellPrice(id)} credits">Sell +${sellPrice(id)}c</button>`:''}</div>`}).join('')
  +Array.from({length:Math.max(0,slotsMax()-R.items.length)},()=>'<div class="sock empty" title="Empty item socket: buy items in the Shop"></div>').join('')
  +Array.from({length:Math.max(0,ITEM_MAX-Math.max(slotsMax(),R.items.length))},()=>`<div class="sock lock" title="Locked item socket: buy Item Rack at base">${LOCK}</div>`).join('');
 // slot cores (designed, docs/design.md 6.1; not built yet): sockets on the cabinet + a 3-slot core bag. Renders R.cores / R.coreBag when present.
