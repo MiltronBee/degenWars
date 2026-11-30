@@ -6,6 +6,7 @@ window.Codex = (() => {
   const KEY = 'degenWars.codex.v1';
   // The MVP's enemy ids differ from the design names; map them for unlock refs.
   const ALIAS = { drone: 'saucer', scrap: 'scrapbot', jugg: 'juggernaut', overlord: 'overlord', brute: 'mother-rot',
+    spore: 'spore-pod', saw: 'saw-drone', repair: 'repair-bot',
     // shop item ids in the MVP -> Codex item names
     cell: 'power-cell', gear: 'reverse-gear', coil: 'nudge-coil', damp: 'cost-dampener', kevlar: 'kevlar-weave',
     over: 'overclock', charge: 'blast-charge', recruit: 'recruit-papers', battery: 'battery-pack' };

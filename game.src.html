@@ -325,6 +325,15 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .enemy .hp i{background:#d0464a}
 .lv{position:absolute;top:-22%;left:0;right:0;text-align:center;font-size:10px;font-weight:700;color:var(--gold);text-shadow:0 1px 2px #000;letter-spacing:-1px}
 .fu.emerge{animation:emerge .7s ease-out}
+/* enemy ability bits (esprite): the Saw Drone's blade spins, a Spore Pod pulses, a Repair Bot's weld flickers, the Juggernaut's plate drops off */
+.fu .sawb{transform-box:fill-box;transform-origin:50% 50%;animation:sawspin .28s linear infinite}
+@keyframes sawspin{to{transform:rotate(360deg)}}
+.fu .podglow{animation:podglow 1.6s ease-in-out infinite alternate}
+@keyframes podglow{to{opacity:.85}}
+.fu .weld{animation:weld .18s steps(2) infinite}
+@keyframes weld{50%{opacity:.2}}
+.fu.plateoff .plate{display:none}
+@media(prefers-reduced-motion:reduce){.fu .sawb,.fu .podglow,.fu .weld{animation:none}}
 .fu.emerge::before{content:"";position:absolute;left:-30%;right:-30%;bottom:-10%;height:55%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(150,125,90,.75),rgba(110,90,60,.35) 60%,transparent);animation:dust .9s ease-out forwards}
 @keyframes emerge{from{opacity:0;filter:brightness(.15) blur(2px)}}
 /* summon beam-in (beamIn()): a column of light in the unit's colour (--bc) drops from above the field onto its foot point,
@@ -393,6 +402,7 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .mk b{display:block;font:400 30px/1 'Saira Stencil One','Russo One',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--c);
  text-shadow:0 3px 0 #1a0e07,2px 0 0 #1a0e07,-2px 0 0 #1a0e07,0 -2px 0 #1a0e07,0 0 18px rgba(0,0,0,.65)}
 .mk.t4 b{font-size:34px}
+.mk.ph{top:19%} /* a boss phase banner (callout) sits above the multi-kill callouts */
 .mk.t5 b,.mk.t6 b{font-size:36px;color:var(--cadmium);background:var(--a-paper,var(--ivory));padding:6px 16px 4px;border:4px solid currentColor;border-radius:2px;text-shadow:none;
  box-shadow:0 4px 16px rgba(0,0,0,.65),inset 0 0 18px rgba(92,72,56,.45)}
 .mk.t6 b{font-size:40px;border-style:double;border-width:6px}
@@ -1145,11 +1155,31 @@ const ROMAN=['','I','II','III','IV','V'];
 // Absorb LV (u.ax): one level per point a donor gives, no diminishing (see BAL.absorb)
 const abLvOf=x=>Math.floor(x||0),abLv=u=>abLvOf(u.ax);
 const LV=[0,1,1.7,2.8];
+// Enemy rosters (docs/design.md 4.2, data/codex.json). w: pick weight, from: first wave it shows up, max: at most this many per
+// wave. Abilities (enemy step/hurt, "ENEMY ABILITIES"): pc projectile colour, burst (on death: burst × atk
+// to your units within BURST_R), warp (ms after the start it appears beside your rearmost unit), spawn {t,n,every,first,max}
+// (hatches t; max alive at once), heal (repairs the most damaged ally, no attack), notaunt, still (never moves);
+// boss phases: split {at,t,n,hp,atk} (bursts into n parts at `at` HP; parts share the boss bar), guard {at,t,n} (n orbiters
+// take the hits meant for it), armor + plate {at,spd,cd} (armour until `at` HP, then faster). Boss tuning: hpk (× its HP) and
+// minus (escorts it comes without), a number or one per boss wave [10, 20, 30]. Mid-fight spawns are adds:
+// no energy, no credits (the wave pays the same).
 const THEMES=[
- {n:'Zombie Horde',units:[{t:'walker',n:'Walker',hp:34,atk:6,cd:1400,role:'melee'},{t:'runner',n:'Runner',hp:20,atk:6,cd:800,role:'melee'}],boss:{t:'brute',n:'Brute',hp:150,atk:12,cd:1600,role:'melee'}},
- {n:'Alien Swarm',units:[{t:'drone',n:'Saucer',hp:22,atk:6,cd:1300,role:'ranged'},{t:'grey',n:'Grey',hp:44,atk:9,cd:1200,role:'melee'}],boss:{t:'overlord',n:'Overlord',hp:190,atk:9,cd:1500,role:'splash'}},
- {n:'Rogue Machines',units:[{t:'scrap',n:'Scrapbot',hp:52,atk:7,cd:1300,role:'melee'},{t:'gunner',n:'Gunner',hp:30,atk:9,cd:1500,role:'ranged'}],boss:{t:'jugg',n:'Juggernaut',hp:260,atk:15,cd:1700,role:'melee'}},
+ {n:'Zombie Horde',units:[{t:'walker',n:'Walker',hp:34,atk:6,cd:1400,role:'melee',w:2},{t:'runner',n:'Runner',hp:20,atk:6,cd:800,role:'melee',w:2},
+   {t:'spitter',n:'Spitter',hp:24,atk:7,cd:1700,role:'ranged',pc:'#9be04a',w:1.2,from:3},
+   {t:'bloater',n:'Bloater',hp:50,atk:4,cd:1600,role:'melee',burst:2,w:1,from:6,max:2}],
+  boss:{t:'brute',n:'Mother Rot',hp:150,atk:12,cd:1600,role:'melee',hpk:[.6,.6,.45],minus:[1,2,2],spawn:{t:'walker',n:1,every:9000,first:3000,max:2},split:{at:.5,t:'rotling',n:3,hp:.12,atk:.22}}},
+ {n:'Alien Swarm',units:[{t:'drone',n:'Saucer',hp:22,atk:6,cd:1300,role:'ranged',pc:'#7ff0c8',w:2},{t:'grey',n:'Grey',hp:44,atk:9,cd:1200,role:'melee',w:2},
+   {t:'lurker',n:'Lurker',hp:28,atk:8,cd:1100,role:'melee',warp:1200,w:1.2,from:3,max:2},
+   {t:'spore',n:'Spore Pod',hp:70,atk:0,cd:1e9,role:'melee',still:1,spawn:{t:'grey',n:1,every:10000,first:4000,max:1},w:.8,from:6,max:1}],
+  boss:{t:'overlord',n:'Overlord',hp:190,atk:9,cd:1500,role:'splash',pc:'#ff6bd6',guard:{at:.5,t:'drone',n:3}}},
+ {n:'Rogue Machines',units:[{t:'scrap',n:'Scrapbot',hp:52,atk:7,cd:1300,role:'melee',w:2},{t:'gunner',n:'Gunner',hp:30,atk:9,cd:1500,role:'ranged',w:2},
+   {t:'saw',n:'Saw Drone',hp:40,atk:8,cd:700,role:'melee',notaunt:1,w:1.4,from:3},
+   {t:'repair',n:'Repair Bot',hp:40,atk:0,cd:1000,role:'heal',heal:5,w:.8,from:6,max:1}],
+  boss:{t:'jugg',n:'Juggernaut',hp:260,atk:15,cd:1700,role:'melee',hpk:[.85,.75,.75],armor:.3,plate:{at:.4,spd:1.6,cd:.75}}},
 ];
+// every enemy by id (rosters, bosses and the parts and adds they spawn), for mid-fight spawns
+const ENEMY={rotling:{t:'rotling',n:'Rotling',hp:30,atk:8,cd:900,role:'melee'}};
+THEMES.forEach(th=>[...th.units,th.boss].forEach(d=>ENEMY[d.t]=d));
 // Black Market items (Slotbound's shop, robot flavour). r: rarity 0-3 (Common/Rare/Epic/Legendary, as for cores), c: base price,
 // v: value at Lv1/Lv2/Lv3 (shown where d says {v}), max: top level (3 unless set), use: instant (no slot, no level),
 // m: monogram shown until painted art (art/i-<id>.webp) exists. Buying an item you own levels it up (offerPrice: +1/3 per level).
@@ -1234,17 +1264,37 @@ function sprite(t){
  case 'mech':return `<svg viewBox="0 0 40 40">${sh(20,13)}<rect x="12" y="28" width="5" height="9" rx="2" fill="${u.d}"/><rect x="23" y="28" width="5" height="9" rx="2" fill="${u.d}"/><rect x="9" y="14" width="22" height="16" rx="4" fill="${u.c}"/><rect x="3" y="16" width="6" height="12" rx="3" fill="${u.d}"/><rect x="31" y="16" width="6" height="12" rx="3" fill="${u.d}"/><rect x="13" y="6" width="14" height="9" rx="3" fill="${u.d}"/><rect x="15" y="9" width="10" height="3" rx="1.5" fill="#ff3b5c"/><rect x="14" y="19" width="12" height="4" rx="2" fill="rgba(255,255,255,.35)"/></svg>`;
  }
 }
+// Enemy sprites (SVG, drawn facing right; .enemy mirrors them to face your line). ESZ: [size, shadow width] per type, scaled from the feet.
+const ESZ={brute:[1.3,16],overlord:[1.3,16],jugg:[1.3,16],bloater:[1.12,14],rotling:[.82,8],saw:[.95,7],spore:[1.05,13],repair:[.95,11]};
 function esprite(t){
- const big=['brute','overlord','jugg'].includes(t);
- const g=s=>`<svg viewBox="0 0 40 40">${sh(20,big?16:11)}${big?`<g transform="translate(-6 -7) scale(1.3)">${s}</g>`:s}</svg>`;
+ const [k,w]=ESZ[t]||[1,11],big=k===1.3;
+ const g=s=>`<svg viewBox="0 0 40 40">${sh(20,w)}${big?`<g transform="translate(-6 -7) scale(1.3)">${s}</g>`:k!==1?`<g transform="translate(${(20*(1-k)).toFixed(1)} ${(37*(1-k)).toFixed(1)}) scale(${k})">${s}</g>`:s}</svg>`;
+ const X=(x,y)=>`<path d="M${x-1.5} ${y-1.5}l3 3m0-3l-3 3" stroke="#200" stroke-width="1.5"/>`; // a zombie's crossed-out eye
  if(t==='walker'||t==='runner'||t==='brute'){const c=t==='runner'?'#9bd36a':t==='brute'?'#5f8a3a':'#7aaa4e';
-  return g(`<rect x="12" y="21" width="16" height="15" rx="3" fill="#5a4a6a"/><rect x="6" y="22" width="9" height="4" rx="2" fill="${c}" transform="rotate(${t==='runner'?20:0} 10 24)"/><rect x="25" y="20" width="10" height="4" rx="2" fill="${c}"/><circle cx="20" cy="14" r="7.5" fill="${c}"/><path d="M15 12l3 3m0-3l-3 3M22 12l3 3m0-3l-3 3" stroke="#200" stroke-width="1.5"/><path d="M16 19h8" stroke="#300" stroke-width="1.6"/><path d="M15 32l-1 4M25 32l2 4" stroke="#3a2a4a" stroke-width="3"/>`);}
+  // Mother Rot (brute): a swollen brood sac on her belly, wrapped in what used to be curtains
+  const rot=t==='brute'?'<path d="M8 20c-3 6-2 14 2 17h8l-2-15z" fill="#7a5a8a" opacity=".85"/><ellipse cx="22" cy="28" rx="8" ry="7" fill="#9a7aa0"/><ellipse cx="23" cy="27" rx="5" ry="4.2" fill="#c4a0b8" opacity=".7"/><circle cx="19" cy="31" r="1.4" fill="#d8f07a"/><circle cx="26" cy="30" r="1.1" fill="#d8f07a"/><circle cx="23" cy="24" r="1" fill="#d8f07a"/>':'';
+  return g(`<rect x="12" y="21" width="16" height="15" rx="3" fill="#5a4a6a"/>${rot}<rect x="6" y="22" width="9" height="4" rx="2" fill="${c}" transform="rotate(${t==='runner'?20:0} 10 24)"/><rect x="25" y="20" width="10" height="4" rx="2" fill="${c}"/><circle cx="20" cy="14" r="7.5" fill="${c}"/>${X(16.5,13.5)}${X(23.5,13.5)}<path d="M16 19h8" stroke="#300" stroke-width="1.6"/><path d="M15 32l-1 4M25 32l2 4" stroke="#3a2a4a" stroke-width="3"/>`);}
+ // Spitter: hunched forward, the dissolved throat glowing, acid on its chin
+ if(t==='spitter')return g(`<path d="M15 32l-2 4M24 32l2 4" stroke="#3a2a4a" stroke-width="3"/><path d="M12 34V24c0-3 3-5 7-5h4c3 0 4 2 4 5v10z" fill="#4e5a3e"/><rect x="7" y="25" width="9" height="3.6" rx="1.8" fill="#8fb85a" transform="rotate(25 11 27)"/><circle cx="21" cy="23.5" r="3.2" fill="#c6f25a" opacity=".55"/><circle cx="24" cy="15" r="6.5" fill="#8fb85a"/>${X(24,13)}<ellipse cx="29.5" cy="18" rx="3.2" ry="2.4" fill="#c6f25a"/><path d="M29 20q1.5 3 .3 6" stroke="#c6f25a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
+ // Bloater: a sloshing belly on stubby legs
+ if(t==='bloater')return g(`<path d="M15 33l-1 4M25 33l1 4" stroke="#3a2a4a" stroke-width="3.4"/><ellipse cx="20" cy="26" rx="12.5" ry="10" fill="#6f8040"/><ellipse cx="21" cy="27" rx="8.5" ry="6.5" fill="#a3b860" opacity=".7"/><path d="M13 24c2 2 4 1 5 3M24 22c1 2 3 2 4 1M18 32c2-1 4 0 5-1" stroke="#4c5a22" stroke-width="1" fill="none"/><circle cx="12" cy="21" r="1.7" fill="#d8f07a"/><circle cx="29" cy="28" r="1.4" fill="#d8f07a"/><circle cx="24" cy="18" r="1.1" fill="#d8f07a"/><rect x="29" y="21" width="6" height="3.4" rx="1.7" fill="#8a9a4e"/><circle cx="21" cy="12.5" r="5.2" fill="#8a9a4e"/>${X(19.5,12)}${X(23.5,12)}`);
+ // Rotling: a small, fast piece of Mother Rot
+ if(t==='rotling')return g(`<path d="M16 31l-2 5M24 31l2 5" stroke="#3a2a4a" stroke-width="2.6"/><ellipse cx="20" cy="27" rx="6" ry="5.5" fill="#8a6a9a"/><circle cx="21" cy="26" r="1.3" fill="#d8f07a"/><rect x="24" y="22" width="9" height="3" rx="1.5" fill="#a8c070" transform="rotate(-12 24 23)"/><circle cx="21" cy="16.5" r="6" fill="#a8c070"/>${X(19,16)}${X(24,16)}<path d="M18 20.5h6" stroke="#300" stroke-width="1.4"/>`);
  if(t==='drone')return g(`<ellipse cx="20" cy="24" rx="16" ry="5" fill="#7a8aa8"/><ellipse cx="20" cy="22" rx="16" ry="4" fill="#a8b8d8"/><path d="M11 21a9 7 0 0 1 18 0z" fill="#7ff0c8" opacity=".85"/><circle cx="12" cy="24" r="1.3" fill="#ff5"/><circle cx="20" cy="25.5" r="1.3" fill="#ff5"/><circle cx="28" cy="24" r="1.3" fill="#ff5"/><path d="M14 28l-4 8h20l-4-8z" fill="#7ff0c8" opacity=".25"/>`);
  if(t==='grey'||t==='overlord'){const c=t==='overlord'?'#c08ae8':'#a9b6c8';
   return g(`<rect x="15" y="23" width="10" height="13" rx="3" fill="${c}"/><path d="M15 26l-6 6M25 26l6 6" stroke="${c}" stroke-width="2.4"/><ellipse cx="20" cy="14" rx="9" ry="10" fill="${c}"/><ellipse cx="16" cy="15" rx="3" ry="4.2" fill="#0a0a12" transform="rotate(-20 16 15)"/><ellipse cx="24" cy="15" rx="3" ry="4.2" fill="#0a0a12" transform="rotate(20 24 15)"/>${t==='overlord'?'<path d="M12 6c2-4 14-4 16 0" stroke="#ff6bd6" stroke-width="2" fill="none"/><circle cx="20" cy="3" r="2" fill="#ff6bd6"/>':''}`);}
+ // Lurker: crouched, dark, two blade limbs reaching forward
+ if(t==='lurker')return g(`<path d="M13 36l3-9h7l4 9" fill="none" stroke="#3d3550" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="19" cy="24" rx="7" ry="5" fill="#463c5c"/><ellipse cx="25" cy="17" rx="6" ry="4.6" fill="#5a4e78"/><ellipse cx="28" cy="16.5" rx="1.9" ry="1.1" fill="#e070ff"/><ellipse cx="24.5" cy="15.8" rx="1.3" ry=".8" fill="#e070ff" opacity=".7"/><path d="M24 23l12-7M22 26l13 1" stroke="#cdbcf2" stroke-width="1.7" stroke-linecap="round"/><path d="M36 16l2-1.5M35 27l2.5.3" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`);
+ // Spore Pod: a ribbed sac rooted in the ground, something moving inside
+ if(t==='spore')return g(`<path d="M9 36c3-2 6-1 8-3M31 36c-3-2-6-1-8-3M20 36v-3" stroke="#4a3a3a" stroke-width="1.8" fill="none"/><path d="M9.5 34c-2.5-10 3.5-21 10.5-21s13 11 10.5 21z" fill="#a89a8a"/><ellipse cx="20" cy="25" rx="5" ry="7.5" fill="#e8f0d0" opacity=".5" class="podglow"/><path d="M14.5 33c-1.5-7 .5-15 5.5-19M25.5 33c1.5-7-.5-15-5.5-19M20 33V14" stroke="#7a6a5e" stroke-width="1.2" fill="none"/><path d="M17.5 14l2.5-4 2.5 4z" fill="#c8bca8"/>`);
  const c=t==='jugg'?'#c0303f':'#d0504a';
  if(t==='gunner')return g(`<rect x="10" y="28" width="20" height="8" rx="3" fill="#3a3a44"/><rect x="11" y="16" width="18" height="13" rx="4" fill="${c}"/><rect x="4" y="19" width="10" height="4" rx="1" fill="#2a2a33"/><circle cx="22" cy="21" r="3.2" fill="#ffd23f"/><circle cx="22" cy="21" r="1.4" fill="#300"/>`);
- return g(`<rect x="13" y="28" width="5" height="8" rx="2" fill="#3a3a44"/><rect x="22" y="28" width="5" height="8" rx="2" fill="#3a3a44"/><rect x="10" y="15" width="20" height="15" rx="3" fill="${c}"/><rect x="5" y="17" width="5" height="11" rx="2" fill="#7a2a2a"/><rect x="30" y="17" width="5" height="11" rx="2" fill="#7a2a2a"/><rect x="13" y="7" width="14" height="9" rx="2" fill="#7a2a2a"/><circle cx="17" cy="11.5" r="1.8" fill="#ffd23f"/><circle cx="23" cy="11.5" r="1.8" fill="#ffd23f"/><path d="M13 21h14M13 24h14" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/>`);
+ // Saw Drone: rotor frame over a spinning blade
+ if(t==='saw')return g(`<rect x="19" y="20" width="2" height="6" fill="#3a3a44"/><g class="sawb"><circle cx="20" cy="28.5" r="6.5" fill="#c8ccd4"/><circle cx="20" cy="28.5" r="6.5" fill="none" stroke="#6a6e78" stroke-width="1.6" stroke-dasharray="2 1.5"/><path d="M20 23v11M14.5 28.5h11" stroke="#9aa0aa" stroke-width="1"/></g><circle cx="20" cy="28.5" r="1.6" fill="#3a3a44"/><rect x="8" y="12" width="24" height="3.4" rx="1.7" fill="#5a5a66"/><ellipse cx="9" cy="10.5" rx="5.5" ry="1.2" fill="#d0d4dc" opacity=".75"/><ellipse cx="31" cy="10.5" rx="5.5" ry="1.2" fill="#d0d4dc" opacity=".75"/><rect x="14" y="14" width="12" height="7" rx="2.5" fill="${c}"/><circle cx="22.5" cy="17.5" r="1.7" fill="#ffd23f"/>`);
+ // Repair Bot: tracks, a welding arm and a green cross
+ if(t==='repair')return g(`<rect x="9" y="29" width="22" height="7" rx="3.5" fill="#3a3a44"/><circle cx="13.5" cy="32.5" r="1.8" fill="#6a6a74"/><circle cx="20" cy="32.5" r="1.8" fill="#6a6a74"/><circle cx="26.5" cy="32.5" r="1.8" fill="#6a6a74"/><rect x="11" y="19" width="18" height="11" rx="3" fill="${c}"/><rect x="18.3" y="20.5" width="3.4" height="8" rx=".6" fill="#3ddc97"/><rect x="16" y="22.8" width="8" height="3.4" rx=".6" fill="#3ddc97"/><path d="M28 22l5-5 3 3" stroke="#7a2a2a" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="36" cy="20.5" r="1.6" fill="#bff" class="weld"/><rect x="14" y="12" width="11" height="8" rx="2" fill="#7a2a2a"/><circle cx="21.5" cy="16" r="1.7" fill="#7fffd0"/>`);
+ // Scrapbot, and the Juggernaut with a front plate (it falls off in phase 2: .plateoff)
+ return g(`<rect x="13" y="28" width="5" height="8" rx="2" fill="#3a3a44"/><rect x="22" y="28" width="5" height="8" rx="2" fill="#3a3a44"/><rect x="10" y="15" width="20" height="15" rx="3" fill="${c}"/><rect x="5" y="17" width="5" height="11" rx="2" fill="#7a2a2a"/><rect x="30" y="17" width="5" height="11" rx="2" fill="#7a2a2a"/><rect x="13" y="7" width="14" height="9" rx="2" fill="#7a2a2a"/><circle cx="17" cy="11.5" r="1.8" fill="#ffd23f"/><circle cx="23" cy="11.5" r="1.8" fill="#ffd23f"/><path d="M13 21h14M13 24h14" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/>${t==='jugg'?'<g class="plate"><path d="M30 12h6l1.5 4v12l-1.5 4h-6z" fill="#8a909c" stroke="#3e424c" stroke-width="1.2"/><path d="M31 17h5M31 21h5M31 25h5" stroke="#5a5e68" stroke-width="1"/><circle cx="33" cy="14" r=".8" fill="#3e424c"/><circle cx="33" cy="29" r=".8" fill="#3e424c"/></g>':''}`);
 }
 
 // painted art (falls back to the SVG sprite if the image is missing)
@@ -1417,17 +1467,27 @@ function waveMul(L,w){
   curve=w<=BAL.early[t].length?BAL.early[t][w-1]:(BAL.a+BAL.b*w+BAL.c*w*w)*BAL.theme[t]*ez,
   spike=isBoss(w)?BAL.boss[t][Math.min(2,w/10-1)]:isElite(w)?BAL.eliteWave[k]:1;
  return curve*spike*Math.pow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)))}
+let FOES=null; // ?demo=battle&foes=...: exactly these enemies
 function makeWave(){
  const th=theme(R.level),w=R.wave,s=waveMul(R.level,w);
  let n=Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));const list=[];
- if(isBoss(w)){list.push(th.boss);n=Math.max(1,n-BAL.bossUnit.minus)}
- for(let i=0;i<n;i++)list.push(th.units[rnd(th.units.length)]);
- const ne=isElite(w)?1+Math.floor(w/10):0;
+ const tier=Math.max(0,Math.min(2,Math.floor(w/10)-1)),byTier=v=>Array.isArray(v)?v[tier]:v; // a boss's knobs: one value, or one per boss wave
+ if(isBoss(w)){list.push(th.boss);n=Math.max(1,n-BAL.bossUnit.minus-(byTier(th.boss.minus)||0))} // a boss that brings its own adds comes with fewer escorts
+ // the roster by weight: a type joins from its `from` wave, at most `max` of it
+ const cnt={};if(FOES){list.length=0;FOES.forEach(t=>ENEMY[t]&&list.push(ENEMY[t]));n=0}
+ for(let i=0;i<n;i++){const ok=th.units.filter(d=>w>=(d.from||1)&&(!d.max||(cnt[d.t]||0)<d.max));
+  let x=Math.random()*ok.reduce((a,d)=>a+(d.w||1),0),d=ok[ok.length-1];for(const o of ok){x-=o.w||1;if(x<0){d=o;break}}
+  cnt[d.t]=(cnt[d.t]||0)+1;list.push(d)}
+ // elites (waves 5/15/25): the first ne basic regulars (no `from`); specials never come as elites, so none of them debuts on an
+ // all-or-nothing wave as an Elite Lurker or Spore Pod
+ const ne=isElite(w)?1+Math.floor(w/10):0,els=new Set(list.map((d,k)=>k).filter(k=>list[k]!==th.boss&&!list[k].from).slice(0,ne));
  const slots=list.map((_,k)=>k).sort(()=>Math.random()-.5);
  R.enemies=list.map((d,k)=>{const isBoss=d===th.boss;
-  const bk=isBoss?BAL.bossUnit.hp:1,el=!isBoss&&k>=1&&k<=ne;
-  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*bk*(el?BAL.elite.hp:1)),atk:Math.round(d.atk*s*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1))});e.hp=e.maxHp;
-  e.x=isBoss?72:d.role==='ranged'?82+rnd(10):60+rnd(14);e.y=isBoss?FH/2:9+(slots[k]+.5)*(FH-14)/list.length+rnd(5)-2;return e});
+  const bk=isBoss?BAL.bossUnit.hp:1,el=els.has(k);
+  // s: the wave's stat scale, kept for what this enemy spawns mid-fight (adds come in at a regular's stats)
+  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)),atk:Math.round(d.atk*s*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1))});e.hp=e.maxHp;
+  if(d.heal)e.heal=Math.round(d.heal*s*(el?BAL.elite.atk:1));
+  e.x=isBoss?72:d.still?44+rnd(8):d.role==='ranged'||d.heal?82+rnd(10):60+rnd(14);e.y=isBoss?FH/2:9+(slots[k]+.5)*(FH-14)/list.length+rnd(5)-2;return e});
 }
 // Shop offers: {k:'item'|'core',id,lock,sold}. Locked offers stay (in place) through rerolls and into the next wave.
 // 3 item offers; each offer slot has a 5% chance to bring a core, shown as a 4th card (Common 60/Rare 30/Epic 10).
@@ -1475,7 +1535,7 @@ const saveSettings=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(settings
 // The reel tick and clack are always synthesized (SFX.synth).
 // Every sound has a category (SFX.cat, unlisted = sfx). Each category is a gain bus under the master bus:
 //   music: looped tracks from audio/music/<name>.mp3 (SFX.music)  ·  sfx: game sounds  ·  ui: interface sounds (none yet)
-const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42,clack:25}, // gap: min ms between two plays of one sound
+const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42,clack:25,hatch:120,splat:60,warp:80}, // gap: min ms between two plays of one sound
  cat:{lever:'sfx',tick:'sfx',clack:'sfx',win:'sfx',hit:'sfx',crit:'sfx',explode:'sfx',coin:'sfx',heart:'sfx',beat:'sfx',multik:'sfx',slowmo:'sfx',absorb:'sfx',click:'ui',button:'ui'},
  CATS:[['music','Music'],['sfx','Effects'],['ui','Interface']], // category id, settings label
  trim:{hit:1.34,coin:1.47,win:1.19,button:1.4,heart:1.2}, // per-file lift to one loudness: printed by tools/prep-audio.py (re-run it after changing audio/src);
@@ -1546,6 +1606,11 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
    tone('sine',v.t[0],v.t[1],.2,.75,.15);hiss(1400,3,.05,.5,'bandpass',.15); // it lands
    [1,1.26,1.5,2,2.52].slice(0,3+RAR(ty)).forEach((m,k)=>tone('triangle',v.r*m,v.r*m,.11,.2,.21+k*.055)); // and materialises
    if(v.horn){tone('sawtooth',220,220,.16,.07,.2);tone('sawtooth',330,330,.16,.06,.2)}}
+  else if(name==='splat'){hiss(520,.6,.32,.9,'lowpass');tone('sine',170,40,.28,.8);hiss(1900,1,.07,.35)} // a wet burst (Bloater, Mother Rot)
+  else if(name==='warp'){tone('sine',1500,170,.22,.32);tone('triangle',280,1250,.13,.18,.05);hiss(3200,2,.1,.22,'bandpass',.08)} // an alien blink
+  else if(name==='hatch'){tone('sine',85,190,.12,.5);hiss(900,.8,.12,.35)} // something drops out of a spawner
+  else if(name==='plate'){tone('square',230,85,.3,.22);hiss(3100,2,.22,.45);tone('triangle',700,540,.45,.22,.02)} // armour clanging off
+  else if(name==='phase'){tone('sawtooth',110,52,.65,.28);tone('sine',58,30,.75,.9);hiss(420,.6,.5,.5,'lowpass')} // a boss changes phase
   else if(name==='clack'){hiss(1900,1.1,.018,.9);tone('triangle',950,260,.024,.65);tone('sine',210,75,.045,.85);hiss(3400,1.8,.012,.45,'bandpass',.014)} // a reel landing: brake thunk + latch settle
   else{out.disconnect();return null}
   return {out}}};
@@ -1673,7 +1738,9 @@ const FX=(()=>{
    t1:rr(.32,.42)+i*.05,t2:rr(.42,.55),life:9,tx,ty,v,done})})};
  const shards=(x,y)=>{add({type:'glow',x,y,s:150,grow:.6,a:.8,life:.25});add({type:'ring',x,y,r0:10,r1:120,w:5,c:'#ff4a3a',life:.45});sparks(x,y,10,.9);
   const cols=['#d8342a','#ff6b5a','#8a1a12','#f0a090'];for(let i=0;i<16;i++){const a=rr(-Math.PI,0),v=rr(160,460);add({type:'debris',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:1500,s:rr(4,9),c:cols[i%4],life:rr(.7,1.1),vr:rr(-16,16)})}};
- return {tokens,sparks,smoke,dust,explode,hit,boom,collect,shards};
+ // a coloured shock ring on the ground (enemy abilities: a Bloater's burst, a Lurker's blink, a hatch, a plate coming off)
+ const ring=(x,y,c,r=60)=>{add({type:'ring',x,y,r0:6,r1:r,w:5,c,life:.45});add({type:'ring',x,y,r0:3,r1:r*.55,w:3,c,a:.7,life:.32})};
+ return {tokens,sparks,smoke,dust,explode,hit,boom,collect,shards,ring};
 })();
 // ---- juice primitives ----
 // trauma shake (Eiserloh, GDC 2016): offset = max * trauma^2 * noise, applied to the cabinet only
@@ -2181,7 +2248,8 @@ function drawPlane(){const G=gframe(),sv=$('#gplane');if(!G||!sv)return;const P=
  sv.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);sv.innerHTML=o}
 addEventListener('resize',()=>{GF=null;if(!(R&&R.phase==='battle'))placeAll()});
 const UMOVE={soldier:{rng:24,spd:9},lancer:{rng:8,spd:6},sniper:{rng:75,spd:4},outrider:{rng:7,spd:17},drone:{rng:26,spd:12},hacker:{rng:38,spd:6},commander:{rng:9,spd:8}};
-const EMOVE={walker:{rng:6,spd:6},runner:{rng:6,spd:13},brute:{rng:9,spd:5},drone:{rng:35,spd:9},grey:{rng:6,spd:9},overlord:{rng:40,spd:4},scrap:{rng:6,spd:7},gunner:{rng:40,spd:5},jugg:{rng:10,spd:4}};
+const EMOVE={walker:{rng:6,spd:6},runner:{rng:6,spd:13},brute:{rng:9,spd:5},drone:{rng:35,spd:9},grey:{rng:6,spd:9},overlord:{rng:40,spd:4},scrap:{rng:6,spd:7},gunner:{rng:40,spd:5},jugg:{rng:10,spd:4},
+ spitter:{rng:34,spd:5},bloater:{rng:6,spd:4},rotling:{rng:6,spd:12},lurker:{rng:6,spd:10},spore:{rng:0,spd:0},saw:{rng:6,spd:15},repair:{rng:24,spd:6}};
 const TERRAIN=(()=>{let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
  let o='<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#34502a"/><stop offset=".5" stop-color="#4d4a2c"/><stop offset="1" stop-color="#3c2c24"/></linearGradient></defs><rect width="100" height="60" fill="url(#tg)"/>';
  o+='<path d="M0 0H100V7C80 9 60 6 40 8S10 6 0 8Z" fill="rgba(0,0,0,.18)"/>';
@@ -2585,8 +2653,9 @@ function battleSetup(){
    maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:Math.round(7*L*pw),cd:1600,role:'orb',rng:28,spd:12}))}
  const E=R.enemies.map(e=>Object.assign({},e,{side:'E',x:e.x+30}));
  const P0=P.filter(f=>!f.orb),q=lanch(P0)/Math.max(1e-9,lanch(E)),k=assistK(q);
- if(k<1)for(const e of E){e.maxHp=Math.max(1,Math.round(e.maxHp*k));e.atk=Math.max(1,Math.round(e.atk*k))}
+ if(k<1)for(const e of E){e.maxHp=Math.max(1,Math.round(e.maxHp*k));e.atk=e.atk&&Math.max(1,Math.round(e.atk*k));e.s*=k;if(e.heal)e.heal=Math.max(1,Math.round(e.heal*k))}
  for(const f of [...P,...E]){f.hp=f.maxHp;f.tm=Math.random()*f.cd*.5}
+ for(const e of E){if(e.warp){e.hid=1;e.x=FW+60}if(e.spawn)e.sp=e.spawn.first||e.spawn.every} // Lurkers wait out of sight; spawners start their clocks
  return {P,E,t:0,q,assist:k};
 }
 // ---- hidden assist (Difficulty v4, owner 2026-11-27: new players stuck on waves 3-4 "even with several troops") ----
@@ -2623,7 +2692,8 @@ const alive=a=>a.filter(f=>f.hp>0);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const closest=(f,l)=>l.reduce((b,x)=>!b||dist(f,x)<dist(f,b)?x:b,null);
 function step(f,dt){
- const foes=alive(f.side==='P'?F.E:F.P),friends=alive(f.side==='P'?F.P:F.E);
+ const foes=alive(f.side==='P'?F.E:F.P).filter(a=>!a.hid),friends=alive(f.side==='P'?F.P:F.E);
+ if(f.side==='E'&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationary units stop here
  if(!foes.length)return;
  if(f.orb){if(F.t<f.launch||f.owner.hp<=0&&!f.out){f.x=f.owner.x+1.5;f.y=f.owner.y-1;if(f.owner.hp<=0)f.hp=0;return}
   if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c)}}
@@ -2631,19 +2701,23 @@ function step(f,dt){
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
   if(h.length){tgt=h[0];heal=true}else{const o=f.owner,d=Math.hypot(o.x+3-f.x,o.y-4-f.y);f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(o.x+3-f.x)/d*m;f.y+=(o.y-4-f.y)/d*m}return}}
- if(f.role==='heal'){const h=friends.filter(a=>a!==f&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);if(h.length){tgt=h[0];heal=true}}
- if(!tgt&&f.side==='E'){const tz=foes.filter(a=>a.taunt);if(tz.length)tgt=closest(f,tz)}
+ if(f.role==='heal'){const h=friends.filter(a=>a!==f&&!a.hid&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);if(h.length){tgt=h[0];heal=true}}
+ // a healer with no weapon (Repair Bot) and nobody to mend keeps just behind its own front line
+ if(!tgt&&f.heal&&!f.atk){const o=friends.filter(a=>a!==f&&!a.hid&&!a.still);if(!o.length){f.moving=0;return}
+  const fr=f.side==='E'?o.reduce((a,b)=>b.x<a.x?b:a):o.reduce((a,b)=>b.x>a.x?b:a),gx=fr.x+(f.side==='E'?10:-10),gy=fr.y,d=Math.hypot(gx-f.x,gy-f.y);
+  f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(gx-f.x)/d*m;f.y+=(gy-f.y)/d*m}return}
+ if(!tgt&&f.side==='E'&&!f.notaunt){const tz=foes.filter(a=>a.taunt);if(tz.length)tgt=closest(f,tz)}
  if(!tgt&&f.role==='snipe'){const inR=foes.filter(a=>dist(f,a)<=f.rng);if(inR.length)tgt=inR.reduce((a,b)=>b.hp<a.hp?b:a)}
  // melee enemies cannot reach flyers (Wasps, orbs) while any ground unit still stands
  if(!tgt){const pool=f.side==='E'&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
  const d=dist(f,tgt);
- if(d>f.rng){const m=Math.min(d-f.rng+.1,f.spd*dt/1000);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
+ if(d>f.rng){if(f.orbit){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
  f.moving=0;if(f.tm<f.cd)return;f.tm=0;
  atkAnim(f);
  if(heal){const h=Math.min(f.heal,tgt.maxHp-tgt.hp);tgt.hp+=h;shot(f,tgt,'#3ddc97');floatTxt(tgt,'+'+h,'#3ddc97');return}
  if(f.orb==='mark'){tgt.markT=F.t+3500;shot(f,tgt,ORBS.mark.c);floatTxt(tgt,'MARKED','#ff5a5a');return}
  if(f.orb==='jam'){tgt.tm=Math.min(tgt.tm,-tgt.cd*.6);shot(f,tgt,ORBS.jam.c);floatTxt(tgt,'JAMMED','#ffc23d');return}
- if(f.rng>12)shot(f,tgt,f.orb?ORBS[f.orb].c:f.side==='P'?'#ffd23f':'#ff6b85');
+ if(f.rng>12)shot(f,tgt,f.orb?ORBS[f.orb].c:f.pc||(f.side==='P'?'#ffd23f':'#ff6b85'));
  // damage bonuses: Outrider charge (first blow), heavy every 4th blow, Commander aura nearby
  // big = the game's "critical" blows (charge and heavy): they get hitstop, camera shake and a big number
  let mul=1,big=0;const t=f.u&&f.u.type;
@@ -2661,17 +2735,22 @@ function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return
  if(t==='outrider'&&f.na===1&&f.charge)c='charge';else if((t==='outrider'||t==='commander')&&f.na%4===0)c='heavy';
  play(s,c,{once:1,then:t==='sniper'&&f.na%3===0?'reload':null})}
 function hurt(a,raw,side,src,big){
+ if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
  if(a.dodge&&Math.random()<a.dodge){floatTxt(a,'MISS','#53d1ff');return}
  if(a.markT>F.t)raw*=1.3;
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
  if(a.side==='P'&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(F.P).some(L=>L.shield&&L.x>a.x&&L.x-a.x<14&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
  if(a.dr)raw*=1-a.dr; // Plating imprint
+ if(a.armor)raw*=1-a.armor; // Juggernaut's plate
  const was=a.hp,dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2)));a.hp=Math.max(0,a.hp-dmg);
+ if(a.side==='E'&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
  if(a.sig&&was>0&&a.hp<=0&&!F.sigDown){F.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(src&&src.leech&&src.hp>0&&src.hp<src.maxHp)src.hp=Math.min(src.maxHp,src.hp+Math.max(1,Math.round(dmg*src.leech))); // Nanites imprint
- // a killed enemy drops energy (live and sim alike); a.drop keeps what actually fit under the bank cap, for the cells' flight
- if(a.side==='E'&&was>0&&a.hp<=0){const e=a.boss?BAL.drop.boss:a.elite?BAL.drop.elite:BAL.drop.energy;a.drop=Math.max(0,Math.min(e,bankCap()-R.energy));R.energy+=a.drop}
+ // a killed enemy drops energy (live and sim alike); a.drop keeps what actually fit under the bank cap, for the cells' flight.
+ // Adds (spawned mid-fight) drop none: a boss or a Spore Pod would otherwise pay out more the longer the fight runs.
+ if(a.side==='E'&&was>0&&a.hp<=0){const e=a.add?0:a.boss?BAL.drop.boss:a.elite?BAL.drop.elite:BAL.drop.energy;a.drop=Math.max(0,Math.min(e,bankCap()-R.energy));R.energy+=a.drop;
+  if(a.burst)burst(a)}
  // enemies on screen get the full hit feedback; the headless sim (no elements) and our own units keep the light version
  if(a.side==='E'&&a.el&&!F.sim)hitFx(a,dmg,src,big,was>0&&a.hp<=0);
  else{floatTxt(a,'-'+dmg,side==='P'?'#ffd23f':'#ff6b85');fx(a,'hit')}
@@ -2679,6 +2758,51 @@ function hurt(a,raw,side,src,big){
  if(a.hp<=0)play(s,'death',{hold:1});
  else if(!s._a||s._a.loop){const H=HIT[kindOf(a)];play(s,H[(Math.random()*H.length)|0],{once:1})}
 }
+// ---- ENEMY ABILITIES (the roster flags in THEMES). Rules run live and in the sim; eFx, callout and mountE draw only live. ----
+const BURST_R=10;
+// per step, before targeting: true = this enemy is done for the step (out of sight, or stationary)
+function eAct(f,dt){
+ if(f.hid){if(F.t>=f.warp)warpIn(f);return true}
+ if(f.spawn&&(f.sp-=dt)<=0){const S=f.spawn;f.sp+=S.every;const k=Math.min(S.n,S.max-F.E.filter(x=>x.hp>0&&x.mom===f).length);
+  for(let i=0;i<k;i++)spawnE(f,S.t,f.x+rr(-2,3),f.y+(i%2?1:-1)*(4+3*(i>>1))+rr(-1,1));if(k>0)eFx(f,'hatch')}
+ if(f.orbit){const c=f.orbit.c;if(c.hp>0){f.orbit.a+=dt*.0015;f.x=c.x+Math.cos(f.orbit.a)*9;f.y=c.y+Math.sin(f.orbit.a)*6}else f.orbit=null}
+ if(f.still){f.moving=0;return true}
+ return false}
+// a Lurker blinks in beside your rearmost unit (a second Lurker takes the next one forward). Not behind it: on most layouts
+// the ground left of your backline is off the edge of the field
+function warpIn(f){f.hid=0;const P=alive(F.P).filter(a=>!a.orb).sort((a,b)=>a.x-b.x);if(!P.length){f.x=FW-5;return}
+ const r=P[Math.min(P.length-1,F.E.filter(e=>e.warp&&!e.hid&&e!==f).length)];
+ const up=r.y>(YMIN+YMAX)/2?-1:1;f.x=r.x+rr(2,5);f.y=Math.max(YMIN,Math.min(YMAX,r.y+up*rr(5,7)));f.tm=f.cd*.4;
+ if(f.el&&!F.sim){place(f.el,f.x,f.y,null);floatTxt(f,'BLINK','#e070ff');eFx(f,'warp')}}
+// a mid-fight enemy (an add): a regular of type t at its spawner's wave scale, unless o says otherwise
+function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
+ const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s)),atk:Math.round(d.atk*s),
+  x:Math.min(FW+20,x),y:Math.max(YMIN,Math.min(YMAX,y))},o);
+ e.hp=e.maxHp;e.tm=e.cd*.3;F.E.push(e);
+ if(!F.sim){mountE(e);Codex.unlock('encounter',t)}
+ return e}
+// its element goes last in #field, matching its place at the end of F.E (render maps .fu elements to [...F.P,...F.E] by order)
+function mountE(e){const fl=$('#field');if(!fl)return;fl.insertAdjacentHTML('beforeend',fu({enemy:1,spr:esprite(e.t),x:e.x,y:e.y,pct:100}));e.el=fl.lastElementChild;place(e.el,e.x,e.y,null)}
+// boss phases, checked on every hit: Mother Rot bursts into Rotlings (even when the blow kills her outright), the Overlord raises
+// its Saucer shield, the Juggernaut sheds its plate
+function ePhase(a){const P=a.split||a.guard||a.plate;if(!P||a.p2||a.hp>a.maxHp*P.at||a.hp<=0&&!a.split)return;a.p2=1;
+ if(a.split){const S=a.split;for(let i=0;i<S.n;i++){const g=(i/S.n+.08)*Math.PI*2;spawnE(a,S.t,a.x+Math.cos(g)*5,a.y+Math.sin(g)*7,{maxHp:Math.max(1,Math.round(a.maxHp*S.hp)),atk:Math.round(a.atk*S.atk),part:1})}
+  eFx(a,'splat');a.hp=0;callout(`${a.n} bursts`,'#9be04a')}
+ else if(a.guard){const S=a.guard;a.guards=Array.from({length:S.n},(_,i)=>spawnE(a,S.t,a.x,a.y,{orbit:{c:a,a:i/S.n*Math.PI*2}}));eFx(a,'warp');callout('Saucer shield','#ff6bd6')}
+ else{a.armor=0;a.spd*=a.plate.spd;a.cd*=a.plate.cd;if(a.el)a.el.classList.add('plateoff');eFx(a,'plate');callout('Plate off','#ffb347')}}
+// Bloater: bursts on death for burst × its attack, less toward the edge of the blast
+function burst(a){const dmg=a.atk*a.burst;
+ for(const p of alive(F.P))if((!p.orb||p.out)&&dist(p,a)<=BURST_R)hurt(p,dmg*(1-.4*dist(p,a)/BURST_R),'E',a);
+ eFx(a,'splat')}
+const EFX={splat:['#9be04a',90],warp:['#e070ff',55],hatch:['#d8ccb4',45],plate:['#ffb347',75]};
+function eFx(f,k){if(F.sim||!f.el)return;const b=f.el.querySelector('.body');if(!b)return;const c=rc(b),[col,r]=EFX[k];
+ FX.ring(c.x,c.y+c.h*.25,col,r);if(k==='splat')FX.smoke(c.x,c.y,3,.35);if(k==='plate'){FX.sparks(c.x,c.y,18,1);camShake(.45)}
+ SFX.play(k,{vol:k==='hatch'?.4:.7,vary:.08})}
+// a boss phase banner across the field (the multi-kill callout's look)
+function callout(t,col){if(F.sim)return;const fl=$('#field');if(!fl)return;fl.querySelector('.mk.ph')?.remove();
+ const el=document.createElement('div');el.className='mk t3 ph';el.style.setProperty('--c',col);el.innerHTML=`<b>${t}</b>`;fl.appendChild(el);
+ SFX.play('phase',{vol:.8});camShake(.3);bus.emit('boss_phase',{t});const T='translate(-50%,-50%)';
+ el.animate(RM()?[{opacity:1},{opacity:1,offset:.8},{opacity:0}]:[{transform:`${T} scale(1.8)`,opacity:0},{transform:`${T} scale(1)`,opacity:1,offset:.15},{transform:`${T} scale(1)`,opacity:1,offset:.8},{transform:`${T} translateY(-14px)`,opacity:0}],{duration:1600,id:'rt'}).onfinish=()=>el.remove()}
 // ---- enemy hit feedback (live battles only) ----
 // flash white 80 ms → impact ring + sparks → sound → damage number → knock wobble (or, on the killing blow, fling + explode + coins)
 const WHITE='brightness(0) invert(1)';
@@ -2716,10 +2840,11 @@ function dmgNum(a,dmg,dir,big,b){const fl=$('#field');if(!fl||fl.querySelectorAl
 // then the body is flung away spinning and blows up, and the coins fly to the credits counter
 let crShown=0;
 function enemyDeath(a,dir,big,b){const e=a.el;
- const n=F.E.length,cr=waveCredits(R.wave),k=F.kills=(F.kills||0)+1,share=Math.floor(cr*k/n)-Math.floor(cr*(k-1)/n);
+ // the wave's credits are paid out across its own enemies as they fall; adds (spawned mid-fight) pay nothing
+ const n=F.E.filter(x=>!x.add).length,cr=waveCredits(R.wave),k=a.add?F.kills||0:F.kills=(F.kills||0)+1,share=a.add?0:Math.floor(cr*k/n)-Math.floor(cr*(k-1)/n);
  F.paid=(F.paid||0)+share;R.credits+=share;
  const mk=F.mk||(F.mk={n:0,t:-1e9});mk.n=F.t-mk.t<=MK_WIN?mk.n+1:1;mk.t=F.t;if(mk.n>=2)multiKill(mk.n);
- const fin=F.E.every(x=>x.hp<=0)&&finaleStart(b,a.boss); // the wave's last enemy: slow motion until it blows up
+ const fin=F.E.every(x=>x.hp<=0)&&finaleStart(b,a.boss||a.part); // the wave's last enemy: slow motion until it blows up
  e.classList.add('flung');
  const boom=()=>{const c=rc(b);e.classList.add('gone');if(fin)sloRelease(); // time snaps back with the blast
   FX.boom(c.x,c.y,a.boss?1.8:fin?1.35:1);
@@ -2735,7 +2860,7 @@ function enemyDeath(a,dir,big,b){const e=a.el;
 // waves 1-10 show a Double in 78% (expert) / 57% (novice) of waves, a Triple in 38% / 9%, a Rampage in 7% / 0%.
 const MK_WIN=1000,MK=[,,['Double kill','#efe2bf'],['Triple kill','#f2b14a'],['Multi kill','#ee8636'],['Rampage'],['Liquidation']],MK_SEMI=[0,0,0,2,4,5,7];
 function multiKill(n){const fl=$('#field');if(!fl)return;const t=Math.min(6,n),[txt,col='']=MK[t];
- fl.querySelector('.mk')?.remove();const el=document.createElement('div');el.className='mk t'+t;if(col)el.style.setProperty('--c',col);
+ fl.querySelector('.mk:not(.ph)')?.remove();const el=document.createElement('div');el.className='mk t'+t;if(col)el.style.setProperty('--c',col);
  el.innerHTML=`<b>${txt}</b>${n>=6?`<small>×${n}</small>`:''}`;fl.appendChild(el);
  SFX.play('multik',{vol:.5+.07*t,rate:Math.pow(2,MK_SEMI[t]/12),vary:0});bus.emit('multikill',{n});if(t>=3)camShake(.07*t);
  const o={duration:1150+60*t,id:'rt'}; // id 'rt': the callout keeps real time through the final kill's slow motion
@@ -2823,7 +2948,8 @@ function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)conti
  e.querySelector('.hp i').style.width=(100*f.hp/f.maxHp)+'%';
  e.classList.toggle('walk',!!f.moving&&f.hp>0);
  const sh=f.hp>0&&sheetOf(f);if(sh){sh._base=baseClip(f);const a=sh._a;if(!a||a.loop&&a.clip!==sh._base)play(sh,sh._base)}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
- const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo)bh.style.transform=`scaleX(${bo.hp/bo.maxHp})`;
+ // the boss bar; once Mother Rot has burst it follows her Rotlings
+ const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}
 function fx(f,c){if(c==='atk'&&f.k)return;const b=f.el?.querySelector('.body');if(!b)return;b.classList.remove('atk','hit');void b.offsetWidth;b.classList.add(c)}
 function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span');s.className='float';s.textContent=t;s.style.color=col;f.el.appendChild(s);setTimeout(()=>s.remove(),800)}
@@ -2985,7 +3111,7 @@ const simPower=()=>R.army.reduce((s,u)=>{const t=stats(u);return s+t.maxHp*t.atk
 function simBattle(real=true){
  if(real&&hasCore('oilcan')&&R.nudges>0)R.energy+=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));
  if(!SIM.novice)simPlace();F=battleSetup();F.sim=1;let r=0;while(!(r=battleTick(SIM.dt)));
- const P=F.P.filter(f=>!f.orb),hp=P.reduce((s,f)=>s+f.hp,0)/P.reduce((s,f)=>s+f.maxHp,0),q=F.q,k=F.assist;F=null;return {won:r>0,hp,q,k}}
+ const P=F.P.filter(f=>!f.orb),hp=P.reduce((s,f)=>s+f.hp,0)/P.reduce((s,f)=>s+f.maxHp,0),q=F.q,k=F.assist,t=F.t;F=null;return {won:r>0,hp,q,k,t}}
 // SIM.novice: a new player's habits (owner: stuck at wave 3-4). Nudges only when the button shows a sure line, maybe one blast
 // at the end of the turn on the most common symbol, random merge paths, random shop picks, no formation (units stay where they land).
 // SIM.rookie (skill:'rookie', a first-time player; owner 2026-11-27: "stuck on wave 3-4 even with several troops"): the novice
@@ -2993,18 +3119,23 @@ function simBattle(real=true){
 const SIM={dt:40,lines:0,novice:false,rookie:false,mergeP:.35,ap:2};
 function simRun(level,depth){
  R=freshRun(level,depth);makeWave();rollShop();const log=[];
- for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,q:b.q,k:b.k});
+ for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,q:b.q,k:b.k,t:b.t});
   if(!b.won){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
   R.credits+=waveCredits(R.wave);if(R.wave>=R.depth)return {died:0,log};
   const tier=dropTier(R.wave);if(tier)simCache(tier);
   turnAdvance();makeWave();restock()}}
-if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1}={}){
- SIM.dt=dt;SIM.ap=ap;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
- const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),death={};let clear=0;
+// foes: per-job enemy overrides for tuning, e.g. {brute:{hpk:.8,spawn:{every:9000}}}, deep-merged into ENEMY (the same objects THEMES
+// holds) and put back afterwards
+function simFoes(foes){if(!foes)return ()=>{};const keep={},mrg=(o,v)=>{for(const k in v)if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))mrg(o[k]=Object.assign({},o[k]),v[k]);else o[k]=v[k]};
+ for(const t in foes){keep[t]=JSON.parse(JSON.stringify(ENEMY[t]));mrg(ENEMY[t],foes[t])}
+ return ()=>{for(const t in keep){for(const k in ENEMY[t])delete ENEMY[t][k];Object.assign(ENEMY[t],keep[t])}}}
+if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1}={}){
+ SIM.dt=dt;SIM.ap=ap;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
+ const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),death={};let clear=0;
  try{for(let k=0;k<n;k++){const r=simRun(level,depth);if(!r.died)clear++;else death[r.died]=(death[r.died]||0)+1;
-  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}pw[e.w]+=e.pw;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
- finally{meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0))}
- return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),ms:Math.round(performance.now()-t0)}},
+  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>60000)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
+ finally{meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
+ return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),ms:Math.round(performance.now()-t0)}},
  BAL:()=>BAL,
  // probe: play the run normally, and before every battle also fight the same army against the wave at fixed enemy multipliers
  // -> win[w][i] = wins against mults[i] at wave w (the army's strength curve, independent of the live tuning)
@@ -3212,7 +3343,7 @@ function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.side==='P'?f.k:null,aura:f.aura,spr:f.side==='E'?esprite(f.t):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.side==='P'?f.k:null,aura:f.aura,spr:f.side==='E'?esprite(f.t):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
   info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:'',lvl:u.lvl,ab:abBonus(u),lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
@@ -3310,11 +3441,12 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
    render();if(q.get('open')==='kit')openParts();
    setTimeout(()=>{if(a==='spin'||a==='hold'||a==='pin')autoPull('api');else if(a==='nudge')nudge(0,1);else if(a==='blast'||a==='gild')blastSym(a==='gild'?3:4)},700)}
   return}
- // ?demo=deploy|battle: a run with one of every roster unit (Deployer behind a Lancer), for previews
+ // ?demo=deploy|battle: a run with one of every roster unit (Deployer behind a Lancer), for previews.
+ // &level=L &wave=W &foes=spitter,bloater (exactly these enemies; add the boss id for a boss) &bosshp=.55 (the boss starts there) &spd=3
  const demo=q.get('demo');if(!demo)return;
- newRun(1,+(new URLSearchParams(location.search).get('depth')||10));R.wave=+(new URLSearchParams(location.search).get('wave')||1);makeWave();R.army=[];R.capBonus=2;const at={lancer:[39,30],soldier:[36,16],outrider:[40,47],commander:[29,40],hacker:[31,27],sniper:[12,24],drone:[19,48]};
+ newRun(+(q.get('level')||1),+(q.get('depth')||10));R.wave=+(q.get('wave')||1);FOES=q.get('foes')?q.get('foes').split(','):null;makeWave();FOES=null;R.army=[];if(q.get('spd'))speed=+q.get('spd');R.capBonus=2;const at={lancer:[39,30],soldier:[36,16],outrider:[40,47],commander:[29,40],hacker:[31,27],sniper:[12,24],drone:[19,48]};
  for(const t of TYPES)R.army.push({id:uid++,type:t,lvl:t==='hacker'?3:1,p:t==='hacker'?[0,0]:[],x:at[t][0],y:at[t][1]});
- mtab='field';render();if(demo==='battle')setTimeout(startBattle,600)});
+ mtab='field';render();if(demo==='battle')setTimeout(()=>{startBattle();const bh=+q.get('bosshp');if(bh&&F)F.E.forEach(e=>{if(e.boss)e.hp=Math.round(e.maxHp*bh)})},600)});
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
