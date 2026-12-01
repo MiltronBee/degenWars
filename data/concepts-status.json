@@ -454,11 +454,17 @@
     "desc": "Remove the lanyard and the badge, and remove the curtain scrap from its shoulders: nothing is worn at all, just the bare lumpy grey-green body. Keep everything else exactly: the squat body, the long arms and big hands, the short bowed legs, bare feet, the wide toothy face.",
     "png": true,
     "meshy": false
+   },
+   "v5": {
+    "desc": "Remove the umbilical-like cord completely: nothing comes out of the navel and nothing trails on the ground. Keep everything else exactly as it is: the torn scraps of wet pinkish-grey membrane hanging from its shoulders, upper back and forearm, the slick wet skin, the squat lumpy body, the long arms and big hands, the short bowed legs, bare feet and the wide toothy face.",
+    "png": true,
+    "meshy": true
    }
   },
-  "approved": null,
-  "updated": 1796151660,
-  "height": 1.3
+  "approved": "v5",
+  "updated": 1796151909,
+  "height": 1.3,
+  "model": true
  },
  "brute": {
   "name": "Mother Rot",
@@ -483,11 +489,12 @@
    "v4": {
     "desc": "Remove every lanyard and badge from her neck and chest. Instead, a tangle of clear plastic IV drip tubes and thin electrode wires from the wellness centre's nap pods hangs from her neck and over her shoulders, a few ending in small round electrode pads stuck to her skin, and a cracked, curved plastic nap-pod visor is fused to one shoulder. Nothing glowing. Keep everything else exactly: the curtains as a hooded robe with their rings, the faces and hands pressing out of the belly, the long arms, the weary face, the swollen legs and bare feet.",
     "png": true,
-    "meshy": false
+    "meshy": true
    }
   },
-  "approved": "v1",
-  "updated": 1796151701,
-  "height": 3.0
+  "approved": "v4",
+  "updated": 1796151909,
+  "height": 3.0,
+  "model": true
  }
 }

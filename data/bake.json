@@ -1162,5 +1162,99 @@
    "death": "Death01",
    "note": "enemy, Zombie Horde regular that bursts on death; a slow waddle (walk at 8 fps); baked facing left"
   }
+ },
+ "brute": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 320,
+  "span": 2.2,
+  "slivers": 0.2,
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack",
+    8,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 8,
+   "attack": 10,
+   "death": 10
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 0,
+   "arm_forward": 0
+  },
+  "clipmap": {
+   "idle": "Zombie_Idle_Loop",
+   "walk": "Zombie_Walk_Fwd_Loop",
+   "attack": "Zombie_Scratch",
+   "death": "Death01",
+   "note": "Mother Rot, the Zombie Horde boss (enemy id 'brute'): slow zombie walk at 8 fps, scratch; baked facing left; slivers culled as a precaution"
+  }
+ },
+ "rotling": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 320,
+  "span": 1.95,
+  "slivers": 0.2,
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack",
+    8,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 14,
+   "attack": 14,
+   "death": 10
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 0,
+   "arm_forward": 0
+  },
+  "clipmap": {
+   "idle": "Zombie_Idle_Loop",
+   "walk": "Jog_Fwd_Loop",
+   "attack": "Zombie_Scratch",
+   "death": "Death01",
+   "note": "a piece of Mother Rot: fast jog, quick scratch; baked facing left"
+  }
  }
 }
