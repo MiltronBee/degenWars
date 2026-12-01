@@ -113,6 +113,7 @@
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   const el = document.createElement('div'); el.id = 'devp'; el.hidden = true; document.body.appendChild(el);
   let tab = 'test', picks = {}, foeFilter = 'theme', results = [], io = null;
+  const add = { t: D.TYPES[0], s: 1, c: '0', n: 1 }; // the add-troop row keeps its choices across redraws
   const enemyName = t => (D.ENEMY[t] && D.ENEMY[t].n) || t;
   const themeOf = t => D.THEMES.findIndex(th => th.boss.t === t || th.units.some(u => u.t === t));
   const isBossT = t => D.THEMES.some(th => th.boss.t === t);
@@ -126,9 +127,9 @@
     if (!R) return h;
     // army
     h += `<h4>Your army (${R.army.length})</h4><div>${R.army.map(u => `<span class="chip">${esc(D.uname(u))} ${'★'.repeat(u.lvl)}<button data-del="${u.id}" title="remove">×</button></span>`).join('') || '<span class="mute">empty</span>'}</div>
-    <div class="row"><select id="dvT">${D.TYPES.map(t => `<option value="${t}">${esc(D.UNITS[t].n)}</option>`).join('')}</select>
-    <select id="dvS"><option value="1">1★</option><option value="2">2★</option><option value="3">3★</option></select><select id="dvC"></select>
-    × <input id="dvN" value="1" style="width:40px"><button id="dvAdd" class="go" ${F ? 'disabled' : ''}>Add</button><button id="dvClr" ${F ? 'disabled' : ''}>Clear army</button></div>`;
+    <div class="row"><select id="dvT">${D.TYPES.map(t => `<option value="${t}" ${add.t === t ? 'selected' : ''}>${esc(D.UNITS[t].n)}</option>`).join('')}</select>
+    <select id="dvS">${[1, 2, 3].map(v => `<option value="${v}" ${add.s === v ? 'selected' : ''}>${v}★</option>`).join('')}</select><select id="dvC"></select>
+    × <input id="dvN" value="${add.n}" style="width:40px"><button id="dvAdd" class="go" ${F ? 'disabled' : ''}>Add</button><button id="dvClr" ${F ? 'disabled' : ''}>Clear army</button></div>`;
     // enemies
     const all = Object.keys(D.ENEMY), ti = D.THEMES.indexOf(th);
     const list = foeFilter === 'all' ? all : foeFilter === 'theme' ? all.filter(t => themeOf(t) === ti || (themeOf(t) < 0 && t === 'rotling' && ti === 0)) : all.filter(t => themeOf(t) === +foeFilter);
@@ -176,8 +177,8 @@
     el.querySelector('.body').scrollTop = keep;
     wire();
   }
-  const classes = () => { const t = el.querySelector('#dvT')?.value, s = +(el.querySelector('#dvS')?.value || 1), c = el.querySelector('#dvC'); if (!c) return;
-    c.innerHTML = s < 2 ? '<option value="">no class at 1★</option>' : D.PATHS[t].map((o, k) => `<option value="${k}">${esc(s === 3 ? o.t3 : o.n)}</option>`).join(''); c.disabled = s < 2 };
+  const classes = () => { const t = add.t, s = add.s, c = el.querySelector('#dvC'); if (!c) return;
+    c.innerHTML = s < 2 ? '<option value="">no class at 1★</option>' : D.PATHS[t].map((o, k) => `<option value="${k}" ${add.c === String(k) ? 'selected' : ''}>${esc(s === 3 ? o.t3 : o.n)}</option>`).join(''); c.disabled = s < 2 };
   const foesList = () => Object.entries(picks).flatMap(([t, n]) => Array(n).fill(t));
   function wire() {
     const q = s => el.querySelector(s), on = (s, f) => { const b = q(s); if (b) b.onclick = f };
@@ -196,8 +197,9 @@
     // test tab
     on('#dvSand', () => { D.sandbox(Math.max(1, +q('#dvL').value || 1), Math.max(1, +q('#dvW').value || 1)); picks = {}; draw() });
     on('#dvJump', () => { const R = D.R; if (!R || R.phase === 'battle') return; R.level = Math.max(1, +q('#dvL').value || 1); R.wave = Math.max(1, +q('#dvW').value || 1); D.setWave(); draw() });
-    if (q('#dvT')) { q('#dvT').onchange = classes; q('#dvS').onchange = classes; classes() }
-    on('#dvAdd', () => { const t = q('#dvT').value, s = +q('#dvS').value, c = q('#dvC').value, n = Math.max(1, Math.min(20, +q('#dvN').value || 1));
+    if (q('#dvT')) { q('#dvT').onchange = () => { add.t = q('#dvT').value; classes() }; q('#dvS').onchange = () => { add.s = +q('#dvS').value; classes() };
+      q('#dvC').onchange = () => { add.c = q('#dvC').value }; q('#dvN').onchange = () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)) }; classes() }
+    on('#dvAdd', () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)); const t = add.t, s = add.s, c = s < 2 ? '' : add.c, n = add.n;
       for (let i = 0; i < n; i++) D.addUnit(t, s, c === '' ? null : +c); draw() });
     on('#dvClr', () => { if (D.R && !D.F) { D.R.army = []; D.R.sel = null; D.render(); draw() } });
     el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const R = D.R; if (!R || D.F) return; R.army = R.army.filter(u => u.id !== +b.dataset.del); if (R.sel === +b.dataset.del) R.sel = null; D.render(); draw() });
