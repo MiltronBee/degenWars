@@ -1,10 +1,10 @@
 {
  "frameWidth": 280,
- "frameHeight": 270,
+ "frameHeight": 275,
  "cols": 10,
  "foot": [
   0.3429,
-  0.8925
+  0.8948
  ],
  "clips": {
   "idle": {

@@ -1099,9 +1099,9 @@
   "clipmap": {
    "idle": "Zombie_Idle_Loop",
    "walk": "Zombie_Walk_Fwd_Loop",
-   "attack": "Spell_Simple_Shoot",
+   "attack": "Hit_Head+Hit_Stomach",
    "death": "Death01",
-   "note": "enemy, ranged Zombie Horde regular: the acid throw is UAL1 Spell_Simple_Shoot; baked facing left"
+   "note": "enemy, ranged Zombie Horde regular: the spit is UAL1 Hit_Head (rears back) + Hit_Stomach (heaves forward), owner asked for a spit, not the arm-cast; baked facing left"
   },
   "glow": {
    "color": [

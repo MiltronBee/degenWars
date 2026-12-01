@@ -1188,7 +1188,8 @@ const THEMES=[
   boss:{t:'jugg',n:'Juggernaut',hp:260,atk:15,cd:1700,role:'melee',hpk:[.85,.75,.75],armor:.3,plate:{at:.4,spd:1.6,cd:.75}}},
 ];
 // every enemy by id (rosters, bosses and the parts and adds they spawn), for mid-fight spawns
-const ENEMY={rotling:{t:'rotling',n:'Rotling',hp:30,atk:8,cd:900,role:'melee'}};
+const ENEMY={rotling:{t:'rotling',n:'Rotling',hp:30,atk:8,cd:900,role:'melee'},
+ dummy:{t:'dummy',n:'Training Dummy',hp:400,atk:0,cd:1e9,role:'melee',still:1,dev:1,immortal:1}}; // dev panel: a target that never moves, hits or dies
 THEMES.forEach(th=>[...th.units,th.boss].forEach(d=>ENEMY[d.t]=d));
 // Black Market items (Slotbound's shop, robot flavour). r: rarity 0-3 (Common/Rare/Epic/Legendary, as for cores), c: base price,
 // v: value at Lv1/Lv2/Lv3 (shown where d says {v}), max: top level (3 unless set), use: instant (no slot, no level),
@@ -1284,6 +1285,8 @@ function esprite(t){
   // Mother Rot (brute): a swollen brood sac on her belly, wrapped in what used to be curtains
   const rot=t==='brute'?'<path d="M8 20c-3 6-2 14 2 17h8l-2-15z" fill="#7a5a8a" opacity=".85"/><ellipse cx="22" cy="28" rx="8" ry="7" fill="#9a7aa0"/><ellipse cx="23" cy="27" rx="5" ry="4.2" fill="#c4a0b8" opacity=".7"/><circle cx="19" cy="31" r="1.4" fill="#d8f07a"/><circle cx="26" cy="30" r="1.1" fill="#d8f07a"/><circle cx="23" cy="24" r="1" fill="#d8f07a"/>':'';
   return g(`<rect x="12" y="21" width="16" height="15" rx="3" fill="#5a4a6a"/>${rot}<rect x="6" y="22" width="9" height="4" rx="2" fill="${c}" transform="rotate(${t==='runner'?20:0} 10 24)"/><rect x="25" y="20" width="10" height="4" rx="2" fill="${c}"/><circle cx="20" cy="14" r="7.5" fill="${c}"/>${X(16.5,13.5)}${X(23.5,13.5)}<path d="M16 19h8" stroke="#300" stroke-width="1.6"/><path d="M15 32l-1 4M25 32l2 4" stroke="#3a2a4a" stroke-width="3"/>`);}
+ // Training Dummy (dev panel): a straw dummy on a post, a target painted on its chest
+ if(t==='dummy')return g(`<rect x="18.6" y="20" width="2.8" height="17" fill="#6b4a2a"/><rect x="10" y="15" width="20" height="2.6" rx="1.3" fill="#6b4a2a"/><ellipse cx="20" cy="19" rx="6.5" ry="8.5" fill="#c9a86a"/><circle cx="20" cy="19" r="4.6" fill="#e8dcc0"/><circle cx="20" cy="19" r="3" fill="#b8352a"/><circle cx="20" cy="19" r="1.3" fill="#e8dcc0"/><circle cx="20" cy="8.5" r="4" fill="#c9a86a"/><path d="M17 8l2 1M23 8l-2 1" stroke="#6b4a2a" stroke-width=".8"/>`);
  // Spitter: hunched forward, the dissolved throat glowing, acid on its chin
  if(t==='spitter')return g(`<path d="M15 32l-2 4M24 32l2 4" stroke="#3a2a4a" stroke-width="3"/><path d="M12 34V24c0-3 3-5 7-5h4c3 0 4 2 4 5v10z" fill="#4e5a3e"/><rect x="7" y="25" width="9" height="3.6" rx="1.8" fill="#8fb85a" transform="rotate(25 11 27)"/><circle cx="21" cy="23.5" r="3.2" fill="#c6f25a" opacity=".55"/><circle cx="24" cy="15" r="6.5" fill="#8fb85a"/>${X(24,13)}<ellipse cx="29.5" cy="18" rx="3.2" ry="2.4" fill="#c6f25a"/><path d="M29 20q1.5 3 .3 6" stroke="#c6f25a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
  // Bloater: a sloshing belly on stubby legs
@@ -1350,6 +1353,7 @@ function baseClip(f){const t=kindOf(f);
  if(f.moving)return t==='outrider'?'run':t==='drone'||t==='orb'?'fly':'walk';
  return t==='sniper'&&f.engaged?'aim':'idle'}
 const CX={drone:'wasp'};
+const NOCUT=new Set(['death','rally','deploy','win']); // one-shot clips walking never interrupts (drawFighters)
 const UPSHORT={cap:'Barracks',energy:'Reactor',spins:'Lever',slots:'Rack',nudge:'Motor',start:'Supply',cores:'Socket'};
 function bulbs(){const o=[],T=10,S=8;let i=0;const b=(x,y)=>o.push(`<span class="bulb ${i%7===4?'dead':''}" style="left:${x}%;top:${y}%;--i:${i++}"></span>`);
  for(let k=0;k<T;k++)b(4+92*k/(T-1),2.6);for(let k=1;k<S;k++)b(97,2.6+94.8*k/S);for(let k=T-1;k>=0;k--)b(4+92*k/(T-1),97.4);for(let k=S-1;k>0;k--)b(3,2.6+94.8*k/S);return o.join('')}
@@ -2287,7 +2291,7 @@ function drawPlane(){const G=gframe(),sv=$('#gplane');if(!G||!sv)return;const P=
 addEventListener('resize',()=>{GF=null;if(!(R&&R.phase==='battle'))placeAll()});
 const UMOVE={soldier:{rng:24,spd:9},lancer:{rng:8,spd:6},sniper:{rng:75,spd:4},outrider:{rng:7,spd:17},drone:{rng:26,spd:12},hacker:{rng:38,spd:6},commander:{rng:9,spd:8}};
 const EMOVE={walker:{rng:6,spd:6},runner:{rng:6,spd:13},brute:{rng:9,spd:5},drone:{rng:35,spd:9},grey:{rng:6,spd:9},overlord:{rng:40,spd:4},scrap:{rng:6,spd:7},gunner:{rng:40,spd:5},jugg:{rng:10,spd:4},
- spitter:{rng:22,spd:5},bloater:{rng:6,spd:4},rotling:{rng:6,spd:12},lurker:{rng:6,spd:10},spore:{rng:0,spd:0},saw:{rng:6,spd:15},repair:{rng:24,spd:6}};
+ spitter:{rng:22,spd:5},dummy:{rng:0,spd:0},bloater:{rng:6,spd:4},rotling:{rng:6,spd:12},lurker:{rng:6,spd:10},spore:{rng:0,spd:0},saw:{rng:6,spd:15},repair:{rng:24,spd:6}};
 const TERRAIN=(()=>{let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
  let o='<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#34502a"/><stop offset=".5" stop-color="#4d4a2c"/><stop offset="1" stop-color="#3c2c24"/></linearGradient></defs><rect width="100" height="60" fill="url(#tg)"/>';
  o+='<path d="M0 0H100V7C80 9 60 6 40 8S10 6 0 8Z" fill="rgba(0,0,0,.18)"/>';
@@ -2685,7 +2689,7 @@ function buy(k){const o=R.offers[k];if(!o||offerState(o)!=='ok')return;const p=o
 let F=null;
 // battleSetup/battleTick hold the fight rules with no DOM: startBattle draws them, the ?sim=1 balance sim runs them headless.
 function battleSetup(){
- const P=R.army.map(u=>Object.assign({u,k:u.type,side:'P',x:u.x,y:u.y},stats(u),UMOVE[u.type]));
+ const P=R.army.map(u=>Object.assign({u,k:u.type,side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal),harmless:!!(u.dev&&u.dev.harmless)},stats(u),UMOVE[u.type]));
  const CB=clanBonus(); // clans: Iron Bastion HP, Scrapper Gang finishing damage (hurt), Signal Corps attack speed (battleTick)
  for(const f of P){const c=clanOf(f.u),v=c&&CB[c];if(!v)continue;if(c==='bastion')f.maxHp=Math.round(f.maxHp*(1+v));else if(c==='gang')f.exec=v;else f.sig=v}
  // Each Deployer launches its orbs one by one: Lv1 scout+mark, Lv2 +patch, Lv3 +jam (Swarmer: one more).
@@ -2718,7 +2722,7 @@ function startBattle(){
  if(TEST_NEXT||R.sandbox){TEST={snap:TEST_NEXT||testSnap()};TEST_NEXT=null} // a test fight (dev panel): the run is put back afterwards
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
- F=battleSetup();const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>Codex.unlock('encounter',e.t));
+ F=battleSetup();const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev)Codex.unlock('encounter',e.t)});
  for(const f of P){const t=f.u&&f.u.type;
   if(t==='commander'){play(sheetOf(f),'rally',{once:1});setTimeout(()=>floatTxt(f,'RALLY!','#b78cff'),250)}
   if(t==='hacker')play(sheetOf(f),'deploy',{once:1})}
@@ -2786,7 +2790,9 @@ function hurt(a,raw,side,src,big){
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
  if(a.dr)raw*=1-a.dr; // Plating imprint
  if(a.armor)raw*=1-a.armor; // Juggernaut's plate
+ if(src&&src.harmless)return; // dev panel: "no attack" (it swings and shoots, nothing lands)
  const was=a.hp,dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2)));a.hp=Math.max(0,a.hp-dmg);
+ if(a.immortal){a.dmgIn=(a.dmgIn||0)+dmg;a.hp=a.maxHp} // dev panel: "infinite HP" (the hit shows, the bar stays full)
  if(a.side==='E'&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
  if(a.sig&&was>0&&a.hp<=0&&!F.sigDown){F.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(src&&src.leech&&src.hp>0&&src.hp<src.maxHp)src.hp=Math.min(src.maxHp,src.hp+Math.max(1,Math.round(dmg*src.leech))); // Nanites imprint
@@ -2822,7 +2828,7 @@ function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
  const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s*BAL.ehp)),atk:Math.round(d.atk*s*BAL.eatk),
   x:Math.min(FW+20,x),y:Math.max(YMIN,Math.min(YMAX,y))},o);
  e.hp=e.maxHp;e.tm=e.cd*.3;F.E.push(e);
- if(!F.sim){mountE(e);Codex.unlock('encounter',t)}
+ if(!F.sim){mountE(e);if(!d.dev)Codex.unlock('encounter',t)}
  return e}
 // its element goes last in #field, matching its place at the end of F.E (render maps .fu elements to [...F.P,...F.E] by order)
 function mountE(e){const fl=$('#field');if(!fl)return;e.k=eKey(e.t);fl.insertAdjacentHTML('beforeend',fu({enemy:1,k:e.k,spr:e.k?'':esprite(e.t),x:e.x,y:e.y,pct:100}));e.el=fl.lastElementChild;place(e.el,e.x,e.y,null)}
@@ -2990,7 +2996,10 @@ function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)conti
  place(e,f.x,f.y,f.k);
  e.querySelector('.hp i').style.width=(100*f.hp/f.maxHp)+'%';
  e.classList.toggle('walk',!!f.moving&&f.hp>0);
- const sh=f.hp>0&&sheetOf(f);if(sh){sh._base=baseClip(f);const a=sh._a;if(!a||a.loop&&a.clip!==sh._base)play(sh,sh._base)}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
+ const sh=f.hp>0&&sheetOf(f);if(sh){sh._base=baseClip(f);const a=sh._a;
+  // a unit that starts walking drops the shot or blow still playing (owner: it slid forward in its shooting pose);
+  // the opening rally/deploy, the cheer and death are never cut
+  if(!a||a.loop&&a.clip!==sh._base||f.moving&&!a.loop&&!NOCUT.has(a.clip))play(sh,sh._base)}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
  // the boss bar; once Mother Rot has burst it follows her Rotlings
  const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}
@@ -3007,7 +3016,7 @@ function endWave(won){
  // the fight is over: back to the prep music, where it left off, and the survivors cheer (after the final kill's slow motion, if any)
  sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
  // Units that fell come back next turn (owner rule, 2026-11-25): the army is kept whole.
- f.E.forEach(e=>{if(e.hp<=0)Codex.unlock(e.boss?'boss':'kill',e.t)});setTimeout(()=>Codex.flush(),1200);
+ f.E.forEach(e=>{if(e.hp<=0&&!e.dev)Codex.unlock(e.boss?'boss':'kill',e.t)});setTimeout(()=>Codex.flush(),1200);
  sloAfter(()=>setTimeout(()=>{
   if(won){const bonus=isBoss(R.wave)?10:isElite(R.wave)?5:0,cr=waveCredits(R.wave);R.credits+=cr-(f.paid||0); // kills already paid their share
    if(isBoss(R.wave)&&hasCore('merc'))R.merc=Math.min(4,mercLeft()+1); // Mercenary Terminal: a boss beaten is one more contract
@@ -3026,23 +3035,26 @@ function endWave(won){
 let TEST=null,TEST_NEXT=null;
 const testSnap=()=>JSON.stringify({army:R.army,energy:R.energy,credits:R.credits,lives:R.lives,wave:R.wave,level:R.level,enemies:R.enemies});
 // o.foes: enemy ids to fight (else the waiting wave), at o.level / o.wave's scale (else the run's)
+const eFlags=(list,fl)=>{if(fl)for(const e of list){if(fl.immortal)e.immortal=1;if(fl.harmless)e.harmless=1}};
 function devTest(o={}){if(!R||R.phase==='battle'||busy)return false;const snap=testSnap();
- if(o.level)R.level=o.level;if(o.wave)R.wave=o.wave;if(o.foes&&o.foes.length){FOES=o.foes;makeWave();FOES=null}
+ if(o.level)R.level=o.level;if(o.wave)R.wave=o.wave;if(o.foes&&o.foes.length){FOES=o.foes;makeWave();FOES=null}eFlags(R.enemies,o.flags)
  TEST_NEXT=snap;startBattle();if(R.phase!=='battle'){TEST_NEXT=null;Object.assign(R,JSON.parse(snap));render();return false}return true}
 function testEnd(won,f,fin){const snap=TEST.snap;TEST=null;
- const P=f.P.filter(p=>!p.orb),res={won,secs:+(f.t/1000).toFixed(1),alive:P.filter(p=>p.hp>0).length,all:P.length,foes:f.E.length,left:f.E.filter(e=>e.hp>0).length,
+ const P=f.P.filter(p=>!p.orb),imE=f.E.filter(e=>e.immortal||e.wasImm),imP=P.filter(p=>p.immortal||p.wasImm),res={won,timeUp:f.t>60000,secs:+(f.t/1000).toFixed(1),
+  dummyE:imE.length?{n:imE.length,dmg:imE.reduce((a,e)=>a+(e.dmgIn||0),0)}:null,dummyP:imP.length?{n:imP.length,dmg:imP.reduce((a,p)=>a+(p.dmgIn||0),0)}:null,alive:P.filter(p=>p.hp>0).length,all:P.length,foes:f.E.length,left:f.E.filter(e=>e.hp>0).length,
   hp:Math.round(100*P.reduce((a,p)=>a+Math.max(0,p.hp),0)/Math.max(1,P.reduce((a,p)=>a+p.maxHp,0)))};
  sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
  sloAfter(()=>setTimeout(()=>{Object.assign(R,JSON.parse(snap));R.phase='manage';render();
-  toast(`TEST ${won?'WON':'LOST'} · ${res.secs}s · ${res.alive}/${res.all} units standing · ${res.hp}% HP left`,won?'#9be07a':'#ff6b6b');bus.emit('test_end',res)},fin?650:900))}
+  toast(`TEST ${won?'WON':res.timeUp?'TIME UP':'LOST'} · ${res.secs}s${res.dummyE?` · dummies took ${res.dummyE.dmg} (${Math.round(res.dummyE.dmg/res.secs)}/s)`:''} · ${res.alive}/${res.all} units standing · ${res.hp}% HP left`,won?'#9be07a':'#ff6b6b');bus.emit('test_end',res)},fin?650:900))}
 // kill a whole side now (both pass through hurt(), so bursts, splits and death animations play)
 function devKill(side){if(!F)return;
- if(side==='P'){for(const p of F.P)if(p.hp>0){p.hp=0;const s=sheetOf(p);if(s)play(s,'death',{hold:1});if(p.el)p.el.classList.add('dead')}return}
- for(let pass=0;pass<4;pass++)for(const e of F.E.slice())if(e.hp>0){e.guards=null;e.dodge=0;hurt(e,1e9,'P',null,0)}}
+ if(side==='P'){for(const p of F.P)if(p.hp>0){p.wasImm=p.wasImm||p.immortal;p.immortal=0;p.hp=0;const s=sheetOf(p);if(s)play(s,'death',{hold:1});if(p.el)p.el.classList.add('dead')}return}
+ for(let pass=0;pass<4;pass++)for(const e of F.E.slice())if(e.hp>0){e.guards=null;e.dodge=0;e.wasImm=e.wasImm||e.immortal;e.immortal=0;hurt(e,1e9,'P',null,0)}}
 // spawn enemies into the running fight (at the fight's scale) or, between fights, onto the waiting wave
-function devSpawn(t,n=1){if(!ENEMY[t])return;
- if(F){const s=(F.E.find(e=>!e.add)||{}).s||waveMul(R.level,R.wave);for(let i=0;i<n;i++)spawnE({s},t,FW+4+rr(0,10),YMIN+rr(0,YMAX-YMIN),{add:0});return}
- if(R&&R.phase!=='battle'){FOES=[...R.enemies.map(e=>e.t),...Array(n).fill(t)];makeWave();FOES=null;render()}}
+function devSpawn(t,n=1,fl=null){if(!ENEMY[t])return;
+ if(F){const s=(F.E.find(e=>!e.add)||{}).s||waveMul(R.level,R.wave);for(let i=0;i<n;i++){const st=ENEMY[t].still;eFlags([spawnE({s},t,st?60+rr(0,14):FW+4+rr(0,10),YMIN+rr(0,YMAX-YMIN),{add:0})],fl)}return}
+ if(R&&R.phase!=='battle'){const keep=R.enemies.map(e=>({t:e.t,immortal:e.immortal,harmless:e.harmless}));FOES=[...keep.map(e=>e.t),...Array(n).fill(t)];makeWave();FOES=null;
+  R.enemies.forEach((e,k)=>{const o=keep[k];if(o){if(o.immortal)e.immortal=1;if(o.harmless)e.harmless=1}else eFlags([e],fl)});render()}}
 const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0)+iv('salvage');
 // the state half of nextTurn (no DOM), shared with the balance sim; returns which start-of-turn cores fired
 function turnAdvance(){
@@ -3533,8 +3545,9 @@ window.dwDev={get R(){return R},get F(){return F},get testing(){return !!TEST},g
  theme,isBoss,isElite,waveMul,waveScale,waveN,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
- addUnit(type,lvl=1,p=null){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);R.army.push({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0});render()},
- setWave(foes){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();render()}};
+ addUnit(type,lvl=1,p=null,dev=null){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
+  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
+ setWave(foes,fl){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();eFlags(R.enemies,fl);render()}};
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
 }

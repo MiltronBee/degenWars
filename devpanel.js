@@ -113,7 +113,8 @@
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   const el = document.createElement('div'); el.id = 'devp'; el.hidden = true; document.body.appendChild(el);
   let tab = 'test', picks = {}, foeFilter = 'theme', results = [], io = null;
-  const add = { t: D.TYPES[0], s: 1, c: '0', n: 1 }; // the add-troop row keeps its choices across redraws
+  const add = { t: D.TYPES[0], s: 1, c: '0', n: 1, imm: false, harm: false }; // the add-troop row keeps its choices across redraws
+  const efl = { immortal: false, harmless: false };   // dummies: flags for the enemies a test fights or spawns
   const enemyName = t => (D.ENEMY[t] && D.ENEMY[t].n) || t;
   const themeOf = t => D.THEMES.findIndex(th => th.boss.t === t || th.units.some(u => u.t === t));
   const isBossT = t => D.THEMES.some(th => th.boss.t === t);
@@ -126,13 +127,14 @@
     ${R ? '<button id="dvJump">Set run to this level/wave</button>' : ''}</div>`;
     if (!R) return h;
     // army
-    h += `<h4>Your army (${R.army.length})</h4><div>${R.army.map(u => `<span class="chip">${esc(D.uname(u))} ${'★'.repeat(u.lvl)}<button data-del="${u.id}" title="remove">×</button></span>`).join('') || '<span class="mute">empty</span>'}</div>
+    h += `<h4>Your army (${R.army.length})</h4><div>${R.army.map(u => `<span class="chip">${esc(D.uname(u))} ${'★'.repeat(u.lvl)}${u.dev && u.dev.immortal ? ' <b title="infinite HP" style="color:#9be07a">∞</b>' : ''}${u.dev && u.dev.harmless ? ' <b title="no attack" style="color:#ff8a7a">⊘</b>' : ''}<button data-del="${u.id}" title="remove">×</button></span>`).join('') || '<span class="mute">empty</span>'}</div>
     <div class="row"><select id="dvT">${D.TYPES.map(t => `<option value="${t}" ${add.t === t ? 'selected' : ''}>${esc(D.UNITS[t].n)}</option>`).join('')}</select>
     <select id="dvS">${[1, 2, 3].map(v => `<option value="${v}" ${add.s === v ? 'selected' : ''}>${v}★</option>`).join('')}</select><select id="dvC"></select>
-    × <input id="dvN" value="${add.n}" style="width:40px"><button id="dvAdd" class="go" ${F ? 'disabled' : ''}>Add</button><button id="dvClr" ${F ? 'disabled' : ''}>Clear army</button></div>`;
+    × <input id="dvN" value="${add.n}" style="width:40px"><label class="df"><input type="checkbox" id="dvImm" ${add.imm ? 'checked' : ''} style="width:auto"> ∞ HP</label><label class="df"><input type="checkbox" id="dvHarm" ${add.harm ? 'checked' : ''} style="width:auto"> no attack</label><button id="dvAdd" class="go" ${F ? 'disabled' : ''}>Add</button><button id="dvClr" ${F ? 'disabled' : ''}>Clear army</button></div>`;
     // enemies
     const all = Object.keys(D.ENEMY), ti = D.THEMES.indexOf(th);
-    const list = foeFilter === 'all' ? all : foeFilter === 'theme' ? all.filter(t => themeOf(t) === ti || (themeOf(t) < 0 && t === 'rotling' && ti === 0)) : all.filter(t => themeOf(t) === +foeFilter);
+    const list0 = foeFilter === 'all' ? all : foeFilter === 'theme' ? all.filter(t => themeOf(t) === ti || (themeOf(t) < 0 && t === 'rotling' && ti === 0)) : all.filter(t => themeOf(t) === +foeFilter);
+    const list = ['dummy', ...list0.filter(t => t !== 'dummy')]; // the Training Dummy heads every list
     const waiting = R.enemies.reduce((m, e) => (m[e.t] = (m[e.t] || 0) + 1, m), {});
     h += `<h4>Enemies</h4><div class="row"><select id="dvF"><option value="theme" ${foeFilter === 'theme' ? 'selected' : ''}>This level's roster</option>${D.THEMES.map((t, i) => `<option value="${i}" ${foeFilter === String(i) ? 'selected' : ''}>${esc(t.n)}</option>`).join('')}<option value="all" ${foeFilter === 'all' ? 'selected' : ''}>All</option></select>
     <span class="mute">waiting: ${Object.entries(waiting).map(([t, n]) => `${n} ${esc(enemyName(t))}`).join(', ') || 'none'}</span></div>
@@ -140,11 +142,12 @@
       return `<div class="foe"><span>${esc(d.n)} <span class="mute">${isBossT(t) ? 'boss · ' : ''}HP ${Math.round(d.hp * s * bk * D.BAL.ehp)} · dmg ${Math.round(d.atk * s * (isBossT(t) ? D.BAL.bossUnit.atk : 1) * D.BAL.eatk)}</span></span>
       <button data-pm="${t}">−</button><span class="n">${picks[t] || 0}</span><button data-pp="${t}">+</button></div>` }).join('')}
     <div class="mute" style="margin-top:4px">HP and damage at wave ${W} on level ${L}. Picked: ${Object.entries(picks).filter(([, n]) => n).map(([t, n]) => `${n} ${esc(enemyName(t))}`).join(', ') || 'none (a test fights the waiting wave)'}</div>
+    <div class="row"><span class="mute">These enemies:</span><label class="df"><input type="checkbox" id="dvEImm" ${efl.immortal ? 'checked' : ''} style="width:auto"> ∞ HP</label><label class="df"><input type="checkbox" id="dvEHarm" ${efl.harmless ? 'checked' : ''} style="width:auto"> no attack</label><span class="mute">(the Training Dummy is always ∞ and never moves)</span></div>
     <div class="row"><button id="dvFight" class="go" ${F ? 'disabled' : ''}>Test fight</button><button id="dvSet" ${F ? 'disabled' : ''}>Make it the waiting wave</button>
     <button id="dvSpawn">${F ? 'Spawn into the fight' : 'Add to the waiting wave'}</button><button id="dvReroll" ${F ? 'disabled' : ''}>Re-roll wave</button><button id="dvPick0">Clear picks</button></div>
     <h4>Fight</h4><div class="row"><button id="dvKillE" class="red" ${F ? '' : 'disabled'}>Kill all enemies</button><button id="dvKillP" class="red" ${F ? '' : 'disabled'}>Kill my army</button>
     Speed ${[1, 2, 3, 5].map(v => `<button data-spd="${v}" class="${D.speed === v ? 'on' : ''}">${v}x</button>`).join('')}</div>
-    <h4>Test results</h4>${results.map(r => `<div class="res ${r.won ? 'w' : 'l'}">${r.won ? 'WON' : 'LOST'} · L${r.L} W${r.W} · ${esc(r.foes)} · ${r.secs}s · ${r.alive}/${r.all} standing · ${r.hp}% HP left</div>`).join('') || '<div class="mute">none yet</div>'}`;
+    <h4>Test results</h4>${results.map(r => `<div class="res ${r.won ? 'w' : 'l'}">${r.won ? 'WON' : r.timeUp ? 'TIME UP' : 'LOST'} · L${r.L} W${r.W} · ${esc(r.foes)} · ${r.secs}s · ${r.alive}/${r.all} standing · ${r.hp}% HP left${r.dummyE ? ` · <b>∞ enemies took ${r.dummyE.dmg} (${Math.round(r.dummyE.dmg / r.secs)}/s)</b>` : ''}${r.dummyP ? ` · <b>your ∞ troops took ${r.dummyP.dmg} (${Math.round(r.dummyP.dmg / r.secs)}/s)</b>` : ''}</div>`).join('') || '<div class="mute">none yet</div>'}`;
     return h;
   }
   function troopsHTML() {
@@ -200,7 +203,9 @@
     if (q('#dvT')) { q('#dvT').onchange = () => { add.t = q('#dvT').value; classes() }; q('#dvS').onchange = () => { add.s = +q('#dvS').value; classes() };
       q('#dvC').onchange = () => { add.c = q('#dvC').value }; q('#dvN').onchange = () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)) }; classes() }
     on('#dvAdd', () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)); const t = add.t, s = add.s, c = s < 2 ? '' : add.c, n = add.n;
-      for (let i = 0; i < n; i++) D.addUnit(t, s, c === '' ? null : +c); draw() });
+      for (let i = 0; i < n; i++) D.addUnit(t, s, c === '' ? null : +c, { immortal: add.imm, harmless: add.harm }); draw() });
+    if (q('#dvImm')) { q('#dvImm').onchange = () => { add.imm = q('#dvImm').checked }; q('#dvHarm').onchange = () => { add.harm = q('#dvHarm').checked } }
+    if (q('#dvEImm')) { q('#dvEImm').onchange = () => { efl.immortal = q('#dvEImm').checked }; q('#dvEHarm').onchange = () => { efl.harmless = q('#dvEHarm').checked } }
     on('#dvClr', () => { if (D.R && !D.F) { D.R.army = []; D.R.sel = null; D.render(); draw() } });
     el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const R = D.R; if (!R || D.F) return; R.army = R.army.filter(u => u.id !== +b.dataset.del); if (R.sel === +b.dataset.del) R.sel = null; D.render(); draw() });
     on('#dvF', null); if (q('#dvF')) q('#dvF').onchange = () => { foeFilter = q('#dvF').value; draw() };
@@ -208,9 +213,9 @@
     el.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { picks[b.dataset.pm] = Math.max(0, (picks[b.dataset.pm] || 0) - 1); draw() });
     on('#dvPick0', () => { picks = {}; draw() });
     on('#dvFight', () => { const R = D.R; if (!R) return; last = { L: R.level, W: R.wave, foes: (foesList().length ? foesList() : R.enemies.map(e => e.t)) };
-      if (!D.test({ foes: foesList() })) alert('Could not start: is there an army, and does every 2★ unit have a class?'); toggle(false) });
-    on('#dvSet', () => { if (foesList().length) D.setWave(foesList()); draw() });
-    on('#dvSpawn', () => { for (const [t, n] of Object.entries(picks)) if (n) D.spawn(t, n); draw() });
+      if (!D.test({ foes: foesList(), flags: efl })) alert('Could not start: is there an army, and does every 2★ unit have a class?'); toggle(false) });
+    on('#dvSet', () => { if (foesList().length) D.setWave(foesList(), efl); draw() });
+    on('#dvSpawn', () => { for (const [t, n] of Object.entries(picks)) if (n) D.spawn(t, n, efl); draw() });
     on('#dvReroll', () => { D.setWave(); draw() });
     on('#dvKillE', () => D.kill('E')); on('#dvKillP', () => D.kill('P'));
     el.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { D.speed = +b.dataset.spd; draw() });
