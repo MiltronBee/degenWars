@@ -1117,8 +1117,10 @@ const UNITS={
  drone:{n:'Wasp',w:12,hp:30,atk:7,cd:900,role:'ranged',fly:1,c:'#e0e070',d:'#6a6a20',row:1,tip:'Flies over the lines and strafes. Melee enemies cannot reach it until it lands.'},
  hacker:{n:'Deployer',w:11,hp:26,atk:3,cd:1500,role:'ranged',orbs:1,c:'#ff6b9a',d:'#a8204e',row:1,tip:'Launches orbs: scout (reveals the enemy wave), mark, patch, jam. Keep it behind Lancers.'},
  commander:{n:'Commander',w:8,hp:95,atk:20,cd:1300,role:'melee',aura:1,c:'#b78cff',d:'#5a2fa8',row:0,tip:'Leader. Allies within its aura hit 20% harder.'},
+ // dev panel only (dev:1 keeps it out of TYPES: no slot symbol, summons, shop or sim): a straw target on your side
+ tdummy:{n:'Training Dummy',w:0,hp:400,atk:0,cd:1e9,role:'melee',c:'#c9a86a',d:'#6b4a2a',row:0,dev:1,still:1,immortal:1,tip:'Dev panel: it stands still, never attacks and never falls. Put it in front to watch how the enemies hit.'},
 };
-const TYPES=Object.keys(UNITS), WSUM=TYPES.reduce((s,t)=>s+UNITS[t].w,0);
+const TYPES=Object.keys(UNITS).filter(t=>!UNITS[t].dev), WSUM=TYPES.reduce((s,t)=>s+UNITS[t].w,0);
 // 2★ classes: pick 1 of 2 at 2★ (Slotbound). cl: the class's clan; t3: its fixed 3★ form (STAR3), no second choice.
 const PATHS={
  soldier:[{n:'Rifleman',cl:'gang',t3:'Sharpshooter',d:'+40% damage',atk:1.4},{n:'Grenadier',cl:'bastion',t3:'Demolisher',d:'Shots splash nearby enemies',splash:1}],
@@ -1264,6 +1266,7 @@ const BANK=150;
 const sh=(cx=20,w=12)=>`<ellipse cx="${cx}" cy="37" rx="${w}" ry="2.6" fill="rgba(0,0,0,.35)"/>`;
 // The roster units are pre-rendered: a portrait for menus, an animated sheet on the field.
 function sprite(t){
+ if(t==='tdummy')return esprite('dummy');
  if(UNITS[t])return `<img class="uimg" src="art/u-${t}.webp" alt="" draggable="false">`;
  const u=UNITS[t]||{};
  switch(t){
@@ -1347,6 +1350,7 @@ function tick(now){
 requestAnimationFrame(tick);
 const sheetOf=f=>f.el?(f.sh||(f.sh=f.el.querySelector('.sheet'))):null;
 const kindOf=f=>f.orb?'orb':f.u?f.u.type:f.k;
+const ATKLEAD={'e-spitter':2}; // frames of the attack clip skipped, so its blow lands as the shot leaves (the Spitter: head already back)
 const ATK={soldier:['shoot'],sniper:['shoot'],outrider:['attack1','attack2','attack3'],lancer:['attack1','attack2'],drone:['shoot'],hacker:['hack'],commander:['attack1','attack2'],orb:['shoot'],'e-walker':['attack'],'e-runner':['attack1','attack2'],'e-spitter':['attack'],'e-bloater':['attack']};
 const HIT={soldier:['hit'],drone:['hit'],orb:['hit'],sniper:['hit1','hit2'],outrider:['hit1','hit2','hit3'],lancer:['hit1','hit2'],hacker:['hit1','hit2'],commander:['hit1','hit2'],'e-walker':[],'e-runner':[],'e-spitter':[],'e-bloater':[]}; // the Walker: no hit clip (UAL's are upright; the flash and knock do it)
 function baseClip(f){const t=kindOf(f);
@@ -2289,7 +2293,7 @@ function drawPlane(){const G=gframe(),sv=$('#gplane');if(!G||!sv)return;const P=
  const d0=G.toScreen(dz,0),d1=G.toScreen(dz,1);o+=`<line class="gd" x1="${d0[0]}" y1="${d0[1]}" x2="${d1[0]}" y2="${d1[1]}"/>`;
  sv.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);sv.innerHTML=o}
 addEventListener('resize',()=>{GF=null;if(!(R&&R.phase==='battle'))placeAll()});
-const UMOVE={soldier:{rng:24,spd:9},lancer:{rng:8,spd:6},sniper:{rng:75,spd:4},outrider:{rng:7,spd:17},drone:{rng:26,spd:12},hacker:{rng:38,spd:6},commander:{rng:9,spd:8}};
+const UMOVE={tdummy:{rng:0,spd:0},soldier:{rng:24,spd:9},lancer:{rng:8,spd:6},sniper:{rng:75,spd:4},outrider:{rng:7,spd:17},drone:{rng:26,spd:12},hacker:{rng:38,spd:6},commander:{rng:9,spd:8}};
 const EMOVE={walker:{rng:6,spd:6},runner:{rng:6,spd:13},brute:{rng:9,spd:5},drone:{rng:35,spd:9},grey:{rng:6,spd:9},overlord:{rng:40,spd:4},scrap:{rng:6,spd:7},gunner:{rng:40,spd:5},jugg:{rng:10,spd:4},
  spitter:{rng:22,spd:5},dummy:{rng:0,spd:0},bloater:{rng:6,spd:4},rotling:{rng:6,spd:12},lurker:{rng:6,spd:10},spore:{rng:0,spd:0},saw:{rng:6,spd:15},repair:{rng:24,spd:6}};
 const TERRAIN=(()=>{let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -2346,6 +2350,7 @@ const impDots=imp=>Object.entries(imp||{}).map(([k,l])=>`<i class="ip" style="--
 // the live absorb: the donor dives into the receiver, which pops with what it gained. o.quick: Hold to absorb (short, no busy)
 function absorbInto(s,u,choice,o={}){
  if(!R||R.phase==='battle'||(busy&&!o.quick)||!s||!u||s===u||!R.army.includes(s)||!R.army.includes(u))return false;
+ if(UNITS[s.type].dev||UNITS[u.type].dev){toast('The Training Dummy takes no part in absorbing','#ff8a6b');R.sel=null;renderField();return false}
  if(s.lock){toast(`${uname(s)} is locked`,'#ff8a6b');R.sel=null;renderField();return false}
  if(s.lvl>=2&&!o.okMerged&&!o.quick){R.sel=null;renderField();absorbWarn(s,u,choice);return false}
  if(!choice&&impPlan(s,u)==='full'){R.sel=null;renderField();absorbChoice(s,u);return false}
@@ -2689,7 +2694,7 @@ function buy(k){const o=R.offers[k];if(!o||offerState(o)!=='ok')return;const p=o
 let F=null;
 // battleSetup/battleTick hold the fight rules with no DOM: startBattle draws them, the ?sim=1 balance sim runs them headless.
 function battleSetup(){
- const P=R.army.map(u=>Object.assign({u,k:u.type,side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal),harmless:!!(u.dev&&u.dev.harmless)},stats(u),UMOVE[u.type]));
+ const P=R.army.map(u=>Object.assign({u,k:u.type,side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal||UNITS[u.type].immortal),harmless:!!(u.dev&&u.dev.harmless),still:UNITS[u.type].still},stats(u),UMOVE[u.type]));
  const CB=clanBonus(); // clans: Iron Bastion HP, Scrapper Gang finishing damage (hurt), Signal Corps attack speed (battleTick)
  for(const f of P){const c=clanOf(f.u),v=c&&CB[c];if(!v)continue;if(c==='bastion')f.maxHp=Math.round(f.maxHp*(1+v));else if(c==='gang')f.exec=v;else f.sig=v}
  // Each Deployer launches its orbs one by one: Lv1 scout+mark, Lv2 +patch, Lv3 +jam (Swarmer: one more).
@@ -2738,6 +2743,7 @@ const alive=a=>a.filter(f=>f.hp>0);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const closest=(f,l)=>l.reduce((b,x)=>!b||dist(f,x)<dist(f,b)?x:b,null);
 function step(f,dt){
+ if(f.still&&f.side==='P'){f.moving=0;return} // your Training Dummy (dev panel) only stands there
  const foes=alive(f.side==='P'?F.E:F.P).filter(a=>!a.hid),friends=alive(f.side==='P'?F.P:F.E);
  if(f.side==='E'&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationary units stop here
  if(!foes.length)return;
@@ -2780,7 +2786,8 @@ function step(f,dt){
 function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return;const t=kindOf(f),A=ATK[t];
  let c=A[(f.na-1)%A.length];
  if(t==='outrider'&&f.na===1&&f.charge)c='charge';else if((t==='outrider'||t==='commander')&&f.na%4===0)c='heavy';
- play(s,c,{once:1,then:t==='sniper'&&f.na%3===0?'reload':null})}
+ const S=SHEETS[s.dataset.k],L=ATKLEAD[t]&&S&&S.clips[c]?ATKLEAD[t]/S.clips[c].fps*1000:0;
+ play(s,c,{once:1,off:L,then:t==='sniper'&&f.na%3===0?'reload':null})}
 function hurt(a,raw,side,src,big){
  if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
  if(a.dodge&&Math.random()<a.dodge){floatTxt(a,'MISS','#53d1ff');return}
@@ -3005,8 +3012,12 @@ function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)conti
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}
 function fx(f,c){if(c==='atk'&&f.k)return;const b=f.el?.querySelector('.body');if(!b)return;b.classList.remove('atk','hit');void b.offsetWidth;b.classList.add(c)}
 function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span');s.className='float';s.textContent=t;s.style.color=col;f.el.appendChild(s);setTimeout(()=>s.remove(),800)}
+// where a sprite's shot leaves it, in its sheet's metres from the foot point (x as drawn: enemies face left), × ESCALE on screen.
+// Measured on the frames: the Spitter's acid throat at the bottom of its heave (owner: spit from the mouth, not the belly).
+const MUZZLE={'e-spitter':[-.06,1.12]};
 function shot(a,b,col){if(F&&F.sim)return;const fl=$('#field');if(!fl)return;const p=document.createElement('div');p.className='proj';p.style.color=col;
- const G=gframe();if(!G)return;const sp=f=>{const [ga,gb]=gab(f.x,f.y),bb=Math.max(0,Math.min(1,gb)),[x,y]=G.toScreen(ga,bb);return [x/G.W*100,(y-(f.fly?LIFT.fly:LIFT.ground)*G.pxPerM(bb))/G.H*100]};
+ const G=gframe();if(!G)return;const sp=f=>{const [ga,gb]=gab(f.x,f.y),bb=Math.max(0,Math.min(1,gb)),[x,y]=G.toScreen(ga,bb),m=G.pxPerM(bb),M=f.k&&MUZZLE[f.k],k=M&&f.k.startsWith('e-')?ESCALE[f.k.slice(2)]||1:1;
+  return M?[(x+M[0]*k*m)/G.W*100,(y-M[1]*k*m)/G.H*100]:[x/G.W*100,(y-(f.fly?LIFT.fly:LIFT.ground)*m)/G.H*100]};
  const [x0,y0]=sp(a),[x1,y1]=sp(b);p.style.left=x0+'%';p.style.top=y0+'%';p.style.zIndex=950;fl.appendChild(p);
  const ms=Math.round(200/speed);requestAnimationFrame(()=>{p.style.transition=`left ${ms}ms linear,top ${ms}ms linear`;p.style.left=x1+'%';p.style.top=y1+'%'});
  setTimeout(()=>p.remove(),ms+40)}
@@ -3434,10 +3445,10 @@ function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'&&!f.k?esprite(f.t):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
   info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
-  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:'',lvl:u.lvl,ab:abBonus(u),imp:u.imp,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
+  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const I=IMPRINT[s.type];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Tap the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and its imprint, <b class="imp">${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
   else if(s){const st=stats(s);const S=BAL.absorb.star,C=clanOf(s)&&CLANS[clanOf(s)],nx=s.lvl<3?S[s.lvl+1]:0;info=`<div class="grow"><b>${uname(s)}</b> <span class="stars">${'★'.repeat(s.lvl)}</span>${C?` <i class="clan" style="--cc:${C.c}">${C.n}</i>`:''}<div class="mute">${s.gilded?'<b style="color:#f6d987;font-size:12px">GILDED +25%</b> · ':''}${s.rally?'<b style="color:#8fd0c8;font-size:12px">RALLY +10%</b> · ':''}${st.maxHp} HP · ${st.atk} dmg${st.heal?` · heals ${st.heal}`:''}${st.crit?` · ${Math.round(st.crit*100)}% crit`:''} · every ${(st.cd/1000).toFixed(1)}s · range ${UMOVE[s.type].rng>12?'long':'melee'}</div><div class="mute absl">Absorb LV ${abLv(s)}${nx?` · ${'★'.repeat(s.lvl+1)} at LV ${nx}`:''}${abBonus(s)?` · +${Math.round(BAL.absorb.lv*100*abBonus(s))}% HP and damage`:''}</div><div class="mute imps">${impN(s)?`Imprints ${impN(s)}/${impSlots(s)}: ${impHTML(s)}`:`Imprints 0/${impSlots(s)}: a unit it absorbs leaves its passive here (a Longshot: crit chance)`}</div>${s.lvl>=2&&s.p[0]==null?`<div class="intel">Pick its class: <button class="btn speed" id="pickCls">Choose</button></div>`:''}<div class="mute">${UNITS[s.type].tip}</div><div class="mute">Tap your side of the field to move it, or another unit to swap. To grow its stars, turn on Absorb and feed it other units.</div></div><div class="ubtns"><button class="btn speed lockb ${s.lock?'on':''}" id="lockU" aria-pressed="${!!s.lock}" title="A locked unit is never absorbed or scrapped">${s.lock?LOCK:UNLOCK}<span>${s.lock?'Locked':'Lock'}</span></button><button class="btn speed" id="scrap" ${s.lock?'disabled':''}>Scrap +2c</button>${impN(s)>=impSlots(s)&&holdDonors(s).length?`<button class="btn speed holdb ${HA.u===s?'on':''}" id="holdAbs" data-hold="${s.id}" title="Hold: takes in unlocked units one by one (commonest first) as Absorb LV">Hold to absorb<small>${holdDonors(s).filter(x=>x.lvl<2).length} unlocked${holdDonors(s).some(x=>x.lvl>1)?` · ${holdDonors(s).filter(x=>x.lvl>1).length} at 2★+`:''}</small></button>`:''}${absBtn}</div>`}
@@ -3546,7 +3557,7 @@ window.dwDev={get R(){return R},get F(){return F},get testing(){return !!TEST},g
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
  addUnit(type,lvl=1,p=null,dev=null){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
-  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
+  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
  setWave(foes,fl){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();eFlags(R.enemies,fl);render()}};
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};

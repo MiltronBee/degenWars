@@ -128,7 +128,7 @@
     if (!R) return h;
     // army
     h += `<h4>Your army (${R.army.length})</h4><div>${R.army.map(u => `<span class="chip">${esc(D.uname(u))} ${'★'.repeat(u.lvl)}${u.dev && u.dev.immortal ? ' <b title="infinite HP" style="color:#9be07a">∞</b>' : ''}${u.dev && u.dev.harmless ? ' <b title="no attack" style="color:#ff8a7a">⊘</b>' : ''}<button data-del="${u.id}" title="remove">×</button></span>`).join('') || '<span class="mute">empty</span>'}</div>
-    <div class="row"><select id="dvT">${D.TYPES.map(t => `<option value="${t}" ${add.t === t ? 'selected' : ''}>${esc(D.UNITS[t].n)}</option>`).join('')}</select>
+    <div class="row"><select id="dvT">${['tdummy', ...D.TYPES].map(t => `<option value="${t}" ${add.t === t ? 'selected' : ''}>${esc(D.UNITS[t].n)}</option>`).join('')}</select>
     <select id="dvS">${[1, 2, 3].map(v => `<option value="${v}" ${add.s === v ? 'selected' : ''}>${v}★</option>`).join('')}</select><select id="dvC"></select>
     × <input id="dvN" value="${add.n}" style="width:40px"><label class="df"><input type="checkbox" id="dvImm" ${add.imm ? 'checked' : ''} style="width:auto"> ∞ HP</label><label class="df"><input type="checkbox" id="dvHarm" ${add.harm ? 'checked' : ''} style="width:auto"> no attack</label><button id="dvAdd" class="go" ${F ? 'disabled' : ''}>Add</button><button id="dvClr" ${F ? 'disabled' : ''}>Clear army</button></div>`;
     // enemies
@@ -180,8 +180,8 @@
     el.querySelector('.body').scrollTop = keep;
     wire();
   }
-  const classes = () => { const t = add.t, s = add.s, c = el.querySelector('#dvC'); if (!c) return;
-    c.innerHTML = s < 2 ? '<option value="">no class at 1★</option>' : D.PATHS[t].map((o, k) => `<option value="${k}" ${add.c === String(k) ? 'selected' : ''}>${esc(s === 3 ? o.t3 : o.n)}</option>`).join(''); c.disabled = s < 2 };
+  const classes = () => { const t = add.t, s = D.UNITS[t].dev ? 1 : add.s, c = el.querySelector('#dvC'); if (!c) return;
+    c.innerHTML = D.UNITS[t].dev ? '<option value="">stands, never attacks or falls</option>' : s < 2 ? '<option value="">no class at 1★</option>' : D.PATHS[t].map((o, k) => `<option value="${k}" ${add.c === String(k) ? 'selected' : ''}>${esc(s === 3 ? o.t3 : o.n)}</option>`).join(''); c.disabled = s < 2 };
   const foesList = () => Object.entries(picks).flatMap(([t, n]) => Array(n).fill(t));
   function wire() {
     const q = s => el.querySelector(s), on = (s, f) => { const b = q(s); if (b) b.onclick = f };
@@ -202,7 +202,7 @@
     on('#dvJump', () => { const R = D.R; if (!R || R.phase === 'battle') return; R.level = Math.max(1, +q('#dvL').value || 1); R.wave = Math.max(1, +q('#dvW').value || 1); D.setWave(); draw() });
     if (q('#dvT')) { q('#dvT').onchange = () => { add.t = q('#dvT').value; classes() }; q('#dvS').onchange = () => { add.s = +q('#dvS').value; classes() };
       q('#dvC').onchange = () => { add.c = q('#dvC').value }; q('#dvN').onchange = () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)) }; classes() }
-    on('#dvAdd', () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)); const t = add.t, s = add.s, c = s < 2 ? '' : add.c, n = add.n;
+    on('#dvAdd', () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)); const t = add.t, s = D.UNITS[t].dev ? 1 : add.s, c = s < 2 ? '' : add.c, n = add.n;
       for (let i = 0; i < n; i++) D.addUnit(t, s, c === '' ? null : +c, { immortal: add.imm, harmless: add.harm }); draw() });
     if (q('#dvImm')) { q('#dvImm').onchange = () => { add.imm = q('#dvImm').checked }; q('#dvHarm').onchange = () => { add.harm = q('#dvHarm').checked } }
     if (q('#dvEImm')) { q('#dvEImm').onchange = () => { efl.immortal = q('#dvEImm').checked }; q('#dvEHarm').onchange = () => { efl.harmless = q('#dvEHarm').checked } }
