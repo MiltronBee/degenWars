@@ -8,6 +8,7 @@ Unit concept images for the Meshy pipeline (one unit at a time, owner signs off)
                                                            for Meshy image-to-3D (painterly art is not Meshy-friendly)
 
 Reads   data/concepts.json      {unit: {name, tier, variants: {v1: "design description", ...}}}
+    python3 tools/gen-concept.py <unit> --edit v2 --as v3  repaint v2 with the changes written as v3 in concepts.json
     --via openrouter                                       the same image model through OpenRouter (when the Google key is out of credit)
 
 Writes  art/concepts/<unit>/<unit>-<v>.png   (raw, for Meshy image-to-3D)
@@ -68,6 +69,9 @@ VIA = 'openrouter' if '--via' in sys.argv and sys.argv[sys.argv.index('--via') +
 OR_MODEL = 'google/gemini-3.1-flash-image'   # the same image model, through OpenRouter (--via openrouter)
 
 
+EDIT = ('Repaint the character in this reference concept painting as a new version of the same concept art: exactly the same painterly '
+        'oil-painting style, palette, brushwork, framing, three-quarter view, A-pose and plain light grey background. Change ONLY what is '
+        'listed below and keep everything else about the design as it is. Changes: ')
 # tier 'infected' (zombies and other organic enemies): the same clean-render step, for skin and cloth instead of metal
 MESHY_RENDER_ORGANIC = ('Re-render the character in this reference image as a clean, high-quality 3D game character render for an image-to-3D tool. '
     'Keep EXACTLY the same design: the same silhouette, proportions, face, clothes and their tears, accessories, footwear, skin colour and markings. '
@@ -77,6 +81,12 @@ MESHY_RENDER_ORGANIC = ('Re-render the character in this reference image as a cl
     'Orthographic-feeling three-quarter front view, the whole body visible from head to feet with margin, centred, standing in a neutral A-pose '
     'with arms slightly away from the body, fingers relaxed and apart, legs apart. Plain flat very light grey background (#E4E2DC), no floor, '
     'no cast shadow, no scenery, no text, no letters, no logos, no watermark.')
+
+
+def meshy_text(spec):
+    # the framing block; the infected carry nothing (the unit text asks for a weapon at the side)
+    t = MESHY if spec.get('humanoid', True) else MESHY_HOVER
+    return t.replace('weapon held at its side or built into the arm', 'both hands empty, holding nothing') if spec.get('tier') == 'infected' else t
 
 
 def gen_openrouter(path, prompt, ref=None):
@@ -149,6 +159,10 @@ def main():
     if flag('--approve'):
         save_status(unit, spec, out, approved=flag('--approve')); print(unit, 'approved', flag('--approve')); return
     key = env('~/solSoccer/.env', 'ALT') if VIA == 'google' else None
+    if flag('--edit'):   # repaint an existing concept with the owner's changes: --edit v2 --as v3 (v3's text in concepts.json = the changes)
+        src = out / f'{unit}-{flag("--edit")}.png'; v = flag('--as'); dst = out / f'{unit}-{v}.png'
+        ok = gen(dst, EDIT + spec['variants'][v] + ' ' + meshy_text(spec), key, ref=src)
+        print(f'{unit} {v} (edit of {flag("--edit")}):', 'ok' if ok else 'FAILED'); save_status(unit, spec, out); return
     if flag('--meshy'):
         v = flag('--meshy'); src = out / f'{unit}-{v}.png'; dst = out / f'{unit}-{v}-meshy.png'
         prompt = MESHY_RENDER_ORGANIC if spec.get('tier') == 'infected' else MESHY_RENDER if spec.get('humanoid', True) else MESHY_RENDER.replace(
@@ -161,7 +175,7 @@ def main():
         p = out / f'{unit}-{v}.png'
         if p.exists() and not force:
             continue
-        body = STYLE + (MACHINE if spec.get('tier') in ('mech', 'exosuit') else '') + desc + ' ' + (MESHY if spec.get('humanoid', True) else MESHY_HOVER)
+        body = STYLE + (MACHINE if spec.get('tier') in ('mech', 'exosuit') else '') + desc + ' ' + meshy_text(spec)
         jobs.append((v, p, body))
     with ThreadPoolExecutor(3) as ex:
         res = list(ex.map(lambda j: (j[0], gen(j[1], j[2], key)), jobs))

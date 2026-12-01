@@ -365,11 +365,17 @@
     "desc": "An enemy creature called the Bloater: a converted Rotlands sewer worker, undead and hugely bloated, about 1.9 metres tall and very wide, a round swollen torso bursting out of torn rubber waders held by one strap, the belly covered in clusters of glowing mustard fungal nodules. Taut cracked grey-green skin with dark veins, small head with a broken hard hat, puffed face, thick short legs, one rubber boot. Heavy short arms. Absurd and pitiful. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed.",
     "png": true,
     "meshy": false
+   },
+   "v3": {
+    "desc": "Put a battered, cracked dull-ochre construction hard hat on his head. Open and tear the shirt over the belly so the huge bare round belly and the navel show clearly, the shirt hanging open at the sides, braces still on. Remove every glowing blister, pustule, spot and fungus: plain taut mottled grey-green and purplish dead skin with dark veins only, nothing glowing anywhere. Keep the face, the tie, the torn trousers and the shoes.",
+    "png": true,
+    "meshy": true
    }
   },
-  "approved": null,
-  "updated": 1796146959,
-  "height": 1.9
+  "approved": "v3",
+  "updated": 1796147311,
+  "height": 1.9,
+  "model": true
  },
  "spitter": {
   "name": "Spitter",
@@ -384,12 +390,13 @@
    "v2": {
     "desc": "An enemy creature called the Spitter: a converted Rotlands chemical-plant worker, undead, about 1.75 metres tall, stooped. Puffed cheeks and a bloated throat where translucent skin shows a faint acid-green glow inside, green drool and small smoking burn holes on the chest. Ashen cracked grey-green skin, milky eyes. Wears a long rubber work apron eaten through in places, one heavy rubber glove and one bare hand, a dangling broken respirator, a corroded blank name tag, work trousers and one rubber boot. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed.",
     "png": true,
-    "meshy": false
+    "meshy": true
    }
   },
-  "approved": null,
-  "updated": 1796146959,
-  "height": 1.8
+  "approved": "v2",
+  "updated": 1796147319,
+  "height": 1.8,
+  "model": true
  },
  "runner": {
   "name": "Runner",
@@ -405,10 +412,16 @@
     "desc": "An enemy creature called the Runner: a gaunt Rotlands courier turned undead, about 1.8 metres tall, long skinny legs, hollow cheeks, ribs showing through a ripped hoodie. Ashen grey-green cracked skin with small glowing mustard spore clusters on one cheek and a shoulder, milky eyes, teeth bared. Wears a torn dark hoodie with the hood down, a faded orange high-visibility armband, a delivery bag strap across the chest with no bag, torn athletic trousers, one muddy sneaker and one bare foot, a blank lanyard badge. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed.",
     "png": true,
     "meshy": false
+   },
+   "v3": {
+    "desc": "Make him much thinner and wirier, like a lean sprinter: narrow shoulders, long thin arms and legs, sinewy forearms, hollow cheeks, the hoodie hanging loose on a skinny frame. Remove every spore, fungus and glowing dot from the face, shoulder and body: plain mottled grey-green dead skin only. Keep the torn dark hoodie, the orange armband, the delivery bag strap, the blank badge, the torn trousers, one sneaker and one bare foot. Both hands empty: no pipe, stick, weapon or object.",
+    "png": true,
+    "meshy": true
    }
   },
-  "approved": null,
-  "updated": 1796146960,
-  "height": 1.8
+  "approved": "v3",
+  "updated": 1796147313,
+  "height": 1.8,
+  "model": true
  }
 }

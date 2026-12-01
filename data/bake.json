@@ -985,5 +985,150 @@
    "note": "enemy, Zombie Horde regular. Zombie_* from UAL2_Standard.glb, hits and death from UAL1.glb. Baked facing left (--face left)."
   },
   "span": 1.95
+ },
+ "runner": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 320,
+  "span": 1.95,
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 16,
+   "attack1": 16,
+   "attack2": 16,
+   "death": 10
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 0,
+   "arm_forward": 0
+  },
+  "clipmap": {
+   "idle": "Zombie_Idle_Loop",
+   "walk": "Sprint_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Punch_Cross",
+   "death": "Death01",
+   "note": "enemy, fast Zombie Horde regular: sprints (UAL1 Sprint_Loop) and flails with quick jabs; baked facing left; no hit clip (see walker)"
+  }
+ },
+ "spitter": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 320,
+  "span": 1.95,
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack",
+    8,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack": 12,
+   "death": 10
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 0,
+   "arm_forward": 0
+  },
+  "clipmap": {
+   "idle": "Zombie_Idle_Loop",
+   "walk": "Zombie_Walk_Fwd_Loop",
+   "attack": "Spell_Simple_Shoot",
+   "death": "Death01",
+   "note": "enemy, ranged Zombie Horde regular: the acid throw is UAL1 Spell_Simple_Shoot; baked facing left"
+  }
+ },
+ "bloater": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 320,
+  "span": 2.1,
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack",
+    8,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 8,
+   "attack": 10,
+   "death": 10
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 0,
+   "arm_forward": 0
+  },
+  "clipmap": {
+   "idle": "Zombie_Idle_Loop",
+   "walk": "Zombie_Walk_Fwd_Loop",
+   "attack": "Zombie_Scratch",
+   "death": "Death01",
+   "note": "enemy, Zombie Horde regular that bursts on death; a slow waddle (walk at 8 fps); baked facing left"
+  }
  }
 }
