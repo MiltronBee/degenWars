@@ -395,6 +395,7 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
  text-shadow:0 2px 0 #1a0f08,2px 0 0 #1a0f08,-2px 0 0 #1a0f08,0 -2px 0 #1a0f08,1px 1px 0 #1a0f08,-1px -1px 0 #1a0f08,0 4px 8px rgba(0,0,0,.55);will-change:transform,opacity}
 .dmg.crit{color:#ffb347;text-shadow:0 2px 0 #3a1404,2px 0 0 #3a1404,-2px 0 0 #3a1404,0 -2px 0 #3a1404,1px 1px 0 #3a1404,-1px -1px 0 #3a1404,0 0 12px rgba(255,140,40,.75)}
 .fu.enemy.flung{opacity:1;transform:translate(-50%,-82%);transition:none;z-index:940!important}
+.fu.sp.enemy.flung{transform:translate(var(--tx),var(--ty))} /* a sprite enemy keeps its foot anchor while it flies */
 .fu.enemy.flung .hp{opacity:0}
 .fu.enemy.flung.gone{opacity:0}
 /* multi-kill callouts (kills under 1 s of battle time apart) and the wave's final kill: slow motion, letterbox, push-in toward the kill */
@@ -1796,9 +1797,12 @@ const M_FIELD=28,AURA_R=12,SHEETS={};
 const sheetUrl=k=>k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:k.startsWith('e-')?`assets/units/${k.slice(2)}/sheet-v2`:`assets/units/${k}/sheet-v2`;
 // enemies with a baked sheet (Meshy → Blender, baked facing left); the rest stay vector art (esprite). Keyed 'e-<id>'.
 const ESHEETS=['walker'];
+// drawn size × this: enemies stand as tall as your troops (owner), not at their true size (the Walker is a 1.8 m man, hunched to 1.45 m;
+// the Grunt is drawn 2.7 m tall)
+const ESCALE={walker:1.85};
 const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
- j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*(k.startsWith('orb')?1.5:1);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
+ j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*(k.startsWith('orb')?1.5:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
 function sheetBox(k){const S=SHEETS[k];if(!S)return null;const sw=(k.startsWith('orb')?.45:k==='drone'?1.1:.95)*S.ppm/S.frameWidth*100;
  return {style:`width:calc(var(--uz,1) * ${S.w.toFixed(2)}%);aspect-ratio:${S.frameWidth}/${S.frameHeight};--tx:${(-S.foot[0]*100).toFixed(1)}%;--ty:${(-S.foot[1]*100).toFixed(1)}%;--fx:${S.foot[0]};--fy:${S.foot[1]};--hy:${S.head??.1};--sw:${sw.toFixed(1)}%`,
   body:`<div class="sheet" data-k="${k}" style="background-image:url(${S.url});background-size:${S.cols*100}% ${S.rows*100}%"></div>`}}
@@ -3365,9 +3369,6 @@ function enemyDeath(a,dir,big,b){const e=a.el;
  F.paid=(F.paid||0)+share;R.credits+=share;
  const mk=F.mk||(F.mk={n:0,t:-1e9});mk.n=F.t-mk.t<=MK_WIN?mk.n+1:1;mk.t=F.t;if(mk.n>=2)multiKill(mk.n);
  const fin=F.E.every(x=>x.hp<=0)&&finaleStart(b,a.boss||a.part); // the wave's last enemy: slow motion until it blows up
- if(sheetOf(a)){ // a baked enemy (the Walker): it plays its death fall and fades (.fu.sp.dead); coins and cells spill as it drops
-  setTimeout(()=>{const c=rc(b);if(fin)sloRelease();FX.dust(c.x,c.y+c.h*.3,a.boss?6:3);SFX.play('splat',{vol:.45,vary:.12});camShake(a.boss?.6:fin?.4:.12);
-   dropCredits(c.x,c.y,share);dropEnergy(c.x,c.y,a.drop||0)},RM()?0:380);return}
  e.classList.add('flung');
  const boom=()=>{const c=rc(b);e.classList.add('gone');if(fin)sloRelease(); // time snaps back with the blast
   FX.boom(c.x,c.y,a.boss?1.8:fin?1.35:1);
