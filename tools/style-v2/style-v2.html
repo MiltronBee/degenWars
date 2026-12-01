@@ -285,6 +285,8 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .fu.sp.sel::after{left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);right:auto;bottom:auto;width:calc(var(--sw) * 1.15);height:auto;aspect-ratio:3.2;transform:translate(-50%,-50%)}
 .fu.sp.dead{opacity:0;transform:translate(var(--tx),var(--ty));transition:opacity .6s 1.1s}
 .fu.stow{opacity:0}
+/* orbs: a faint rim glow in their role colour, so you can tell them apart (and from the mud) */
+.fu.orb .sheet{filter:drop-shadow(0 0 2.5px var(--oc))}.fu.orb-scout{--oc:#66c8ff}.fu.orb-mark{--oc:#ff5a5a}.fu.orb-patch{--oc:#7fe08a}.fu.orb-jam{--oc:#ffc23d}
 .fu .ring{opacity:0;transition:opacity .3s;position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(183,140,255,.4);background:radial-gradient(closest-side,transparent 80%,rgba(183,140,255,.12));pointer-events:none;animation:aura 2.4s ease-in-out infinite}
 #field .fu.sel .ring{opacity:1}#field .fu.sp:not([data-id]) .ring{opacity:.45}
 @keyframes aura{50%{border-color:rgba(183,140,255,.7)}}
@@ -2075,7 +2077,7 @@ const saveSettings=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(settings
 // Every sound has a category (SFX.cat, unlisted = sfx). Each category is a gain bus under the master bus:
 //   music: looped tracks from audio/music/<name>.mp3 (SFX.music)  ·  sfx: game sounds  ·  ui: interface sounds (none yet)
 const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42,clack:25,hatch:120,splat:60,warp:80,
-  sh_bolt:55,sh_rail:70,sh_burst:90,sh_grenade:70,sh_pop:60,sh_zap:70,sh_scout:70,sh_mark:100,sh_jam:100,sh_patch:110,sh_launch:120,sh_acid:70,sh_acidhit:70,sh_plasma:60,sh_bullet:50}, // gap: min ms between two plays of one sound
+  sh_bolt:80,sh_rail:110,sh_burst:120,sh_grenade:100,sh_pop:85,sh_zap:130,sh_scout:120,sh_mark:160,sh_jam:180,sh_patch:180,sh_launch:140,sh_acid:100,sh_acidhit:90,sh_plasma:85,sh_bullet:75}, // gap: min ms between two plays of one sound (shots: × more at 2x/3x, see play())
  cat:{lever:'sfx',tick:'sfx',clack:'sfx',win:'sfx',hit:'sfx',crit:'sfx',explode:'sfx',coin:'sfx',heart:'sfx',beat:'sfx',multik:'sfx',slowmo:'sfx',absorb:'sfx',click:'ui',button:'ui'},
  CATS:[['music','Music'],['sfx','Effects'],['ui','Interface']], // category id, settings label
  trim:{hit:1.34,coin:1.47,win:1.19,button:1.4,heart:1.2}, // per-file lift to one loudness: printed by tools/prep-audio.py (re-run it after changing audio/src);
@@ -2088,7 +2090,9 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
  init(){if(this.ctx)return this.ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{this.ctx=new AC()}catch(e){return null}
   const c=this.ctx;this.bus.master=c.createGain();this.bus.master.connect(c.destination);
   this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=22000;this.lp.connect(this.bus.master); // music only: muffled during the final kill
-  for(const [k] of this.CATS){this.bus[k]=c.createGain();this.bus[k].connect(k==='music'?this.lp:this.bus.master)}
+  // a gentle compressor on the effects bus: when a rail, a hit and a blast land together it holds the peak instead of clipping
+  const C=this.comp=c.createDynamicsCompressor();C.threshold.value=-12;C.knee.value=10;C.ratio.value=4;C.attack.value=.003;C.release.value=.1;C.connect(this.bus.master);
+  for(const [k] of this.CATS){this.bus[k]=c.createGain();this.bus[k].connect(k==='music'?this.lp:k==='sfx'?C:this.bus.master)}
   this.apply(true);return c},
  // settings -> bus gains. Sliders run 0-100 on a squared curve so each step sounds about as big as the last.
  apply(now){const c=this.ctx;if(!c)return;const G=v=>Math.pow(Math.max(0,Math.min(100,+v||0))/100,2);
@@ -2117,7 +2121,13 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   setTimeout(()=>{tr.el.pause();tr.el.removeAttribute('src');tr.el.load();tr.g.disconnect()},fade*1000+200)},
  async load(name,url){const c=this.init();if(!c)return;try{const r=await fetch(url);if(!r.ok)return;this.buf[name]=await c.decodeAudioData(await r.arrayBuffer())}catch(e){}},
  // vary: every play nudges the pitch by up to ±vary (6% by default) so repeats never sound identical
- play(name,{vol=1,rate=1,vary=.06,loop=false}={}){const c=this.ctx;if(!c)return null;const now=performance.now();if(now-(this.last[name]||0)<(this.gap[name]||0))return null;this.last[name]=now;
+ // Firing sounds (sh_*) share a budget: at most 4 start in any 140 ms (the rail and lobbed rounds always get through), each a little
+ // quieter the more are going, and their gaps widen at 2x/3x battle speed, so a big fight stays a rattle and not a wall of noise.
+ shotHi:{sh_rail:1,sh_pop:1,sh_grenade:1},shotT:[],
+ play(name,{vol=1,rate=1,vary=.06,loop=false}={}){const c=this.ctx;if(!c)return null;const now=performance.now(),sh=name.startsWith('sh_');
+  if(now-(this.last[name]||0)<(this.gap[name]||0)*(sh&&speed>1?1+(speed-1)*.55:1))return null;
+  if(sh){const T=this.shotT=this.shotT.filter(t=>now-t<140);if(T.length>=4&&!this.shotHi[name])return null;T.push(now);vol/=Math.sqrt(Math.max(1,T.length-.3))}
+  this.last[name]=now;
   if(c.state==='suspended')c.resume();rate*=1+(Math.random()*2-1)*vary;
   let b=this.buf[name];if(!b&&name==='crit'&&this.buf.hit){b=this.buf.hit;rate*=.8;vol*=1.2} // a crit without its own file: the hit, deeper and louder
   if(!b)return loop?null:this.synth(name,vol,rate);
@@ -2152,22 +2162,22 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   else if(name==='plate'){tone('square',230,85,.3,.22);hiss(3100,2,.22,.45);tone('triangle',700,540,.45,.22,.02)} // armour clanging off
   else if(name==='phase'){tone('sawtooth',110,52,.65,.28);tone('sine',58,30,.75,.9);hiss(420,.6,.5,.5,'lowpass')} // a boss changes phase
   else if(name==='clack'){hiss(1900,1.1,.018,.9);tone('triangle',950,260,.024,.65);tone('sine',210,75,.045,.85);hiss(3400,1.8,.012,.45,'bandpass',.014)} // a reel landing: brake thunk + latch settle
-  // ---- firing sounds (shot(), SHOTSND): one voice per weapon
-  else if(name==='sh_bolt'){tone('sine',150,55,.09,.7);hiss(1500,.9,.05,.55);tone('square',520,140,.08,.16)} // Grunt's forearm cannon: punch, crack, zap tail
-  else if(name==='sh_rail'){tone('sine',1800,5200,.05,.1);hiss(4200,.6,.07,.7,'highpass',.03);tone('sawtooth',1500,160,.17,.12,.03);tone('sine',95,38,.3,.75,.03)} // Longshot: charge chirp, then the rail cracks
-  else if(name==='sh_burst'){for(let j=0;j<3;j++){const a=j*.06;hiss(2400,1.2,.03,.6,'bandpass',a);tone('square',340,130,.035,.14,a);tone('sine',120,60,.04,.4,a)}} // Wasp: brrt
-  else if(name==='sh_grenade'){tone('sine',210,95,.12,.7);hiss(800,1,.07,.35);tone('triangle',420,300,.06,.15)} // a lobbed round leaves: thoonk
-  else if(name==='sh_pop'){hiss(600,.6,.28,.7,'lowpass');tone('sine',120,40,.22,.7);hiss(2400,1,.05,.3)} // ...and lands
-  else if(name==='sh_zap'){tone('square',2200,700,.07,.07);tone('square',1100,2600,.05,.05,.03);hiss(5000,2.5,.08,.3)} // Deployer: a digital zap
-  else if(name==='sh_scout'){hiss(3800,2,.07,.4);tone('sawtooth',900,2400,.05,.06);tone('square',2400,800,.05,.04,.03)} // scout orb: a crackle
-  else if(name==='sh_mark'){tone('sine',1568,1568,.05,.18);tone('square',1568,1568,.03,.03);tone('sine',2093,2093,.09,.18,.065)} // mark orb: target locked
-  else if(name==='sh_jam'){hiss(900,.4,.22,.35);tone('sawtooth',70,62,.22,.12);tone('square',140,128,.2,.05)} // jam orb: static
-  else if(name==='sh_patch'){tone('sine',523,784,.12,.14);tone('sine',784,1046,.16,.12,.07);hiss(6000,1,.1,.08,'highpass',.02)} // patch orb, Repair Bot: a mending chime
+  // ---- firing sounds (shot(), SHOTSND): one voice per weapon (recipes revised after a Gemini 4 review: less 2-5 kHz, fewer pure pitched tones)
+  else if(name==='sh_bolt'){tone('sine',135,48,.075,.65);hiss(1800,1.1,.038,.55);tone('triangle',290,85,.045,.28);hiss(4200,2,.016,.25,'highpass')} // Grunt's forearm cannon: a mechanical thump and a powder crack
+  else if(name==='sh_rail'){tone('sine',1400,4200,.035,.09);hiss(2600,.9,.055,.42,'bandpass',.028);tone('sawtooth',950,140,.14,.09,.028);tone('sine',105,36,.24,.55,.032)} // Longshot: charge chirp, a clean crack, a sub drop
+  else if(name==='sh_burst'){const g=.042/Math.min(speed,2);for(let j=0;j<3;j++){const a=j*g,p=1+j*.05;hiss(2600*p,1.4,.024,.38,'bandpass',a);tone('triangle',320*p,120,.028,.16,a);tone('sine',130,65,.03,.28,a)}} // Wasp: a tight brrt, rising a little
+  else if(name==='sh_grenade'){tone('sine',185,82,.095,.55);hiss(950,1.1,.05,.3);tone('triangle',380,220,.045,.16)} // a lobbed round leaves: thoonk
+  else if(name==='sh_pop'){hiss(520,.7,.2,.55,'lowpass');tone('sine',110,38,.17,.55);hiss(2200,1.2,.04,.25)} // ...and lands
+  else if(name==='sh_zap'){hiss(3200,2.2,.045,.24);tone('triangle',1400,520,.045,.12);tone('square',900,1500,.03,.04,.018)} // Deployer: a small zap
+  else if(name==='sh_scout'){hiss(3400,2.4,.04,.22);tone('triangle',1600,850,.04,.1)} // scout orb: a dart
+  else if(name==='sh_mark'){hiss(3200,3,.014,.25,'bandpass');tone('triangle',1180,1180,.028,.12,.012);tone('sine',1480,1480,.045,.11,.048)} // mark orb: an optic click and a muted lock pip
+  else if(name==='sh_jam'){hiss(1300,1.2,.055,.28);hiss(1700,1.4,.065,.24,'bandpass',.075);tone('sawtooth',230,180,.14,.055)} // jam orb: stuttering radio static
+  else if(name==='sh_patch'){tone('triangle',440,660,.09,.12);tone('sine',660,880,.12,.09,.055);hiss(4500,1.5,.06,.05,'bandpass',.02)} // patch orb, Repair Bot: a soft mending chime
   else if(name==='sh_launch'){tone('sine',400,1400,.12,.22);hiss(3000,2,.08,.15,'bandpass',.04)} // an orb leaves the Deployer
-  else if(name==='sh_acid'){hiss(650,1.2,.14,.55);tone('sine',300,110,.12,.35);hiss(1800,2,.05,.2,'bandpass',.04)} // Spitter: a wet hork
+  else if(name==='sh_acid'){hiss(750,1.6,.11,.42);tone('sine',260,120,.09,.25);tone('sine',190,480,.04,.16,.035)} // Spitter: a wet hork and a bubble
   else if(name==='sh_acidhit'){hiss(900,.8,.1,.35,'lowpass');tone('sine',180,70,.08,.25)} // ...and the splash
   else if(name==='sh_plasma'){tone('sine',900,220,.14,.3);tone('triangle',1800,450,.1,.12);hiss(2500,1.5,.06,.15)} // Saucer, Overlord
-  else if(name==='sh_bullet'){tone('sine',130,50,.06,.45);hiss(2600,.8,.05,.55);tone('square',260,90,.05,.14)} // Gunner
+  else if(name==='sh_bullet'){hiss(2900,1.2,.032,.48);tone('triangle',210,70,.038,.28);tone('sine',110,50,.045,.32)} // Gunner: a dry ballistic snap
   else{out.disconnect();return null}
   return {out}}};
 window.degenSfx=SFX;
@@ -2266,7 +2276,7 @@ const FX=(()=>{
  // shot shapes: a spike from (x,y) along angle a (length l, half-width w), and the path of a beam (straight, lightning or wavy)
  const spike=(x,y,a,l,w)=>{const c=Math.cos(a),s=Math.sin(a);ctx.beginPath();ctx.moveTo(x-c*w*.8,y-s*w*.8);ctx.lineTo(x-s*w,y+c*w);ctx.lineTo(x+c*l,y+s*l);ctx.lineTo(x+s*w,y-c*w);ctx.closePath();ctx.fill()};
  const bpath=p=>{const dx=p.x2-p.x,dy=p.y2-p.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,n=p.jag||p.wave?Math.max(4,Math.round(L/(p.jag?13:8))):1;ctx.beginPath();ctx.moveTo(p.x,p.y);
-  for(let i=1;i<=n;i++){const u=i/n,e=Math.sin(Math.PI*u),o=i===n?0:p.jag?rr(-p.jag,p.jag)*e:p.wave?Math.sin(u*10-p.age*38)*p.wave*e:0;ctx.lineTo(p.x+dx*u+nx*o,p.y+dy*u+ny*o)}};
+  for(let i=1;i<=n;i++){const u=i/n,e=Math.sin(Math.PI*u),o=i===n?0:p.jag?rr(-p.jag,p.jag)*e:p.chop?Math.sin(u*26-p.age*52)*Math.sin(u*7+p.age*13)*p.wave*e:p.wave?Math.sin(u*10-p.age*38)*p.wave*e:0;ctx.lineTo(p.x+dx*u+nx*o,p.y+dy*u+ny*o)}};
  const P=[];let raf=0,lastT=0;
  // p.delay (s): the particle waits that long before it starts (a burst's later rounds, an impact when its shot arrives)
  function add(p){if(RM())return;if(P.length>380)P.shift();P.push(Object.assign({age:-(p.delay||0),rot:0,vr:0,g:0,drag:1,vx:0,vy:0},p));if(!raf){lastT=performance.now();raf=requestAnimationFrame(step)}}
@@ -2275,22 +2285,31 @@ const FX=(()=>{
   for(let i=P.length-1;i>=0;i--){const p=P[i];p.age+=dt;if(p.age<0)continue;if(p.age>=p.life||p.y>VH+60){P.splice(i,1);continue}
    p.vx*=p.drag;p.vy=p.vy*p.drag+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;const k=p.age/p.life;
    // shots: lines and flashes add light ('lighter'), so they glow over the painted ground
-   if(p.type==='tracer'){const q=Math.min(1,p.age/p.T),dx=p.x2-p.x0,dy=p.y2-p.y0,L=Math.hypot(dx,dy)||1,hx=p.x0+dx*q,hy=p.y0+dy*q,l=Math.min(p.len,L*q),tx=hx-dx/L*l,ty=hy-dy/L*l;
-    const g=ctx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,rgba(p.c,0));g.addColorStop(.75,rgba(p.c,.95));g.addColorStop(1,'#fff');
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=q<1?1:Math.max(0,1-(p.age-p.T)/(p.life-p.T));ctx.lineCap='round';ctx.strokeStyle=g;
-    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.lineWidth=p.w;ctx.stroke();ctx.globalAlpha*=.35;ctx.lineWidth=p.w*2.8;ctx.stroke();ctx.globalCompositeOperation='source-over';continue}
-   if(p.type==='beam'){const a=(1-k)*(p.a||1);ctx.globalCompositeOperation='lighter';ctx.lineCap=ctx.lineJoin='round';bpath(p);
-    ctx.globalAlpha=a*.3;ctx.strokeStyle=p.c;ctx.lineWidth=p.w*3.2*(1-k*.4);ctx.stroke();ctx.globalAlpha=a;ctx.lineWidth=p.w*(1-k*.6);ctx.stroke();
-    ctx.strokeStyle='#fff';ctx.lineWidth=p.w*.35;ctx.stroke();ctx.globalCompositeOperation='source-over';continue}
-   if(p.type==='flash'){const e=1-k,S=p.s*(.55+.45*e),gs=S*2.6;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=e;ctx.drawImage(glowC(p.c),p.x-gs/2,p.y-gs/2,gs,gs);
-    ctx.fillStyle=p.c;spike(p.x,p.y,p.ang,S*1.6,S*.34);spike(p.x,p.y,p.ang+.8,S*.75,S*.18);spike(p.x,p.y,p.ang-.8,S*.75,S*.18);
-    ctx.fillStyle='#fff';spike(p.x,p.y,p.ang,S,S*.17);ctx.globalCompositeOperation='source-over';continue}
+   // tracer: the head flies to the target and stops there while the tail catches up (Gemini 4 review: it used to stop and fade in place)
+   if(p.type==='tracer'){const dx=p.x2-p.x0,dy=p.y2-p.y0,L=Math.hypot(dx,dy)||1,q=p.age/p.T,qh=Math.min(1,q),qt=Math.max(0,q-p.len/L);if(qt>=1){P.splice(i,1);continue}
+    const hx=p.x0+dx*qh,hy=p.y0+dy*qh,tx=p.x0+dx*qt,ty=p.y0+dy*qt,mx=hx-(hx-tx)*.35,my=hy-(hy-ty)*.35,g=ctx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,rgba(p.c,0));g.addColorStop(.6,rgba(p.c,.95));g.addColorStop(1,p.c);
+    ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.strokeStyle=g;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);
+    ctx.globalAlpha=.32;ctx.lineWidth=p.w*2.5;ctx.stroke();ctx.globalAlpha=.95;ctx.lineWidth=p.w;ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=p.w*.5;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(hx,hy);ctx.stroke();ctx.globalCompositeOperation='source-over';continue}
+   // beam: halo (p.halo, alpha) and white-hot core (p.core, × width) only where it should read as hot: the rail; utility beams go without
+   if(p.type==='beam'){let a=(1-k)*(p.a||1);if(p.stutter)a*=Math.floor(p.age*45)%2?1:.25;const ha=p.halo??.3,co=p.core??.35;
+    ctx.globalCompositeOperation='lighter';ctx.lineCap=ctx.lineJoin='round';bpath(p);ctx.strokeStyle=p.c;
+    if(ha){ctx.globalAlpha=a*ha;ctx.lineWidth=p.w*3.2*(1-k*.4);ctx.stroke()}ctx.globalAlpha=a;ctx.lineWidth=p.w*(1-k*.6);ctx.stroke();
+    if(co){ctx.strokeStyle='#fff';ctx.lineWidth=p.w*co;ctx.stroke()}ctx.globalCompositeOperation='source-over';continue}
+   // muzzle flash: a forward spike and two side spikes, their angles and lengths rolled per shot (flash()) so no two look alike
+   if(p.type==='flash'){const e=1-k,S=p.s*(.55+.45*e),gs=S*1.75,A=p.ang+p.rj;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=e*.75;ctx.drawImage(glowC(p.c),p.x-gs/2,p.y-gs/2,gs,gs);ctx.globalAlpha=e;
+    ctx.fillStyle=p.c;spike(p.x,p.y,A,S*1.6,S*.34);spike(p.x,p.y,A+p.a1,S*p.l1,S*.18);spike(p.x,p.y,A+p.a2,S*p.l2,S*.18);
+    ctx.fillStyle='#fff';spike(p.x,p.y,A,S,S*.17);ctx.globalCompositeOperation='source-over';continue}
    if(p.type==='glob'){const q=Math.min(1,p.age/p.T),pt=u=>[p.x0+(p.x2-p.x0)*u,p.y0+(p.y2-p.y0)*u-Math.sin(Math.PI*u)*p.h],[x,y]=pt(q);
     if(q>=1){P.splice(i,1);if(p.done)due.push(()=>p.done(x,y));continue}
+    if(p.gy0!=null){const sh=1-Math.sin(Math.PI*q)*.45;ctx.globalAlpha=.28*sh;ctx.fillStyle='#0d0a07';ctx.beginPath();ctx.ellipse(x,p.gy0+(p.gy2-p.gy0)*q,p.s*.8*sh,p.s*.28*sh,0,0,7);ctx.fill()} // its shadow on the ground
+    if(p.flat){for(let j=3;j>=1;j--){const [a,b]=pt(Math.max(0,q-j*.07));ctx.globalAlpha=.45*(1-j*.2);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(a,b,p.s*.35*(1-j*.2),0,7);ctx.fill()} // acid: wet, not neon
+     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3;ctx.drawImage(glowC(p.c),x-p.s,y-p.s,p.s*2,p.s*2);ctx.globalCompositeOperation='source-over';
+     ctx.globalAlpha=1;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,y,p.s*.45,0,7);ctx.fill();ctx.fillStyle=p.hl;ctx.beginPath();ctx.arc(x-p.s*.13,y-p.s*.13,p.s*.16,0,7);ctx.fill();continue}
     ctx.globalCompositeOperation='lighter';for(let j=3;j>=1;j--){const [a,b]=pt(Math.max(0,q-j*.07)),s=p.s*(1-j*.22);ctx.globalAlpha=.3;ctx.drawImage(glowC(p.c),a-s,b-s,s*2,s*2)}
     ctx.globalAlpha=.9;ctx.drawImage(glowC(p.c),x-p.s*1.5,y-p.s*1.5,p.s*3,p.s*3);ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=1;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,y,p.s*.45,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x-p.s*.13,y-p.s*.13,p.s*.16,0,7);ctx.fill();continue}
-   if(p.type==='reticle'){const e=1-Math.pow(1-Math.min(1,k*2.4),3),r=p.r0+(p.r1-p.r0)*e,rot=.8+k*1.4;ctx.globalAlpha=k>.7?(1-k)/.3:1;ctx.strokeStyle=p.c;ctx.lineWidth=2;
+   if(p.type==='reticle'){const e=1-Math.pow(1-Math.min(1,k*2.4),3),r=p.r0+(p.r1-p.r0)*e,rot=.8+k*1.4;ctx.globalAlpha=k>.7?(1-k)/.3:1;ctx.strokeStyle=p.c;ctx.lineWidth=1.5;
     for(let j=0;j<4;j++){const a=rot+j*Math.PI/2;ctx.beginPath();ctx.arc(p.x,p.y,r,a-.4,a+.4);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x+Math.cos(a+Math.PI/4)*r*.55,p.y+Math.sin(a+Math.PI/4)*r*.55);ctx.lineTo(p.x+Math.cos(a+Math.PI/4)*r*1.25,p.y+Math.sin(a+Math.PI/4)*r*1.25);ctx.stroke()}
     ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2,0,7);ctx.fill();continue}
    if(p.type==='drop'){ctx.globalAlpha=1-k;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(1-k*.5),0,7);ctx.fill();continue}
@@ -2327,18 +2346,18 @@ const FX=(()=>{
  const ring=(x,y,c,r=60)=>{add({type:'ring',x,y,r0:6,r1:r,w:5,c,life:.45});add({type:'ring',x,y,r0:3,r1:r*.55,w:3,c,a:.7,life:.32})};
  // ---- shot pieces (shot() combines them per weapon). Sizes come from the caller in px per metre, so near shots draw bigger.
  // o: extra fields, mostly {delay} (s) to start when the shot arrives
- const flash=(x,y,ang,s,c,o={})=>add(Object.assign({type:'flash',x,y,ang,s,c,life:.075},o));
- const tracer=(x0,y0,x2,y2,c,w,len,T,o={})=>add(Object.assign({type:'tracer',x:x0,y:y0,x0,y0,x2,y2,c,w,len,T,life:T+.05},o));
+ const flash=(x,y,ang,s,c,o={})=>add(Object.assign({type:'flash',x,y,ang,s,c,life:.055,a1:rr(.55,.95),a2:-rr(.55,.95),l1:rr(.55,.9),l2:rr(.55,.9),rj:rr(-.09,.09)},o));
+ const tracer=(x0,y0,x2,y2,c,w,len,T,o={})=>add(Object.assign({type:'tracer',x:x0,y:y0,x0,y0,x2,y2,c,w,len,T,life:T*(1+len/Math.max(1,Math.hypot(x2-x0,y2-y0)))+.02},o));
  const beam=(x,y,x2,y2,c,w,life,o={})=>add(Object.assign({type:'beam',x,y,x2,y2,c,w,life},o));
- const glob=(x0,y0,x2,y2,c,s,T,h,done)=>add({type:'glob',x:x0,y:y0,x0,y0,x2,y2,c,s,T,h,life:T+1,done});
- const glow=(x,y,c,s,life=.12,o={})=>add(Object.assign({type:'glow',x,y,c,s,grow:.5,a:.9,life},o));
+ const glob=(x0,y0,x2,y2,c,s,T,h,done,o={})=>add(Object.assign({type:'glob',x:x0,y:y0,x0,y0,x2,y2,c,s,T,h,life:T+1,done},o)); // o: {gy0,gy2} ground under start and end (shadow), {flat,hl} acid
+ const glow=(x,y,c,s,life=.12,o={})=>add(Object.assign({type:'glow',x,y,c,s,grow:.5,a:.55,life},o)); // a:.55 so impacts don't blow out into white discs over the sprites
  const ringC=(x,y,c,r0,r1,w,life,o={})=>add(Object.assign({type:'ring',x,y,c,r0,r1,w,life},o));
  const spray=(x,y,c,n,v,o={})=>{for(let i=0;i<n;i++){const a=rr(0,Math.PI*2),sp=rr(.4,1)*v;add(Object.assign({type:'spark',x,y,c,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-v*.3,g:600,s:rr(1,2),life:rr(.12,.28),drag:.94},o))}};
  const drops=(x,y,c,n,s,o={})=>{for(let i=0;i<n;i++){const a=rr(-Math.PI*.95,-Math.PI*.05),v=rr(80,240);add(Object.assign({type:'drop',x,y,c,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:900,s:rr(.5,1)*s,life:rr(.35,.6)},o))}};
- const reticle=(x,y,c,r)=>add({type:'reticle',x,y,c,r0:r*2.3,r1:r,life:.7});
+ const reticle=(x,y,c,r)=>add({type:'reticle',x,y,c,r0:r*2.3,r1:r,life:.5});
  const pluses=(x,y,c,s)=>{for(let i=0;i<3;i++)add({type:'plus',x:x+rr(-s,s),y:y+rr(-s*.5,s*.5),c,s:rr(.7,1)*s*.6,vy:rr(-70,-40),life:rr(.5,.7),delay:i*.07})};
- const puffAt=(x,y,s,a=.35)=>add({type:'smoke',x,y,vx:rr(-12,12),vy:rr(-40,-18),s,grow:1.3,a,life:rr(.4,.6),drag:.97});
- return {tokens,sparks,smoke,dust,explode,hit,boom,collect,shards,ring,flash,tracer,beam,glob,glow,ringC,spray,drops,reticle,pluses,puffAt};
+ const puffAt=(x,y,s,a=.35,o={})=>add(Object.assign({type:'smoke',x,y,vx:rr(-12,12),vy:rr(-40,-18),s,grow:1.3,a,life:rr(.4,.6),drag:.97},o));
+ return {add,tokens,sparks,smoke,dust,explode,hit,boom,collect,shards,ring,flash,tracer,beam,glob,glow,ringC,spray,drops,reticle,pluses,puffAt};
 })();
 // ---- juice primitives ----
 // trauma shake (Eiserloh, GDC 2016): offset = max * trauma^2 * noise, applied to the cabinet only
@@ -3425,7 +3444,8 @@ function hitFx(a,dmg,src,big,killed){const b=a.el.querySelector('.body');if(!b)r
  if(big===1)hitstop(a.boss?110:85); // first, so the effects below keep playing while the world holds
  b.animate([{filter:WHITE},{filter:WHITE}],{duration:80});
  const c=rc(b);FX.hit(c.x+dir*c.w*.12,c.y-c.h*.05,dir>0?0:Math.PI,big);
- SFX.play(big?'crit':'hit',{vol:big?.6:.32,vary:.1}); // hits fire constantly: kept low (owner found them loud)
+ // hits fire constantly: kept low (owner found them loud). A ranged hit lands 30 ms after its shot's sound, a little softer, so the shot speaks first
+ if(src&&src.rng>12&&!big)setTimeout(()=>SFX.play('hit',{vol:.26,vary:.1}),30);else SFX.play(big?'crit':'hit',{vol:big?.6:.32,vary:.1});
  dmgNum(a,dmg,dir,big,b);
  if(big===1)camShake(.55);
  if(killed)return enemyDeath(a,dir,big,b);
@@ -3577,7 +3597,8 @@ function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)conti
  const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}
 function fx(f,c){if(c==='atk'&&f.k)return;const b=f.el?.querySelector('.body');if(!b)return;b.classList.remove('atk','hit');void b.offsetWidth;b.classList.add(c)}
-function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span');s.className='float';s.textContent=t;s.style.color=col;f.el.appendChild(s);setTimeout(()=>s.remove(),800)}
+// labels that land together (a damage number, MARKED, JAMMED) stack up instead of covering each other
+function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span'),n=f.el.querySelectorAll('.float').length;s.className='float';s.textContent=t;s.style.color=col;if(n)s.style.top=`calc(-10% - ${n*16}px)`;f.el.appendChild(s);setTimeout(()=>s.remove(),800)}
 // ---- SHOTS (live only; the damage itself lands at once in step()). Each weapon has its own muzzle flash, shot and firing sound.
 // MUZZLE: where a sprite's shot leaves it, in its sheet's metres from the foot point, as baked (units face right, enemies left);
 // mirrored when the sprite turns. Measured on the shoot frames: the Grunt's forearm cannon, the Longshot's rail tip, the Wasp's
@@ -3587,45 +3608,60 @@ const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.
 // (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot
 function fpt(f,gun){const b=f.el&&f.el.querySelector('.body');if(!b)return null;const r=b.getBoundingClientRect();if(!r.width)return null;
  const S=f.k&&SHEETS[f.k],M=S&&MUZZLE[f.orb?'orb':f.k];
- if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:r.top+S.foot[1]*r.height-M[1]*u,m:u/sprScale(f.k)}}
- return {x:r.left+r.width/2,y:r.top+r.height*.45,m:S?r.width/S.frameWidth*S.ppm/sprScale(f.k):r.width/ENEMY_M}}
+ const gy=S?r.top+S.foot[1]*r.height:r.top+r.height*.82; // gy: the ground under it (a lobbed shot's shadow)
+ if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:gy-M[1]*u,gy,m:u/sprScale(f.k)}}
+ return {x:r.left+r.width/2,y:r.top+r.height*.45,gy,m:S?r.width/S.frameWidth*S.ppm/sprScale(f.k):r.width/ENEMY_M}}
 // what a fighter fires: by unit (and its 2★ class: Grenadier and Bomber lob), orb role, or enemy
 function shotKind(f,heal){if(f.orb)return f.orb==='patch'?'patch':f.orb;
  if(heal)return 'heal';
  if(f.side==='E')return f.t==='spitter'?'acid':f.t==='gunner'?'bullet':'plasma';
  const t=f.u&&f.u.type;return t==='sniper'?'rail':t==='drone'?(f.splash?'bomb':'burst'):t==='hacker'?'zap':f.splash?'grenade':'bolt'}
 // firing sound (SFX.synth 'sh_<name>') and its volume. Shots fire constantly, so they sit under the hits: levelled offline to a
-// loudest-100 ms RMS of about .02-.04 (the hit plays at .083), the Longshot's rail at .065 (it fires least and is the signature)
-const SHOTSND={bolt:['bolt',.3],grenade:['grenade',.3],bomb:['grenade',.24],rail:['rail',.25],burst:['burst',.35],zap:['zap',.85],scout:['scout',.8],
- mark:['mark',.4],jam:['jam',.48],patch:['patch',.43],heal:['patch',.36],acid:['acid',.4],plasma:['plasma',.39],bullet:['bullet',.36]};
+// loudest-100 ms RMS of about .016-.035 (a ranged hit plays at about .065), the Longshot's rail at about .055 (it fires least and is the signature)
+const SHOTSND={bolt:['bolt',.3],grenade:['grenade',.3],bomb:['grenade',.24],rail:['rail',.32],burst:['burst',.39],zap:['zap',.95],scout:['scout',1.15],
+ mark:['mark',.9],jam:['jam',1.2],patch:['patch',.6],heal:['patch',.5],acid:['acid',.52],plasma:['plasma',.39],bullet:['bullet',.48]};
+// recoil (px) for the heavy guns: the body kicks back from the shot (WAAPI on `translate`, so it never fights the hit knock's transform)
+const KICK={bolt:3,grenade:3,bullet:3,rail:5};
+function kick(f,ang,px){const b=f.el&&f.el.querySelector('.body');if(!b||!b.animate)return;const d=(Math.cos(ang)<0?1:-1)*px;
+ b.animate([{translate:'0 0'},{translate:`${d}px 0`,offset:.3},{translate:'0 0'}],{duration:90,easing:'ease-out'})}
+// a gun's smoke drifts forward off the muzzle; a hot casing pops back and up
+function gunSmoke(p,ang,m,casing){FX.add({type:'smoke',x:p.x,y:p.y,vx:Math.cos(ang)*m*2.2,vy:Math.sin(ang)*m*2.2-m*.6,s:m*.45,grow:1.4,a:.26,life:.32,drag:.92});
+ if(casing)FX.add({type:'spark',x:p.x-Math.cos(ang)*m*.2,y:p.y,vx:-Math.cos(ang)*m*3+rr(-m,m),vy:-rr(m*4,m*6),g:1100,s:1.8,life:.26,drag:.98})}
+// a small blast where a lobbed shot lands (Grenadier, Bomber)
+function popFx(x,y,m){FX.glow(x,y,'#ffb347',m*2.2,.16,{a:.85});FX.ringC(x,y,'#ffd9a0',m*.2,m*1.6,3,.25);FX.spray(x,y,'#ffb347',8,m*9);FX.puffAt(x,y-m*.2,m*1.1,.45);SFX.play('sh_pop',{vol:.28,vary:.1})}
 // an orb pops out of the Deployer: a flash and a ring in its colour, and a rising chirp
 function orbLaunch(f){if(F.sim||!f.el)return;SFX.play('sh_launch',{vol:.4,vary:.05});const p=fpt(f,1),c=ORBS[f.orb].c;
  if(p&&!RM()){FX.glow(p.x,p.y,c,p.m*1.6,.22);FX.ringC(p.x,p.y,c,p.m*.1,p.m*.9,2,.3)}}
-// a small blast where a lobbed shot lands (Grenadier, Bomber)
-function popFx(x,y,m){FX.glow(x,y,'#ffb347',m*2.2,.16);FX.ringC(x,y,'#ffd9a0',m*.2,m*1.6,3,.25);FX.spray(x,y,'#ffb347',8,m*9);FX.puffAt(x,y-m*.2,m*1.1,.45);SFX.play('sh_pop',{vol:.21,vary:.1})}
+// Each fighter fires at its own fixed pitch (pv, ±7%), so two Grunts sound like two guns; the per-shot wobble stays small
+// (tonal pips hardly any, or they go out of tune with the music)
 function shot(a,b,kind){if(F&&F.sim)return;kind=kind||shotKind(a);
- const S=SHOTSND[kind];if(S)SFX.play('sh_'+S[0],{vol:S[1],vary:.08});
+ const S=SHOTSND[kind];if(S)SFX.play('sh_'+S[0],{vol:S[1],rate:a.pv||(a.pv=1+(rnd(5)-2)*.035),vary:kind==='mark'||kind==='patch'||kind==='heal'?.015:.035});
  if(RM())return;const p=fpt(a,1),q=fpt(b,0);if(!p||!q)return;
  const m=p.m,ang=Math.atan2(q.y-p.y,q.x-p.x),D=Math.hypot(q.x-p.x,q.y-p.y),T=(v,mx)=>Math.min(mx,D/(m*v))/speed; // travel time at v metres/s
- const col=a.pc||(a.side==='P'?'#ffd23f':'#ff6b85');
- if(kind==='bolt'){const t=T(140,.1);FX.flash(p.x,p.y,ang,m*.5,'#ffb347');FX.tracer(p.x,p.y,q.x,q.y,'#ffc23d',m*.13,m*1.5,t);FX.puffAt(p.x,p.y,m*.6,.25);FX.glow(q.x,q.y,'#ffb347',m*1.1,.1,{delay:t})}
- else if(kind==='rail'){ // the Longshot's rail: instant, a white-hot line that cools to cyan, a ring at the muzzle, a burst where it lands
-  FX.flash(p.x,p.y,ang,m*.6,'#53d1ff',{life:.1});FX.ringC(p.x,p.y,'#9be8ff',m*.1,m*.55,1.5,.18);FX.beam(p.x,p.y,q.x,q.y,'#53d1ff',m*.17,.26);
+ const col=a.pc||(a.side==='P'?'#ffd23f':'#ff6b85'),gr={gy0:p.gy,gy2:q.gy};
+ if(KICK[kind])kick(a,ang,KICK[kind]);
+ // fast rounds land inside the target's 80 ms white hit flash (the damage is already in)
+ if(kind==='bolt'){const t=T(220,.055);FX.flash(p.x,p.y,ang,m*.5,'#ffb347');FX.tracer(p.x,p.y,q.x,q.y,'#ffc23d',m*.13,m*1.5,t);gunSmoke(p,ang,m,1);FX.glow(q.x,q.y,'#ffb347',m*1.1,.1,{delay:t})}
+ else if(kind==='rail'){ // the Longshot's rail: instant, the only white-hot line, a ring at the muzzle, a burst where it lands, then the barrel vents
+  FX.flash(p.x,p.y,ang,m*.48,'#53d1ff',{life:.09});FX.ringC(p.x,p.y,'#9be8ff',m*.1,m*.55,1.5,.18);FX.beam(p.x,p.y,q.x,q.y,'#53d1ff',m*.17,.26,{core:.4,halo:.35});
   for(let i=0;i<5;i++){const u=rr(.1,.9);FX.glow(p.x+(q.x-p.x)*u,p.y+(q.y-p.y)*u,'#53d1ff',m*.5,rr(.15,.3),{vy:rr(-30,-10)})}
-  FX.glow(q.x,q.y,'#53d1ff',m*2,.16);FX.spray(q.x,q.y,'#9be8ff',7,m*10)}
- else if(kind==='burst'){for(let i=0;i<3;i++){const d=i*.06/speed,t=T(150,.09),jx=rr(-.3,.3)*m,jy=rr(-.3,.3)*m;
-  FX.flash(p.x,p.y,ang,m*.32,'#ffd23f',{delay:d,life:.05});FX.tracer(p.x,p.y,q.x+jx,q.y+jy,'#ffe27a',m*.08,m*.9,t,{delay:d})}}
- else if(kind==='grenade'||kind==='bomb'){const t=T(40,.2);FX.flash(p.x,p.y,ang,m*.45,'#ffb347');if(kind==='grenade')FX.puffAt(p.x,p.y,m*.8,.35);
-  FX.glob(p.x,p.y,q.x,q.y,'#ffb347',m*.22,t,kind==='bomb'?-m*.2:m*1.1,(x,y)=>popFx(x,y,m))}
- else if(kind==='zap'||kind==='scout'){const c=kind==='zap'?'#ff6b9a':ORBS.scout.c; // the Deployer's hand and the scout orb: lightning
-  FX.flash(p.x,p.y,ang,m*.25,c,{life:.06});FX.beam(p.x,p.y,q.x,q.y,c,m*.045,.11,{jag:m*.15});FX.beam(p.x,p.y,q.x,q.y,c,m*.03,.08,{jag:m*.22,delay:.03,a:.7});FX.glow(q.x,q.y,c,m*1,.12);FX.spray(q.x,q.y,c,3,m*7)}
- else if(kind==='mark'){const c=ORBS.mark.c;FX.beam(p.x,p.y,q.x,q.y,c,m*.05,.32);FX.reticle(q.x,q.y,c,m*.45)}
- else if(kind==='jam'){const c=ORBS.jam.c;FX.beam(p.x,p.y,q.x,q.y,c,m*.06,.3,{wave:m*.16});
-  for(let i=0;i<2;i++)FX.ringC(q.x,q.y,c,m*.2,m*1.1,2,.3,{delay:i*.12})}
- else if(kind==='patch'||kind==='heal'){const c=kind==='patch'?ORBS.patch.c:'#3ddc97';FX.beam(p.x,p.y,q.x,q.y,c,m*.1,.38,{wave:m*.08,a:.8});FX.glow(q.x,q.y,c,m*1.4,.25);FX.pluses(q.x,q.y-m*.3,c,m*.5)}
- else if(kind==='acid'){const t=T(28,.26);FX.glob(p.x,p.y,q.x,q.y,col,m*.26,t,m*.9,(x,y)=>{FX.glow(x,y,col,m*1.3,.14);FX.drops(x,y,col,6,m*.09);SFX.play('sh_acidhit',{vol:.44,vary:.1})})}
- else{const t=T(kind==='bullet'?150:70,.14),w=kind==='bullet'?m*.08:a.role==='splash'?m*.28:m*.18; // bullet (Gunner) or plasma (Saucer, Overlord)
-  FX.flash(p.x,p.y,ang,m*.38,col,{life:.06});FX.tracer(p.x,p.y,q.x,q.y,col,w,kind==='bullet'?m*1.2:m*.7,t);FX.glow(q.x,q.y,col,m*(a.role==='splash'?2:1.1),.12,{delay:t});if(a.role==='splash')FX.ringC(q.x,q.y,col,m*.3,m*2,3,.3,{delay:t})}}
+  FX.glow(q.x,q.y,'#53d1ff',m*2,.16,{a:.85});FX.spray(q.x,q.y,'#9be8ff',7,m*10);FX.puffAt(p.x,p.y,m*.55,.22,{delay:.09})}
+ else if(kind==='burst'){for(let i=0;i<3;i++){const d=i*.042/speed,t=T(220,.05),jx=rr(-.2,.2)*m,jy=(i-1)*m*.16+rr(-.08,.08)*m;
+  FX.flash(p.x,p.y,ang,m*.3,'#ffd23f',{delay:d,life:.04});FX.tracer(p.x,p.y,q.x+jx,q.y+jy,'#ffe27a',m*.1,m*1.45,t,{delay:d});FX.spray(q.x+jx,q.y+jy,'#ffd23f',2,m*6,{delay:d+t})}}
+ else if(kind==='grenade'||kind==='bomb'){const t=T(52,.15);FX.flash(p.x,p.y,ang,m*.45,'#ffb347');if(kind==='grenade')gunSmoke(p,ang,m,0);
+  FX.glob(p.x,p.y,q.x,q.y,'#ffb347',m*.22,t,kind==='bomb'?-m*.2:m*.85,(x,y)=>popFx(x,y,m),gr)}
+ else if(kind==='zap'){const c='#d96c8a'; // the Deployer's weak poke: one thin, muted arc
+  FX.flash(p.x,p.y,ang,m*.22,'#ff6b9a',{life:.05});FX.beam(p.x,p.y,q.x,q.y,c,m*.04,.09,{jag:m*.1,core:0,halo:.18,a:.8});FX.glow(q.x,q.y,c,m*.6,.1);FX.spray(q.x,q.y,'#ff6b9a',3,m*7)}
+ else if(kind==='scout'){const c='#9ce6f5',t=T(210,.055); // a pale needle dart (lightning is the Deployer's; cyan beams the Longshot's)
+  FX.flash(p.x,p.y,ang,m*.22,c,{life:.045});FX.tracer(p.x,p.y,q.x,q.y,c,m*.065,m*1.1,t);FX.glow(q.x,q.y,c,m*.7,.09,{delay:t})}
+ else if(kind==='mark'){FX.beam(p.x,p.y,q.x,q.y,'#e04848',m*.028,.22,{core:0,halo:.15,a:.6});FX.reticle(q.x,q.y,ORBS.mark.c,m*.36)} // a dim designator; the reticle is what reads
+ else if(kind==='jam'){const c=ORBS.jam.c;FX.beam(p.x,p.y,q.x,q.y,c,m*.04,.24,{wave:m*.12,chop:1,stutter:1,core:0,halo:.2,a:.85}); // stuttering static
+  for(let i=0;i<2;i++)FX.ringC(q.x,q.y+m*.25,c,m*.2,m*1.1,2,.3,{delay:i*.12})}
+ else if(kind==='patch'||kind==='heal'){const c=kind==='patch'?ORBS.patch.c:'#3ddc97';FX.beam(p.x,p.y,q.x,q.y,c,m*.1,.38,{wave:m*.07,core:0,halo:.22,a:.65});FX.glow(q.x,q.y,c,m*1.4,.25);FX.pluses(q.x,q.y-m*.3,c,m*.5)}
+ else if(kind==='acid'){const t=T(38,.18);FX.glob(p.x,p.y,q.x,q.y,col,m*.26,t,m*.75,(x,y)=>{FX.glow(x,y,col,m*1.3,.14);FX.drops(x,y,col,6,m*.09);SFX.play('sh_acidhit',{vol:.44,vary:.1})},{...gr,flat:1,hl:'#d8ff88'})}
+ else{const bul=kind==='bullet',t=T(bul?240:105,bul?.05:.09),w=bul?m*.08:a.role==='splash'?m*.28:m*.18; // bullet (Gunner) or plasma (Saucer, Overlord)
+  FX.flash(p.x,p.y,ang,m*.38,col,{life:.06});FX.tracer(p.x,p.y,q.x,q.y,col,w,bul?m*1.2:m*.7,t);if(bul)gunSmoke(p,ang,m,1);
+  FX.glow(q.x,q.y,col,m*(a.role==='splash'?2:1.1),.12,{delay:t});if(a.role==='splash')FX.ringC(q.x,q.y,col,m*.3,m*2,3,.3,{delay:t})}}
 function endWave(won){
  const f=F,fin=SLO.on;F=null;
  if(TEST)return testEnd(won,f,fin);
@@ -4050,7 +4086,7 @@ function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
   info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
