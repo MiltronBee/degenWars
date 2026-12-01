@@ -1028,6 +1028,13 @@ body:has(#ovl .cc) .cx-stamp,body:has(#ovl .bm) .cx-stamp{visibility:hidden}
 .machine .btn.spinbtn.over:disabled small{color:#ffb09f!important}
 .hud .stat.over{border-color:#d8473a!important;box-shadow:0 0 10px rgba(216,71,58,.45)}.hud .stat.over b{color:#ff8a72!important}
 .lv em{font-style:normal;margin-left:3px;padding:0 3px;border-radius:3px;background:rgba(108,62,140,.92);color:#efe2ff;letter-spacing:0;font-size:9px;vertical-align:1px}
+/* imprints on the field: one chip per imprint in the donor's colour, its level inside */
+.lv .ip{display:inline-block;min-width:10px;height:10px;margin-left:2px;padding:0 1px;border-radius:3px;background:var(--ic);color:#14100a;font:800 8px/10px 'Chakra Petch',sans-serif;letter-spacing:0;text-align:center;text-shadow:none;vertical-align:1px;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.info .imps{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:3px}
+.info .imps b.imp{border-color:var(--ic);box-shadow:inset 3px 0 0 var(--ic)}
+.info .imps b.imp small{font-weight:400;color:#cbb8e8;margin-left:4px}
+.lvup.abs .impg{font:700 13px/1.1 'Chakra Petch',sans-serif;color:var(--ic);text-transform:none;text-shadow:0 1px 0 #000,0 0 8px rgba(0,0,0,.8)}
+.lvup.abs .impg i{font-style:normal;color:#f2e6ff;font-weight:400}
 .fu .ulk{position:absolute;left:calc(var(--fx,.5) * 100% + 12px);top:calc(var(--hy,.1) * 100% - 40px);width:13px;height:13px;color:#f2d08a;filter:drop-shadow(0 1px 1px #000);pointer-events:none;z-index:3}
 .fu .ulk svg{width:100%;height:100%;display:block}
 #field.absorbmode{box-shadow:inset 0 0 0 2px rgba(183,140,255,.55),inset 0 0 40px rgba(110,60,170,.35)}
@@ -1044,7 +1051,7 @@ body:has(#ovl .cc) .cx-stamp,body:has(#ovl .bm) .cx-stamp{visibility:hidden}
 .btn.holdb.on,.btn.holdb:active{background:linear-gradient(#6a44a0,#422868)!important;color:#fff!important}
 .intel.absi{color:#c9a8ff}
 .info b.imp,b.imp{font:600 12px/1.4 'Chakra Petch',sans-serif;color:#d9c4ff;background:rgba(108,62,140,.35);border:1px solid rgba(201,168,255,.4);border-radius:4px;padding:0 5px;letter-spacing:0;white-space:nowrap}
-.lvup.abs{color:#e6d6ff;text-shadow:0 2px 0 #24123a,0 0 12px rgba(160,110,255,.8);font-size:18px;text-transform:uppercase}
+.lvup.abs{color:#e6d6ff;text-shadow:0 2px 0 #24123a,0 0 12px rgba(160,110,255,.8);font-size:18px;text-transform:uppercase;animation-duration:2s}
 .lvup.abs small{color:#f2d08a;text-transform:none}
 @keyframes lvup{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}15%{opacity:1;transform:translate(-50%,-100%) scale(1.15)}30%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%)}}
 @media(prefers-reduced-motion:reduce){.fu.glide{transition:none}.fu.mergepop .body,.fu.landed .body,.lvup,.fu.target::after{animation:none}}
@@ -1140,17 +1147,19 @@ const CLANS={
 const CLAN_AT=[2,3,4];
 const clanTiers=C=>`${C.n}: ${C.d(C.v[0]).replace(/[0-9]+%/,C.v.map(v=>Math.round(v*100)+'%').join(' / '))} with ${CLAN_AT.join(' / ')} different classes`;
 // Imprints: the passive a unit leaves in the unit that absorbs it, one per type (absorbState, docs/design.md "Overcapacity
-// and absorption"). Per level; a repeated imprint levels up to BAL.absorb.impMax. Applied in stats(); dr and leech in hurt().
+// and absorption"), each a small piece of the donor's own trade. Per level; a repeated imprint levels up to BAL.absorb.impMax.
+// Applied in stats(); dr and leech in hurt(), crit in the attack (battleTick). c: its chip colour on the field (the donor's).
 const IMPRINT={
  soldier:{n:'Grit',hp:.1,d:l=>`+${Math.round(10*l)}% HP`},
  lancer:{n:'Plating',dr:.05,d:l=>`takes ${Math.round(100-100*Math.pow(.95,l))}% less damage`},
- sniper:{n:'Deadeye',atk:.1,d:l=>`+${Math.round(10*l)}% damage`},
+ sniper:{n:'Deadeye',crit:.1,d:l=>`${Math.round(10*l)}% crit chance (double damage)`}, // a crit is a 'big' blow (CRIT_MUL)
  outrider:{n:'Overdrive',cd:.94,d:l=>`attacks ${Math.round(100/Math.pow(.94,l)-100)}% faster`},
  drone:{n:'Evasion',dodge:.05,d:l=>`dodges ${Math.round(5*l)}% of hits`},
  hacker:{n:'Nanites',leech:.03,d:l=>`heals ${Math.round(3*l)}% of the damage it deals`},
  commander:{n:'Valor',hp:.07,atk:.07,d:l=>`+${Math.round(7*l)}% HP and damage`},
 };
 for(const k in IMPRINT){const f=IMPRINT[k].d;IMPRINT[k].d=l=>f(l*BAL.absorb.ip)} // descriptions show the effective level (× imprint strength)
+const CRIT_MUL=2; // a crit's damage (Deadeye imprint)
 const ROMAN=['','I','II','III','IV','V'];
 // Absorb LV (u.ax): one level per point a donor gives, no diminishing (see BAL.absorb)
 const abLvOf=x=>Math.floor(x||0),abLv=u=>abLvOf(u.ax);
@@ -1165,8 +1174,8 @@ const LV=[0,1,1.7,2.8];
 // no energy, no credits (the wave pays the same).
 const THEMES=[
  {n:'Zombie Horde',units:[{t:'walker',n:'Walker',hp:34,atk:6,cd:1400,role:'melee',w:2},{t:'runner',n:'Runner',hp:20,atk:6,cd:800,role:'melee',w:2},
-   {t:'spitter',n:'Spitter',hp:24,atk:7,cd:1700,role:'ranged',pc:'#9be04a',w:1.2,from:3},
-   {t:'bloater',n:'Bloater',hp:50,atk:4,cd:1600,role:'melee',burst:2,w:1,from:6,max:2}],
+   {t:'spitter',n:'Spitter',hp:24,atk:5,cd:1700,role:'ranged',pc:'#9be04a',w:1.2,from:3},
+   {t:'bloater',n:'Bloater',hp:50,atk:4,cd:1600,role:'melee',burst:1.25,w:1,from:6,max:2}],
   boss:{t:'brute',n:'Mother Rot',hp:150,atk:12,cd:1600,role:'melee',hpk:[.6,.6,.45],minus:[1,2,2],spawn:{t:'walker',n:1,every:9000,first:3000,max:2},split:{at:.5,t:'rotling',n:3,hp:.12,atk:.22}}},
  {n:'Alien Swarm',units:[{t:'drone',n:'Saucer',hp:22,atk:6,cd:1300,role:'ranged',pc:'#7ff0c8',w:2},{t:'grey',n:'Grey',hp:44,atk:9,cd:1200,role:'melee',w:2},
    {t:'lurker',n:'Lurker',hp:28,atk:8,cd:1100,role:'melee',warp:1200,w:1.2,from:3,max:2},
@@ -1391,7 +1400,7 @@ function stats(u){
  if(u.gilded){hp*=1.25;atk*=1.25} // Gilded Mint
  const ab=abBonus(u);if(ab){hp*=1+BAL.absorb.lv*ab;atk*=1+BAL.absorb.lv*ab} // Absorb LV past the star
  const ip=BAL.absorb.ip;for(const k in u.imp||{}){const I=IMPRINT[k],l=u.imp[k]*ip;if(I.hp)hp*=1+I.hp*l;if(I.atk)atk*=1+I.atk*l;if(I.cd)cd*=Math.pow(I.cd,l);
-  if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l}
+  if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l}
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role},f);
 }
 function uname(u){const g=u.gilded?'Gilded ':'',b=UNITS[u.type].n,P=u.lvl>=2&&u.p[0]!=null&&PATHS[u.type][u.p[0]];return g+(!P?b:u.lvl===3?P.t3:P.n)}
@@ -1417,7 +1426,8 @@ const isBoss=w=>w%10===0, isElite=w=>w%10===5;
 // Every enemy's HP and attack are multiplied by
 //   m(L,w) = curve(t,w) · spike(t,w) · lvlStep^(L−1) · threat(w)          t = theme of level L, w = wave
 //   curve  = early[t][w−1] on the first waves (4 on Zombie Horde, 2 elsewhere), else (a + b·w + c·w²) · theme[t] · ease
-//            ease (level 1 only, v3): starts at 70% and reaches 100% by wave 26, so new players learn before the curve bites
+//            ease: starts at 70% on level 1 (75% on later levels) and reaches 100% by wave 26, so players learn a roster
+//            before the curve bites
 //            a + b·w + c·w² tracks the measured strength of a scripted army as it merges up, so no wave goes soft
 //            once the army is built: normal waves sit at ~96–99% survival, never a free 100%.
 //   theme  = normalises the rosters: at equal stats an Alien wave hits ~1.7x and a Machine wave ~2x a Zombie wave
@@ -1429,20 +1439,28 @@ const isBoss=w=>w%10===0, isElite=w=>w%10===5;
 //            ~1.36x tougher waves at wave 1 and ~2.3x by wave 30 (its army pulls further ahead the deeper it goes),
 //            and still clears more than a fresh base. It reads only the permanent base, never the live run.
 // Count n = min(nMax, n0 + ceil(nPer·w)) on every level; elite waves carry 1 + floor(w/10) elites.
+// v5 (owner, 2026-12-01: "the new enemies hit too hard and you pile HP on every round; make it more enemies and mixes, not a
+// hell"): a wave brings more enemies (nPer .55 → .8, nMax 9 → 18) and each one is weaker in proportion: m is divided by
+// n / nRef(w), nRef being the old count (drop.ref), so the wave's total HP × damage holds; on top, the curve is 30% lower
+// (a, b, c × 0.7). Specials can come one more per 10 waves. Sim (level 1): a novice's normal waves 87–100% (were 50–80% on
+// waves 6–15), bosses ~75–85%; see docs/design.md "Difficulty v5".
 const BAL={
- a:3.4, b:.62, c:.015,
- early:[[1,1.9,3,4.1],[.68,1.75],[.45,1.55]],      // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy)
+ a:2.38, b:.434, c:.0105,                          // v5: 0.7 × the v2-v4 curve (3.4, .62, .015)
+ early:[[1,1.9,3,4.1],[.6,1.1],[.42,.85]],         // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
+                                                   // v5: Alien and Machine wave 2 were the hardest of their run (.68/1.75, .45/1.55; novice 41-56%)
  theme:[1,.58,.49],                                // Zombie Horde, Alien Swarm, Rogue Machines
- boss:[[.7,1,1.04],[.54,.53,.45],[.6,.7,.62]],     // boss-wave spike per theme at waves 10/20/30 (wave 30 on levels 1 and 3 re-tuned with the
-                                                   // nudge/blast lock and the softer-hitting boss below, so the final boss keeps its old survival)
- eliteWave:[1.15,.95,.9],                          // elite-wave spike at waves 5/15/25
+ boss:[[.95,1,1.1],[.95,1,.9],[.75,.9,.85]],       // boss-wave spike per theme at waves 10/20/30. v5 re-fit for a novice at ~75-90% (was [.7,1,1.04],
+                                                   // [.54,.53,.45], [.6,.7,.62]: with the v5 curve the Alien bosses had become free wins)
+ eliteWave:[1.25,.95,.9],                          // elite-wave spike at waves 5/15/25 (v5: wave 5 1.15 → 1.25)
  lvlStep:1.08,
- ease:{k:.7,until:26},                              // level 1 only, a learning ramp: the curve starts at 70% of itself and is full by wave 26
+ ease:{k:.7,until:26,k2:.75},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels, v5) of itself, full by wave 26
  econ:{start:48,turn:25,wave:0,grow:1.5},           // run economy: start energy, income per turn (+wave·(w−1)), spin cost growth per spin in a turn
- drop:{energy:2,elite:6,boss:15},                   // energy a killed enemy drops (owner: growth should be earned in battle, not handed out)
+ drop:{energy:2,elite:6,boss:15,ref:[1,.55,9]},     // energy a killed enemy drops (owner: growth should be earned in battle, not handed out).
+                                                   // ref [n0,nPer,nMax]: the enemy count before 2026-12-01. Regulars share energy × that count,
+                                                   // so a wave pays the same energy however many enemies it brings
  lives:3,                                           // hearts per run: a lost normal wave costs one and the run goes on; elite and boss waves are all or nothing
  threat:.017, tw:.09,
- n0:1, nPer:.55, nMax:9,
+ n0:1, nPer:.8, nMax:18,                           // v5: more enemies, each weaker (was .55 and 9)
  elite:{hp:1.8,atk:1.3},                           // an elite vs a regular of the same wave
  bossUnit:{hp:3,atk:.85,minus:2},                 // the boss vs a regular of the same wave; escorts = count − minus. Was hp 2.2, atk 1.6:
                                                    // the wave-10 boss one-shot every Lv2 unit (121 dmg a hit on level 1) and a normal Lv2
@@ -1463,30 +1481,34 @@ const baseLevels=()=>Object.values(meta.up).reduce((a,b)=>a+(+b||0),0);
 const threatPct=w=>Math.round(BAL.threat*baseLevels()*(1+BAL.tw*(w-1))*100); // the threat bonus at wave w, in %
 function waveMul(L,w){
  if(SIM.probe)return SIM.probe;
- const t=(L-1)%3,k=Math.min(2,Math.floor(w/10)),ez=L>1?1:BAL.ease.k+(1-BAL.ease.k)*Math.min(1,Math.max(0,(w-1)/(BAL.ease.until-1))),
+ const t=(L-1)%3,k=Math.min(2,Math.floor(w/10)),k0=L>1?BAL.ease.k2:BAL.ease.k,ez=k0+(1-k0)*Math.min(1,Math.max(0,(w-1)/(BAL.ease.until-1))),
   curve=w<=BAL.early[t].length?BAL.early[t][w-1]:(BAL.a+BAL.b*w+BAL.c*w*w)*BAL.theme[t]*ez,
   spike=isBoss(w)?BAL.boss[t][Math.min(2,w/10-1)]:isElite(w)?BAL.eliteWave[k]:1;
  return curve*spike*Math.pow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)))}
 let FOES=null; // ?demo=battle&foes=...: exactly these enemies
 function makeWave(){
- const th=theme(R.level),w=R.wave,s=waveMul(R.level,w);
+ const th=theme(R.level),w=R.wave,R0=BAL.drop.ref;
  let n=Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));const list=[];
+ const s=waveMul(R.level,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/n; // v5: more enemies, each weaker in proportion
  const tier=Math.max(0,Math.min(2,Math.floor(w/10)-1)),byTier=v=>Array.isArray(v)?v[tier]:v; // a boss's knobs: one value, or one per boss wave
  if(isBoss(w)){list.push(th.boss);n=Math.max(1,n-BAL.bossUnit.minus-(byTier(th.boss.minus)||0))} // a boss that brings its own adds comes with fewer escorts
  // the roster by weight: a type joins from its `from` wave, at most `max` of it
  const cnt={};if(FOES){list.length=0;FOES.forEach(t=>ENEMY[t]&&list.push(ENEMY[t]));n=0}
- for(let i=0;i<n;i++){const ok=th.units.filter(d=>w>=(d.from||1)&&(!d.max||(cnt[d.t]||0)<d.max));
+ for(let i=0;i<n;i++){const ok=th.units.filter(d=>w>=(d.from||1)&&(!d.max||(cnt[d.t]||0)<d.max+Math.floor(w/10))); // a special's cap: +1 every 10 waves (more of the mix, not more HP)
   let x=Math.random()*ok.reduce((a,d)=>a+(d.w||1),0),d=ok[ok.length-1];for(const o of ok){x-=o.w||1;if(x<0){d=o;break}}
   cnt[d.t]=(cnt[d.t]||0)+1;list.push(d)}
  // elites (waves 5/15/25): the first ne basic regulars (no `from`); specials never come as elites, so none of them debuts on an
  // all-or-nothing wave as an Elite Lurker or Spore Pod
  const ne=isElite(w)?1+Math.floor(w/10):0,els=new Set(list.map((d,k)=>k).filter(k=>list[k]!==th.boss&&!list[k].from).slice(0,ne));
  const slots=list.map((_,k)=>k).sort(()=>Math.random()-.5);
+ // energy from regular kills: the wave pays what it paid with the old count (BAL.drop.ref), split over however many come now
+ const D=BAL.drop,regs=list.filter((d,k)=>d!==th.boss&&!els.has(k)).length,pot=D.energy*Math.min(D.ref[2],D.ref[0]+Math.ceil(w*D.ref[1]));let ri=0;
  R.enemies=list.map((d,k)=>{const isBoss=d===th.boss;
   const bk=isBoss?BAL.bossUnit.hp:1,el=els.has(k);
   // s: the wave's stat scale, kept for what this enemy spawns mid-fight (adds come in at a regular's stats)
   const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)),atk:Math.round(d.atk*s*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1))});e.hp=e.maxHp;
   if(d.heal)e.heal=Math.round(d.heal*s*(el?BAL.elite.atk:1));
+  if(!isBoss&&!el){e.eg=Math.floor(pot/regs)+(ri<pot%regs?1:0);ri++}
   e.x=isBoss?72:d.still?44+rnd(8):d.role==='ranged'||d.heal?82+rnd(10):60+rnd(14);e.y=isBoss?FH/2:9+(slots[k]+.5)*(FH-14)/list.length+rnd(5)-2;return e});
 }
 // Shop offers: {k:'item'|'core',id,lock,sold}. Locked offers stay (in place) through rerolls and into the next wave.
@@ -2299,7 +2321,8 @@ function absorbState(s,u,choice={convert:1}){
 // (unused since stars come from absorbing; kept for reference) folds one unit's Absorb LV and imprints into another
 function mergeExtras(s,u){const A=BAL.absorb,imp=u.imp||(u.imp={});u.ax=(u.ax||0)+(s.ax||0);u.lock=!!(u.lock||s.lock);
  for(const k in s.imp||{}){const l=s.imp[k];if(imp[k]!=null){const n=Math.min(A.impMax,imp[k]+l);u.ax+=imp[k]+l-n;imp[k]=n}else if(impN(u)<impSlots(u))imp[k]=l;else u.ax+=l}}
-const impHTML=u=>Object.entries(u.imp||{}).map(([k,l])=>`<b class="imp" title="${IMPRINT[k].d(l)}">${IMPRINT[k].n} ${ROMAN[l]}</b>`).join(' ');
+const impHTML=u=>Object.entries(u.imp||{}).map(([k,l])=>`<b class="imp" style="--ic:${UNITS[k].c}" title="from ${UNITS[k].n}: ${IMPRINT[k].d(l)}">${IMPRINT[k].n} ${ROMAN[l]}<small>${IMPRINT[k].d(l)}</small></b>`).join('');
+const impDots=imp=>Object.entries(imp||{}).map(([k,l])=>`<i class="ip" style="--ic:${UNITS[k].c}">${l}</i>`).join(''); // the field chips
 // the live absorb: the donor dives into the receiver, which pops with what it gained. o.quick: Hold to absorb (short, no busy)
 function absorbInto(s,u,choice,o={}){
  if(!R||R.phase==='battle'||(busy&&!o.quick)||!s||!u||s===u||!R.army.includes(s)||!R.army.includes(u))return false;
@@ -2311,9 +2334,11 @@ function absorbInto(s,u,choice,o={}){
   bus.emit('absorb',{unit:u.type,donor:s.type,gain:r.gain,res:r.res,army:used(),cap:cap()});renderField();renderControls();bumpArmy('');if(r.credits)showCredits(R.credits);
   const ne=unitEl(u.id);if(ne){const c=rc(ne);ne.classList.remove('mergepop');void ne.offsetWidth;ne.classList.add('mergepop');FX.sparks(c.x,c.y,o.quick?7:14,.8);FX.dust(c.x,c.y+c.h*.35,2);
    ne.querySelector('.lvup')?.remove();const t=document.createElement('div'),I=IMPRINT[r.imp];t.className='lvup abs';
-   t.innerHTML=`<b>${r.star?`${'★'.repeat(r.star)} ${r.star}-STAR`:`Absorb LV ${abLv(u)}`}</b><small>+${r.gain} · ${r.res==='convert'?`${I.n} converted`:r.res==='replace'?`${I.n} ${ROMAN[r.lv]} (replaced)`:`${I.n} ${ROMAN[r.lv]}`}${r.credits?` · +${r.credits} credits`:''}${r.energy?` · +${r.energy} energy`:''}</small>`;
+   // the imprint it took on, in the donor's colour: NEW Deadeye I / Deadeye II ▲ with what it does now
+   const ig=r.res==='convert'?`${I.n} → Absorb LV`:`${r.res==='level'?'':'NEW '}${I.n} ${ROMAN[r.lv]}${r.res==='level'?' ▲':''} <i>${I.d(r.lv)}</i>`;
+   t.innerHTML=`<b>${r.star?`${'★'.repeat(r.star)} ${r.star}-STAR`:`Absorb LV ${abLv(u)}`}</b><span class="impg" style="--ic:${UNITS[r.imp].c}">${ig}</span><small>+${r.gain} Absorb LV${r.credits?` · +${r.credits} credits`:''}${r.energy?` · +${r.energy} energy`:''}</small>`;
    if(r.star){t.classList.add('star');shake(.18);FX.tokens(c.x,c.y,10,.9)}
-   ne.appendChild(t);setTimeout(()=>t.remove(),o.quick?900:1400)}
+   ne.appendChild(t);setTimeout(()=>t.remove(),o.quick?900:2000)}
   SFX.play('absorb',{vol:o.quick?.45:.7,rate:1+Math.min(.5,(o.k||0)*.05)});buzz(o.quick?6:[8,20,12]);
   if(r.star){bus.emit('star_up',{unit:u.type,star:r.star});if(r.energy)shownEnergy=R.energy;
    if(u.p[0]==null){if(o.quick)holdEnd();setTimeout(()=>choosePath(u),RM()?0:700)}else toast(`${uname(u)} · ${'★'.repeat(u.lvl)}`,'#ffd23f')}
@@ -2721,6 +2746,7 @@ function step(f,dt){
  // damage bonuses: Outrider charge (first blow), heavy every 4th blow, Commander aura nearby
  // big = the game's "critical" blows (charge and heavy): they get hitstop, camera shake and a big number
  let mul=1,big=0;const t=f.u&&f.u.type;
+ if(f.crit&&Math.random()<f.crit){mul*=CRIT_MUL;big=2} // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
  if(f.charge&&!f.charged){f.charged=1;mul*=f.charge;big=1;floatTxt(f,'CHARGE!','#ff8a4c')}
  else if((t==='outrider'||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
  if(f.side==='P'&&!f.orb){const au=alive(F.P).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0);mul*=1+au}
@@ -2749,7 +2775,7 @@ function hurt(a,raw,side,src,big){
  if(src&&src.leech&&src.hp>0&&src.hp<src.maxHp)src.hp=Math.min(src.maxHp,src.hp+Math.max(1,Math.round(dmg*src.leech))); // Nanites imprint
  // a killed enemy drops energy (live and sim alike); a.drop keeps what actually fit under the bank cap, for the cells' flight.
  // Adds (spawned mid-fight) drop none: a boss or a Spore Pod would otherwise pay out more the longer the fight runs.
- if(a.side==='E'&&was>0&&a.hp<=0){const e=a.add?0:a.boss?BAL.drop.boss:a.elite?BAL.drop.elite:BAL.drop.energy;a.drop=Math.max(0,Math.min(e,bankCap()-R.energy));R.energy+=a.drop;
+ if(a.side==='E'&&was>0&&a.hp<=0){const e=a.add?0:a.boss?BAL.drop.boss:a.elite?BAL.drop.elite:a.eg??BAL.drop.energy;a.drop=Math.max(0,Math.min(e,bankCap()-R.energy));R.energy+=a.drop;
   if(a.burst)burst(a)}
  // enemies on screen get the full hit feedback; the headless sim (no elements) and our own units keep the light version
  if(a.side==='E'&&a.el&&!F.sim)hitFx(a,dmg,src,big,was>0&&a.hp<=0);
@@ -2759,7 +2785,7 @@ function hurt(a,raw,side,src,big){
  else if(!s._a||s._a.loop){const H=HIT[kindOf(a)];play(s,H[(Math.random()*H.length)|0],{once:1})}
 }
 // ---- ENEMY ABILITIES (the roster flags in THEMES). Rules run live and in the sim; eFx, callout and mountE draw only live. ----
-const BURST_R=10;
+const BURST_R=8;
 // per step, before targeting: true = this enemy is done for the step (out of sight, or stationary)
 function eAct(f,dt){
  if(f.hid){if(F.t>=f.warp)warpIn(f);return true}
@@ -2808,12 +2834,12 @@ function callout(t,col){if(F.sim)return;const fl=$('#field');if(!fl)return;fl.qu
 const WHITE='brightness(0) invert(1)';
 function hitFx(a,dmg,src,big,killed){const b=a.el.querySelector('.body');if(!b)return;
  const dir=src&&src.x>a.x?-1:1; // pushed away from the attacker (+1 = to the right)
- if(big)hitstop(a.boss?110:85); // first, so the effects below keep playing while the world holds
+ if(big===1)hitstop(a.boss?110:85); // first, so the effects below keep playing while the world holds
  b.animate([{filter:WHITE},{filter:WHITE}],{duration:80});
  const c=rc(b);FX.hit(c.x+dir*c.w*.12,c.y-c.h*.05,dir>0?0:Math.PI,big);
  SFX.play(big?'crit':'hit',{vol:big?.6:.32,vary:.1}); // hits fire constantly: kept low (owner found them loud)
  dmgNum(a,dmg,dir,big,b);
- if(big)camShake(.55);
+ if(big===1)camShake(.55);
  if(killed)return enemyDeath(a,dir,big,b);
  if(RM())return;
  const k=big?16:8;b._kn?.cancel();
@@ -3336,20 +3362,20 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
 }
 function renderToasts(){const t=$('#toasts');if(t)t.innerHTML=R.toasts.map(x=>`<span class="toast" style="color:${x.col}">${x.t}</span>`).join('')}
 function fu(o){const b=o.k&&sheetBox(o.k),ring=b&&o.aura?`<i class="ring" style="width:calc(${(2*AURA_R/SHEETS[o.k].w*100).toFixed(0)}% / var(--uz,1))"></i>`:'';
- return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}">${ring}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
+ return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}">${ring}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
 // the army's clans: different classes per clan and the bonus they switch on (2 / 3 / 4)
 function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n[k]);if(!ks.length)return '';
  return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k]);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}"><b>${C.n} ${n[k]}/${CLAN_AT[Math.min(t,2)]}</b>${t?` ${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.side==='P'?f.k:null,aura:f.aura,spr:f.side==='E'?esprite(f.t):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.side==='P'?f.k:null,aura:f.aura,spr:f.side==='E'?esprite(f.t):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
   info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
-  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:'',lvl:u.lvl,ab:abBonus(u),lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
+  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:'',lvl:u.lvl,ab:abBonus(u),imp:u.imp,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const I=IMPRINT[s.type];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Tap the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and its imprint, <b class="imp">${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
-  else if(s){const st=stats(s);const S=BAL.absorb.star,C=clanOf(s)&&CLANS[clanOf(s)],nx=s.lvl<3?S[s.lvl+1]:0;info=`<div class="grow"><b>${uname(s)}</b> <span class="stars">${'★'.repeat(s.lvl)}</span>${C?` <i class="clan" style="--cc:${C.c}">${C.n}</i>`:''}<div class="mute">${s.gilded?'<b style="color:#f6d987;font-size:12px">GILDED +25%</b> · ':''}${s.rally?'<b style="color:#8fd0c8;font-size:12px">RALLY +10%</b> · ':''}${st.maxHp} HP · ${st.atk} dmg${st.heal?` · heals ${st.heal}`:''} · every ${(st.cd/1000).toFixed(1)}s · range ${UMOVE[s.type].rng>12?'long':'melee'}</div><div class="mute absl">Absorb LV ${abLv(s)}${nx?` · ${'★'.repeat(s.lvl+1)} at LV ${nx}`:''}${abBonus(s)?` · +${Math.round(BAL.absorb.lv*100*abBonus(s))}% HP and damage`:''}${impN(s)?` · imprints ${impN(s)}/${impSlots(s)}: ${impHTML(s)}`:''}</div>${s.lvl>=2&&s.p[0]==null?`<div class="intel">Pick its class: <button class="btn speed" id="pickCls">Choose</button></div>`:''}<div class="mute">${UNITS[s.type].tip}</div><div class="mute">Tap your side of the field to move it, or another unit to swap. To grow its stars, turn on Absorb and feed it other units.</div></div><div class="ubtns"><button class="btn speed lockb ${s.lock?'on':''}" id="lockU" aria-pressed="${!!s.lock}" title="A locked unit is never absorbed or scrapped">${s.lock?LOCK:UNLOCK}<span>${s.lock?'Locked':'Lock'}</span></button><button class="btn speed" id="scrap" ${s.lock?'disabled':''}>Scrap +2c</button>${impN(s)>=impSlots(s)&&holdDonors(s).length?`<button class="btn speed holdb ${HA.u===s?'on':''}" id="holdAbs" data-hold="${s.id}" title="Hold: takes in unlocked units one by one (commonest first) as Absorb LV">Hold to absorb<small>${holdDonors(s).filter(x=>x.lvl<2).length} unlocked${holdDonors(s).some(x=>x.lvl>1)?` · ${holdDonors(s).filter(x=>x.lvl>1).length} at 2★+`:''}</small></button>`:''}${absBtn}</div>`}
+  else if(s){const st=stats(s);const S=BAL.absorb.star,C=clanOf(s)&&CLANS[clanOf(s)],nx=s.lvl<3?S[s.lvl+1]:0;info=`<div class="grow"><b>${uname(s)}</b> <span class="stars">${'★'.repeat(s.lvl)}</span>${C?` <i class="clan" style="--cc:${C.c}">${C.n}</i>`:''}<div class="mute">${s.gilded?'<b style="color:#f6d987;font-size:12px">GILDED +25%</b> · ':''}${s.rally?'<b style="color:#8fd0c8;font-size:12px">RALLY +10%</b> · ':''}${st.maxHp} HP · ${st.atk} dmg${st.heal?` · heals ${st.heal}`:''}${st.crit?` · ${Math.round(st.crit*100)}% crit`:''} · every ${(st.cd/1000).toFixed(1)}s · range ${UMOVE[s.type].rng>12?'long':'melee'}</div><div class="mute absl">Absorb LV ${abLv(s)}${nx?` · ${'★'.repeat(s.lvl+1)} at LV ${nx}`:''}${abBonus(s)?` · +${Math.round(BAL.absorb.lv*100*abBonus(s))}% HP and damage`:''}</div><div class="mute imps">${impN(s)?`Imprints ${impN(s)}/${impSlots(s)}: ${impHTML(s)}`:`Imprints 0/${impSlots(s)}: a unit it absorbs leaves its passive here (a Longshot: crit chance)`}</div>${s.lvl>=2&&s.p[0]==null?`<div class="intel">Pick its class: <button class="btn speed" id="pickCls">Choose</button></div>`:''}<div class="mute">${UNITS[s.type].tip}</div><div class="mute">Tap your side of the field to move it, or another unit to swap. To grow its stars, turn on Absorb and feed it other units.</div></div><div class="ubtns"><button class="btn speed lockb ${s.lock?'on':''}" id="lockU" aria-pressed="${!!s.lock}" title="A locked unit is never absorbed or scrapped">${s.lock?LOCK:UNLOCK}<span>${s.lock?'Locked':'Lock'}</span></button><button class="btn speed" id="scrap" ${s.lock?'disabled':''}>Scrap +2c</button>${impN(s)>=impSlots(s)&&holdDonors(s).length?`<button class="btn speed holdb ${HA.u===s?'on':''}" id="holdAbs" data-hold="${s.id}" title="Hold: takes in unlocked units one by one (commonest first) as Absorb LV">Hold to absorb<small>${holdDonors(s).filter(x=>x.lvl<2).length} unlocked${holdDonors(s).some(x=>x.lvl>1)?` · ${holdDonors(s).filter(x=>x.lvl>1).length} at 2★+`:''}</small></button>`:''}${absBtn}</div>`}
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
    info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its imprint and 1 credit. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">
