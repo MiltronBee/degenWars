@@ -41,6 +41,7 @@ https://sol-pkmn.fun/degenwars/ (public, noindex). To update it, build, commit, 
 | `index.html` | Built output: `python3 tools/style-v2/build.py` writes `index.html`, `style-v2.html` and `codex-v2.css` from `game.src.html`. |
 | `ground.js`, `data/ground.json` | The 2.5D ground plane, calibrated in `lab/ground.html`. |
 | `codex.js`, `codex.css` | The in-game Codex. |
+| `share/` | Files the owner shares by link; deployed with the game (public, like the rest of the live build): https://sol-pkmn.fun/degenwars/share/ |
 | `devpanel.js` | Dev panel, F1 (or `` ` ``): test fights, spawn and kill, and live edits to unit, enemy and balance numbers, saved in that browser. See docs/design.md "Difficulty v6, and the dev panel". |
 | `gamepad.js` | Controller support (see Controller above). Loaded after the game script; the game's code lives in a block, so it hands this file `window.dwGame` (live state and the actions the pad drives). |
 | `assets/units/<id>/sheet-v2.*` | Baked unit sprite sheets. |

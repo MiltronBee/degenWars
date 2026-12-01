@@ -4,7 +4,7 @@
 #   tools/deploy-sol-pkmn.sh            # deploys the COMMITTED state of HEAD (not the working tree)
 #
 # What lives on the droplet (root@sol-pkmn.fun, key auth):
-#   /var/www/degenwars/       the game's static files, served by nginx (Range requests for music seeking are built in)
+#   /var/www/degenwars/       the game's static files, plus share/ (files the owner asked to share by link, e.g. the troops PDF), served by nginx (Range requests for music seeking are built in)
 #   /opt/degenwars-feed/      server.mjs, run by systemd unit degenwars-feed on 127.0.0.1:8811; nginx proxies ONLY
 #                             /degenwars/api/market to it (never /api/ground, which writes files)
 #   nginx                     location blocks inside the 443 server of sites-enabled/sol-pkmn.fun.pulse-grid
@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 # only what the page loads; audio/src (masters) stays home
-git archive HEAD index.html codex-v2.css codex.js ground.js gamepad.js devpanel.js art assets audio data | tar -x -C "$TMP"
+git archive HEAD index.html codex-v2.css codex.js ground.js gamepad.js devpanel.js art assets audio data share | tar -x -C "$TMP"
 rm -rf "$TMP/audio/src"
 echo "==> $(git rev-parse --short HEAD): $(du -sh "$TMP" | cut -f1) -> $HOST:/var/www/degenwars/"
 
