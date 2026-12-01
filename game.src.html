@@ -1174,16 +1174,16 @@ const LV=[0,1,1.7,2.8];
 // no energy, no credits (the wave pays the same).
 const THEMES=[
  {n:'Zombie Horde',units:[{t:'walker',n:'Walker',hp:34,atk:6,cd:1400,role:'melee',w:2},{t:'runner',n:'Runner',hp:20,atk:6,cd:800,role:'melee',w:2},
-   {t:'spitter',n:'Spitter',hp:24,atk:5,cd:1700,role:'ranged',pc:'#9be04a',w:1.2,from:3},
-   {t:'bloater',n:'Bloater',hp:50,atk:4,cd:1600,role:'melee',burst:1.25,w:1,from:6,max:2}],
+   {t:'spitter',n:'Spitter',hp:24,atk:5,cd:1700,role:'ranged',pc:'#9be04a',w:1.2,from:6,max:2},
+   {t:'bloater',n:'Bloater',hp:50,atk:4,cd:1600,role:'melee',burst:1.25,w:1,from:8,max:2}],
   boss:{t:'brute',n:'Mother Rot',hp:150,atk:12,cd:1600,role:'melee',hpk:[.6,.6,.45],minus:[1,2,2],spawn:{t:'walker',n:1,every:9000,first:3000,max:2},split:{at:.5,t:'rotling',n:3,hp:.12,atk:.22}}},
  {n:'Alien Swarm',units:[{t:'drone',n:'Saucer',hp:22,atk:6,cd:1300,role:'ranged',pc:'#7ff0c8',w:2},{t:'grey',n:'Grey',hp:44,atk:9,cd:1200,role:'melee',w:2},
-   {t:'lurker',n:'Lurker',hp:28,atk:8,cd:1100,role:'melee',warp:1200,w:1.2,from:3,max:2},
-   {t:'spore',n:'Spore Pod',hp:70,atk:0,cd:1e9,role:'melee',still:1,spawn:{t:'grey',n:1,every:10000,first:4000,max:1},w:.8,from:6,max:1}],
+   {t:'lurker',n:'Lurker',hp:28,atk:8,cd:1100,role:'melee',warp:1200,w:1.2,from:6,max:2},
+   {t:'spore',n:'Spore Pod',hp:70,atk:0,cd:1e9,role:'melee',still:1,spawn:{t:'grey',n:1,every:10000,first:4000,max:1},w:.8,from:8,max:1}],
   boss:{t:'overlord',n:'Overlord',hp:190,atk:9,cd:1500,role:'splash',pc:'#ff6bd6',guard:{at:.5,t:'drone',n:3}}},
  {n:'Rogue Machines',units:[{t:'scrap',n:'Scrapbot',hp:52,atk:7,cd:1300,role:'melee',w:2},{t:'gunner',n:'Gunner',hp:30,atk:9,cd:1500,role:'ranged',w:2},
-   {t:'saw',n:'Saw Drone',hp:40,atk:8,cd:700,role:'melee',notaunt:1,w:1.4,from:3},
-   {t:'repair',n:'Repair Bot',hp:40,atk:0,cd:1000,role:'heal',heal:5,w:.8,from:6,max:1}],
+   {t:'saw',n:'Saw Drone',hp:40,atk:8,cd:700,role:'melee',notaunt:1,w:1.4,from:6,max:2},
+   {t:'repair',n:'Repair Bot',hp:40,atk:0,cd:1000,role:'heal',heal:5,w:.8,from:8,max:1}],
   boss:{t:'jugg',n:'Juggernaut',hp:260,atk:15,cd:1700,role:'melee',hpk:[.85,.75,.75],armor:.3,plate:{at:.4,spd:1.6,cd:.75}}},
 ];
 // every enemy by id (rosters, bosses and the parts and adds they spawn), for mid-fight spawns
@@ -1446,14 +1446,17 @@ const isBoss=w=>w%10===0, isElite=w=>w%10===5;
 // waves 6–15), bosses ~75–85%; see docs/design.md "Difficulty v5".
 const BAL={
  a:2.38, b:.434, c:.0105,                          // v5: 0.7 × the v2-v4 curve (3.4, .62, .015)
- early:[[1,1.9,3,4.1],[.6,1.1],[.42,.85]],         // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
+ early:[[1,1.9,3,3.7],[.6,1.1],[.42,.85]],         // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
                                                    // v5: Alien and Machine wave 2 were the hardest of their run (.68/1.75, .45/1.55; novice 41-56%)
  theme:[1,.58,.49],                                // Zombie Horde, Alien Swarm, Rogue Machines
  boss:[[.95,1,1.1],[.95,1,.9],[.75,.9,.85]],       // boss-wave spike per theme at waves 10/20/30. v5 re-fit for a novice at ~75-90% (was [.7,1,1.04],
                                                    // [.54,.53,.45], [.6,.7,.62]: with the v5 curve the Alien bosses had become free wins)
- eliteWave:[1.25,.95,.9],                          // elite-wave spike at waves 5/15/25 (v5: wave 5 1.15 → 1.25)
+ eliteWave:[1,.95,.9],                             // elite-wave spike at waves 5/15/25 (v6: wave 5 1.25 → 1; it was the hardest early wave off level 1)
  lvlStep:1.08,
- ease:{k:.7,until:26,k2:.75},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels, v5) of itself, full by wave 26
+ ehp:1, eatk:1,                                    // every enemy's HP and attack × these (dev panel levers; 1 = as tuned here)
+ ramp:10,                                          // v6: level step and base threat reach full strength at this wave (rampK)
+ ease:{k:.5,until:26,k2:.55},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave 26.
+                                                   // v6 (was .7 / .75): waves 4-9 eased for armies still at about 5 units of 1-2★
  econ:{start:48,turn:25,wave:0,grow:1.5},           // run economy: start energy, income per turn (+wave·(w−1)), spin cost growth per spin in a turn
  drop:{energy:2,elite:6,boss:15,ref:[1,.55,9]},     // energy a killed enemy drops (owner: growth should be earned in battle, not handed out).
                                                    // ref [n0,nPer,nMax]: the enemy count before 2026-12-01. Regulars share energy × that count,
@@ -1478,18 +1481,24 @@ const BAL={
  absorb:{lv:.05,slots:[0,2,2,3],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.7,star:[0,0,2,5]}, // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (2026-11-29 re-fit, see docs/design.md)
 };
 const baseLevels=()=>Object.values(meta.up).reduce((a,b)=>a+(+b||0),0);
-const threatPct=w=>Math.round(BAL.threat*baseLevels()*(1+BAL.tw*(w-1))*100); // the threat bonus at wave w, in %
+// v6: a level's extra strength (lvlStep) and the base threat fade in over waves 1..BAL.ramp, so every level opens gently
+// (owner 2026-12-01: wave 4 was a wall; the early waves had been tuned on level 1, which also has the hidden assist)
+const rampK=w=>Math.min(1,Math.max(0,(w-1)/(BAL.ramp-1)));
+const threatPct=w=>Math.round(BAL.threat*baseLevels()*(1+BAL.tw*(w-1))*rampK(w)*100); // the threat bonus at wave w, in %
 function waveMul(L,w){
  if(SIM.probe)return SIM.probe;
  const t=(L-1)%3,k=Math.min(2,Math.floor(w/10)),k0=L>1?BAL.ease.k2:BAL.ease.k,ez=k0+(1-k0)*Math.min(1,Math.max(0,(w-1)/(BAL.ease.until-1))),
   curve=w<=BAL.early[t].length?BAL.early[t][w-1]:(BAL.a+BAL.b*w+BAL.c*w*w)*BAL.theme[t]*ez,
   spike=isBoss(w)?BAL.boss[t][Math.min(2,w/10-1)]:isElite(w)?BAL.eliteWave[k]:1;
- return curve*spike*Math.pow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)))}
+ const lv=Math.pow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)));
+ return curve*spike*(1+(lv-1)*rampK(w))}
+// the wave's enemy count, and each enemy's stat scale: v5, more enemies and each weaker in proportion to the old count (drop.ref)
+const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
+const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/waveN(w)};
 let FOES=null; // ?demo=battle&foes=...: exactly these enemies
 function makeWave(){
- const th=theme(R.level),w=R.wave,R0=BAL.drop.ref;
- let n=Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));const list=[];
- const s=waveMul(R.level,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/n; // v5: more enemies, each weaker in proportion
+ const th=theme(R.level),w=R.wave,s=waveScale(R.level,w);
+ let n=waveN(w);const list=[];
  const tier=Math.max(0,Math.min(2,Math.floor(w/10)-1)),byTier=v=>Array.isArray(v)?v[tier]:v; // a boss's knobs: one value, or one per boss wave
  if(isBoss(w)){list.push(th.boss);n=Math.max(1,n-BAL.bossUnit.minus-(byTier(th.boss.minus)||0))} // a boss that brings its own adds comes with fewer escorts
  // the roster by weight: a type joins from its `from` wave, at most `max` of it
@@ -1506,7 +1515,7 @@ function makeWave(){
  R.enemies=list.map((d,k)=>{const isBoss=d===th.boss;
   const bk=isBoss?BAL.bossUnit.hp:1,el=els.has(k);
   // s: the wave's stat scale, kept for what this enemy spawns mid-fight (adds come in at a regular's stats)
-  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)),atk:Math.round(d.atk*s*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1))});e.hp=e.maxHp;
+  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)*BAL.ehp),atk:Math.round(d.atk*s*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1)*BAL.eatk)});e.hp=e.maxHp;
   if(d.heal)e.heal=Math.round(d.heal*s*(el?BAL.elite.atk:1));
   if(!isBoss&&!el){e.eg=Math.floor(pot/regs)+(ri<pot%regs?1:0);ri++}
   e.x=isBoss?72:d.still?44+rnd(8):d.role==='ranged'||d.heal?82+rnd(10):60+rnd(14);e.y=isBoss?FH/2:9+(slots[k]+.5)*(FH-14)/list.length+rnd(5)-2;return e});
@@ -2232,7 +2241,7 @@ function startAttract(){
 function stopAttract(){if(!attract)return;attract=false;clearInterval(demoT);$('.machine')?.classList.remove('attract');$('#leverbay')?.classList.remove('beckon');setMq();clearSvg('.demo');bus.emit('attract_stop')}
 // ---- global inputs: Space = pull / slam stop, press depth, idle reset ----
 document.addEventListener('keydown',e=>{
- if(e.target.closest&&e.target.closest('input,textarea'))return;
+ if(e.target.closest&&e.target.closest('input,textarea,select,#devp'))return;
  if(e.code==='Space'&&view==='game'&&R&&!$('#ovl').innerHTML&&$('#leverbay')&&$('#leverbay').offsetParent){e.preventDefault();if(busy)skipNow();else autoPull('space')}
  stopAttract();armIdle();
 });
@@ -2271,7 +2280,7 @@ function drawPlane(){const G=gframe(),sv=$('#gplane');if(!G||!sv)return;const P=
 addEventListener('resize',()=>{GF=null;if(!(R&&R.phase==='battle'))placeAll()});
 const UMOVE={soldier:{rng:24,spd:9},lancer:{rng:8,spd:6},sniper:{rng:75,spd:4},outrider:{rng:7,spd:17},drone:{rng:26,spd:12},hacker:{rng:38,spd:6},commander:{rng:9,spd:8}};
 const EMOVE={walker:{rng:6,spd:6},runner:{rng:6,spd:13},brute:{rng:9,spd:5},drone:{rng:35,spd:9},grey:{rng:6,spd:9},overlord:{rng:40,spd:4},scrap:{rng:6,spd:7},gunner:{rng:40,spd:5},jugg:{rng:10,spd:4},
- spitter:{rng:34,spd:5},bloater:{rng:6,spd:4},rotling:{rng:6,spd:12},lurker:{rng:6,spd:10},spore:{rng:0,spd:0},saw:{rng:6,spd:15},repair:{rng:24,spd:6}};
+ spitter:{rng:22,spd:5},bloater:{rng:6,spd:4},rotling:{rng:6,spd:12},lurker:{rng:6,spd:10},spore:{rng:0,spd:0},saw:{rng:6,spd:15},repair:{rng:24,spd:6}};
 const TERRAIN=(()=>{let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
  let o='<defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#34502a"/><stop offset=".5" stop-color="#4d4a2c"/><stop offset="1" stop-color="#3c2c24"/></linearGradient></defs><rect width="100" height="60" fill="url(#tg)"/>';
  o+='<path d="M0 0H100V7C80 9 60 6 40 8S10 6 0 8Z" fill="rgba(0,0,0,.18)"/>';
@@ -2699,6 +2708,7 @@ function battleTick(dt){F.t+=dt;
 function startBattle(){
  if(busy)return;if(!army().length){toast('You have no units. Spin first!','#ff4d6d');return}
  const nc=R.army.find(u=>u.lvl>=2&&u.p[0]==null);if(nc){choosePath(nc);return} // a 2★ without a class picks one first
+ if(TEST_NEXT||R.sandbox){TEST={snap:TEST_NEXT||testSnap()};TEST_NEXT=null} // a test fight (dev panel): the run is put back afterwards
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
  F=battleSetup();const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>Codex.unlock('encounter',e.t));
@@ -2802,7 +2812,7 @@ function warpIn(f){f.hid=0;const P=alive(F.P).filter(a=>!a.orb).sort((a,b)=>a.x-
  if(f.el&&!F.sim){place(f.el,f.x,f.y,null);floatTxt(f,'BLINK','#e070ff');eFx(f,'warp')}}
 // a mid-fight enemy (an add): a regular of type t at its spawner's wave scale, unless o says otherwise
 function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
- const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s)),atk:Math.round(d.atk*s),
+ const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s*BAL.ehp)),atk:Math.round(d.atk*s*BAL.eatk),
   x:Math.min(FW+20,x),y:Math.max(YMIN,Math.min(YMAX,y))},o);
  e.hp=e.maxHp;e.tm=e.cd*.3;F.E.push(e);
  if(!F.sim){mountE(e);Codex.unlock('encounter',t)}
@@ -2986,6 +2996,7 @@ function shot(a,b,col){if(F&&F.sim)return;const fl=$('#field');if(!fl)return;con
  setTimeout(()=>p.remove(),ms+40)}
 function endWave(won){
  const f=F,fin=SLO.on;F=null;
+ if(TEST)return testEnd(won,f,fin);
  // the fight is over: back to the prep music, where it left off, and the survivors cheer (after the final kill's slow motion, if any)
  sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
  // Units that fell come back next turn (owner rule, 2026-11-25): the army is kept whole.
@@ -3003,6 +3014,28 @@ function endWave(won){
   }else finish(false);
  },fin?650:900));
 }
+// ---- DEV PANEL hooks (devpanel.js, F1): test fights, spawning, killing. A test fight changes nothing in the run: the army,
+// energy, credits, hearts, wave and the waiting enemies are put back when it ends. A sandbox run (R.sandbox) makes every fight a test.
+let TEST=null,TEST_NEXT=null;
+const testSnap=()=>JSON.stringify({army:R.army,energy:R.energy,credits:R.credits,lives:R.lives,wave:R.wave,level:R.level,enemies:R.enemies});
+// o.foes: enemy ids to fight (else the waiting wave), at o.level / o.wave's scale (else the run's)
+function devTest(o={}){if(!R||R.phase==='battle'||busy)return false;const snap=testSnap();
+ if(o.level)R.level=o.level;if(o.wave)R.wave=o.wave;if(o.foes&&o.foes.length){FOES=o.foes;makeWave();FOES=null}
+ TEST_NEXT=snap;startBattle();if(R.phase!=='battle'){TEST_NEXT=null;Object.assign(R,JSON.parse(snap));render();return false}return true}
+function testEnd(won,f,fin){const snap=TEST.snap;TEST=null;
+ const P=f.P.filter(p=>!p.orb),res={won,secs:+(f.t/1000).toFixed(1),alive:P.filter(p=>p.hp>0).length,all:P.length,foes:f.E.length,left:f.E.filter(e=>e.hp>0).length,
+  hp:Math.round(100*P.reduce((a,p)=>a+Math.max(0,p.hp),0)/Math.max(1,P.reduce((a,p)=>a+p.maxHp,0)))};
+ sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
+ sloAfter(()=>setTimeout(()=>{Object.assign(R,JSON.parse(snap));R.phase='manage';render();
+  toast(`TEST ${won?'WON':'LOST'} · ${res.secs}s · ${res.alive}/${res.all} units standing · ${res.hp}% HP left`,won?'#9be07a':'#ff6b6b');bus.emit('test_end',res)},fin?650:900))}
+// kill a whole side now (both pass through hurt(), so bursts, splits and death animations play)
+function devKill(side){if(!F)return;
+ if(side==='P'){for(const p of F.P)if(p.hp>0){p.hp=0;const s=sheetOf(p);if(s)play(s,'death',{hold:1});if(p.el)p.el.classList.add('dead')}return}
+ for(let pass=0;pass<4;pass++)for(const e of F.E.slice())if(e.hp>0){e.guards=null;e.dodge=0;hurt(e,1e9,'P',null,0)}}
+// spawn enemies into the running fight (at the fight's scale) or, between fights, onto the waiting wave
+function devSpawn(t,n=1){if(!ENEMY[t])return;
+ if(F){const s=(F.E.find(e=>!e.add)||{}).s||waveMul(R.level,R.wave);for(let i=0;i<n;i++)spawnE({s},t,FW+4+rr(0,10),YMIN+rr(0,YMAX-YMIN),{add:0});return}
+ if(R&&R.phase!=='battle'){FOES=[...R.enemies.map(e=>e.t),...Array(n).fill(t)];makeWave();FOES=null;render()}}
 const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0)+iv('salvage');
 // the state half of nextTurn (no DOM), shared with the balance sim; returns which start-of-turn cores fired
 function turnAdvance(){
@@ -3145,7 +3178,7 @@ function simBattle(real=true){
 const SIM={dt:40,lines:0,novice:false,rookie:false,mergeP:.35,ap:2};
 function simRun(level,depth){
  R=freshRun(level,depth);makeWave();rollShop();const log=[];
- for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,q:b.q,k:b.k,t:b.t});
+ for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,stars:R.army.reduce((s,u)=>s+u.lvl,0)/Math.max(1,R.army.length),q:b.q,k:b.k,t:b.t});
   if(!b.won){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
   R.credits+=waveCredits(R.wave);if(R.wave>=R.depth)return {died:0,log};
   const tier=dropTier(R.wave);if(tier)simCache(tier);
@@ -3157,12 +3190,25 @@ function simFoes(foes){if(!foes)return ()=>{};const keep={},mrg=(o,v)=>{for(cons
  return ()=>{for(const t in keep){for(const k in ENEMY[t])delete ENEMY[t][k];Object.assign(ENEMY[t],keep[t])}}}
 if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1}={}){
  SIM.dt=dt;SIM.ap=ap;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
- const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),death={};let clear=0;
+ const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),au=Array(depth+1).fill(0),as=Array(depth+1).fill(0),death={};let clear=0;
  try{for(let k=0;k<n;k++){const r=simRun(level,depth);if(!r.died)clear++;else death[r.died]=(death[r.died]||0)+1;
-  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>60000)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
+  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>60000)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
  finally{meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
- return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),ms:Math.round(performance.now()-t0)}},
+ return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),units:au.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),stars:as.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),ms:Math.round(performance.now()-t0)}},
  BAL:()=>BAL,
+ // fight: a FIXED army (e.g. what a player really has at wave 4) against fresh rolls of one wave, n times.
+ // army: [{type,lvl,p}] (p: the 2★ class index), form: 'land' (where summons land, as a novice leaves them) or 'line' (simPlace)
+ // mult: fight the wave at this enemy multiplier instead of waveMul (in old-count terms, like dwSim.probe)
+ fight({level=1,wave=4,army=[],n=200,up={},form='land',assist=true,mult=0,bal=null,foes=null,dt=40}={}){
+  SIM.dt=dt;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];
+  const keep=meta;meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
+  const A0=BAL.assist;if(!assist)BAL.assist=null;let win=0,hp=0,t=0;const mix={};
+  try{for(let k=0;k<n;k++){R=freshRun(level,30);R.wave=wave;R.army=[];for(const a of army){const p=freeSpot(UNITS[a.type].row);R.army.push({id:uid++,type:a.type,lvl:a.lvl||1,p:a.p!=null?[a.p]:[],x:p.x,y:p.y,ax:BAL.absorb.star[a.lvl||1]||0})}
+   if(form==='line')simPlace();SIM.probe=mult;makeWave();SIM.probe=0;R.enemies.forEach(e=>mix[e.t]=(mix[e.t]||0)+1);
+   const b=simBattle(false);if(b.won){win++;hp+=b.hp}t+=b.t}}
+  finally{SIM.probe=0;BAL.assist=A0;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
+  for(const k in mix)mix[k]=+(mix[k]/n).toFixed(2);
+  return {level,wave,n,win:win/n,hpLeft:win?+(hp/win).toFixed(2):0,secs:+(t/n/1000).toFixed(1),mix}},
  // probe: play the run normally, and before every battle also fight the same army against the wave at fixed enemy multipliers
  // -> win[w][i] = wins against mults[i] at wave w (the army's strength curve, independent of the live tuning)
  probe({level=1,depth=30,up={},n=40,mults=[1,2,4,8],dt=40,bal=null}={}){
@@ -3410,7 +3456,7 @@ function renderHome(){
   <p>Spin the Summoner to build a tiny army, merge it into something scary, and hold the line against zombies, aliens and rogue machines. It's hard. Losing still pays chips.</p>
   <h3 style="font-size:16px">Pick a level</h3><div class="levels">${lv.map(l=>`<button class="lvl ${l===pickLevel?'on':''}" data-l="${l}"><b>Level ${l}</b><small>${theme(l).n}</small></button>`).join('')}</div>
   <h3 style="font-size:16px">Incursion depth</h3><div class="levels depths">${[10,20,30].map(d=>`<button class="lvl dep ${d===pickDepth?'on':''}" data-d="${d}"><b>${d} waves</b><small>${d/10} boss${d>10?'es':''} · ${d===10?'raid':d===20?'push':'deep strike'}</small></button>`).join('')}</div>
-  <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(1)}%</b><small>${baseLevels()?`Enemies rise to meet your base: +${threatPct(1)}% at wave 1, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
+  <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
   <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY</button>
   <button class="btn cx-open" id="homeCodex" style="width:100%;margin-top:10px;font-family:'Russo One';font-size:18px">CODEX <small id="cxPct" style="font-family:'Chakra Petch';font-size:13px;color:var(--mute)"></small><span data-codex-badge hidden></span></button>
   <button class="btn" id="homeSet" style="width:100%;margin-top:10px;font-family:'Russo One';font-size:18px">SETTINGS</button>
@@ -3474,10 +3520,19 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
  for(const t of TYPES)R.army.push({id:uid++,type:t,lvl:t==='hacker'?3:1,p:t==='hacker'?[0,0]:[],x:at[t][0],y:at[t][1]});
  mtab='field';render();if(demo==='battle')setTimeout(()=>{startBattle();const bh=+q.get('bosshp');if(bh&&F)F.E.forEach(e=>{if(e.boss)e.hp=Math.round(e.maxHp*bh)})},600)});
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
+// devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
+window.dwDev={get R(){return R},get F(){return F},get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
+ UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,
+ theme,isBoss,isElite,waveMul,waveScale,waveN,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
+ // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
+ sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
+ addUnit(type,lvl=1,p=null){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);R.army.push({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0});render()},
+ setWave(foes){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();render()}};
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
 }
 </script>
-<script src="gamepad.js"></script><!-- controller support: highlight nav, A grabs units, X spin, LB battle, LT shop, RT speed -->
+<script src="gamepad.js"></script>
+<script src="devpanel.js"></script><!-- F1: dev panel (test fights, spawning, live stat and balance edits saved in this browser) --><!-- controller support: highlight nav, A grabs units, X spin, LB battle, LT shop, RT speed -->
 </body>
 </html>

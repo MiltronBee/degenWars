@@ -17,7 +17,7 @@ async function tab() {
   const send = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })) });
   await send('Runtime.enable');
   for (let i = 0; i < 80; i++) { const r = await send('Runtime.evaluate', { expression: '!!window.dwSim', returnByValue: true }); if (r.result?.result?.value) break; await sleep(250) }
-  return { ev: async job => { const r = await send('Runtime.evaluate', { expression: `window.dwSim.${process.env.PROBE?"probe":"run"}(${JSON.stringify(job)})`, returnByValue: true });
+  return { ev: async job => { const r = await send('Runtime.evaluate', { expression: `window.dwSim.${process.env.FN||(process.env.PROBE?"probe":"run")}(${JSON.stringify(job)})`, returnByValue: true });
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 600)); return r.result.result.value } };
 }
 const tabs = await Promise.all(Array.from({ length: +nTabs }, tab));
