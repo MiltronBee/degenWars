@@ -396,6 +396,7 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .dmg.crit{color:#ffb347;text-shadow:0 2px 0 #3a1404,2px 0 0 #3a1404,-2px 0 0 #3a1404,0 -2px 0 #3a1404,1px 1px 0 #3a1404,-1px -1px 0 #3a1404,0 0 12px rgba(255,140,40,.75)}
 .fu.enemy.flung{opacity:1;transform:translate(-50%,-82%);transition:none;z-index:940!important}
 .fu.sp.enemy.flung{transform:translate(var(--tx),var(--ty))} /* a sprite enemy keeps its foot anchor while it flies */
+.fu.flip .sheet{transform:scaleX(-1);transform-origin:calc(var(--fx) * 100%) 50%} /* facing a target behind it (drawFighters) */
 .fu.enemy.flung .hp{opacity:0}
 .fu.enemy.flung.gone{opacity:0}
 /* multi-kill callouts (kills under 1 s of battle time apart) and the wave's final kill: slow motion, letterbox, push-in toward the kill */
@@ -1805,7 +1806,7 @@ const sheetUrl=k=>k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:k.
 const ESHEETS=['walker','runner','spitter','bloater','brute','rotling'];
 // drawn size × this: enemies stand as tall as your troops (owner), not at their true size (the Walker is a 1.8 m man, hunched to 1.45 m;
 // the Grunt is drawn 2.7 m tall)
-const ESCALE={walker:1.75,runner:1.75,spitter:1.85,bloater:2.0,brute:1.4,rotling:1.85}; // the hunched idles measure 1.38-1.46 m; the Bloater stands a head taller than the rest; Mother Rot (2.9 m upright) towers at ~4 m, a Rotling (1.07 m) at ~2 m
+const ESCALE={walker:1.75,runner:1.75,spitter:1.85,bloater:2.0,brute:1.4,rotling:1.35}; // the hunched idles measure 1.38-1.46 m; the Bloater stands a head taller than the rest; Mother Rot (2.9 m upright) towers at ~4 m, a Rotling (1.07 m) at the Deployer's 1.44 m (owner)
 const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
  j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*(k.startsWith('orb')?1.5:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
@@ -1838,7 +1839,7 @@ function baseClip(f){const t=kindOf(f);
  if(f.moving)return t==='outrider'?'run':t==='drone'||t==='orb'?'fly':'walk';
  return t==='sniper'&&f.engaged?'aim':'idle'}
 const CX={drone:'wasp'};
-const NOCUT=new Set(['death','rally','deploy','win']); // one-shot clips walking never interrupts (drawFighters)
+const NOCUT=new Set(['death','rally','deploy','win','spawn']); // one-shot clips walking never interrupts (drawFighters)
 const UPSHORT={cap:'Barracks',energy:'Reactor',spins:'Lever',slots:'Rack',nudge:'Motor',start:'Supply',cores:'Socket'};
 function bulbs(){const o=[],T=10,S=8;let i=0;const b=(x,y)=>o.push(`<span class="bulb ${i%7===4?'dead':''}" style="left:${x}%;top:${y}%;--i:${i++}"></span>`);
  for(let k=0;k<T;k++)b(4+92*k/(T-1),2.6);for(let k=1;k<S;k++)b(97,2.6+94.8*k/S);for(let k=T-1;k>=0;k--)b(4+92*k/(T-1),97.4);for(let k=S-1;k>0;k--)b(3,2.6+94.8*k/S);return o.join('')}
@@ -1949,7 +1950,11 @@ const BAL={
                                                    // [.54,.53,.45], [.6,.7,.62]: with the v5 curve the Alien bosses had become free wins)
  eliteWave:[1,.95,.9],                             // elite-wave spike at waves 5/15/25 (v6: wave 5 1.25 → 1; it was the hardest early wave off level 1)
  lvlStep:1.08,
- ehp:1, eatk:1,                                    // every enemy's HP and attack × these (dev panel levers; 1 = as tuned here)
+ ehp:1, eatk:1,
+ crowd:{queue:0,front:1.5,k:1.04},                  // separate(): of two overlapping enemies the rear one takes (1+queue)/2 of the push; melee enemies stay
+                                                   // within `front` of their target's x (0 = off). Keeping them off the far side means fewer hit at
+                                                   // once (novice depth-30 clear 26% -> 35%), so every enemy is k × stronger to hold the difficulty
+                                                   // (sim: 25/19/14% novice levels 1-3, rookie 12%, expert 89%, as before). queue .6 eased it more.                                    // every enemy's HP and attack × these (dev panel levers; 1 = as tuned here)
  ramp:10,                                          // v6: level step and base threat reach full strength at this wave (rampK)
  ease:{k:.5,until:26,k2:.55},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave 26.
                                                    // v6 (was .7 / .75): waves 4-9 eased for armies still at about 5 units of 1-2★
@@ -1990,7 +1995,7 @@ function waveMul(L,w){
  return curve*spike*(1+(lv-1)*rampK(w))}
 // the wave's enemy count, and each enemy's stat scale: v5, more enemies and each weaker in proportion to the old count (drop.ref)
 const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
-const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/waveN(w)};
+const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/waveN(w)*BAL.crowd.k};
 let FOES=null; // ?demo=battle&foes=...: exactly these enemies
 function makeWave(){
  const th=theme(R.level),w=R.wave,s=waveScale(R.level,w);
@@ -3243,7 +3248,7 @@ function step(f,dt){
  if(!tgt&&f.role==='snipe'){const inR=foes.filter(a=>dist(f,a)<=f.rng);if(inR.length)tgt=inR.reduce((a,b)=>b.hp<a.hp?b:a)}
  // melee enemies cannot reach flyers (Wasps, orbs) while any ground unit still stands
  if(!tgt){const pool=f.side==='E'&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
- const d=dist(f,tgt);
+ const d=dist(f,tgt);f.tgt=tgt;if(Math.abs(tgt.x-f.x)>.5)f.face=tgt.x<f.x?-1:1;
  if(d>f.rng){if(f.orbit){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
  f.moving=0;if(f.tm<f.cd)return;f.tm=0;
  atkAnim(f);
@@ -3300,8 +3305,12 @@ const BURST_R=8;
 // per step, before targeting: true = this enemy is done for the step (out of sight, or stationary)
 function eAct(f,dt){
  if(f.hid){if(F.t>=f.warp)warpIn(f);return true}
- if(f.spawn&&(f.sp-=dt)<=0){const S=f.spawn;f.sp+=S.every;const k=Math.min(S.n,S.max-F.E.filter(x=>x.hp>0&&x.mom===f).length);
-  for(let i=0;i<k;i++)spawnE(f,S.t,f.x+rr(-2,3),f.y+(i%2?1:-1)*(4+3*(i>>1))+rr(-1,1));if(k>0)eFx(f,'hatch')}
+ // a spawner casts (owner: Mother Rot should stop, do a spawning animation with ground effects, drop her Walkers, then walk on):
+ // CAST.len ms standing still (no step, no blow), the adds come out at CAST.at; the clock for the next one runs meanwhile
+ if(f.cast){f.cast.t+=dt;if(!f.cast.done&&f.cast.t>=CAST.at){f.cast.done=1;const S=f.spawn,k=Math.min(S.n,S.max-F.E.filter(x=>x.hp>0&&x.mom===f).length);
+   for(let i=0;i<k;i++)spawnE(f,S.t,f.x+rr(-1,4),f.y+(i%2?1:-1)*(3+3*(i>>1))+rr(-1,1));if(k>0)eFx(f,'hatch')}
+  if(f.cast.t<CAST.len){f.moving=0;return true}f.cast=null}
+ if(f.spawn&&(f.sp-=dt)<=0){const S=f.spawn;f.sp+=S.every;if(S.n>0&&F.E.filter(x=>x.hp>0&&x.mom===f).length<S.max){f.cast={t:0};f.moving=0;eFx(f,'brood');return true}}
  if(f.orbit){const c=f.orbit.c;if(c.hp>0){f.orbit.a+=dt*.0015;f.x=c.x+Math.cos(f.orbit.a)*9;f.y=c.y+Math.sin(f.orbit.a)*6}else f.orbit=null}
  if(f.still){f.moving=0;return true}
  return false}
@@ -3331,10 +3340,12 @@ function ePhase(a){const P=a.split||a.guard||a.plate;if(!P||a.p2||a.hp>a.maxHp*P
 function burst(a){const dmg=a.atk*a.burst;
  for(const p of alive(F.P))if((!p.orb||p.out)&&dist(p,a)<=BURST_R)hurt(p,dmg*(1-.4*dist(p,a)/BURST_R),'E',a);
  eFx(a,'splat')}
-const EFX={splat:['#9be04a',90],warp:['#e070ff',55],hatch:['#d8ccb4',45],plate:['#ffb347',75]};
+const EFX={splat:['#9be04a',90],warp:['#e070ff',55],hatch:['#d8ccb4',45],plate:['#ffb347',75],brood:['#8a6a9a',80]};
+const CAST={len:1000,at:550}; // a spawner's cast: its 'spawn' clip runs 1 s; the adds climb out at the bottom of the squat
 function eFx(f,k){if(F.sim||!f.el)return;const b=f.el.querySelector('.body');if(!b)return;const c=rc(b),[col,r]=EFX[k];
- FX.ring(c.x,c.y+c.h*.25,col,r);if(k==='splat')FX.smoke(c.x,c.y,3,.35);if(k==='plate'){FX.sparks(c.x,c.y,18,1);camShake(.45)}
- SFX.play(k,{vol:k==='hatch'?.4:.7,vary:.08})}
+ FX.ring(c.x,c.y+c.h*.25,col,r);if(k==='splat')FX.smoke(c.x,c.y,3,.35);
+ if(k==='brood'){FX.ring(c.x,c.y+c.h*.4,'#5a4a3a',r*1.4);FX.dust(c.x,c.y+c.h*.42,6);FX.smoke(c.x,c.y+c.h*.35,4,.3);camShake(.25)} // the ground at her feet churnsif(k==='plate'){FX.sparks(c.x,c.y,18,1);camShake(.45)}
+ SFX.play(k==='brood'?'splat':k,{vol:k==='hatch'?.4:k==='brood'?.6:.7,vary:.08,rate:k==='brood'?.7:1})}
 // a boss phase banner across the field (the multi-kill callout's look)
 function callout(t,col){if(F.sim)return;const fl=$('#field');if(!fl)return;fl.querySelector('.mk.ph')?.remove();
  const el=document.createElement('div');el.className='mk t3 ph';el.style.setProperty('--c',col);el.innerHTML=`<b>${t}</b>`;fl.appendChild(el);
@@ -3475,9 +3486,14 @@ function heartBreak(left,done){const fl=$('#field');if(!fl)return done();
 function heartLostPulse(){const h=$$('.hearts i')[R.lives];if(h&&!RM())h.animate([{transform:'scale(2.6)',color:'#ff4a3a',textShadow:'0 0 12px #ff4a3a'},{transform:'scale(1)'}],{duration:900,easing:'cubic-bezier(.3,1.4,.5,1)'})}
 function showCredits(c){const h=$('#hudCredits b'),a=$('#shop small'),b=$('#shop2c');if(h)h.textContent=c;if(a)a.textContent=c+'c';if(b)b.textContent=c+' credits';
  const el=h?$('#hudCredits'):a?.closest('button')||b?.closest('button');if(el&&!RM())el.animate([{transform:'scale(1)'},{transform:'scale(1.14)',filter:'brightness(1.5)'},{transform:'scale(1)'}],{duration:200})}
+// enemies queue: of two overlapping enemies the one further back (higher x) takes most of the push, so a crowd piles up behind its
+// front rank instead of flowing round the target; and a melee enemy never ends up behind (left of) what it is hitting
+// (owner: in a crowd they shoved each other round and hit the dummy from the far side)
 function separate(arr){const l=alive(arr).filter(f=>!f.orb||f.out);
  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(!a.fly!==!b.fly)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-  if(d<5.5){if(d<.01){dx=0;dy=1;d=1}const p=(5.5-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p}}
+  if(d<5.5){if(d<.01){dx=0;dy=1;d=1}const p=(5.5-d)/2,c=a.side==='E'?BAL.crowd.queue:0,q=b.x>a.x?1-c:1+c;
+   a.x-=dx/d*p*q;a.y-=dy/d*p;b.x+=dx/d*p*(2-q);b.y+=dy/d*p}}
+ if(BAL.crowd.front)for(const a of l)if(a.side==='E'&&a.rng<=12&&a.tgt&&a.tgt.hp>0)a.x=Math.max(a.x,a.tgt.x-BAL.crowd.front);
  for(const a of l){a.x=Math.max(2,Math.min(FW+35,a.x));a.y=Math.max(9,Math.min(FH-2,a.y))}}
 const pos=(x,y)=>`left:${x}%;top:${y/FH*100}%;z-index:${Math.round(y)}`;
 function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)continue;
@@ -3487,7 +3503,10 @@ function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)conti
  const sh=f.hp>0&&sheetOf(f);if(sh){sh._base=baseClip(f);const a=sh._a;
   // a unit that starts walking drops the shot or blow still playing (owner: it slid forward in its shooting pose);
   // the opening rally/deploy, the cheer and death are never cut
-  if(!a||a.loop&&a.clip!==sh._base||f.moving&&!a.loop&&!NOCUT.has(a.clip))play(sh,sh._base)}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
+  if(f.cast&&SHEETS[sh.dataset.k]?.clips.spawn){if(a?.clip!=='spawn')play(sh,'spawn',{once:1})}
+  else if(!a||a.loop&&a.clip!==sh._base||f.moving&&!a.loop&&!NOCUT.has(a.clip))play(sh,sh._base)
+  // face the target (owner: in a crowd they hit it from behind without turning). Sheets face right (units) or left (enemies)
+  if(f.face)e.classList.toggle('flip',f.face!==(f.side==='E'?-1:1))}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
  // the boss bar; once Mother Rot has burst it follows her Rotlings
  const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}

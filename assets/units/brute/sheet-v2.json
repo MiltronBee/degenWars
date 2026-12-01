@@ -25,8 +25,14 @@
    "fps": 10,
    "loop": false
   },
-  "death": {
+  "spawn": {
    "row": 3,
+   "n": 10,
+   "fps": 10,
+   "loop": false
+  },
+  "death": {
+   "row": 4,
    "n": 8,
    "fps": 10,
    "loop": false

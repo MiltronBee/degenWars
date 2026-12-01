@@ -1186,6 +1186,11 @@
     false
    ],
    [
+    "spawn",
+    10,
+    false
+   ],
+   [
     "death",
     8,
     false
@@ -1195,7 +1200,8 @@
    "idle": 8,
    "walk": 8,
    "attack": 10,
-   "death": 10
+   "death": 10,
+   "spawn": 10
   },
   "retarget": {
    "align": "arms",
@@ -1207,7 +1213,8 @@
    "walk": "Walk_Loop",
    "attack": "Melee_Hook+Melee_Hook_Rec",
    "death": "Death01",
-   "note": "Mother Rot (enemy id brute): upright, a towering boss (the zombie crouch made her shorter than a Grunt and spread the robe into a tail); slow walk at 8 fps, a wide hook (UAL2 Melee_Hook + its recovery); the tired idle and the overhead chop bent her double for the attack; baked facing left"
+   "note": "Mother Rot (enemy id brute): upright, a towering boss (the zombie crouch made her shorter than a Grunt and spread the robe into a tail); slow walk at 8 fps, a wide hook (UAL2 Melee_Hook + its recovery); the tired idle and the overhead chop bent her double for the attack; baked facing left",
+   "spawn": "Crouch_Enter+Crouch_Exit"
   }
  },
  "rotling": {
