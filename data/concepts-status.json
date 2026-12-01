@@ -462,9 +462,11 @@
    }
   },
   "approved": "v5",
-  "updated": 1796151909,
+  "updated": 1796152048,
   "height": 1.3,
-  "model": true
+  "model": true,
+  "model_approved": true,
+  "rig": true
  },
  "brute": {
   "name": "Mother Rot",
@@ -493,8 +495,10 @@
    }
   },
   "approved": "v4",
-  "updated": 1796151909,
+  "updated": 1796152063,
   "height": 3.0,
-  "model": true
+  "model": true,
+  "model_approved": true,
+  "rig": true
  }
 }

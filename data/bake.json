@@ -1203,11 +1203,11 @@
    "arm_forward": 0
   },
   "clipmap": {
-   "idle": "Zombie_Idle_Loop",
-   "walk": "Zombie_Walk_Fwd_Loop",
-   "attack": "Zombie_Scratch",
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack": "Melee_Hook+Melee_Hook_Rec",
    "death": "Death01",
-   "note": "Mother Rot, the Zombie Horde boss (enemy id 'brute'): slow zombie walk at 8 fps, scratch; baked facing left; slivers culled as a precaution"
+   "note": "Mother Rot (enemy id brute): upright, a towering boss (the zombie crouch made her shorter than a Grunt and spread the robe into a tail); slow walk at 8 fps, a wide hook (UAL2 Melee_Hook + its recovery); the tired idle and the overhead chop bent her double for the attack; baked facing left"
   }
  },
  "rotling": {

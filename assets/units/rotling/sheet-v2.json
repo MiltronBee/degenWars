@@ -1,0 +1,37 @@
+{
+ "frameWidth": 274,
+ "frameHeight": 280,
+ "cols": 10,
+ "foot": [
+  0.375,
+  0.8424
+ ],
+ "clips": {
+  "idle": {
+   "row": 0,
+   "n": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "n": 10,
+   "fps": 14,
+   "loop": true
+  },
+  "attack": {
+   "row": 2,
+   "n": 8,
+   "fps": 14,
+   "loop": false
+  },
+  "death": {
+   "row": 3,
+   "n": 8,
+   "fps": 10,
+   "loop": false
+  }
+ },
+ "ppm": 167.768,
+ "look": "field"
+}

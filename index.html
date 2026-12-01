@@ -1802,10 +1802,10 @@ const itemArt=id=>ITEM[id]&&ITEM[id].m?`<i class="ig">${ITEM[id].m}</i>`:`<img s
 const M_FIELD=28,AURA_R=12,SHEETS={};
 const sheetUrl=k=>k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:k.startsWith('e-')?`assets/units/${k.slice(2)}/sheet-v2`:`assets/units/${k}/sheet-v2`;
 // enemies with a baked sheet (Meshy → Blender, baked facing left); the rest stay vector art (esprite). Keyed 'e-<id>'.
-const ESHEETS=['walker','runner','spitter','bloater'];
+const ESHEETS=['walker','runner','spitter','bloater','brute','rotling'];
 // drawn size × this: enemies stand as tall as your troops (owner), not at their true size (the Walker is a 1.8 m man, hunched to 1.45 m;
 // the Grunt is drawn 2.7 m tall)
-const ESCALE={walker:1.75,runner:1.75,spitter:1.85,bloater:2.0}; // the hunched idles measure 1.38-1.46 m; the Bloater stands a head taller than the rest
+const ESCALE={walker:1.75,runner:1.75,spitter:1.85,bloater:2.0,brute:1.4,rotling:1.85}; // the hunched idles measure 1.38-1.46 m; the Bloater stands a head taller than the rest; Mother Rot (2.9 m upright) towers at ~4 m, a Rotling (1.07 m) at ~2 m
 const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
  j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*(k.startsWith('orb')?1.5:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
@@ -1832,8 +1832,8 @@ requestAnimationFrame(tick);
 const sheetOf=f=>f.el?(f.sh||(f.sh=f.el.querySelector('.sheet'))):null;
 const kindOf=f=>f.orb?'orb':f.u?f.u.type:f.k;
 const ATKLEAD={'e-spitter':2}; // frames of the attack clip skipped, so its blow lands as the shot leaves (the Spitter: head already back)
-const ATK={soldier:['shoot'],sniper:['shoot'],outrider:['attack1','attack2','attack3'],lancer:['attack1','attack2'],drone:['shoot'],hacker:['hack'],commander:['attack1','attack2'],orb:['shoot'],'e-walker':['attack'],'e-runner':['attack1','attack2'],'e-spitter':['attack'],'e-bloater':['attack']};
-const HIT={soldier:['hit'],drone:['hit'],orb:['hit'],sniper:['hit1','hit2'],outrider:['hit1','hit2','hit3'],lancer:['hit1','hit2'],hacker:['hit1','hit2'],commander:['hit1','hit2'],'e-walker':[],'e-runner':[],'e-spitter':[],'e-bloater':[]}; // the Walker: no hit clip (UAL's are upright; the flash and knock do it)
+const ATK={soldier:['shoot'],sniper:['shoot'],outrider:['attack1','attack2','attack3'],lancer:['attack1','attack2'],drone:['shoot'],hacker:['hack'],commander:['attack1','attack2'],orb:['shoot'],'e-walker':['attack'],'e-runner':['attack1','attack2'],'e-spitter':['attack'],'e-bloater':['attack'],'e-brute':['attack'],'e-rotling':['attack']};
+const HIT={soldier:['hit'],drone:['hit'],orb:['hit'],sniper:['hit1','hit2'],outrider:['hit1','hit2','hit3'],lancer:['hit1','hit2'],hacker:['hit1','hit2'],commander:['hit1','hit2'],'e-walker':[],'e-runner':[],'e-spitter':[],'e-bloater':[],'e-brute':[],'e-rotling':[]}; // the Walker: no hit clip (UAL's are upright; the flash and knock do it)
 function baseClip(f){const t=kindOf(f);
  if(f.moving)return t==='outrider'?'run':t==='drone'||t==='orb'?'fly':'walk';
  return t==='sniper'&&f.engaged?'aim':'idle'}
