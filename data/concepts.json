@@ -107,6 +107,7 @@
   "variants": {
    "v1": "An enemy creature called the Walker: a recently turned office worker, about 1.8 metres tall, an undead 'converted' human rather than a monster. Gaunt and slightly hunched, head tilted, jaw hanging slack. Mottled grey-green dead skin with darker bruised patches and dried brown stains around the mouth and collar, dull clouded eyes with a faint sickly yellow glint. Wears what is left of office clothes: a torn, stained white shirt with one sleeve ripped off, a loosened tie, a blank plastic ID badge on a lanyard, grey suit trousers torn at one knee, one scuffed dress shoe and one bare grey foot. Unarmed, empty hands with long dirty fingernails. Tragic and a little absurd rather than gory.",
    "v2": "An enemy creature called the Walker: a converted factory-office worker from the Rotlands, about 1.8 metres tall, stooped, one shoulder lower than the other, undead. Pale ashen grey-green skin cracked like dry clay, with patches of pale fungal growth and small glowing mustard spores on the neck and one forearm, eyes milky white. A cracked half-face respirator mask hangs loose from one ear. Wears a torn high-visibility work vest in faded orange over a stained shirt, a lanyard with a blank badge, work trousers, one heavy rubber boot and one bare foot. Unarmed, fingers curled. Grim and weary, a victim of the stim more than a monster."
-  }
+  },
+  "height": 1.8
  }
 }

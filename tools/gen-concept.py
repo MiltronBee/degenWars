@@ -68,6 +68,17 @@ VIA = 'openrouter' if '--via' in sys.argv and sys.argv[sys.argv.index('--via') +
 OR_MODEL = 'google/gemini-3.1-flash-image'   # the same image model, through OpenRouter (--via openrouter)
 
 
+# tier 'infected' (zombies and other organic enemies): the same clean-render step, for skin and cloth instead of metal
+MESHY_RENDER_ORGANIC = ('Re-render the character in this reference image as a clean, high-quality 3D game character render for an image-to-3D tool. '
+    'Keep EXACTLY the same design: the same silhouette, proportions, face, clothes and their tears, accessories, footwear, skin colour and markings. '
+    'Style: a modern stylised-realistic 3D character render, NOT a painting: no brushstrokes, no sketch lines, no paint texture on the image itself. '
+    'Clear separation between skin, cloth, leather and plastic; matte materials with honest definition (dead mottled skin, stained and torn fabric), '
+    'kept moderate so the forms stay clear. Soft even studio lighting from the front, no harsh shadows, no rim glow, no bloom. '
+    'Orthographic-feeling three-quarter front view, the whole body visible from head to feet with margin, centred, standing in a neutral A-pose '
+    'with arms slightly away from the body, fingers relaxed and apart, legs apart. Plain flat very light grey background (#E4E2DC), no floor, '
+    'no cast shadow, no scenery, no text, no letters, no logos, no watermark.')
+
+
 def gen_openrouter(path, prompt, ref=None):
     # key: OPENROUTER_GEMINI4 in ~/.openclaw/.env, read at runtime, never printed
     key = env('~/.openclaw/.env', 'OPENROUTER_GEMINI4')
@@ -127,6 +138,8 @@ def save_status(unit, spec, out, **extra):
                 'variants': {v: {'desc': d, 'png': (out / f'{unit}-{v}.png').exists(),
                                  'meshy': (out / f'{unit}-{v}-meshy.png').exists()} for v, d in spec['variants'].items()},
                 'approved': extra.get('approved', prev.get('approved')), 'updated': int(time.time())}
+    h = spec.get('height', prev.get('height'))
+    if h: st[unit]['height'] = h   # metres, for the Meshy rig (tools/meshy-unit.py; 2.6 when unset)
     STATUS.write_text(json.dumps(st, indent=1))
 
 def main():
@@ -138,7 +151,7 @@ def main():
     key = env('~/solSoccer/.env', 'ALT') if VIA == 'google' else None
     if flag('--meshy'):
         v = flag('--meshy'); src = out / f'{unit}-{v}.png'; dst = out / f'{unit}-{v}-meshy.png'
-        prompt = MESHY_RENDER if spec.get('humanoid', True) else MESHY_RENDER.replace(
+        prompt = MESHY_RENDER_ORGANIC if spec.get('tier') == 'infected' else MESHY_RENDER if spec.get('humanoid', True) else MESHY_RENDER.replace(
             'standing in a neutral A-pose with arms slightly away from the body and legs apart',
             'hovering level with rotors, fans and legs clearly separated from the body, rotor blades drawn as solid blades, not motion-blurred')
         ok = gen(dst, prompt, key, ref=src)
