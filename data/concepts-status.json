@@ -345,8 +345,10 @@
    }
   },
   "approved": "v1",
-  "updated": 1796145517,
+  "updated": 1796145762,
   "height": 1.8,
-  "model": true
+  "model": true,
+  "model_approved": true,
+  "rig": true
  }
 }

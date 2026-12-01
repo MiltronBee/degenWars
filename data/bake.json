@@ -924,5 +924,66 @@
    "death": 12,
    "win": 12
   }
+ },
+ "walker": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 320,
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    4,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 0,
+   "arm_forward": 0,
+   "note": "a thin human: no spread needed"
+  },
+  "clipmap": {
+   "idle": "Zombie_Idle_Loop",
+   "walk": "Zombie_Walk_Fwd_Loop",
+   "attack": "Zombie_Scratch",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Head",
+   "death": "Death01",
+   "note": "enemy, Zombie Horde regular. Zombie_* from UAL2_Standard.glb, hits and death from UAL1.glb. Baked facing left (--face left)."
+  },
+  "span": 1.95
  }
 }

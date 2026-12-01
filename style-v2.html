@@ -1793,8 +1793,11 @@ const itemArt=id=>ITEM[id]&&ITEM[id].m?`<i class="ig">${ITEM[id].m}</i>`:`<img s
 // ---------- SPRITE SHEETS (pre-rendered 3D, tools/bake-unit.py + pack-unit.py) ----------
 // Every sheet carries px-per-metre, so all units share one world scale: the field is M_FIELD metres wide.
 const M_FIELD=28,AURA_R=12,SHEETS={};
-const sheetUrl=k=>k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:`assets/units/${k}/sheet-v2`;
-const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
+const sheetUrl=k=>k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:k.startsWith('e-')?`assets/units/${k.slice(2)}/sheet-v2`:`assets/units/${k}/sheet-v2`;
+// enemies with a baked sheet (Meshy → Blender, baked facing left); the rest stay vector art (esprite). Keyed 'e-<id>'.
+const ESHEETS=['walker'];
+const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
+const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
  j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*(k.startsWith('orb')?1.5:1);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
 function sheetBox(k){const S=SHEETS[k];if(!S)return null;const sw=(k.startsWith('orb')?.45:k==='drone'?1.1:.95)*S.ppm/S.frameWidth*100;
  return {style:`width:calc(var(--uz,1) * ${S.w.toFixed(2)}%);aspect-ratio:${S.frameWidth}/${S.frameHeight};--tx:${(-S.foot[0]*100).toFixed(1)}%;--ty:${(-S.foot[1]*100).toFixed(1)}%;--fx:${S.foot[0]};--fy:${S.foot[1]};--hy:${S.head??.1};--sw:${sw.toFixed(1)}%`,
@@ -1817,9 +1820,9 @@ function tick(now){
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 const sheetOf=f=>f.el?(f.sh||(f.sh=f.el.querySelector('.sheet'))):null;
-const kindOf=f=>f.orb?'orb':f.u.type;
-const ATK={soldier:['shoot'],sniper:['shoot'],outrider:['attack1','attack2','attack3'],lancer:['attack1','attack2'],drone:['shoot'],hacker:['hack'],commander:['attack1','attack2'],orb:['shoot']};
-const HIT={soldier:['hit'],drone:['hit'],orb:['hit'],sniper:['hit1','hit2'],outrider:['hit1','hit2','hit3'],lancer:['hit1','hit2'],hacker:['hit1','hit2'],commander:['hit1','hit2']};
+const kindOf=f=>f.orb?'orb':f.u?f.u.type:f.k;
+const ATK={soldier:['shoot'],sniper:['shoot'],outrider:['attack1','attack2','attack3'],lancer:['attack1','attack2'],drone:['shoot'],hacker:['hack'],commander:['attack1','attack2'],orb:['shoot'],'e-walker':['attack']};
+const HIT={soldier:['hit'],drone:['hit'],orb:['hit'],sniper:['hit1','hit2'],outrider:['hit1','hit2','hit3'],lancer:['hit1','hit2'],hacker:['hit1','hit2'],commander:['hit1','hit2'],'e-walker':[]}; // the Walker: no hit clip (UAL's are upright; the flash and knock do it)
 function baseClip(f){const t=kindOf(f);
  if(f.moving)return t==='outrider'?'run':t==='drone'||t==='orb'?'fly':'walk';
  return t==='sniper'&&f.engaged?'aim':'idle'}
@@ -3166,7 +3169,7 @@ function battleSetup(){
  for(const h of P.filter(f=>f.orbs)){const L=LV[h.u.lvl],pw=h.orbPow||1,n=Math.min(4,1+h.u.lvl+(h.extraOrb||0));
   ORB_ORDER.slice(0,n).forEach((r,i)=>P.push({orb:r,k:'orb-'+r,owner:h,side:'P',fly:1,launch:500+i*650,x:h.x,y:h.y,
    maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:Math.round(7*L*pw),cd:1600,role:'orb',rng:28,spd:12}))}
- const E=R.enemies.map(e=>Object.assign({},e,{side:'E',x:e.x+30}));
+ const E=R.enemies.map(e=>Object.assign({},e,{side:'E',x:e.x+30,k:eKey(e.t)}));
  const P0=P.filter(f=>!f.orb),q=lanch(P0)/Math.max(1e-9,lanch(E)),k=assistK(q);
  if(k<1)for(const e of E){e.maxHp=Math.max(1,Math.round(e.maxHp*k));e.atk=e.atk&&Math.max(1,Math.round(e.atk*k));e.s*=k;if(e.heal)e.heal=Math.max(1,Math.round(e.heal*k))}
  for(const f of [...P,...E]){f.hp=f.maxHp;f.tm=Math.random()*f.cd*.5}
@@ -3273,7 +3276,7 @@ function hurt(a,raw,side,src,big){
  else{floatTxt(a,'-'+dmg,side==='P'?'#ffd23f':'#ff6b85');fx(a,'hit')}
  const s=sheetOf(a);if(!s)return;
  if(a.hp<=0)play(s,'death',{hold:1});
- else if(!s._a||s._a.loop){const H=HIT[kindOf(a)];play(s,H[(Math.random()*H.length)|0],{once:1})}
+ else if(!s._a||s._a.loop){const H=HIT[kindOf(a)];if(H&&H.length)play(s,H[(Math.random()*H.length)|0],{once:1})}
 }
 // ---- ENEMY ABILITIES (the roster flags in THEMES). Rules run live and in the sim; eFx, callout and mountE draw only live. ----
 const BURST_R=8;
@@ -3299,7 +3302,7 @@ function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
  if(!F.sim){mountE(e);Codex.unlock('encounter',t)}
  return e}
 // its element goes last in #field, matching its place at the end of F.E (render maps .fu elements to [...F.P,...F.E] by order)
-function mountE(e){const fl=$('#field');if(!fl)return;fl.insertAdjacentHTML('beforeend',fu({enemy:1,spr:esprite(e.t),x:e.x,y:e.y,pct:100}));e.el=fl.lastElementChild;place(e.el,e.x,e.y,null)}
+function mountE(e){const fl=$('#field');if(!fl)return;e.k=eKey(e.t);fl.insertAdjacentHTML('beforeend',fu({enemy:1,k:e.k,spr:e.k?'':esprite(e.t),x:e.x,y:e.y,pct:100}));e.el=fl.lastElementChild;place(e.el,e.x,e.y,null)}
 // boss phases, checked on every hit: Mother Rot bursts into Rotlings (even when the blow kills her outright), the Overlord raises
 // its Saucer shield, the Juggernaut sheds its plate
 function ePhase(a){const P=a.split||a.guard||a.plate;if(!P||a.p2||a.hp>a.maxHp*P.at||a.hp<=0&&!a.split)return;a.p2=1;
@@ -3362,6 +3365,9 @@ function enemyDeath(a,dir,big,b){const e=a.el;
  F.paid=(F.paid||0)+share;R.credits+=share;
  const mk=F.mk||(F.mk={n:0,t:-1e9});mk.n=F.t-mk.t<=MK_WIN?mk.n+1:1;mk.t=F.t;if(mk.n>=2)multiKill(mk.n);
  const fin=F.E.every(x=>x.hp<=0)&&finaleStart(b,a.boss||a.part); // the wave's last enemy: slow motion until it blows up
+ if(sheetOf(a)){ // a baked enemy (the Walker): it plays its death fall and fades (.fu.sp.dead); coins and cells spill as it drops
+  setTimeout(()=>{const c=rc(b);if(fin)sloRelease();FX.dust(c.x,c.y+c.h*.3,a.boss?6:3);SFX.play('splat',{vol:.45,vary:.12});camShake(a.boss?.6:fin?.4:.12);
+   dropCredits(c.x,c.y,share);dropEnergy(c.x,c.y,a.drop||0)},RM()?0:380);return}
  e.classList.add('flung');
  const boom=()=>{const c=rc(b);e.classList.add('gone');if(fin)sloRelease(); // time snaps back with the blast
   FX.boom(c.x,c.y,a.boss?1.8:fin?1.35:1);
@@ -3896,7 +3902,7 @@ function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.side==='P'?f.k:null,aura:f.aura,spr:f.side==='E'?esprite(f.t):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'&&!f.k?esprite(f.t):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?'stow orb':f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
   info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:'',lvl:u.lvl,ab:abBonus(u),imp:u.imp,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
