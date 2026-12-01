@@ -8,6 +8,8 @@ Unit concept images for the Meshy pipeline (one unit at a time, owner signs off)
                                                            for Meshy image-to-3D (painterly art is not Meshy-friendly)
 
 Reads   data/concepts.json      {unit: {name, tier, variants: {v1: "design description", ...}}}
+    --via openrouter                                       the same image model through OpenRouter (when the Google key is out of credit)
+
 Writes  art/concepts/<unit>/<unit>-<v>.png   (raw, for Meshy image-to-3D)
         art/concepts/<unit>/<unit>-<v>.webp  (preview for lab/units.html)
         data/concepts-status.json            (what exists, per unit and variant)
@@ -62,7 +64,38 @@ MESHY_RENDER = ('Re-render the machine in this reference image as a clean, high-
     'with arms slightly away from the body and legs apart. Plain flat very light grey background (#E4E2DC), no floor, no cast shadow, '
     'no scenery, no text, no letters, no logos, no watermark.')
 
+VIA = 'openrouter' if '--via' in sys.argv and sys.argv[sys.argv.index('--via') + 1] == 'openrouter' else 'google'
+OR_MODEL = 'google/gemini-3.1-flash-image'   # the same image model, through OpenRouter (--via openrouter)
+
+
+def gen_openrouter(path, prompt, ref=None):
+    # key: OPENROUTER_GEMINI4 in ~/.openclaw/.env, read at runtime, never printed
+    key = env('~/.openclaw/.env', 'OPENROUTER_GEMINI4')
+    content = [{'type': 'text', 'text': prompt}]
+    if ref is not None:
+        content.insert(0, {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(ref.read_bytes()).decode()}})
+    body = {'model': OR_MODEL, 'messages': [{'role': 'user', 'content': content}], 'modalities': ['image', 'text'], 'image_config': {'aspect_ratio': '3:4'}}
+    for attempt in range(4):
+        try:
+            r = requests.post('https://openrouter.ai/api/v1/chat/completions', headers={'Authorization': f'Bearer {key}'}, json=body, timeout=300)
+            j = r.json()
+            imgs = ((j.get('choices') or [{}])[0].get('message') or {}).get('images') or []
+            if imgs:
+                url = imgs[0]['image_url']['url']
+                path.write_bytes(base64.b64decode(url.split(',', 1)[1]))
+                im = Image.open(path).convert('RGB'); im.thumbnail((900, 1200))
+                im.save(path.with_suffix('.webp'), 'WEBP', quality=86)
+                return True
+            print('  no image in response', str((j.get('error') or {}).get('message', ''))[:160], flush=True)
+        except Exception as e:
+            print('  retry after error:', type(e).__name__, flush=True)
+        time.sleep(4 * (attempt + 1))
+    return False
+
+
 def gen(path, prompt, key, ref=None):
+    if VIA == 'openrouter':
+        return gen_openrouter(path, prompt, ref)
     parts = [{'text': prompt}]
     if ref is not None:
         parts.insert(0, {'inlineData': {'mimeType': 'image/png', 'data': base64.b64encode(ref.read_bytes()).decode()}})
@@ -102,7 +135,7 @@ def main():
     out = ROOT / 'art' / 'concepts' / unit; out.mkdir(parents=True, exist_ok=True)
     if flag('--approve'):
         save_status(unit, spec, out, approved=flag('--approve')); print(unit, 'approved', flag('--approve')); return
-    key = env('~/solSoccer/.env', 'ALT')
+    key = env('~/solSoccer/.env', 'ALT') if VIA == 'google' else None
     if flag('--meshy'):
         v = flag('--meshy'); src = out / f'{unit}-{v}.png'; dst = out / f'{unit}-{v}-meshy.png'
         prompt = MESHY_RENDER if spec.get('humanoid', True) else MESHY_RENDER.replace(
