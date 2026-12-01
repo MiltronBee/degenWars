@@ -1661,7 +1661,7 @@ const THEMES=[
  {n:'Zombie Horde',units:[{t:'walker',n:'Walker',hp:34,atk:6,cd:1400,role:'melee',w:2},{t:'runner',n:'Runner',hp:20,atk:6,cd:800,role:'melee',w:2},
    {t:'spitter',n:'Spitter',hp:24,atk:5,cd:1700,role:'ranged',pc:'#9be04a',w:1.2,from:6,max:2},
    {t:'bloater',n:'Bloater',hp:50,atk:4,cd:1600,role:'melee',burst:1.25,w:1,from:8,max:2}],
-  boss:{t:'brute',n:'Mother Rot',hp:150,atk:12,cd:1600,role:'melee',hpk:[.6,.6,.45],minus:[1,2,2],spawn:{t:'walker',n:1,every:9000,first:3000,max:2},split:{at:.5,t:'rotling',n:3,hp:.12,atk:.22}}},
+  boss:{t:'brute',n:'Mother Rot',hp:150,atk:12,cd:1600,role:'melee',hpk:[.5,.6,.45],minus:[1,2,2],spawn:{t:'walker',n:1,every:12000,first:3000,max:2},split:{at:.5,t:'rotling',n:3,hp:.12,atk:.22}}},
  {n:'Alien Swarm',units:[{t:'drone',n:'Saucer',hp:22,atk:6,cd:1300,role:'ranged',pc:'#7ff0c8',w:2},{t:'grey',n:'Grey',hp:44,atk:9,cd:1200,role:'melee',w:2},
    {t:'lurker',n:'Lurker',hp:28,atk:8,cd:1100,role:'melee',warp:1200,w:1.2,from:6,max:2},
    {t:'spore',n:'Spore Pod',hp:70,atk:0,cd:1e9,role:'melee',still:1,spawn:{t:'grey',n:1,every:10000,first:4000,max:1},w:.8,from:8,max:1}],
@@ -1946,7 +1946,9 @@ const BAL={
  early:[[1,1.9,3,3.7],[.6,1.1],[.42,.85]],         // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
                                                    // v5: Alien and Machine wave 2 were the hardest of their run (.68/1.75, .45/1.55; novice 41-56%)
  theme:[1,.58,.49],                                // Zombie Horde, Alien Swarm, Rogue Machines
- boss:[[.95,1,1.1],[.95,1,.9],[.75,.9,.85]],       // boss-wave spike per theme at waves 10/20/30. v5 re-fit for a novice at ~75-90% (was [.7,1,1.04],
+ boss:[[.8,1,1.1],[.95,1,.9],[.75,.9,.85]],       // boss-wave spike per theme at waves 10/20/30. v6: Zombie wave 10 .95 -> .8 with Mother Rot's
+                                                   // HP .6 -> .5 and a Walker every 12 s (was 9): an army that cruised waves 1-9 could not take her
+                                                   // to half (owner); a typical item-less wave-9 army won 38%, now 77%. v5 re-fit for a novice at ~75-90% (was [.7,1,1.04],
                                                    // [.54,.53,.45], [.6,.7,.62]: with the v5 curve the Alien bosses had become free wins)
  eliteWave:[1,.95,.9],                             // elite-wave spike at waves 5/15/25 (v6: wave 5 1.25 → 1; it was the hardest early wave off level 1)
  lvlStep:1.08,
