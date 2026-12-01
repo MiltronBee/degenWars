@@ -1830,3 +1830,27 @@ Owner: zombies as "converted" semi-undead people (Left 4 Dead feel; the blocky s
 - **The wave-10 boss eased** (owner: an army that cruised through waves 1-9 could not take Mother Rot to half). Measured with typical item-less armies of each wave (`dwSim.fight`): wave 9 93%, wave 10 31-38%, a cliff. Each lever alone gave +10-25 points. Combined: the Zombie wave-10 spike .95 → .8, her wave-10 HP (`hpk`) .6 → .5, and a Walker every 12 s (was 9). Typical army 38% → 77%; sim novice wave 10 95% → 99%, rookie 16% → 37% (depth-10 clear 12% → 29%); experts unchanged.
 - **Wave 10 is Mother Rot and 3 Rotlings** (owner: just the mother and three Rotlings, no other enemies; she still drops Walkers). Bosses can bring a fixed guard (`escort`: {id: count}, one per boss wave) instead of the roster. Against that line-up a typical army won 95% at the .8 spike, so the Zombie wave-10 spike went back to .95: typical army 82%, sim novice 100%, rookie 47% at the boss.
 
+
+## Shots: firing effects and sounds, smaller orbs (owner, 2026-12-01)
+Owner: the orbs were too big, and what the battle really needs is better firing effects and sounds. Before this, every shot was the same 6 px dot (`.proj`) flying for 200 ms, and nothing made a sound when it fired (only the hit did).
+- **Orbs.** Drawn × `OSCALE` 0.65 (was × 1.5): a 0.4 m ball hovering at the Deployer's head height, about the size of its head. `sprScale(k)` gives every sheet's drawn scale (orbs `OSCALE`, enemies `ESCALE`, units 1).
+- **Muzzles.** `MUZZLE` gives each shooter's gun tip in its sheet's metres from the foot point, measured on the shoot frames: Grunt forearm cannon (0.88, 1.86), Longshot rail tip (1.35, 2.1), Wasp nose guns (0.89, 1.55), Deployer hand (0.5, 0.91), orb middle (0, 1.86), Spitter throat. `fpt()` reads the point off the drawn body, so it includes the sprite's scale, its turn (`.flip`), camera shake and the finale zoom. Targets are hit in the middle of the body, where `hitFx` puts its sparks.
+- **Shots** (`shot()`, `shotKind()`; drawn on the FX canvas; live only, the damage still lands at once in `step()`):
+
+| Shooter | Shot |
+|---|---|
+| Grunt | orange muzzle flash, a puff of smoke and a fast tracer bolt |
+| Grunt Grenadier / Wasp Bomber | a lobbed glowing round that pops where it lands (glow, ring, sparks, smoke) |
+| Longshot | instant rail: a white-hot line that cools to cyan, a ring at the muzzle, a burst on the target |
+| Wasp | a 3-round burst of thin tracers |
+| Deployer | thin pink lightning from its hand |
+| Scout orb | cyan lightning |
+| Mark orb | a red laser and a target reticle that closes on the enemy |
+| Jam orb | a wavy yellow beam and two static rings |
+| Patch orb, Repair Bot | a soft wavy green beam and rising + marks |
+| Spitter | an arcing acid glob that splashes into drops |
+| Saucer, Overlord | a plasma bolt in its colour (the Overlord's is wider and leaves a ring) |
+| Gunner | a thin tracer bullet |
+
+  An orb leaving the Deployer flashes a ring in its colour (`orbLaunch()`). Pieces in `FX`: `flash`, `tracer`, `beam` (straight, lightning `jag` or wavy `wave`), `glob`, `reticle`, coloured `glow`/`ringC`/`spray`/`drops`, `pluses`, `puffAt`. Any particle can wait (`delay`), so an impact can start when its shot arrives. Sizes are in px per metre at the shooter, so near shots draw bigger, on phones too.
+- **Firing sounds** (`SFX.synth` `sh_*`, `SHOTSND`): one synthesized voice per weapon (bolt, rail, burst, grenade + pop, zap, scout, mark, jam, patch, launch, acid + acid splash, plasma, bullet), each with a minimum gap (`SFX.gap`). Levelled offline (OfflineAudioContext, loudest 100 ms RMS): most shots sit at about 0.02-0.04, under the hit (0.083, which the owner already found loud); the Longshot's rail is 0.066, since it fires least and is the signature shot. Melee units still have no swing sound.

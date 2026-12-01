@@ -358,7 +358,6 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 @keyframes atkL{50%{transform:translateX(-20%)}}
 .fu .body.hit{animation:hit .22s}
 @keyframes hit{0%,100%{filter:none}40%{filter:brightness(3) saturate(0)}}
-.proj{position:absolute;width:6px;height:6px;border-radius:50%;margin:-3px 0 0 -3px;background:currentColor;box-shadow:0 0 8px currentColor;z-index:99;pointer-events:none}
 .float{position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-weight:700;font-size:15px;pointer-events:none;text-shadow:0 2px 0 #000,0 0 4px #000;animation:float .8s forwards;z-index:5;white-space:nowrap}
 @keyframes float{to{transform:translate(-50%,-30px);opacity:0}}
 .hearts{display:inline-flex;gap:1px;margin-left:6px;vertical-align:-1px;letter-spacing:0}
@@ -390,7 +389,7 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .tog input{width:18px;height:18px;margin:0;accent-color:#c9a23a}
 @media(max-width:979px){.wrap.ingame .hg-lvl .lvtag{display:none}.hud-gear{width:30px;height:30px}.hud-gear svg{width:18px;height:18px}}
 /* enemy hit feedback: damage numbers, flung corpses, camera shake (world layers only; HUD and ribbons stay put) */
-#field>:is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.proj,.dmg){translate:var(--shx,0) var(--shy,0)}
+#field>:is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg){translate:var(--shx,0) var(--shy,0)}
 .dmg{position:absolute;z-index:960;pointer-events:none;white-space:nowrap;font-family:'Russo One',sans-serif;font-weight:400;line-height:1;color:#fff1cf;transform:translate(-50%,-50%);
  text-shadow:0 2px 0 #1a0f08,2px 0 0 #1a0f08,-2px 0 0 #1a0f08,0 -2px 0 #1a0f08,1px 1px 0 #1a0f08,-1px -1px 0 #1a0f08,0 4px 8px rgba(0,0,0,.55);will-change:transform,opacity}
 .dmg.crit{color:#ffb347;text-shadow:0 2px 0 #3a1404,2px 0 0 #3a1404,-2px 0 0 #3a1404,0 -2px 0 #3a1404,1px 1px 0 #3a1404,-1px -1px 0 #3a1404,0 0 12px rgba(255,140,40,.75)}
@@ -415,7 +414,7 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .lbx i:first-child{top:0;transform:translateY(-102%);box-shadow:0 2px 0 rgba(201,162,58,.22),0 6px 18px rgba(0,0,0,.6)}
 .lbx i:nth-child(2){bottom:0;transform:translateY(102%);box-shadow:0 -2px 0 rgba(201,162,58,.22),0 -6px 18px rgba(0,0,0,.6)}
 .lbx b{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 72% 68% at 50% 50%,transparent 52%,rgba(12,8,5,.6))}
-#field.finale>:is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.proj,.dmg){scale:var(--zm,1)}
+#field.finale>:is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg){scale:var(--zm,1)}
 .info{margin-top:10px;background:linear-gradient(#2a2119,#1e1712);border:1px solid #4d3c29;border-radius:14px;padding:10px 12px;min-height:60px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .info b{font-family:'Russo One';font-weight:400;color:#e8d3a8}
 .info .mute{color:var(--mute)}
@@ -1328,8 +1327,11 @@ const ESHEETS=['walker','runner','spitter','bloater','brute','rotling'];
 // the Grunt is drawn 2.7 m tall)
 const ESCALE={walker:1.75,runner:1.75,spitter:1.85,bloater:2.0,brute:1.4,rotling:1.35}; // the hunched idles measure 1.38-1.46 m; the Bloater stands a head taller than the rest; Mother Rot (2.9 m upright) towers at ~4 m, a Rotling (1.07 m) at the Deployer's 1.44 m (owner)
 const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
+// the Deployer's orbs, drawn × this: a 0.4 m ball hovering at the Deployer's head (owner 2026-12-01: they were too huge at × 1.5)
+const OSCALE=.65;
+const sprScale=k=>!k?1:k.startsWith('orb')?OSCALE:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1;
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
- j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*(k.startsWith('orb')?1.5:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
+ j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*sprScale(k);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
 function sheetBox(k){const S=SHEETS[k];if(!S)return null;const sw=(k.startsWith('orb')?.45:k==='drone'?1.1:.95)*S.ppm/S.frameWidth*100;
  return {style:`width:calc(var(--uz,1) * ${S.w.toFixed(2)}%);aspect-ratio:${S.frameWidth}/${S.frameHeight};--tx:${(-S.foot[0]*100).toFixed(1)}%;--ty:${(-S.foot[1]*100).toFixed(1)}%;--fx:${S.foot[0]};--fy:${S.foot[1]};--hy:${S.head??.1};--sw:${sw.toFixed(1)}%`,
   body:`<div class="sheet" data-k="${k}" style="background-image:url(${S.url});background-size:${S.cols*100}% ${S.rows*100}%"></div>`}}
@@ -1591,7 +1593,8 @@ const saveSettings=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(settings
 // The reel tick and clack are always synthesized (SFX.synth).
 // Every sound has a category (SFX.cat, unlisted = sfx). Each category is a gain bus under the master bus:
 //   music: looped tracks from audio/music/<name>.mp3 (SFX.music)  ·  sfx: game sounds  ·  ui: interface sounds (none yet)
-const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42,clack:25,hatch:120,splat:60,warp:80}, // gap: min ms between two plays of one sound
+const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42,clack:25,hatch:120,splat:60,warp:80,
+  sh_bolt:55,sh_rail:70,sh_burst:90,sh_grenade:70,sh_pop:60,sh_zap:70,sh_scout:70,sh_mark:100,sh_jam:100,sh_patch:110,sh_launch:120,sh_acid:70,sh_acidhit:70,sh_plasma:60,sh_bullet:50}, // gap: min ms between two plays of one sound
  cat:{lever:'sfx',tick:'sfx',clack:'sfx',win:'sfx',hit:'sfx',crit:'sfx',explode:'sfx',coin:'sfx',heart:'sfx',beat:'sfx',multik:'sfx',slowmo:'sfx',absorb:'sfx',click:'ui',button:'ui'},
  CATS:[['music','Music'],['sfx','Effects'],['ui','Interface']], // category id, settings label
  trim:{hit:1.34,coin:1.47,win:1.19,button:1.4,heart:1.2}, // per-file lift to one loudness: printed by tools/prep-audio.py (re-run it after changing audio/src);
@@ -1668,6 +1671,22 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   else if(name==='plate'){tone('square',230,85,.3,.22);hiss(3100,2,.22,.45);tone('triangle',700,540,.45,.22,.02)} // armour clanging off
   else if(name==='phase'){tone('sawtooth',110,52,.65,.28);tone('sine',58,30,.75,.9);hiss(420,.6,.5,.5,'lowpass')} // a boss changes phase
   else if(name==='clack'){hiss(1900,1.1,.018,.9);tone('triangle',950,260,.024,.65);tone('sine',210,75,.045,.85);hiss(3400,1.8,.012,.45,'bandpass',.014)} // a reel landing: brake thunk + latch settle
+  // ---- firing sounds (shot(), SHOTSND): one voice per weapon
+  else if(name==='sh_bolt'){tone('sine',150,55,.09,.7);hiss(1500,.9,.05,.55);tone('square',520,140,.08,.16)} // Grunt's forearm cannon: punch, crack, zap tail
+  else if(name==='sh_rail'){tone('sine',1800,5200,.05,.1);hiss(4200,.6,.07,.7,'highpass',.03);tone('sawtooth',1500,160,.17,.12,.03);tone('sine',95,38,.3,.75,.03)} // Longshot: charge chirp, then the rail cracks
+  else if(name==='sh_burst'){for(let j=0;j<3;j++){const a=j*.06;hiss(2400,1.2,.03,.6,'bandpass',a);tone('square',340,130,.035,.14,a);tone('sine',120,60,.04,.4,a)}} // Wasp: brrt
+  else if(name==='sh_grenade'){tone('sine',210,95,.12,.7);hiss(800,1,.07,.35);tone('triangle',420,300,.06,.15)} // a lobbed round leaves: thoonk
+  else if(name==='sh_pop'){hiss(600,.6,.28,.7,'lowpass');tone('sine',120,40,.22,.7);hiss(2400,1,.05,.3)} // ...and lands
+  else if(name==='sh_zap'){tone('square',2200,700,.07,.07);tone('square',1100,2600,.05,.05,.03);hiss(5000,2.5,.08,.3)} // Deployer: a digital zap
+  else if(name==='sh_scout'){hiss(3800,2,.07,.4);tone('sawtooth',900,2400,.05,.06);tone('square',2400,800,.05,.04,.03)} // scout orb: a crackle
+  else if(name==='sh_mark'){tone('sine',1568,1568,.05,.18);tone('square',1568,1568,.03,.03);tone('sine',2093,2093,.09,.18,.065)} // mark orb: target locked
+  else if(name==='sh_jam'){hiss(900,.4,.22,.35);tone('sawtooth',70,62,.22,.12);tone('square',140,128,.2,.05)} // jam orb: static
+  else if(name==='sh_patch'){tone('sine',523,784,.12,.14);tone('sine',784,1046,.16,.12,.07);hiss(6000,1,.1,.08,'highpass',.02)} // patch orb, Repair Bot: a mending chime
+  else if(name==='sh_launch'){tone('sine',400,1400,.12,.22);hiss(3000,2,.08,.15,'bandpass',.04)} // an orb leaves the Deployer
+  else if(name==='sh_acid'){hiss(650,1.2,.14,.55);tone('sine',300,110,.12,.35);hiss(1800,2,.05,.2,'bandpass',.04)} // Spitter: a wet hork
+  else if(name==='sh_acidhit'){hiss(900,.8,.1,.35,'lowpass');tone('sine',180,70,.08,.25)} // ...and the splash
+  else if(name==='sh_plasma'){tone('sine',900,220,.14,.3);tone('triangle',1800,450,.1,.12);hiss(2500,1.5,.06,.15)} // Saucer, Overlord
+  else if(name==='sh_bullet'){tone('sine',130,50,.06,.45);hiss(2600,.8,.05,.55);tone('square',260,90,.05,.14)} // Gunner
   else{out.disconnect();return null}
   return {out}}};
 window.degenSfx=SFX;
@@ -1761,21 +1780,50 @@ const FX=(()=>{
   g.fillStyle=gr;g.fillRect(0,0,s,s);g.beginPath();[[.56,.1],[.27,.56],[.47,.56],[.39,.9],[.73,.42],[.53,.42],[.63,.1]].forEach(([x,y],i)=>i?g.lineTo(x*s,y*s):g.moveTo(x*s,y*s));
   g.closePath();g.fillStyle='#fff3b0';g.strokeStyle='#7a4a08';g.lineWidth=2;g.fill();g.stroke()}); // energy cell: a glowing bolt
  const SMOKE=puff('rgba(48,49,47,.75)','rgba(48,49,47,0)','rgba(48,49,47,.3)'),DUST=puff('rgba(182,173,148,.6)','rgba(182,173,148,0)'),GLOW=puff('rgba(255,250,235,1)','rgba(255,150,50,0)','rgba(255,205,120,.55)');
+ const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+ const GLOWC={},glowC=c=>GLOWC[c]||(GLOWC[c]=puff('rgba(255,255,255,1)',rgba(c,0),rgba(c,.6))); // a white-hot glow fading into colour c (#rrggbb)
+ // shot shapes: a spike from (x,y) along angle a (length l, half-width w), and the path of a beam (straight, lightning or wavy)
+ const spike=(x,y,a,l,w)=>{const c=Math.cos(a),s=Math.sin(a);ctx.beginPath();ctx.moveTo(x-c*w*.8,y-s*w*.8);ctx.lineTo(x-s*w,y+c*w);ctx.lineTo(x+c*l,y+s*l);ctx.lineTo(x+s*w,y-c*w);ctx.closePath();ctx.fill()};
+ const bpath=p=>{const dx=p.x2-p.x,dy=p.y2-p.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,n=p.jag||p.wave?Math.max(4,Math.round(L/(p.jag?13:8))):1;ctx.beginPath();ctx.moveTo(p.x,p.y);
+  for(let i=1;i<=n;i++){const u=i/n,e=Math.sin(Math.PI*u),o=i===n?0:p.jag?rr(-p.jag,p.jag)*e:p.wave?Math.sin(u*10-p.age*38)*p.wave*e:0;ctx.lineTo(p.x+dx*u+nx*o,p.y+dy*u+ny*o)}};
  const P=[];let raf=0,lastT=0;
- function add(p){if(RM())return;if(P.length>380)P.shift();P.push(Object.assign({age:0,rot:0,vr:0,g:0,drag:1,vx:0,vy:0},p));if(!raf){lastT=performance.now();raf=requestAnimationFrame(step)}}
+ // p.delay (s): the particle waits that long before it starts (a burst's later rounds, an impact when its shot arrives)
+ function add(p){if(RM())return;if(P.length>380)P.shift();P.push(Object.assign({age:-(p.delay||0),rot:0,vr:0,g:0,drag:1,vx:0,vy:0},p));if(!raf){lastT=performance.now();raf=requestAnimationFrame(step)}}
  function step(t){const dt=Math.max(0,Math.min(.033,(t-lastT)/1000))*TS;lastT=t; /* a frame stamp can predate add()'s now(): never step back */ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,VW,VH);
-  for(let i=P.length-1;i>=0;i--){const p=P[i];p.age+=dt;if(p.age>=p.life||p.y>VH+60){P.splice(i,1);continue}
+  const due=[]; // a lobbed shot's landing runs after the loop, so the particles it adds can't shift the list mid-loop
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.age+=dt;if(p.age<0)continue;if(p.age>=p.life||p.y>VH+60){P.splice(i,1);continue}
    p.vx*=p.drag;p.vy=p.vy*p.drag+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;const k=p.age/p.life;
+   // shots: lines and flashes add light ('lighter'), so they glow over the painted ground
+   if(p.type==='tracer'){const q=Math.min(1,p.age/p.T),dx=p.x2-p.x0,dy=p.y2-p.y0,L=Math.hypot(dx,dy)||1,hx=p.x0+dx*q,hy=p.y0+dy*q,l=Math.min(p.len,L*q),tx=hx-dx/L*l,ty=hy-dy/L*l;
+    const g=ctx.createLinearGradient(tx,ty,hx,hy);g.addColorStop(0,rgba(p.c,0));g.addColorStop(.75,rgba(p.c,.95));g.addColorStop(1,'#fff');
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=q<1?1:Math.max(0,1-(p.age-p.T)/(p.life-p.T));ctx.lineCap='round';ctx.strokeStyle=g;
+    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(hx,hy);ctx.lineWidth=p.w;ctx.stroke();ctx.globalAlpha*=.35;ctx.lineWidth=p.w*2.8;ctx.stroke();ctx.globalCompositeOperation='source-over';continue}
+   if(p.type==='beam'){const a=(1-k)*(p.a||1);ctx.globalCompositeOperation='lighter';ctx.lineCap=ctx.lineJoin='round';bpath(p);
+    ctx.globalAlpha=a*.3;ctx.strokeStyle=p.c;ctx.lineWidth=p.w*3.2*(1-k*.4);ctx.stroke();ctx.globalAlpha=a;ctx.lineWidth=p.w*(1-k*.6);ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=p.w*.35;ctx.stroke();ctx.globalCompositeOperation='source-over';continue}
+   if(p.type==='flash'){const e=1-k,S=p.s*(.55+.45*e),gs=S*2.6;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=e;ctx.drawImage(glowC(p.c),p.x-gs/2,p.y-gs/2,gs,gs);
+    ctx.fillStyle=p.c;spike(p.x,p.y,p.ang,S*1.6,S*.34);spike(p.x,p.y,p.ang+.8,S*.75,S*.18);spike(p.x,p.y,p.ang-.8,S*.75,S*.18);
+    ctx.fillStyle='#fff';spike(p.x,p.y,p.ang,S,S*.17);ctx.globalCompositeOperation='source-over';continue}
+   if(p.type==='glob'){const q=Math.min(1,p.age/p.T),pt=u=>[p.x0+(p.x2-p.x0)*u,p.y0+(p.y2-p.y0)*u-Math.sin(Math.PI*u)*p.h],[x,y]=pt(q);
+    if(q>=1){P.splice(i,1);if(p.done)due.push(()=>p.done(x,y));continue}
+    ctx.globalCompositeOperation='lighter';for(let j=3;j>=1;j--){const [a,b]=pt(Math.max(0,q-j*.07)),s=p.s*(1-j*.22);ctx.globalAlpha=.3;ctx.drawImage(glowC(p.c),a-s,b-s,s*2,s*2)}
+    ctx.globalAlpha=.9;ctx.drawImage(glowC(p.c),x-p.s*1.5,y-p.s*1.5,p.s*3,p.s*3);ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=1;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,y,p.s*.45,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x-p.s*.13,y-p.s*.13,p.s*.16,0,7);ctx.fill();continue}
+   if(p.type==='reticle'){const e=1-Math.pow(1-Math.min(1,k*2.4),3),r=p.r0+(p.r1-p.r0)*e,rot=.8+k*1.4;ctx.globalAlpha=k>.7?(1-k)/.3:1;ctx.strokeStyle=p.c;ctx.lineWidth=2;
+    for(let j=0;j<4;j++){const a=rot+j*Math.PI/2;ctx.beginPath();ctx.arc(p.x,p.y,r,a-.4,a+.4);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x+Math.cos(a+Math.PI/4)*r*.55,p.y+Math.sin(a+Math.PI/4)*r*.55);ctx.lineTo(p.x+Math.cos(a+Math.PI/4)*r*1.25,p.y+Math.sin(a+Math.PI/4)*r*1.25);ctx.stroke()}
+    ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2,0,7);ctx.fill();continue}
+   if(p.type==='drop'){ctx.globalAlpha=1-k;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(1-k*.5),0,7);ctx.fill();continue}
+   if(p.type==='plus'){const s=p.s;ctx.globalAlpha=k<.2?k*5:1-k;ctx.fillStyle=p.c;ctx.fillRect(p.x-s/2,p.y-s/6,s,s/3);ctx.fillRect(p.x-s/6,p.y-s/2,s/3,s);continue}
    // coin: bursts out like a token, then homes on its target (ease-in, slight arc) and pays on arrival
    if(p.type==='coin'&&p.age>p.t1){if(p.hx==null){p.hx=p.x;p.hy=p.y;p.g=p.vx=p.vy=0}const q=Math.min(1,(p.age-p.t1)/p.t2),e=q*q*q;
     p.x=p.hx+(p.tx-p.hx)*e;p.y=p.hy+(p.ty-p.hy)*e-Math.sin(q*Math.PI)*36;if(q>=1){P.splice(i,1);p.done&&p.done(p.v);continue}}
    if(p.type==='ring'){const e=1-Math.pow(1-k,3);ctx.globalAlpha=(1-k)*(p.a||1);ctx.strokeStyle=p.c;ctx.lineWidth=Math.max(.5,p.w*(1-k));ctx.beginPath();ctx.arc(p.x,p.y,p.r0+(p.r1-p.r0)*e,0,7);ctx.stroke()}
-   else if(p.type==='glow'){const sz=p.s*(1+k*p.grow);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-k)*(1-k)*p.a;ctx.drawImage(GLOW,p.x-sz/2,p.y-sz/2,sz,sz);ctx.globalCompositeOperation='source-over'}
+   else if(p.type==='glow'){const sz=p.s*(1+k*p.grow);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-k)*(1-k)*p.a;ctx.drawImage(p.c?glowC(p.c):GLOW,p.x-sz/2,p.y-sz/2,sz,sz);ctx.globalCompositeOperation='source-over'}
    else if(p.type==='token'||p.type==='coin'){ctx.globalAlpha=k>.8?(1-k)*5:1;ctx.setTransform(DPR*(p.cell?1:Math.max(.08,Math.abs(Math.cos(p.rot)))),0,0,DPR,p.x*DPR,p.y*DPR);ctx.drawImage(p.cell?CELL:TOKEN,-p.s/2,-p.s/2,p.s,p.s);ctx.setTransform(DPR,0,0,DPR,0,0)}
-   else if(p.type==='spark'){ctx.globalAlpha=1-k;ctx.strokeStyle=k<.3?'#F0C080':'#D9772B';ctx.lineWidth=p.s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);ctx.stroke()}
+   else if(p.type==='spark'){ctx.globalAlpha=1-k;ctx.strokeStyle=p.c?(k<.25?'#fff':p.c):k<.3?'#F0C080':'#D9772B';ctx.lineWidth=p.s;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);ctx.stroke()}
    else if(p.type==='debris'){ctx.globalAlpha=k>.7?(1-k)/.3:1;ctx.fillStyle=p.c;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);ctx.restore()}
    else{const sz=p.s*(1+k*p.grow);ctx.globalAlpha=(1-k)*p.a;ctx.drawImage(p.type==='smoke'?SMOKE:DUST,p.x-sz/2,p.y-sz/2,sz,sz)}}
-  ctx.globalAlpha=1;raf=P.length?requestAnimationFrame(step):0;if(!raf)ctx.clearRect(0,0,VW,VH)}
+  ctx.globalAlpha=1;due.forEach(f=>f());raf=P.length?requestAnimationFrame(step):0;if(!raf)ctx.clearRect(0,0,VW,VH)}
  const tokens=(x,y,n,sp=1)=>{for(let i=0;i<n;i++){const a=rr(-Math.PI*.9,-Math.PI*.1),v=rr(260,620)*sp;add({type:'token',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:1500,s:rr(11,17),life:rr(1,1.6),vr:rr(8,20),drag:.995})}};
  const sparks=(x,y,n,sp=1)=>{for(let i=0;i<n;i++){const a=rr(0,Math.PI*2),v=rr(200,650)*sp;add({type:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,g:900,s:rr(1,2.4),life:rr(.18,.45),drag:.96})}};
  const smoke=(x,y,n,a=.5)=>{for(let i=0;i<n;i++)add({type:'smoke',x:x+rr(-10,10),y:y+rr(-6,6),vx:rr(-25,25),vy:rr(-60,-20),s:rr(26,44),grow:1.6,a,life:rr(.8,1.4),drag:.98})};
@@ -1796,7 +1844,20 @@ const FX=(()=>{
   const cols=['#d8342a','#ff6b5a','#8a1a12','#f0a090'];for(let i=0;i<16;i++){const a=rr(-Math.PI,0),v=rr(160,460);add({type:'debris',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:1500,s:rr(4,9),c:cols[i%4],life:rr(.7,1.1),vr:rr(-16,16)})}};
  // a coloured shock ring on the ground (enemy abilities: a Bloater's burst, a Lurker's blink, a hatch, a plate coming off)
  const ring=(x,y,c,r=60)=>{add({type:'ring',x,y,r0:6,r1:r,w:5,c,life:.45});add({type:'ring',x,y,r0:3,r1:r*.55,w:3,c,a:.7,life:.32})};
- return {tokens,sparks,smoke,dust,explode,hit,boom,collect,shards,ring};
+ // ---- shot pieces (shot() combines them per weapon). Sizes come from the caller in px per metre, so near shots draw bigger.
+ // o: extra fields, mostly {delay} (s) to start when the shot arrives
+ const flash=(x,y,ang,s,c,o={})=>add(Object.assign({type:'flash',x,y,ang,s,c,life:.075},o));
+ const tracer=(x0,y0,x2,y2,c,w,len,T,o={})=>add(Object.assign({type:'tracer',x:x0,y:y0,x0,y0,x2,y2,c,w,len,T,life:T+.05},o));
+ const beam=(x,y,x2,y2,c,w,life,o={})=>add(Object.assign({type:'beam',x,y,x2,y2,c,w,life},o));
+ const glob=(x0,y0,x2,y2,c,s,T,h,done)=>add({type:'glob',x:x0,y:y0,x0,y0,x2,y2,c,s,T,h,life:T+1,done});
+ const glow=(x,y,c,s,life=.12,o={})=>add(Object.assign({type:'glow',x,y,c,s,grow:.5,a:.9,life},o));
+ const ringC=(x,y,c,r0,r1,w,life,o={})=>add(Object.assign({type:'ring',x,y,c,r0,r1,w,life},o));
+ const spray=(x,y,c,n,v,o={})=>{for(let i=0;i<n;i++){const a=rr(0,Math.PI*2),sp=rr(.4,1)*v;add(Object.assign({type:'spark',x,y,c,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-v*.3,g:600,s:rr(1,2),life:rr(.12,.28),drag:.94},o))}};
+ const drops=(x,y,c,n,s,o={})=>{for(let i=0;i<n;i++){const a=rr(-Math.PI*.95,-Math.PI*.05),v=rr(80,240);add(Object.assign({type:'drop',x,y,c,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:900,s:rr(.5,1)*s,life:rr(.35,.6)},o))}};
+ const reticle=(x,y,c,r)=>add({type:'reticle',x,y,c,r0:r*2.3,r1:r,life:.7});
+ const pluses=(x,y,c,s)=>{for(let i=0;i<3;i++)add({type:'plus',x:x+rr(-s,s),y:y+rr(-s*.5,s*.5),c,s:rr(.7,1)*s*.6,vy:rr(-70,-40),life:rr(.5,.7),delay:i*.07})};
+ const puffAt=(x,y,s,a=.35)=>add({type:'smoke',x,y,vx:rr(-12,12),vy:rr(-40,-18),s,grow:1.3,a,life:rr(.4,.6),drag:.97});
+ return {tokens,sparks,smoke,dust,explode,hit,boom,collect,shards,ring,flash,tracer,beam,glob,glow,ringC,spray,drops,reticle,pluses,puffAt};
 })();
 // ---- juice primitives ----
 // trauma shake (Eiserloh, GDC 2016): offset = max * trauma^2 * noise, applied to the cabinet only
@@ -2284,7 +2345,7 @@ let GF=null;
 function gframe(){const fl=$('#field');if(!fl||!fl.clientWidth)return null;const W=fl.clientWidth,H=fl.clientHeight,key=matchMedia('(max-width:979px)').matches?'tall':'field';
  if(!GF||GF.W!==W||GF.H!==H||GF.key!==key)GF=Ground.frame(key,W,H);return GF}
 const gab=(x,y)=>[x/FW,(y-YMIN)/(YMAX-YMIN)];
-const ENEMY_M=2.7,LIFT={fly:3.2,ground:1.3};
+const ENEMY_M=2.7;
 // put a .fu element on the ground at world (x,y): position, perspective size, depth order, aura ellipse
 function place(el,x,y,k){const G=gframe();if(!el||!G)return;const [a,b]=gab(x,y),bb=Math.max(0,Math.min(1,b)),[sx,sy]=G.toScreen(a,bb),m=G.pxPerM(bb);
  const S=k&&SHEETS[k],wpx=S?S.w/100*M_FIELD*m:ENEMY_M*m;
@@ -2758,7 +2819,7 @@ function step(f,dt){
  if(f.side==='E'&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationary units stop here
  if(!foes.length)return;
  if(f.orb){if(F.t<f.launch||f.owner.hp<=0&&!f.out){f.x=f.owner.x+1.5;f.y=f.owner.y-1;if(f.owner.hp<=0)f.hp=0;return}
-  if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c)}}
+  if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
  f.tm=Math.min(f.cd,f.tm+dt*(f.sig&&!F.sigDown?1+f.sig:1)); // Signal Corps: faster until its first unit falls
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
@@ -2776,10 +2837,10 @@ function step(f,dt){
  if(d>f.rng){if(f.orbit){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
  f.moving=0;if(f.tm<f.cd)return;f.tm=0;
  atkAnim(f);
- if(heal){const h=Math.min(f.heal,tgt.maxHp-tgt.hp);tgt.hp+=h;shot(f,tgt,'#3ddc97');floatTxt(tgt,'+'+h,'#3ddc97');return}
- if(f.orb==='mark'){tgt.markT=F.t+3500;shot(f,tgt,ORBS.mark.c);floatTxt(tgt,'MARKED','#ff5a5a');return}
- if(f.orb==='jam'){tgt.tm=Math.min(tgt.tm,-tgt.cd*.6);shot(f,tgt,ORBS.jam.c);floatTxt(tgt,'JAMMED','#ffc23d');return}
- if(f.rng>12)shot(f,tgt,f.orb?ORBS[f.orb].c:f.pc||(f.side==='P'?'#ffd23f':'#ff6b85'));
+ if(heal){const h=Math.min(f.heal,tgt.maxHp-tgt.hp);tgt.hp+=h;shot(f,tgt,shotKind(f,1));floatTxt(tgt,'+'+h,'#3ddc97');return}
+ if(f.orb==='mark'){tgt.markT=F.t+3500;shot(f,tgt);floatTxt(tgt,'MARKED','#ff5a5a');return}
+ if(f.orb==='jam'){tgt.tm=Math.min(tgt.tm,-tgt.cd*.6);shot(f,tgt);floatTxt(tgt,'JAMMED','#ffc23d');return}
+ if(f.rng>12)shot(f,tgt);
  // damage bonuses: Outrider charge (first blow), heavy every 4th blow, Commander aura nearby
  // big = the game's "critical" blows (charge and heavy): they get hitstop, camera shake and a big number
  let mul=1,big=0;const t=f.u&&f.u.type;
@@ -2952,7 +3013,7 @@ function finaleStart(b,boss){const fl=$('#field');if(!fl||RM()||SLO.on)return fa
  Object.assign(SLO,{on:true,t0:performance.now(),rel:0,rate:boss?.16:.22,hold:(boss?1700:1100)/sp,z:boss?1.16:1.1,zr:1,zCur:1,cb:[],fl});
  // pivot 60% of the way from the field centre to the kill: the camera leans in without losing the field
  SLO.px=W/2+((c.x-fr.left)/sx-W/2)*.6;SLO.py=H/2+((c.y-fr.top)/sx-H/2)*.6;
- SLO.els=[...fl.children].filter(e=>e.matches('.terrain,.paint,.gplane,.zone,.elabel,.fu,.proj,.dmg'));
+ SLO.els=[...fl.children].filter(e=>e.matches('.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg'));
  for(const e of SLO.els)e.style.transformOrigin=`${(SLO.px-e.offsetLeft).toFixed(1)}px ${(SLO.py-e.offsetTop).toFixed(1)}px`; // one shared pivot for every world layer
  fl.classList.add('finale');
  const lb=SLO.lb=document.createElement('div');lb.className='lbx';lb.innerHTML='<i></i><i></i><b></b>';fl.appendChild(lb);
@@ -3036,15 +3097,54 @@ function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)conti
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}
 function fx(f,c){if(c==='atk'&&f.k)return;const b=f.el?.querySelector('.body');if(!b)return;b.classList.remove('atk','hit');void b.offsetWidth;b.classList.add(c)}
 function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span');s.className='float';s.textContent=t;s.style.color=col;f.el.appendChild(s);setTimeout(()=>s.remove(),800)}
-// where a sprite's shot leaves it, in its sheet's metres from the foot point (x as drawn: enemies face left), × ESCALE on screen.
-// Measured on the frames: the Spitter's acid throat at the bottom of its heave (owner: spit from the mouth, not the belly).
-const MUZZLE={'e-spitter':[-.06,1.12]};
-function shot(a,b,col){if(F&&F.sim)return;const fl=$('#field');if(!fl)return;const p=document.createElement('div');p.className='proj';p.style.color=col;
- const G=gframe();if(!G)return;const sp=f=>{const [ga,gb]=gab(f.x,f.y),bb=Math.max(0,Math.min(1,gb)),[x,y]=G.toScreen(ga,bb),m=G.pxPerM(bb),M=f.k&&MUZZLE[f.k],k=M&&f.k.startsWith('e-')?ESCALE[f.k.slice(2)]||1:1;
-  return M?[(x+M[0]*k*m)/G.W*100,(y-M[1]*k*m)/G.H*100]:[x/G.W*100,(y-(f.fly?LIFT.fly:LIFT.ground)*m)/G.H*100]};
- const [x0,y0]=sp(a),[x1,y1]=sp(b);p.style.left=x0+'%';p.style.top=y0+'%';p.style.zIndex=950;fl.appendChild(p);
- const ms=Math.round(200/speed);requestAnimationFrame(()=>{p.style.transition=`left ${ms}ms linear,top ${ms}ms linear`;p.style.left=x1+'%';p.style.top=y1+'%'});
- setTimeout(()=>p.remove(),ms+40)}
+// ---- SHOTS (live only; the damage itself lands at once in step()). Each weapon has its own muzzle flash, shot and firing sound.
+// MUZZLE: where a sprite's shot leaves it, in its sheet's metres from the foot point, as baked (units face right, enemies left);
+// mirrored when the sprite turns. Measured on the shoot frames: the Grunt's forearm cannon, the Longshot's rail tip, the Wasp's
+// nose guns, the Deployer's hand, an orb's middle, the Spitter's acid throat at the bottom of its heave (owner: from the mouth).
+const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.91],orb:[0,1.86],'e-spitter':[-.06,1.12]};
+// a fighter's point in viewport px, read off its drawn body (so camera shake and the finale zoom are included): its muzzle
+// (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot
+function fpt(f,gun){const b=f.el&&f.el.querySelector('.body');if(!b)return null;const r=b.getBoundingClientRect();if(!r.width)return null;
+ const S=f.k&&SHEETS[f.k],M=S&&MUZZLE[f.orb?'orb':f.k];
+ if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:r.top+S.foot[1]*r.height-M[1]*u,m:u/sprScale(f.k)}}
+ return {x:r.left+r.width/2,y:r.top+r.height*.45,m:S?r.width/S.frameWidth*S.ppm/sprScale(f.k):r.width/ENEMY_M}}
+// what a fighter fires: by unit (and its 2★ class: Grenadier and Bomber lob), orb role, or enemy
+function shotKind(f,heal){if(f.orb)return f.orb==='patch'?'patch':f.orb;
+ if(heal)return 'heal';
+ if(f.side==='E')return f.t==='spitter'?'acid':f.t==='gunner'?'bullet':'plasma';
+ const t=f.u&&f.u.type;return t==='sniper'?'rail':t==='drone'?(f.splash?'bomb':'burst'):t==='hacker'?'zap':f.splash?'grenade':'bolt'}
+// firing sound (SFX.synth 'sh_<name>') and its volume. Shots fire constantly, so they sit under the hits: levelled offline to a
+// loudest-100 ms RMS of about .02-.04 (the hit plays at .083), the Longshot's rail at .065 (it fires least and is the signature)
+const SHOTSND={bolt:['bolt',.3],grenade:['grenade',.3],bomb:['grenade',.24],rail:['rail',.25],burst:['burst',.35],zap:['zap',.85],scout:['scout',.8],
+ mark:['mark',.4],jam:['jam',.48],patch:['patch',.43],heal:['patch',.36],acid:['acid',.4],plasma:['plasma',.39],bullet:['bullet',.36]};
+// an orb pops out of the Deployer: a flash and a ring in its colour, and a rising chirp
+function orbLaunch(f){if(F.sim||!f.el)return;SFX.play('sh_launch',{vol:.4,vary:.05});const p=fpt(f,1),c=ORBS[f.orb].c;
+ if(p&&!RM()){FX.glow(p.x,p.y,c,p.m*1.6,.22);FX.ringC(p.x,p.y,c,p.m*.1,p.m*.9,2,.3)}}
+// a small blast where a lobbed shot lands (Grenadier, Bomber)
+function popFx(x,y,m){FX.glow(x,y,'#ffb347',m*2.2,.16);FX.ringC(x,y,'#ffd9a0',m*.2,m*1.6,3,.25);FX.spray(x,y,'#ffb347',8,m*9);FX.puffAt(x,y-m*.2,m*1.1,.45);SFX.play('sh_pop',{vol:.21,vary:.1})}
+function shot(a,b,kind){if(F&&F.sim)return;kind=kind||shotKind(a);
+ const S=SHOTSND[kind];if(S)SFX.play('sh_'+S[0],{vol:S[1],vary:.08});
+ if(RM())return;const p=fpt(a,1),q=fpt(b,0);if(!p||!q)return;
+ const m=p.m,ang=Math.atan2(q.y-p.y,q.x-p.x),D=Math.hypot(q.x-p.x,q.y-p.y),T=(v,mx)=>Math.min(mx,D/(m*v))/speed; // travel time at v metres/s
+ const col=a.pc||(a.side==='P'?'#ffd23f':'#ff6b85');
+ if(kind==='bolt'){const t=T(140,.1);FX.flash(p.x,p.y,ang,m*.5,'#ffb347');FX.tracer(p.x,p.y,q.x,q.y,'#ffc23d',m*.13,m*1.5,t);FX.puffAt(p.x,p.y,m*.6,.25);FX.glow(q.x,q.y,'#ffb347',m*1.1,.1,{delay:t})}
+ else if(kind==='rail'){ // the Longshot's rail: instant, a white-hot line that cools to cyan, a ring at the muzzle, a burst where it lands
+  FX.flash(p.x,p.y,ang,m*.6,'#53d1ff',{life:.1});FX.ringC(p.x,p.y,'#9be8ff',m*.1,m*.55,1.5,.18);FX.beam(p.x,p.y,q.x,q.y,'#53d1ff',m*.17,.26);
+  for(let i=0;i<5;i++){const u=rr(.1,.9);FX.glow(p.x+(q.x-p.x)*u,p.y+(q.y-p.y)*u,'#53d1ff',m*.5,rr(.15,.3),{vy:rr(-30,-10)})}
+  FX.glow(q.x,q.y,'#53d1ff',m*2,.16);FX.spray(q.x,q.y,'#9be8ff',7,m*10)}
+ else if(kind==='burst'){for(let i=0;i<3;i++){const d=i*.06/speed,t=T(150,.09),jx=rr(-.3,.3)*m,jy=rr(-.3,.3)*m;
+  FX.flash(p.x,p.y,ang,m*.32,'#ffd23f',{delay:d,life:.05});FX.tracer(p.x,p.y,q.x+jx,q.y+jy,'#ffe27a',m*.08,m*.9,t,{delay:d})}}
+ else if(kind==='grenade'||kind==='bomb'){const t=T(40,.2);FX.flash(p.x,p.y,ang,m*.45,'#ffb347');if(kind==='grenade')FX.puffAt(p.x,p.y,m*.8,.35);
+  FX.glob(p.x,p.y,q.x,q.y,'#ffb347',m*.22,t,kind==='bomb'?-m*.2:m*1.1,(x,y)=>popFx(x,y,m))}
+ else if(kind==='zap'||kind==='scout'){const c=kind==='zap'?'#ff6b9a':ORBS.scout.c; // the Deployer's hand and the scout orb: lightning
+  FX.flash(p.x,p.y,ang,m*.25,c,{life:.06});FX.beam(p.x,p.y,q.x,q.y,c,m*.045,.11,{jag:m*.15});FX.beam(p.x,p.y,q.x,q.y,c,m*.03,.08,{jag:m*.22,delay:.03,a:.7});FX.glow(q.x,q.y,c,m*1,.12);FX.spray(q.x,q.y,c,3,m*7)}
+ else if(kind==='mark'){const c=ORBS.mark.c;FX.beam(p.x,p.y,q.x,q.y,c,m*.05,.32);FX.reticle(q.x,q.y,c,m*.45)}
+ else if(kind==='jam'){const c=ORBS.jam.c;FX.beam(p.x,p.y,q.x,q.y,c,m*.06,.3,{wave:m*.16});
+  for(let i=0;i<2;i++)FX.ringC(q.x,q.y,c,m*.2,m*1.1,2,.3,{delay:i*.12})}
+ else if(kind==='patch'||kind==='heal'){const c=kind==='patch'?ORBS.patch.c:'#3ddc97';FX.beam(p.x,p.y,q.x,q.y,c,m*.1,.38,{wave:m*.08,a:.8});FX.glow(q.x,q.y,c,m*1.4,.25);FX.pluses(q.x,q.y-m*.3,c,m*.5)}
+ else if(kind==='acid'){const t=T(28,.26);FX.glob(p.x,p.y,q.x,q.y,col,m*.26,t,m*.9,(x,y)=>{FX.glow(x,y,col,m*1.3,.14);FX.drops(x,y,col,6,m*.09);SFX.play('sh_acidhit',{vol:.44,vary:.1})})}
+ else{const t=T(kind==='bullet'?150:70,.14),w=kind==='bullet'?m*.08:a.role==='splash'?m*.28:m*.18; // bullet (Gunner) or plasma (Saucer, Overlord)
+  FX.flash(p.x,p.y,ang,m*.38,col,{life:.06});FX.tracer(p.x,p.y,q.x,q.y,col,w,kind==='bullet'?m*1.2:m*.7,t);FX.glow(q.x,q.y,col,m*(a.role==='splash'?2:1.1),.12,{delay:t});if(a.role==='splash')FX.ringC(q.x,q.y,col,m*.3,m*2,3,.3,{delay:t})}}
 function endWave(won){
  const f=F,fin=SLO.on;F=null;
  if(TEST)return testEnd(won,f,fin);
