@@ -336,7 +336,11 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 @keyframes weld{50%{opacity:.2}}
 .fu.plateoff .plate{display:none}
 @media(prefers-reduced-motion:reduce){.fu .sawb,.fu .podglow,.fu .weld{animation:none}}
-.fu.emerge::before{content:"";position:absolute;left:-30%;right:-30%;bottom:-10%;height:55%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(150,125,90,.75),rgba(110,90,60,.35) 60%,transparent);animation:dust .9s ease-out forwards}
+/* an enemy coming into view kicks up dust. On ::after: ::before is a sprite's ground shadow, and the dust (which ends invisible) used
+   to replace it for good, so painted enemies had no shadow. ::after is free on enemies (selection and merge rings are your units' only). */
+.fu.emerge::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-10%;height:55%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(150,125,90,.75),rgba(110,90,60,.35) 60%,transparent);animation:dust .9s ease-out forwards}
+.fu.sp.emerge::after{left:calc(var(--fx) * 100%);right:auto;bottom:auto;top:calc(var(--fy) * 100%);width:calc(var(--sw) * 2.2);height:auto;aspect-ratio:3.2;translate:-50% -50%} /* a sprite's dust at its feet */
+.fu.sp.flung::before{opacity:0;transition:opacity .25s} /* a killed enemy flung into the air leaves its shadow behind: fade it */
 @keyframes emerge{from{opacity:0;filter:brightness(.15) blur(2px)}}
 /* summon beam-in (beamIn()): a column of light in the unit's colour (--bc) drops from above the field onto its foot point,
    the unit stretches out of it, squashes and settles, and a ring flashes at its feet. --bd (negative) resumes it after a re-render. */
