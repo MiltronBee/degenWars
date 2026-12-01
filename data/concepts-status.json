@@ -373,9 +373,11 @@
    }
   },
   "approved": "v3",
-  "updated": 1796147311,
+  "updated": 1796148862,
   "height": 1.9,
-  "model": true
+  "model": true,
+  "model_approved": true,
+  "rig": true
  },
  "spitter": {
   "name": "Spitter",
@@ -394,9 +396,11 @@
    }
   },
   "approved": "v2",
-  "updated": 1796147319,
+  "updated": 1796148860,
   "height": 1.8,
-  "model": true
+  "model": true,
+  "model_approved": true,
+  "rig": true
  },
  "runner": {
   "name": "Runner",
@@ -420,8 +424,10 @@
    }
   },
   "approved": "v3",
-  "updated": 1796147313,
+  "updated": 1796148857,
   "height": 1.8,
-  "model": true
+  "model": true,
+  "model_approved": true,
+  "rig": true
  }
 }

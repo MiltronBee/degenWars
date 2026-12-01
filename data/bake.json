@@ -1037,7 +1037,26 @@
    "attack2": "Punch_Cross",
    "death": "Death01",
    "note": "enemy, fast Zombie Horde regular: sprints (UAL1 Sprint_Loop) and flails with quick jabs; baked facing left; no hit clip (see walker)"
-  }
+  },
+  "rebind": {
+   "hue": [
+    18,
+    48
+   ],
+   "sat": 0.4,
+   "val": 0.1,
+   "note": "the ochre courier bag and strap: bound to the hips/spine (auto-rig tied the bag to the left hand)",
+   "skip": [
+    "Head",
+    "neck",
+    "headfront",
+    "LeftFoot",
+    "RightFoot",
+    "LeftToeBase",
+    "RightToeBase"
+   ]
+  },
+  "slivers": 0.2
  },
  "spitter": {
   "yaw": 55,
@@ -1083,6 +1102,19 @@
    "attack": "Spell_Simple_Shoot",
    "death": "Death01",
    "note": "enemy, ranged Zombie Horde regular: the acid throw is UAL1 Spell_Simple_Shoot; baked facing left"
+  },
+  "glow": {
+   "color": [
+    0.12,
+    1.0,
+    0.05
+   ],
+   "strength": 1.3,
+   "grow": 14,
+   "min": 0.06,
+   "halo": true,
+   "note": "owner: a stronger acid-green glow (throat and drool emit; the packer adds a halo)",
+   "above": 0.6
   }
  },
  "bloater": {

@@ -113,9 +113,56 @@ def matte():
                 if 'Specular IOR Level' in b.inputs: b.inputs['Specular IOR Level'].default_value = 0.3
                 if FIELD: field_albedo(m.node_tree, b)
                 if EYES and EYES.get('lenses'): eyes(m.node_tree, b)
+                if GLOW: glow(m.node_tree, b)
 
 
 EYES = None   # set per unit from data/bake.json "eyes"
+GLOW_KEEP = None   # texel mask from glow_keep(): where the glow may show
+
+
+def glow_keep(body, above, W, H, rad=3):
+    """Texels used by vertices higher than `above` × the body height (the Spitter: throat and drool, not stray green on
+    the boots). Each such vertex stamps a small disc around its UV."""
+    import numpy as np
+    lo, hi = bounds(body); zc = lo.z + above * (hi.z - lo.z); keep = np.zeros((H, W), np.float32)
+    for o in body:
+        uvl = o.data.uv_layers.active
+        if uvl is None: continue
+        mw = o.matrix_world
+        for lp in o.data.loops:
+            if (mw @ o.data.vertices[lp.vertex_index].co).z < zc: continue
+            u, v = uvl.data[lp.index].uv; x, y = int(u * W), int(v * H)
+            keep[max(0, y - rad):y + rad, max(0, x - rad):x + rad] = 1
+    return keep
+
+
+GLOW = None   # set per unit from data/bake.json "glow": {"color": [r,g,b], "strength": 8, "grow": 6, "min": 0.08}
+
+
+def glow(nt, b):
+    """Self-lit patches found in the base-colour map itself: every texel where green clearly beats red and blue (the
+    Spitter's acid throat and drool) emits glow.color, grown by `grow` texels so it reads at sprite size. Emission is added
+    after the field albedo pull, and the packer keeps saturated accents, so the glow survives the field look."""
+    import numpy as np
+    tex = next((n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 0), None)
+    if tex is None: return
+    W, H = tex.image.size
+    px = np.empty(W * H * 4, np.float32); tex.image.pixels.foreach_get(px); px = px.reshape(H, W, 4)
+    r, g, bl = px[..., 0], px[..., 1], px[..., 2]
+    m = np.clip((g - np.maximum(r, bl)) / max(1e-3, GLOW.get('min', 0.08)) - 0.5, 0, 1)
+    if GLOW_KEEP is not None and GLOW_KEEP.shape == m.shape: m = m * GLOW_KEEP   # only texels of the upper body (glow.above)
+    for _ in range(int(GLOW.get('grow', 6))):        # grow the patches a little (a max filter, one texel per pass)
+        m = np.maximum.reduce([m, np.roll(m, 1, 0), np.roll(m, -1, 0), np.roll(m, 1, 1), np.roll(m, -1, 1)]) * 0.97 + m * 0.03
+    print('GLOW texels', int((m > 0.2).sum()), 'of', W * H)
+    rgba = np.stack([m, m, m, np.ones_like(m)], -1).ravel()
+    img = bpy.data.images.new('glow_mask', W, H, float_buffer=True); img.colorspace_settings.name = 'Non-Color'
+    img.pixels.foreach_set(rgba)
+    mt = nt.nodes.new('ShaderNodeTexImage'); mt.image = img; mt.interpolation = 'Linear'
+    if tex.inputs['Vector'].links: nt.links.new(tex.inputs['Vector'].links[0].from_socket, mt.inputs['Vector'])
+    em = b.inputs.get('Emission Color') or b.inputs.get('Emission')
+    em.default_value = tuple(GLOW.get('color', (0.45, 1.0, 0.15))) + (1,)
+    st = nt.nodes.new('ShaderNodeMath'); st.operation = 'MULTIPLY'; st.inputs[1].default_value = GLOW.get('strength', 8)
+    nt.links.new(mt.outputs['Color'], st.inputs[0]); nt.links.new(st.outputs[0], b.inputs['Emission Strength'])
 
 
 def eyes(nt, b):
@@ -296,10 +343,108 @@ def attach_prop(s, arm, spec, unit_h):
     return meshes
 
 
+def cull_slivers(body, frac):
+    """Meshy meshes can carry long, hair-thin triangles that join far parts of the body (the Runner's head to its left
+    foot). At rest they lie hidden along the surface; posed, the two ends part and the sliver opens into a blade. Remove
+    every edge longer than `frac` × the body height (and the faces on it)."""
+    import bmesh
+    lo, hi = bounds(body); lim = frac * (hi.z - lo.z); n = 0
+    for o in body:
+        bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world
+        long = [e for e in bm.edges if ((mw @ e.verts[0].co) - (mw @ e.verts[1].co)).length > lim]
+        n += len(long)
+        if long: bmesh.ops.delete(bm, geom=long, context='EDGES')
+        bm.to_mesh(o.data); bm.free()
+    print('SLIVERS removed', n, 'edges longer than', round(lim, 3))
+
+
+UNTANGLE_BELOW = 0.1
+
+
+def untangle(arm, body):
+    """Meshy's auto-rig binds cloth near a hanging hand (sleeve hems, pockets, the hoodie's front) to BOTH the arm and
+    the thigh, so a sprint stretches it into a blade between them. A vertex weighted to an arm chain and a leg chain at once
+    keeps only the chain whose bones are nearer (weights renormalised)."""
+    CH = {'armL': ['LeftArm', 'LeftForeArm', 'LeftHand'], 'armR': ['RightArm', 'RightForeArm', 'RightHand'],
+          'legL': ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase'], 'legR': ['RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']}
+    of = {b: c for c, bs in CH.items() for b in bs}
+    seg = {b: (arm.matrix_world @ arm.data.bones[b].head_local, arm.matrix_world @ arm.data.bones[b].tail_local) for b in of if b in arm.data.bones}
+    def dist(p, ab):
+        a, b = ab; v = b - a; t = max(0, min(1, (p - a).dot(v) / max(1e-9, v.dot(v)))); return (p - (a + v * t)).length
+    fixed = 0
+    for o in body:
+        names = {g.index: g.name for g in o.vertex_groups}
+        for vert in o.data.vertices:
+            chains = {}
+            for g in vert.groups:
+                c = of.get(names[g.group])
+                if c and g.weight > 0.02: chains.setdefault(c, []).append(names[g.group])
+            kinds = {c[:3] for c in chains}
+            if not ('arm' in kinds and 'leg' in kinds): continue
+            p = o.matrix_world @ vert.co
+            near = min(chains, key=lambda c: min(dist(p, seg[b]) for b in chains[c] if b in seg))
+            drop = [b for c, bs in chains.items() if c != near and c[:3] != near[:3] for b in bs]
+            for b in drop: o.vertex_groups[b].remove([vert.index])
+            tot = sum(g.weight for g in vert.groups)
+            if tot > 0:
+                for g in vert.groups: g.weight /= tot
+            fixed += 1
+    # torso cloth below the chest that also follows an arm (the hoodie's side by a hanging A-pose arm): the arm swings back
+    # and drags it into a blade. Below `below` × body height under the shoulder joint, a vertex that is at least 25% torso
+    # drops its arm weights. The armpit keeps its blend, sleeves (mostly arm) are untouched.
+    TORSO = {'Hips', 'Spine02', 'Spine01', 'Spine'}; ARMS = set(CH['armL'] + CH['armR'])
+    zs = [(arm.matrix_world @ arm.data.bones[b].head_local).z for b in ('LeftArm', 'RightArm') if b in arm.data.bones]
+    lo, hi = bounds(body); cut = min(zs) - UNTANGLE_BELOW * (hi.z - lo.z) if zs else -1e9; cloth = 0
+    for o in body:
+        names = {g.index: g.name for g in o.vertex_groups}
+        for vert in o.data.vertices:
+            w = {names[g.group]: g.weight for g in vert.groups}
+            if sum(v for k, v in w.items() if k in TORSO) < 0.25 or not any(k in ARMS for k in w): continue
+            if (o.matrix_world @ vert.co).z > cut: continue
+            for b in [k for k in w if k in ARMS]: o.vertex_groups[b].remove([vert.index])
+            tot = sum(g.weight for g in vert.groups)
+            for g in vert.groups: g.weight /= tot
+            cloth += 1
+    print('UNTANGLE', fixed, 'vertices kept to one limb;', cloth, 'torso vertices freed from the arms')
+
+
+def rebind(arm, body, rb):
+    """Re-skin loose gear to the torso. Meshy's auto-rig weights a bag hanging by the hand in the A-pose to that arm, so it
+    stretches into a blade when the arm swings. Every vertex whose base-colour texel falls in rb's colour band (hue in
+    degrees, min saturation and value) is bound 100% to the nearest of rb['bones'] (default: hips and spine)."""
+    import numpy as np, colorsys
+    bones = rb.get('bones', ['Hips', 'Spine02', 'Spine01', 'Spine']); h0, h1 = rb['hue']
+    segs = {b: (arm.matrix_world @ arm.data.bones[b].head_local, arm.matrix_world @ arm.data.bones[b].tail_local) for b in bones if b in arm.data.bones}
+    def dist(p, ab):
+        a, b = ab; v = b - a; t = max(0, min(1, (p - a).dot(v) / max(1e-9, v.dot(v)))); return (p - (a + v * t)).length
+    for o in body:
+        tex = next((n.image for m in o.data.materials if m and m.use_nodes for n in m.node_tree.nodes
+                    if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 0), None)
+        uvl = o.data.uv_layers.active
+        if tex is None or uvl is None: continue
+        W, H = tex.size; px = np.empty(W * H * 4, np.float32); tex.pixels.foreach_get(px); px = px.reshape(H, W, 4)
+        uv = {}
+        for lp in o.data.loops: uv.setdefault(lp.vertex_index, uvl.data[lp.index].uv[:])
+        for b in segs:
+            if b not in o.vertex_groups: o.vertex_groups.new(name=b)
+        hit = 0
+        for vi, (u, v) in uv.items():
+            c = px[min(H - 1, max(0, int(v * H))), min(W - 1, max(0, int(u * W))), :3]
+            hh, ss, vv = colorsys.rgb_to_hsv(*map(float, c))
+            if not (h0 <= hh * 360 <= h1 and ss >= rb.get('sat', 0.4) and vv >= rb.get('val', 0.3)): continue
+            vert = o.data.vertices[vi]; p = o.matrix_world @ vert.co
+            if vert.groups and o.vertex_groups[max(vert.groups, key=lambda g: g.weight).group].name in rb.get('skip', ()): continue
+            best = min(segs, key=lambda b: dist(p, segs[b]))
+            for g in list(vert.groups): o.vertex_groups[g.group].remove([vi])
+            o.vertex_groups[best].add([vi], 1.0, 'REPLACE'); hit += 1
+        print('REBIND', o.name, hit, 'vertices to the torso')
+
+
 def bake(unit):
-    global EYES
+    global EYES, GLOW
     cfg = CFG[unit]; d = ROOT / 'assets' / 'units' / unit
     EYES = cfg.get('eyes') if os.environ.get('EYES', '1') != '0' else None
+    GLOW = cfg.get('glow')
     out = d / OPT['out']; out.mkdir(exist_ok=True)
     for old in out.glob('*.png'): old.unlink()
     s = reset()
@@ -308,6 +453,15 @@ def bake(unit):
     for o in [o for o in s.objects if o.type == 'MESH' and o.find_armature() is None]:
         bpy.data.objects.remove(o, do_unlink=True)          # stray bone-shape meshes
     body = [o for o in s.objects if o.type == 'MESH']
+    if cfg.get('slivers'): cull_slivers(body, cfg['slivers'])
+    global GLOW_KEEP
+    GLOW_KEEP = None
+    if GLOW and GLOW.get('above'):
+        tex = next((n.image for o in body for m in o.data.materials if m and m.use_nodes for n in m.node_tree.nodes
+                    if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 0), None)
+        if tex: GLOW_KEEP = glow_keep(body, GLOW['above'], *tex.size)
+    if cfg.get('untangle'): untangle(arm, body)
+    if cfg.get('rebind'): rebind(arm, body, cfg['rebind'])
     matte()
     ad = arm.animation_data or arm.animation_data_create()
     for tr in ad.nla_tracks: tr.mute = True

@@ -1,0 +1,43 @@
+{
+ "frameWidth": 280,
+ "frameHeight": 252,
+ "cols": 10,
+ "foot": [
+  0.3676,
+  0.9002
+ ],
+ "clips": {
+  "idle": {
+   "row": 0,
+   "n": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "n": 10,
+   "fps": 16,
+   "loop": true
+  },
+  "attack1": {
+   "row": 2,
+   "n": 6,
+   "fps": 16,
+   "loop": false
+  },
+  "attack2": {
+   "row": 3,
+   "n": 6,
+   "fps": 16,
+   "loop": false
+  },
+  "death": {
+   "row": 4,
+   "n": 8,
+   "fps": 10,
+   "loop": false
+  }
+ },
+ "ppm": 129.794,
+ "look": "field"
+}

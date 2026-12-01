@@ -20,6 +20,7 @@ Writes  assets/units/<unit>/sheet.webp   frames laid out in one row per clip
         (--raw writes sheet-raw.webp, without the paint pass, for comparison)
 """
 import json, pathlib, random, sys
+import numpy as np
 from PIL import Image, ImageChops, ImageEnhance, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -142,6 +143,27 @@ def paint_field(big, size, foot_y, tex, seed):
     return Image.fromarray(out, 'RGBA')
 
 
+def glow_halo(f, rawf, g):
+    """A soft glow around the self-lit patches (bake.json glow.halo, the Spitter's acid throat). The patches are found in the
+    RAW render, where the emission is still pure colour, then re-lit on the painted frame with a blurred halo around them."""
+    from PIL import ImageFilter
+    a = np.asarray(rawf).astype(np.float32); col = np.array(g.get('color', (0.35, 1, 0.1)), np.float32) * 255
+    # emissive texels: close in hue to the glow colour and bright
+    rgb = a[..., :3]; dom = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])
+    core = np.clip((dom - 35) / 45, 0, 1) * (a[..., 3] > 30)
+    if g.get('above'):   # only the upper body, as in the bake (glow.above: fraction of the figure's height from its feet)
+        rows = np.where((a[..., 3] > 30).any(1))[0]
+        if len(rows): core[int(rows[-1] - g['above'] * (rows[-1] - rows[0])):] = 0
+    if core.max() <= 0: return f
+    cm = Image.fromarray((core * 255).astype(np.uint8))
+    r = max(2, round(f.size[0] * g.get('halo_r', 0.035)))
+    halo = np.asarray(cm.filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+    halo = np.clip(halo * g.get('halo_gain', 2.2), 0, 1)
+    lay = np.zeros(a.shape, np.float32); lay[..., :3] = col; lay[..., 3] = np.maximum(halo * 0.75, core) * 255
+    out = f.copy(); out.alpha_composite(Image.fromarray(lay.astype(np.uint8), 'RGBA'))
+    return out
+
+
 def opt(name, default):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
@@ -169,6 +191,8 @@ def main():
     # sheet pixels per metre: lets the game draw every unit at one world scale, whatever its crop box turned out to be
     out['ppm'] = round(W0 / (meta.get('span', 1.35) * meta['h']) * s, 3)
     tex = field_texture((fw, fh), seed=len(unit)) if look == 'field' else None
+    g = json.loads((ROOT / 'data' / 'bake.json').read_text()).get(unit, {}).get('glow') or {}
+    halo = g if g.get('halo') and not raw else None
     for r, (c, m) in enumerate(clips):
         for i in range(m['n']):
             if look == 'field' and not raw:
@@ -177,6 +201,7 @@ def main():
             else:
                 f = ims[(c, i)].crop(box).resize((fw, fh), Image.LANCZOS)
                 if not raw: f = paint(f, hash((unit, c, i)) & 0xffff)
+            if halo: f = glow_halo(f, ims[(c, i)].crop(box).resize((fw, fh), Image.LANCZOS), halo)
             sheet.alpha_composite(f, (i * fw, r * fh))
         out['clips'][c] = {'row': r, 'n': m['n'], 'fps': m['fps'], 'loop': m['loop']}
     name = opt('--name', 'sheet-raw' if raw else 'sheet')
