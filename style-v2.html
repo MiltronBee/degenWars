@@ -1799,7 +1799,7 @@ const sheetUrl=k=>k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:k.
 const ESHEETS=['walker'];
 // drawn size × this: enemies stand as tall as your troops (owner), not at their true size (the Walker is a 1.8 m man, hunched to 1.45 m;
 // the Grunt is drawn 2.7 m tall)
-const ESCALE={walker:1.85};
+const ESCALE={walker:1.75};
 const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
  j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*(k.startsWith('orb')?1.5:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));

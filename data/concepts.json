@@ -109,5 +109,35 @@
    "v2": "An enemy creature called the Walker: a converted factory-office worker from the Rotlands, about 1.8 metres tall, stooped, one shoulder lower than the other, undead. Pale ashen grey-green skin cracked like dry clay, with patches of pale fungal growth and small glowing mustard spores on the neck and one forearm, eyes milky white. A cracked half-face respirator mask hangs loose from one ear. Wears a torn high-visibility work vest in faded orange over a stained shirt, a lanyard with a blank badge, work trousers, one heavy rubber boot and one bare foot. Unarmed, fingers curled. Grim and weary, a victim of the stim more than a monster."
   },
   "height": 1.8
+ },
+ "runner": {
+  "name": "Runner",
+  "tier": "infected",
+  "height": 1.8,
+  "role": "Zombie Horde regular, fast: lean, twitching high achievers who took the Extended Hours and Performance Bonus doses (Codex: enemy.runner).",
+  "variants": {
+   "v1": "An enemy creature called the Runner: a lean, wiry young office high-achiever turned undead, about 1.8 metres tall, long thin limbs and sinewy arms, slightly forward-leaning, twitchy. Tight grey-green dead skin with dark veins showing at the neck and forearms, wide staring eyes with a manic yellow glint, mouth open in a snarl. Wears a torn fitted dress shirt with the sleeves ripped off at the shoulder, a slim tie flung back over one shoulder, a lanyard with a blank badge, slim suit trousers torn at the thighs, and one battered running shoe with the other foot bare. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed.",
+   "v2": "An enemy creature called the Runner: a gaunt Rotlands courier turned undead, about 1.8 metres tall, long skinny legs, hollow cheeks, ribs showing through a ripped hoodie. Ashen grey-green cracked skin with small glowing mustard spore clusters on one cheek and a shoulder, milky eyes, teeth bared. Wears a torn dark hoodie with the hood down, a faded orange high-visibility armband, a delivery bag strap across the chest with no bag, torn athletic trousers, one muddy sneaker and one bare foot, a blank lanyard badge. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed."
+  }
+ },
+ "spitter": {
+  "name": "Spitter",
+  "tier": "infected",
+  "height": 1.8,
+  "role": "Zombie Horde regular, ranged: its throat partly dissolved and what dissolved it is now its weapon; coughs acid (Codex: enemy.spitter).",
+  "variants": {
+   "v1": "An enemy creature called the Spitter: a converted laboratory technician, undead, about 1.75 metres tall, hunched with the head pushed forward. The throat is a swollen, cracked sac glowing sickly acid green from inside, with green acid dribbling from the slack jaw down the chin and chest, leaving pale burn marks. Mottled grey-green dead skin, clouded eyes. Wears a stained, corroded white lab coat with holes eaten through it, safety goggles pushed up on the forehead, a blank lanyard badge, dark trousers and one rubber clog. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed.",
+   "v2": "An enemy creature called the Spitter: a converted Rotlands chemical-plant worker, undead, about 1.75 metres tall, stooped. Puffed cheeks and a bloated throat where translucent skin shows a faint acid-green glow inside, green drool and small smoking burn holes on the chest. Ashen cracked grey-green skin, milky eyes. Wears a long rubber work apron eaten through in places, one heavy rubber glove and one bare hand, a dangling broken respirator, a corroded blank name tag, work trousers and one rubber boot. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed."
+  }
+ },
+ "bloater": {
+  "name": "Bloater",
+  "tier": "infected",
+  "height": 1.9,
+  "role": "Zombie Horde regular: kept eating after it stopped living; a swollen, sloshing body that waddles and bursts on death (Codex: enemy.bloater).",
+  "variants": {
+   "v1": "An enemy creature called the Bloater: a converted middle-manager, undead and grotesquely swollen, about 1.9 metres tall and very wide, a huge distended belly stretching a white business shirt until the buttons have popped, braces straining over the shoulders, a too-short tie lying on the belly. Taut mottled grey-green and purplish skin with dark veins and a few glowing yellow-green blisters, small head on a thick neck, puffy cheeks, short thick legs in torn suit trousers, one shoe. Arms short and heavy. Absurd and pitiful. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed.",
+   "v2": "An enemy creature called the Bloater: a converted Rotlands sewer worker, undead and hugely bloated, about 1.9 metres tall and very wide, a round swollen torso bursting out of torn rubber waders held by one strap, the belly covered in clusters of glowing mustard fungal nodules. Taut cracked grey-green skin with dark veins, small head with a broken hard hat, puffed face, thick short legs, one rubber boot. Heavy short arms. Absurd and pitiful. an undead 'converted' human in a gritty survival-horror look, original design, not a monster: tragic and a little absurd rather than gory. Unarmed."
+  }
  }
 }
