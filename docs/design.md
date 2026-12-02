@@ -1859,3 +1859,35 @@ Owner: the orbs were too big, and what the battle really needs is better firing 
 
 ### Enemy shadows (owner, 2026-12-01)
 The painted zombies had no ground shadow. Every sprite gets one from `.fu.sp::before`, but an enemy coming into view gets `.emerge`, whose dust puff used the same `::before` and ends invisible (`forwards`), so the shadow was gone for good. The dust now uses `::after` (free on enemies: the selection, merge and absorb rings are your units' only) and sits at a sprite's feet, and a killed enemy's shadow fades as its body is flung. Vector enemies draw their own shadow in their SVG. The shadow stays on the ground at the sheet's foot point, so the Runner's sprint and the Rotling's hopping jog show air under them in some frames.
+
+## Imprints v2: an own imprint per unit, absorption slots, the unit panel (owner, 2026-12-01)
+The owner compared the imprint system with Slotbound and asked for three things. Passives should be random per unit, not fixed per type. What a unit carries and what it gives when absorbed should be visible. Stars should open more slots and evolve the passives. The full spec, with the owner's answers, is the Claude Doc "degenWars: tropas, pasivas y absorción" (https://claude.ai/artifact/UbDYiLdaqr8Mn6M5FuDxwH). It is built in two parts. **Part A is in the game.** Part B, the evolutions and 3★ class signatures in battle, is next.
+
+**Rules (Part A).**
+- **Own imprint.** Every unit is born with an imprint (`u.own`), rolled by `rollOwn()` from a pool of 8 weighted out of 100. The pool is the 7 old imprints plus **Fury** (+10% damage per level): Grit 16, Fury 16, Plating 14, Overdrive 14, Deadeye 11, Evasion 11, Nanites 10, Valor 8. The roll is pure random, with no bias by type; the owner chose that.
+- The own imprint is active on the unit at its star level (I / II / III) and takes no slot. It is what the unit gives when absorbed, at the donor's star level, as before. `ownOf()` rolls one for any unit made without it, such as test hooks and `dwSim.fight` armies.
+- **Absorption slots** (`BAL.absorb.slots` 1 / 2 / 3 by stars) hold only absorbed imprints. A matching imprint levels up, up to V; past V the levels become Absorb LV.
+- With the slots full, any absorbed imprint can be replaced, or the new one converted, as before. The donor's own absorbed imprints still become Absorb LV.
+- If the incoming imprint matches the receiver's own, it still goes into a slot, and their levels add up in `stats()` (`impLevels()`). The own imprint changes only with stars.
+
+**UI.**
+- **Unit panel.** Selecting a unit hides the Summoner and fills `#insp` in the slot column (`renderInspect`). The machine's DOM stays, hidden, so nothing has to be rebuilt. The panel shows:
+  - a header: name, class and clan, stars, an Absorb LV bar to the next star, four stats and the extra ones (crit, dodge, damage taken, leech);
+  - the three absorption slots: filled, empty or locked with the star that opens them;
+  - a row with the own imprint (its tooltip says it is what the unit gives), the base ability (`BASEAB`) and the 3★ signature (`SIG`), locked below 3★ and marked as arriving with Part B.
+  
+  "← Slot Machine", Esc, tapping empty ground with nothing selected, or BATTLE! closes it. On a phone the panel takes the compact cabinet's place under the field, in both tabs, capped at 40svh, and the items tray hides while it is open. The under-field info keeps only the quick actions.
+- **Absorb mode.**
+  - Hovering a unit shows a card with what it gives (imprint, level, effect, Absorb LV). With a donor picked, it shows what absorbing into that unit would do (`absorbPreview`, a dry run of `absorbState`).
+  - Dragging onto a receiver shows the same preview over it. On touch, a long press (450 ms) shows the card.
+  - The card is a child of the field, not of the unit, so no sprite box clips it and it stays inside the field.
+  - Right-click opens any unit's panel without selecting it (`INSP`), so inspecting never triggers an absorb.
+- **Feedback.** The absorb pop reads "IMPRINT GAINED / IMPRINT UP" with the imprint's icon and colour. A new star adds "Slot N open · own <imprint> ▲". A fresh summon shows its own imprint over its head for 2 s (`OT`, re-applied after re-renders like the beams). The field chips show the own imprint first, ringed, and every chip takes its imprint's colour, no longer the donor type's.
+- **Dev panel.** It can pick the own imprint of a unit it adds, and lists each unit's own imprint.
+
+**Balance.** Every unit now carries one more imprint, so at the old strength (`ip` .7) the sim got easier (novice depth-30 clear, levels 1-3: 25/19/14% → 40/27/16%; expert 91% → 97%). At **`ip` .5** it matches v6:
+- novice 25/24/11% (was 25/19/14%; 20.7% vs 20.4% over all three levels);
+- expert 91% (91%);
+- rookie depth-10 clear 44% (32%; wave-10 boss 53% vs 42%).
+
+The rookie gains because its units now carry an imprint even when it rarely absorbs. Imprint values in the Claude Doc are at .5.
