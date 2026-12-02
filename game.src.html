@@ -63,6 +63,8 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .bezel.flare .bulb:nth-child(2n):not(.dead){animation-delay:-.07s}
 @keyframes flare{0%{opacity:1;transform:scale(1.35)}100%{opacity:.35}}
 .bezel.sag .bulb{animation-play-state:paused;opacity:.35;transition:opacity .2s}
+/* the machine is locked in a fight: its chase lights and marquee lenses hold still, so they don't restyle every frame (owner 2026-12-02) */
+.game.fighting .bulb,.game.fighting .botmq .lens{animation-play-state:paused}
 .attract .bulb:not(.dead){animation:twinkle 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * -.37s)}
 @keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
 .attract .mq-sub{animation:blink 1s steps(2) infinite;color:#ffcf7a}
@@ -286,13 +288,16 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
  box-shadow:0 0 10px 1px color-mix(in srgb,var(--gc) 55%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--gc) 85%,transparent);animation:gpulse 2.4s ease-in-out infinite}
 .fu .gcol{top:calc(var(--hy,.15) * 100% - 6%);height:calc((var(--fy,.9) - var(--hy,.15)) * 100% + 6%);width:calc(var(--sw,60%) * 1.5);transform:translateX(-50%);
  background:radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,var(--gc) 55%,transparent),color-mix(in srgb,var(--gc) 22%,transparent) 45%,transparent 75%);mix-blend-mode:screen;animation:gpulse 2.4s ease-in-out infinite}
-.fu .gcol::after{content:"";position:absolute;inset:0 20%;background:radial-gradient(circle,var(--gc) 0 1.1px,transparent 1.7px) 0 0/11px 15px;opacity:.85;
- -webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent 80%);mask:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent 80%);animation:grise 1.8s linear infinite}
-.fu .gaura.g1,.fu .gcol.g1{opacity:.7}.fu .gcol.g1::after{opacity:.5}
+/* the rising sparks: a dot pattern one tile taller than its masked box, slid up by one tile with transform (owner 2026-12-02,
+   fights lagged: a background-position animation repaints every graded unit every frame; a transform runs on the GPU) */
+.fu .gcol .gsp{position:absolute;inset:0 20%;overflow:hidden;opacity:.85;
+ -webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent 80%);mask:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent 80%)}
+.fu .gcol .gsp::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 15px);background:radial-gradient(circle,var(--gc) 0 1.1px,transparent 1.7px) 0 0/11px 15px;animation:grise .96s linear infinite}
+.fu .gaura.g1,.fu .gcol.g1{opacity:.7}.fu .gcol.g1 .gsp{opacity:.5}
 .fu .gaura.g3{box-shadow:0 0 16px 3px color-mix(in srgb,var(--gc) 65%,transparent),inset 0 0 0 2px var(--gc)}.fu .gcol.g3{width:calc(var(--sw,60%) * 1.8)}
-@keyframes gpulse{50%{filter:brightness(1.25);opacity:.85}}
-@keyframes grise{to{background-position:0 -28px}}
-@media(prefers-reduced-motion:reduce){.fu .gaura,.fu .gcol,.fu .gcol::after{animation:none}}
+@keyframes gpulse{50%{opacity:.85}} /* opacity only: runs on the GPU (a filter pulse here cost a style pass a frame per graded unit) */
+@keyframes grise{to{transform:translateY(-15px)}}
+@media(prefers-reduced-motion:reduce){.fu .gaura,.fu .gcol,.fu .gcol .gsp::after{animation:none}}
 .fu.sp .hp{left:calc(var(--fx) * 100% - 15%);right:auto;width:30%;top:calc(var(--hy) * 100% - 9px)}
 .fu.sp.orb .hp{width:60%;left:calc(var(--fx) * 100% - 30%);height:4px}
 .fu.sp .lv{top:calc(var(--hy) * 100% - 24px)}
@@ -301,9 +306,10 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .fu.stow{opacity:0}
 /* orbs: a faint rim glow in their role colour, so you can tell them apart (and from the mud) */
 .fu.orb .sheet{filter:drop-shadow(0 0 2.5px var(--oc))}.fu.orb-scout{--oc:#66c8ff}.fu.orb-mark{--oc:#ff5a5a}.fu.orb-patch{--oc:#7fe08a}.fu.orb-jam{--oc:#ffc23d}
-.fu .ring{opacity:0;transition:opacity .3s;position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(183,140,255,.4);background:radial-gradient(closest-side,transparent 80%,rgba(183,140,255,.12));pointer-events:none;animation:aura 2.4s ease-in-out infinite}
+.fu .ring{opacity:0;transition:opacity .3s;position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(183,140,255,.4);background:radial-gradient(closest-side,transparent 80%,rgba(183,140,255,.12));pointer-events:none}
+.fu .ring::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px dashed rgba(183,140,255,.7);opacity:0;animation:aura 2.4s ease-in-out infinite} /* the pulse, as opacity (GPU) */
 #field .fu.sel .ring{opacity:1}#field .fu.sp:not([data-id]) .ring{opacity:.45}
-@keyframes aura{50%{border-color:rgba(183,140,255,.7)}}
+@keyframes aura{50%{opacity:1}}
 .intel{margin-top:4px;color:#66c8ff;font-weight:600}
 @media(max-width:979px){.field{--uz:1.9}}
 .uimg{width:100%;height:100%;object-fit:contain;display:block}
@@ -1974,7 +1980,9 @@ async function poll(){
 // ---- particles: one canvas outside #app, sleeps when empty, capped at 380 ----
 const FX=(()=>{
  const cv=$('#fx'),ctx=cv.getContext('2d');let VW=0,VH=0,DPR=1;
- const fit=()=>{DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR};fit();addEventListener('resize',fit);
+ // drawn at 1x whatever the screen's scale (owner 2026-12-02, fights lagged): the particles are soft glows and sparks, and a canvas
+ // at the screen's 1.25-2x costs 1.5-4x the pixels to clear, draw and hand to the compositor every frame
+ const fit=()=>{DPR=1;VW=innerWidth;VH=innerHeight;cv.width=VW;cv.height=VH};fit();addEventListener('resize',fit);
  const spr=(size,draw)=>{const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);return c};
  const TOKEN=spr(48,(g,s)=>{const r=s/2,gr=g.createRadialGradient(r*.7,r*.6,2,r,r,r);gr.addColorStop(0,'#DDD9CE');gr.addColorStop(.35,'#AF9561');gr.addColorStop(.8,'#7a5a2c');gr.addColorStop(1,'#3a2814');
   g.fillStyle=gr;g.beginPath();g.arc(r,r,r-1,0,7);g.fill();g.strokeStyle='rgba(33,30,27,.75)';g.lineWidth=2;g.beginPath();g.arc(r,r,r*.68,0,7);g.stroke();
@@ -2082,12 +2090,14 @@ function shakeTick(t){const dt=(t-shakeLast)/1000;shakeLast=t;trauma=Math.max(0,
  cab.style.transform=`translate3d(${(Math.random()*2-1)*M*s}px,${(Math.random()*2-1)*M*s}px,0) rotate(${(Math.random()*2-1)*1.6*s}deg)`;shakeRaf=requestAnimationFrame(shakeTick)}
 // battlefield camera shake: same trauma model, written as translate on each world layer of #field (CAM_SEL; the HUD stays put).
 // Not a CSS variable on #field: an inherited variable that changes restyles every element in the field, every frame of a shake.
-let camT=0,camRaf=0,camLast=0;const CAM_M=14,CAM_SEL=':is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg)';
-const camSet=(fl,v)=>{for(const el of fl.children)if(el.matches(CAM_SEL)&&el.style.translate!==v)el.style.translate=v};
+// A fighter in a fight (el._b0, see place) already moves by translate: its shake is added to its own offset (CAMX, CAMY).
+let camT=0,camRaf=0,camLast=0,CAMX=0,CAMY=0;const CAM_M=14,CAM_SEL=':is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg)';
+const camSet=(fl,x,y)=>{CAMX=x;CAMY=y;const v=x||y?x.toFixed(1)+'px '+y.toFixed(1)+'px':'';
+ for(const el of fl.children){if(el._b0){if(el._mv)fightMove(el);continue}if(el.matches(CAM_SEL)&&el.style.translate!==v)el.style.translate=v}};
 function camShake(a){if(RM())return;camT=Math.min(1,camT+a);if(!camRaf){camLast=performance.now();camRaf=requestAnimationFrame(camTick)}}
 function camTick(t){const dt=(t-camLast)/1000*TS;camLast=t;camT=Math.max(0,camT-dt*2.2);const s=camT*camT,M=CAM_M,fl=$('#field');
- if(s<=.0005||!fl){if(fl)camSet(fl,'');camRaf=0;return}
- camSet(fl,((Math.random()*2-1)*M*s).toFixed(1)+'px '+((Math.random()*2-1)*M*s).toFixed(1)+'px');camRaf=requestAnimationFrame(camTick)}
+ if(s<=.0005||!fl){if(fl)camSet(fl,0,0);else CAMX=CAMY=0;camRaf=0;return}
+ camSet(fl,(Math.random()*2-1)*M*s,(Math.random()*2-1)*M*s);camRaf=requestAnimationFrame(camTick)}
 // hitstop: freeze the fight for ms (battle steps, sprite clips, every animation on the field); effects started after the call still run
 const HS={until:0};
 function hitstop(ms){if(RM())return;const now=performance.now();if(now<HS.until)return;HS.until=now+ms;
@@ -2566,9 +2576,16 @@ function gframe(){const fl=$('#field');if(!fl)return null;const W=RCS?RCS.fw:fl.
 const gab=(x,y)=>[x/FW,(y-YMIN)/(YMAX-YMIN)];
 const ENEMY_M=2.7;
 // put a .fu element on the ground at world (x,y): position, perspective size, depth order, aura ellipse
+// In a fight a sprite fighter keeps the left/top/width it began with (el._b0, in % of the field) and moves and resizes by
+// translate and scale about its foot (transform-origin 0 0: its anchor translate puts the foot on the box's corner), which the
+// GPU applies without laying out or repainting it or the ground under it (owner 2026-12-02: fights still dropped frames with
+// many units at wave 9). Its offset is kept in el._mv for the camera shake.
+function fightMove(el){const v=(el._mv[0]+CAMX).toFixed(1)+'px '+(el._mv[1]+CAMY).toFixed(1)+'px';if(el._tr!==v){el._tr=v;el.style.translate=v}}
 function place(el,x,y,k,G=gframe()){if(!el||!G)return;const [a,b]=gab(x,y),bb=Math.max(0,Math.min(1,b)),[sx,sy]=G.toScreen(a,bb),m=G.pxPerM(bb);
  const S=k&&SHEETS[k],wpx=S?S.w/100*M_FIELD*m:ENEMY_M*m;
- el.style.left=(sx/G.W*100)+'%';el.style.top=(sy/G.H*100)+'%';el.style.width=(wpx/G.W*100)+'%';el.style.zIndex=10+Math.round(bb*900);
+ if(el._b0){const B=el._b0,z=10+Math.round(bb*900),sc=(wpx/(B.w*G.W/100)).toFixed(4);el._mv=[sx-B.l*G.W/100,sy-B.t*G.H/100];fightMove(el);
+  if(el._sc!==sc){el._sc=sc;el.style.scale=sc}if(el._z!==z){el._z=z;el.style.zIndex=z}}
+ else{el.style.left=(sx/G.W*100)+'%';el.style.top=(sy/G.H*100)+'%';el.style.width=(wpx/G.W*100)+'%';el.style.zIndex=10+Math.round(bb*900);el._lw={l:sx/G.W*100,t:sy/G.H*100,w:wpx/G.W*100}}
  const ring=el.querySelector('.ring');if(ring){const da=AURA_R/FW,db=AURA_R/(YMAX-YMIN),p0=G.toScreen(a-da,bb),p1=G.toScreen(a+da,bb),p2=G.toScreen(a,bb-db),p3=G.toScreen(a,bb+db);
   const rw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),rh=Math.max(4,Math.abs(p3[1]-p2[1]));ring.style.width=(rw/wpx*100)+'%';ring.style.aspectRatio=(rw/rh).toFixed(3)}}
 function placeAll(){if(!R||view!=='game')return;const G=gframe();if(!G)return;
@@ -3471,6 +3488,8 @@ function separate(arr){const l=alive(arr).filter(f=>!f.orb||f.out);
 const pos=(x,y)=>`left:${x}%;top:${y/FH*100}%;z-index:${Math.round(y)}`;
 // once a frame: only what changed is written (a standing fighter keeps its place, a full bar its width)
 function drawFighters(){const G=gframe();for(const f of [...F.P,...F.E]){const e=f.el;if(!e)continue;
+ if(e._b0===undefined){if(!e._lw)place(e,f.x,f.y,f.k,G);e._b0=e.classList.contains('sp')&&e._lw?e._lw:null; // its own GPU layer from here on (see place)
+  if(e._b0){e.style.transformOrigin='0 0';e.style.willChange='transform'}}
  if(e._px!==f.x||e._py!==f.y||e._pg!==G){e._px=f.x;e._py=f.y;e._pg=G;place(e,f.x,f.y,f.k,G)}
  const hw=(100*f.hp/f.maxHp)+'%';if(e._hw!==hw){e._hw=hw;(e._hp||(e._hp=e.querySelector('.hp i'))).style.width=hw}
  e.classList.toggle('walk',!!f.moving&&f.hp>0);
@@ -3886,7 +3905,7 @@ function syncMusic(){SFX.playlist(F&&R?(isBoss(R.wave)?'boss':'battle'):'prep')}
 function render(keepModal){
  syncMusic();
  if(view==='home')return renderHome();
- $('#app').innerHTML=`<div class="game tab-${mtab}"><div class="slotcol"></div><div class="centercol">${hudHTML()}<div class="fieldcol"></div><div class="toasts" id="toasts"></div></div><nav class="actrail" id="tabs" aria-label="Actions"></nav></div>`;
+ $('#app').innerHTML=`<div class="game tab-${mtab}${R&&R.phase==='battle'?' fighting':''}"><div class="slotcol"></div><div class="centercol">${hudHTML()}<div class="fieldcol"></div><div class="toasts" id="toasts"></div></div><nav class="actrail" id="tabs" aria-label="Actions"></nav></div>`;
  $('#app').classList.add('ingame');renderField();renderSlotCol();renderTabs();bindHud();
 }
 // after a slot action: refresh in place (HUD, reels, controls, field) without rebuilding the cabinet
@@ -3969,7 +3988,7 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
 }
 function renderToasts(){const t=$('#toasts');if(t)t.innerHTML=R.toasts.map(x=>`<span class="toast" style="color:${x.col}">${x.t}</span>`).join('')}
 function fu(o){const b=o.k&&sheetBox(o.k),ring=b&&o.aura?`<i class="ring" style="width:calc(${(2*AURA_R/SHEETS[o.k].w*100).toFixed(0)}% / var(--uz,1))"></i>`:'';
- return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
+ return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"><i class="gsp"></i></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
 // the army's clans: different classes per clan and the bonus they switch on (2 / 3 / 4)
 function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n[k]);if(!ks.length)return '';
  return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k]);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}"><b>${C.n} ${n[k]}/${CLAN_AT[Math.min(t,2)]}</b>${t?` ${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
@@ -4084,7 +4103,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
  mtab='field';render();if(demo==='battle')setTimeout(()=>{startBattle();const bh=+q.get('bosshp');if(bh&&F)F.E.forEach(e=>{if(e.boss)e.hp=Math.round(e.maxHp*bh)})},600)});
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
-window.dwDev={get R(){return R},get F(){return F},get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
+window.dwDev={get R(){return R},get F(){return F},gframe,gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
  UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
  theme,isBoss,isElite,waveMul,waveScale,waveN,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
