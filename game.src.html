@@ -1645,7 +1645,7 @@ const BAL={
  // Absorption slots by stars (imprints v2: only absorbed imprints; the unit's own takes none), imprint levels up to impMax.
  // Every donor salvages `salvage` credits (scrap pays 2), a Gilded one `gild` more. ip scales every imprint (tuning only).
  absorb:{lv:.05,slots:[0,1,2,3],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.5,star:[0,0,2,5]},
- grade:{k:[1,1.1,1.2,1.35],conv:[1,1,2,3],odds:[[1,100,0,0,0],[5,90,10,0,0],[11,80,16,4,0],[15,72,20,7,1],[21,62,26,10,2]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (1/2/3/5 made the novice 18% -> 32%: stars come at LV 2 and 5 here), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
+ grade:{k:[1,1.1,1.2,1.35],conv:[1,2,3,5],odds:[[1,100,0,0,0],[5,90,10,0,0],[11,80,16,4,0],[15,72,20,7,1],[21,62,26,10,2]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (Slotbound's 1/2/3/5, the owner's call: the sim novice went 18% -> 32%, to be met by raising the whole game's difficulty later), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
 };
 const baseLevels=()=>Object.values(meta.up).reduce((a,b)=>a+(+b||0),0);
 // v6: a level's extra strength (lvlStep) and the base threat fade in over waves 1..BAL.ramp, so every level opens gently
