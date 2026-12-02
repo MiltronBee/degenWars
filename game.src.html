@@ -1053,7 +1053,7 @@ body:has(#ovl .cc) .cx-stamp,body:has(#ovl .bm) .cx-stamp{visibility:hidden}
 .machine .btn.spinbtn.over:disabled small{color:#ffb09f!important}
 .hud .stat.over{border-color:#d8473a!important;box-shadow:0 0 10px rgba(216,71,58,.45)}.hud .stat.over b{color:#ff8a72!important}
 .lv em{font-style:normal;margin-left:3px;padding:0 3px;border-radius:3px;background:rgba(108,62,140,.92);color:#efe2ff;letter-spacing:0;font-size:9px;vertical-align:1px}
-/* imprints on the field: the own passives first (ringed dots), then the absorbed imprints, each in its imprint colour, its level inside */
+/* on the field: the traits first (ringed dots in their tier colour), then the absorbed imprints, each in its imprint colour, its level inside */
 .lv .ip{display:inline-block;min-width:10px;height:10px;margin-left:2px;padding:0 1px;border-radius:3px;background:var(--ic);color:#14100a;font:800 8px/10px 'Chakra Petch',sans-serif;letter-spacing:0;text-align:center;text-shadow:none;vertical-align:1px;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
 /* imprints v2: icons, own-imprint chip, the unit panel that takes the Summoner's place, the Absorb-mode card, the summon tag */
 .ii{display:inline-block;width:14px;height:14px;flex:none;vertical-align:-2px;color:var(--ic,currentColor)}
@@ -1094,6 +1094,8 @@ b.imp .ii{margin-right:3px}
 .islot.lock .lk{width:16px;height:16px}
 .insp-own{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .islot b em{font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-left:4px}.insp-sub .grd{letter-spacing:.04em}
+.tgem{display:inline-block;width:11px;height:11px;flex:none;margin:0 4px;transform:rotate(45deg);border-radius:2px;background:var(--ic);box-shadow:0 0 7px var(--ic)}
+.owntag .tgem{width:8px;height:8px;margin:0 6px 0 2px;vertical-align:0}
 .islot.own{min-height:38px;padding:4px 10px;border-color:color-mix(in srgb,var(--ic) 40%,#4d3c29)}.islot.own .ii{width:20px;height:20px}.islot.own.lock{min-height:30px;border-color:#3a2d20}
 .itile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border-radius:10px;background:#1d1611;border:1px solid #4d3c29;color:var(--ink);font:inherit;cursor:help;text-align:center}
 .itile .ii{width:26px;height:26px}.itile .lk{width:20px;height:20px;color:#7d6c55}
@@ -1234,21 +1236,19 @@ const CLANS={
 };
 const CLAN_AT=[2,3,4];
 const clanTiers=C=>`${C.n}: ${C.d(C.v[0]).replace(/[0-9]+%/,C.v.map(v=>Math.round(v*100)+'%').join(' / '))} with ${CLAN_AT.join(' / ')} different classes`;
-// Imprints v2 (docs/design.md "Imprints v2", owner 2026-12-01 and 2026-12-02). Two kinds of passive, from this one pool:
-// - own passives (u.own: ids): random per unit (rollOwn, by the weights w out of 100), one per star (I each, all different):
-//   a new star adds one. They take no slot and stay with the unit: absorbing it does not pass them on.
-// - absorbed imprints (u.imp: id -> level, up to BAL.absorb.impMax): fixed by the donor's type (TYPE_IMP: every Grunt gives
-//   Grit, every Wasp Evasion...), at the donor's star level, in slots that open with stars (BAL.absorb.slots: 1 / 2 / 3).
-// Per level; applied in stats(); dr and leech in hurt(), crit in the attack (battleTick). c: colour (chips, panel); ico: 16x16 icon.
+// Imprints (docs/design.md "Imprints v2" and "Unit grades"): what a unit gives when another absorbs it, fixed by the donor's type
+// and grade (TYPE_IMP: every Common Grunt gives Grit, every Rare one Double Tap...), at the donor's star level, into absorption
+// slots that open with stars (BAL.absorb.slots: 1 / 2 / 3); u.imp: id -> level, up to BAL.absorb.impMax. What a unit is born
+// with is its traits (TRAIT, below), a separate list. Per level; applied in stats(); dr and leech in hurt(), crit in the attack.
+// c: colour (chips, panel); ico: 16x16 icon.
 const IMPRINT={
- grit:{n:'Grit',w:16,c:'#8fd14f',hp:.1,d:l=>`+${Math.round(10*l)}% HP`,ico:'<path d="M8 13.5S2.2 9.9 2.2 6.1a2.9 2.9 0 0 1 5.8-.9 2.9 2.9 0 0 1 5.8.9c0 3.8-5.8 7.4-5.8 7.4z"/>'},
- fury:{n:'Fury',w:16,c:'#ff5d47',atk:.1,d:l=>`+${Math.round(10*l)}% damage`,ico:'<path d="M8 14.2c-2.9 0-4.6-2-4.6-4.5C3.4 6.3 6.8 5 6.9 1.8c2.6 1.6 5.7 4.2 5.7 7.9 0 2.5-1.7 4.5-4.6 4.5z"/><path d="M8 14.2c-1.2 0-2-.9-2-2.1 0-1.6 1.5-2.3 1.7-3.8 1.2.8 2.3 2 2.3 3.8 0 1.2-.8 2.1-2 2.1z"/>'},
- plating:{n:'Plating',w:14,c:'#ffc23d',dr:.05,d:l=>`takes ${Math.round(100-100*Math.pow(.95,l))}% less damage`,ico:'<path d="M8 1.8l5.2 2v4.1c0 3.1-2.3 5.2-5.2 6.3-2.9-1.1-5.2-3.2-5.2-6.3V3.8z"/>'},
- overdrive:{n:'Overdrive',w:14,c:'#ff9d3c',cd:.94,d:l=>`attacks ${Math.round(100/Math.pow(.94,l)-100)}% faster`,ico:'<path d="M9.2 1.5L3.6 9h4.3l-1.1 5.5L12.4 7H8.1z"/>'},
- deadeye:{n:'Deadeye',w:11,c:'#53d1ff',crit:.1,d:l=>`${Math.round(10*l)}% crit chance (double damage)`,ico:'<circle cx="8" cy="8" r="4.6"/><path d="M8 1.4v3.2M8 11.4v3.2M1.4 8h3.2M11.4 8h3.2"/>'}, // a crit is a 'big' blow (CRIT_MUL)
- evasion:{n:'Evasion',w:11,c:'#5fe0c8',dodge:.05,d:l=>`dodges ${Math.round(5*l)}% of hits`,ico:'<path d="M1.8 6h7.6a2.1 2.1 0 1 0-2.1-2.1M1.8 10h9.8a2.1 2.1 0 1 1-2.1 2.1"/>'},
- nanites:{n:'Nanites',w:10,c:'#ff6bc4',leech:.03,d:l=>`heals ${Math.round(3*l)}% of the damage it deals`,ico:'<path d="M8 1.8s4.2 4.5 4.2 7.7a4.2 4.2 0 0 1-8.4 0C3.8 6.3 8 1.8 8 1.8z"/><path d="M8 7.6v4M6 9.6h4"/>'},
- valor:{n:'Valor',w:8,c:'#b78cff',hp:.07,atk:.07,d:l=>`+${Math.round(7*l)}% HP and damage`,ico:'<path d="M2.8 3.6L8 6.8l5.2-3.2M2.8 8.2L8 11.4l5.2-3.2"/>'},
+ grit:{n:'Grit',c:'#8fd14f',hp:.1,d:l=>`+${Math.round(10*l)}% HP`,ico:'<path d="M8 13.5S2.2 9.9 2.2 6.1a2.9 2.9 0 0 1 5.8-.9 2.9 2.9 0 0 1 5.8.9c0 3.8-5.8 7.4-5.8 7.4z"/>'},
+ plating:{n:'Plating',c:'#ffc23d',dr:.05,d:l=>`takes ${Math.round(100-100*Math.pow(.95,l))}% less damage`,ico:'<path d="M8 1.8l5.2 2v4.1c0 3.1-2.3 5.2-5.2 6.3-2.9-1.1-5.2-3.2-5.2-6.3V3.8z"/>'},
+ overdrive:{n:'Overdrive',c:'#ff9d3c',cd:.94,d:l=>`attacks ${Math.round(100/Math.pow(.94,l)-100)}% faster`,ico:'<path d="M9.2 1.5L3.6 9h4.3l-1.1 5.5L12.4 7H8.1z"/>'},
+ deadeye:{n:'Deadeye',c:'#53d1ff',crit:.1,d:l=>`${Math.round(10*l)}% crit chance (double damage)`,ico:'<circle cx="8" cy="8" r="4.6"/><path d="M8 1.4v3.2M8 11.4v3.2M1.4 8h3.2M11.4 8h3.2"/>'}, // a crit is a 'big' blow (CRIT_MUL)
+ evasion:{n:'Evasion',c:'#5fe0c8',dodge:.05,d:l=>`dodges ${Math.round(5*l)}% of hits`,ico:'<path d="M1.8 6h7.6a2.1 2.1 0 1 0-2.1-2.1M1.8 10h9.8a2.1 2.1 0 1 1-2.1 2.1"/>'},
+ nanites:{n:'Nanites',c:'#ff6bc4',leech:.03,d:l=>`heals ${Math.round(3*l)}% of the damage it deals`,ico:'<path d="M8 1.8s4.2 4.5 4.2 7.7a4.2 4.2 0 0 1-8.4 0C3.8 6.3 8 1.8 8 1.8z"/><path d="M8 7.6v4M6 9.6h4"/>'},
+ valor:{n:'Valor',c:'#b78cff',hp:.07,atk:.07,d:l=>`+${Math.round(7*l)}% HP and damage`,ico:'<path d="M2.8 3.6L8 6.8l5.2-3.2M2.8 8.2L8 11.4l5.2-3.2"/>'},
 };
 for(const k in IMPRINT){const f=IMPRINT[k].d;IMPRINT[k].d=l=>f(l*BAL.absorb.ip)} // descriptions show the effective level (× imprint strength)
 // ---- Unit grades (docs/design.md "Unit grades", owner 2026-12-02; Slotbound's grades). Every summon rolls a grade by the wave
@@ -1285,17 +1285,59 @@ Object.assign(IMPRINT,{
  dread:{n:'Dread Presence',g:3,fx:'dread',v:[.06,.16],t:v=>`while it stands, all enemies deal ${pc(v)} less damage`,ico:'<path d="M1.4 8S3.8 3.7 8 3.7 14.6 8 14.6 8 12.2 12.3 8 12.3 1.4 8 1.4 8z"/><circle cx="8" cy="8" r="1.8"/>'},
 });
 for(const k in IMPRINT){const I=IMPRINT[k];if(I.g){I.c=GLIT[I.g];I.d=l=>I.t(ival(I,l),l)}}
-const IMP_IDS=Object.keys(IMPRINT),OWN_IDS=IMP_IDS.filter(k=>IMPRINT[k].w);
-// what each type gives when absorbed, by its grade (Common, Rare, Epic, Legendary), whatever its own passives (Fury comes only
-// as an own passive)
+const IMP_IDS=Object.keys(IMPRINT);
+// what each type gives when absorbed, by its grade (Common, Rare, Epic, Legendary), whatever its traits
 const TYPE_IMP={soldier:['grit','doubletap','scuttle','barrage'],lancer:['plating','shieldbash','reactive','unbreakable'],sniper:['deadeye','piercing','executioner','stasis'],
  outrider:['overdrive','relentless','frenzy','drillstorm'],drone:['evasion','toxin','chainspark','staticfield'],hacker:['nanites','jamrounds','regrowth','shielddome'],commander:['valor','cleave','inspire','dread']};
 const giveOf=s=>TYPE_IMP[s.type][s.g||0];
-// a random own passive by weight, never one the unit already has
-function rollOwn(not=[]){const ids=OWN_IDS.filter(k=>!not.includes(k));let r=Math.random()*ids.reduce((s,k)=>s+IMPRINT[k].w,0);for(const k of ids){r-=IMPRINT[k].w;if(r<0)return k}return ids[0]}
-// a unit's own passives, one per star: tops the list up when it gains a star (or was made without them, e.g. by a test hook)
-function owns(u){if(UNITS[u.type].dev)return [];if(!Array.isArray(u.own))u.own=IMPRINT[u.own]?[u.own]:[];const o=u.own,n=Math.min(3,u.lvl||1);
- while(o.length<n)o.push(rollOwn(o));return o.slice(0,n)}
+// ---- Traits (docs/design.md "Traits", owner 2026-12-02; Slotbound's traits): what a unit is born with, a list apart from the
+// imprints. One at summon, one more at 2★ and at 3★, never a repeat; u.tr = [{id, r}], r the value roll (0-4). The tier comes
+// first (BAL.trait.odds by step: summon, to 2★, to 3★), then a trait of that tier the unit may have (src 's': summon only, 'p':
+// star-up only; ok(u): type and grade limits), then its value from v (BAL.trait.roll: 40/25/18/12/5%, lowest first). They stay
+// with the unit when it is absorbed (Spare Parts pays once, then). s(v,u,v2): what it does in stats(): {hp, atk, cd} multipliers,
+// dr, and battle fields f read by step() and hurt().
+const TCOL=[GLIT[0],GLIT[1],GLIT[3]],TNAME=['Common','Rare','Legendary'];
+const TRAIT={
+ firmware:{n:'Targeting Firmware',t:0,src:'s',v:[.06,.07,.08,.09,.1],d:v=>`+${pc(v)} damage`,s:v=>({atk:1+v})},
+ frame:{n:'Reinforced Frame',t:0,src:'s',v:[.08,.09,.1,.11,.12],d:v=>`+${pc(v)} HP`,s:v=>({hp:1+v})},
+ servo:{n:'Servo Tuning',t:0,src:'s',v:[.04,.05,.06,.07,.08],d:v=>`attacks ${pc(v)} faster`,s:v=>({cd:1/(1+v)})},
+ opening:{n:'Opening Salvo',t:0,v:[.6,.75,.9,1.05,1.2],d:v=>`its first attack each battle deals +${pc(v)} damage`,s:v=>({f:{tOpen:v}})},
+ cleanup:{n:'Cleanup Protocol',t:0,v:[.12,.15,.18,.21,.24],d:v=>`+${pc(v)} damage to the last enemy standing`,s:v=>({f:{tClean:v}})},
+ failsafe:{n:'Failsafe',t:0,d:()=>'the first time it falls, it holds at 1 HP for 1 s, taking no damage',s:()=>({f:{tFail:1}})},
+ spare:{n:'Spare Parts',t:0,src:'s',v:[1,2,3,4,5],ok:u=>(u.g||0)<=1,d:v=>`when absorbed, it gives +${v} Absorb LV more`},
+ combatlog:{n:'Combat Log',t:0,src:'s',d:(v,u)=>`+1% damage per 10 enemies it kills this run${u?` (${u.kills||0} so far)`:''}`,s:(v,u)=>({atk:1+.01*Math.floor((u.kills||0)/10)})},
+ opportunist:{n:'Opportunist',t:0,v:[.15,.2,.25,.3,.35],d:v=>`+${pc(v)} damage to stunned, slowed, poisoned or marked enemies`,s:v=>({f:{tOpp:v}})},
+ bounty:{n:'Bounty Chip',t:0,v:[.1,.15,.2,.25,.3],d:v=>`${pc(v)} chance of 1 credit per enemy it kills`,s:v=>({f:{tBounty:v}})},
+ killhaste:{n:'Kill Haste',t:1,v:[.15,.2,.25,.3,.35],d:v=>`after a kill, attacks ${pc(v)} faster for 5 s`,s:v=>({f:{tKH:v}})},
+ overclock:{n:'Overclocked',t:1,v:[.18,.22,.26,.29,.32],v2:[.1,.12,.14,.16,.18],d:(v,u,w)=>`+${pc(v)} damage, but takes ${pc(w)} more damage`,s:(v,u,w)=>({atk:1+v,f:{vuln:w}})},
+ dmgctl:{n:'Damage Control',t:1,v:[.25,.3,.35,.4,.45],d:v=>`more damage as its HP runs low, up to +${pc(v)}`,s:v=>({f:{tDC:v}})},
+ warmup:{n:'Warm-Up',t:1,v:[.03,.04,.05,.06,.07],d:v=>`+${pc(v)} damage for every 2 s of battle (up to 5 times)`,s:v=>({f:{tWarm:v}})},
+ avenger:{n:'Avenger',t:1,v:[.04,.05,.06,.07,.08],d:v=>`+${pc(v)} damage for each fallen ally`,s:v=>({f:{tAvg:v}})},
+ fieldrepair:{n:'Field Repair',t:1,v:[.04,.05,.06,.07,.08],d:v=>`a kill repairs ${pc(v)} of its max HP (3 times per battle)`,s:v=>({f:{tFR:v}})},
+ lucky:{n:'Lucky Chip',t:1,src:'s',d:(v,u)=>`+1% damage per 2 nudges or blasts that pay a line since it arrived${u?` (+${luckOf(u)}% now)`:''}`,s:(v,u)=>({atk:1+.01*luckOf(u)})},
+ lone:{n:'Lone Unit',t:1,src:'p',v:[.08,.1,.12,.14,.16],v2:[.03,.04,.05,.06,.07],d:(v,u,w)=>`with no other ${u?UNITS[u.type].n:'unit of its type'} in the army: +${pc(v)} damage, takes ${pc(w)} less`,
+  s:(v,u,w)=>R&&!R.army.some(x=>x!==u&&x.type===u.type)?{atk:1+v,dr:w}:null},
+ hunter:{n:'Hunter-Killer',t:1,src:'p',ok:u=>u.type!=='sniper',d:()=>'attacks the enemy in range with the least HP',s:()=>({f:{tHunt:1}})},
+ rapidfire:{n:'Rapid Fire',t:1,src:'p',d:()=>'attacks 40% faster, deals 30% less damage',s:()=>({cd:1/1.4,atk:.7})},
+ siege:{n:'Siege Mode',t:1,src:'p',ok:u=>UNITS[u.type].role!=='melee',d:()=>'never moves; +40% range and +15% damage',s:()=>({atk:1.15,f:{tSiege:1.4}})},
+ adaptive:{n:'Adaptive Armor',t:2,src:'p',d:()=>'above 50% HP: +20% damage; at 50% or less: takes 20% less damage',s:()=>({f:{tAdapt:1}})},
+ elitehunter:{n:'Elite Hunter',t:2,v:[.3,.35,.4,.45,.5],d:v=>`+${pc(v)} damage in elite waves`,s:v=>R&&isElite(R.wave)?{atk:1+v}:null},
+ bosskiller:{n:'Boss Killer',t:2,v:[.3,.35,.4,.45,.5],d:v=>`+${pc(v)} damage in boss waves`,s:v=>R&&isBoss(R.wave)?{atk:1+v}:null},
+ versatile:{n:'Versatile',t:2,src:'p',d:()=>'gets both the melee item bonus (Servo) and the ranged one (Optics)'},
+};
+const TRAIT_IDS=Object.keys(TRAIT),luckOf=u=>Math.floor(Math.max(0,(R&&R.lucky||0)-(u.luck0||0))/2);
+const tv=(x,k='v')=>{const T=TRAIT[x.id];return T[k]?T[k][x.r]:0},tdesc=(x,u)=>TRAIT[x.id].d(tv(x),u,tv(x,'v2'));
+const pickW=W=>{let q=Math.random()*W.reduce((a,b)=>a+b,0),k=0;while(k<W.length-1&&(q-=W[k])>=0)k++;return k};
+// one new trait for u at step (0 summon, 1 to 2★, 2 to 3★); if its tier has nothing left the unit may take, another tier
+function rollTrait(u,step){const have=(u.tr||[]).map(x=>x.id),t=pickW(BAL.trait.odds[step]);
+ const can=id=>{const T=TRAIT[id];return !have.includes(id)&&(T.src!=='s'||step===0)&&(T.src!=='p'||step>0)&&(!T.ok||T.ok(u))};
+ for(const tt of [t,0,1,2]){const ids=TRAIT_IDS.filter(id=>TRAIT[id].t===tt&&can(id));if(!ids.length)continue;
+  const id=ids[rnd(ids.length)];if(id==='lucky')u.luck0=R&&R.lucky||0;return {id,r:TRAIT[id].v?pickW(BAL.trait.roll):0}}
+ return null}
+// a unit's traits, one per star: tops the list up when it gains a star (or was made without them, e.g. by a test hook)
+function traits(u){if(UNITS[u.type].dev)return [];if(!Array.isArray(u.tr))u.tr=[];const n=Math.min(3,u.lvl||1);
+ while(u.tr.length<n){const x=rollTrait(u,u.tr.length);if(!x)break;u.tr.push(x)}return u.tr.slice(0,n)}
+const hasTrait=(u,id)=>traits(u).some(x=>x.id===id);
 const impIcon=k=>`<svg class="ii" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IMPRINT[k].ico}</svg>`;
 const CRIT_MUL=2; // a crit's damage (Deadeye imprint)
 const ROMAN=['','I','II','III','IV','V'];
@@ -1549,19 +1591,22 @@ function stats(u){
  const mods=[];if(u.lvl>=2&&u.p[0]!=null)mods.push(PATHS[u.type][u.p[0]]);if(u.lvl>=3)mods.push(STAR3);
  for(const k of['shield','charge','fly','orbs','aura'])if(b[k])f[k]=b[k];
  for(const m of mods){hp*=m.hp||1;atk*=m.atk||1;cd*=m.cd||1;heal*=m.heal||1;for(const k of['splash','all','dodge','taunt','charge','aura','extraOrb','orbPow'])if(m[k])f[k]=m[k]}
- hp*=1+iv('kevlar');atk*=1+iv('over');if(b.role==='melee')cd/=1+iv('servo');else atk*=1+iv('optics');
+ const vers=hasTrait(u,'versatile'); // Versatile: both role items
+ hp*=1+iv('kevlar');atk*=1+iv('over');if(b.role==='melee'||vers)cd/=1+iv('servo');if(b.role!=='melee'||vers)atk*=1+iv('optics');
  if(iv('flak'))f.dr=1-(1-(f.dr||0))*(1-iv('flak'));if(iv('gyro'))f.dodge=1-(1-(f.dodge||0))*(1-iv('gyro'));if(iv('nanites'))f.leech=(f.leech||0)+iv('nanites');
  if(u.rally){hp*=1.1;atk*=1.1} // Rally Banner
  if(u.gilded){hp*=1.25;atk*=1.25} // Gilded Mint
  {const k=gk(u);hp*=k;atk*=k} // its grade
+ for(const x of traits(u)){const m=TRAIT[x.id].s&&TRAIT[x.id].s(tv(x),u,tv(x,'v2'));if(!m)continue; // its traits
+  if(m.hp)hp*=m.hp;if(m.atk)atk*=m.atk;if(m.cd)cd*=m.cd;if(m.dr)f.dr=1-(1-(f.dr||0))*(1-m.dr);if(m.f)Object.assign(f,m.f)}
  const ab=abBonus(u);if(ab){hp*=1+BAL.absorb.lv*ab;atk*=1+BAL.absorb.lv*ab} // Absorb LV past the star
  const ip=BAL.absorb.ip,IL=impLevels(u);for(const k in IL){const I=IMPRINT[k],l=IL[k]*ip;if(I.hp)hp*=1+I.hp*l;if(I.atk)atk*=1+I.atk*l;if(I.cd)cd*=Math.pow(I.cd,l);
   if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l;
   if(I.fx){f[I.fx]=ival(I,IL[k]);if(I.cnt)f[I.fx+'N']=cntOf(IL[k])}} // the graded imprints, by level
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role},f);
 }
-// every imprint at work on a unit: its absorbed ones (u.imp) plus its own passives (I each); the same imprint in both adds up
-function impLevels(u){const L=Object.assign({},u.imp||{});for(const k of owns(u))L[k]=(L[k]||0)+1;return L}
+// every imprint at work on a unit (its absorbed ones)
+const impLevels=u=>u.imp||{};
 function uname(u){const g=u.gilded?'Gilded ':'',b=UNITS[u.type].n,P=u.lvl>=2&&u.p[0]!=null&&PATHS[u.type][u.p[0]];return g+(!P?b:u.lvl===3?P.t3:P.n)}
 const starOf=ax=>{const S=BAL.absorb.star;return ax>=S[3]?3:ax>=S[2]?2:1}; // stars come from Absorb LV
 const abBonus=u=>Math.max(0,abLv(u)-BAL.absorb.star[u.lvl]); // Absorb LV past the current star: +5% HP and damage each
@@ -1645,6 +1690,7 @@ const BAL={
  // Absorption slots by stars (imprints v2: only absorbed imprints; the unit's own takes none), imprint levels up to impMax.
  // Every donor salvages `salvage` credits (scrap pays 2), a Gilded one `gild` more. ip scales every imprint (tuning only).
  absorb:{lv:.05,slots:[0,1,2,3],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.5,star:[0,0,2,5]},
+ trait:{odds:[[70,25,5],[60,38,2],[40,50,10]],roll:[40,25,18,12,5]}, // traits: % Common/Rare/Legendary at summon, to 2★, to 3★; value roll, lowest first
  grade:{k:[1,1.1,1.2,1.35],conv:[1,2,3,5],odds:[[1,100,0,0,0],[5,90,10,0,0],[11,80,16,4,0],[15,72,20,7,1],[21,62,26,10,2]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (Slotbound's 1/2/3/5, the owner's call: the sim novice went 18% -> 32%, to be met by raising the whole game's difficulty later), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
 };
 const baseLevels=()=>Object.values(meta.up).reduce((a,b)=>a+(+b||0),0);
@@ -2357,7 +2403,7 @@ async function evaluate(src,moved,depth=0){ // depth: Gravity Hopper cascade ste
  const mv=moved?(moved instanceof Set?moved:new Set(moved)):null;
  const pay=(src==='nudge'||src==='blast'||src==='cascade')&&mv?hits.filter(l=>l.some(i=>mv.has(i))):hits; // a cascade pays like a blast
  if(!pay.length){if(R.chain)bus.emit('chain_break',{chain:R.chain});R.chain=0;renderHeat();return false}
- R.chain++;R.dry=0;R.runPaid=1;await celebrate(pay,src);R.gildNow=0;
+ R.chain++;R.dry=0;R.runPaid=1;if(src==='nudge'||src==='blast')R.lucky=(R.lucky||0)+1;await celebrate(pay,src);R.gildNow=0;
  if(hasCore('flywheel')&&R.flyTurn!==R.turn){R.flyTurn=R.turn;R.flyFree=true;coreFire('flywheel','free spin ready',true);bus.emit('flywheel')}
  if(hasCore('hopper')&&depth<2)await cascade(pay,depth);
  return true;
@@ -2425,7 +2471,7 @@ function applyBeams(){const now=performance.now();
 const fieldShown=()=>{const f=$('#field');if(!f||!f.offsetParent)return false;const r=f.getBoundingClientRect();return r.width>0&&r.bottom>40&&r.top<innerHeight-40};
 function summon(type,fromEl,mods={}){
  const u=UNITS[type],full=false,id=uid++;R.summonsTurn=(R.summonsTurn||0)+1;
- const g=rollGrade();{const p=freeSpot(u.row);R.army.push({id,type,lvl:1,g,p:[],x:p.x,y:p.y,own:[rollOwn()],rally:mods.rally?1:0,gilded:mods.gild?1:0});OT[id]=performance.now();Codex.unlock('summon',CX[type]||type)}
+ const g=rollGrade();{const p=freeSpot(u.row);R.army.push({id,type,lvl:1,g,p:[],x:p.x,y:p.y,tr:[],rally:mods.rally?1:0,gilded:mods.gild?1:0});OT[id]=performance.now();Codex.unlock('summon',CX[type]||type)}
  if(g>=2)setTimeout(()=>toast(`${GRADE[g]} ${u.n}!`,GLIT[g]),300);
  if(overCap())R.absorb=true; // Absorb mode switches on by itself over the allowance (Slotbound)
  if(overCap())setTimeout(()=>{stamp('OVERCAPACITY',{cls:'grey',sub:`Army ${used()}/${cap()} · all of them fight · absorb or scrap to spin, nudge or blast again`,hold:1300});bus.emit('army_over',{army:used(),cap:cap()})},200);
@@ -2555,14 +2601,14 @@ function swapUnits(s,u){const [sx,sy,ux,uy]=[s.x,s.y,u.x,u.y];
  setTimeout(()=>R&&renderField(),340)}
 // ---------- ABSORPTION: the board sink (docs/design.md "Overcapacity and absorption") ----------
 // Absorb mode (R.absorb): drag, or tap then tap, any unit onto any other, of any type. The donor is gone for good; the receiver
-// gains Absorb LV (+5% HP and damage each) and the donor type's imprint (TYPE_IMP) at the donor's star level, into one of its
-// absorption slots; the same imprint already in a slot levels up. The donor's own passives go with it. A new star opens a slot
-// and adds an own passive (owns). With the slots full the player replaces one (its levels turn
+// gains Absorb LV (+5% HP and damage each) and the donor's imprint (TYPE_IMP, by type and grade) at the donor's star level, into
+// one of its absorption slots; the same imprint already in a slot levels up. The donor's traits go with it (Spare Parts pays
+// Absorb LV first). A new star opens a slot and adds a trait (traits). With the slots full the player replaces one (its levels turn
 // into Absorb LV) or converts the new one into Absorb LV. Locked units are never consumed (absorb, Hold to absorb, scrap).
 // absorbState() is the rule, shared with the sim.
 const impSlots=u=>BAL.absorb.slots[u.lvl]||0,impN=u=>Object.keys(u.imp||{}).length;
 const impPlan=(s,u)=>{const k=giveOf(s);return u.imp&&u.imp[k]!=null?'level':impN(u)<impSlots(u)?'add':'full'};
-const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+Object.entries(s.imp||{}).reduce((a,[k,l])=>a+l*convOf(k),0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)+iv('fusion')};
+const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+traits(s).reduce((a,x)=>a+(x.id==='spare'?tv(x):0),0)+Object.entries(s.imp||{}).reduce((a,[k,l])=>a+l*convOf(k),0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)+iv('fusion')};
 // s is absorbed into u. choice (slots full): {replace:imprintId} or {convert:1}. Returns what happened, for the feedback.
 function absorbState(s,u,choice={convert:1}){
  const A=BAL.absorb,imp=u.imp||(u.imp={}),k=giveOf(s),L=s.lvl,plan=impPlan(s,u);let gain=absorbGain(s),res=plan;
@@ -2573,9 +2619,9 @@ function absorbState(s,u,choice={convert:1}){
  else{gain+=L*convOf(k);res='convert'}
  const lv0=abLv(u);u.ax=(u.ax||0)+gain;const credits=A.salvage+(s.gilded?A.gild:0);R.credits+=credits;
  R.army=R.army.filter(x=>x!==s);if(R.sel===s.id)R.sel=null;if(INSP===s.id)INSP=null;
- const st0=u.lvl,o0=owns(u).length;u.lvl=Math.max(u.lvl,starOf(u.ax));let energy=0; // a new star refunds energy as merges did (MERGE_ENERGY)
+ const st0=u.lvl,o0=traits(u).length;u.lvl=Math.max(u.lvl,starOf(u.ax));let energy=0; // a new star refunds energy as merges did (MERGE_ENERGY)
  for(let L=st0+1;L<=u.lvl;L++)energy+=MERGE_ENERGY[L];energy=Math.max(0,Math.min(energy,bankCap()-R.energy));R.energy+=energy;
- return {gain,res,imp:k,lv:imp[k]||0,credits,up:abLv(u)-lv0,star:u.lvl>st0?u.lvl:0,energy,own:owns(u).slice(o0)}} // own: the new own passives
+ return {gain,res,imp:k,lv:imp[k]||0,credits,up:abLv(u)-lv0,star:u.lvl>st0?u.lvl:0,energy,tr:traits(u).slice(o0)}} // tr: the new traits
 // what absorbing s into u would do, without doing it: the drag preview and the hover card in Absorb mode
 function absorbPreview(s,u){const A=BAL.absorb,k=giveOf(s),L=s.lvl,plan=impPlan(s,u);let g=absorbGain(s),lv=L,from=0;
  if(plan==='level'){from=u.imp[k];lv=Math.min(A.impMax,from+L);g+=(from+L-lv)*convOf(k)}
@@ -2584,13 +2630,13 @@ function absorbPreview(s,u){const A=BAL.absorb,k=giveOf(s),L=s.lvl,plan=impPlan(
 function mergeExtras(s,u){const A=BAL.absorb,imp=u.imp||(u.imp={});u.ax=(u.ax||0)+(s.ax||0);u.lock=!!(u.lock||s.lock);
  for(const k in s.imp||{}){const l=s.imp[k];if(imp[k]!=null){const n=Math.min(A.impMax,imp[k]+l);u.ax+=imp[k]+l-n;imp[k]=n}else if(impN(u)<impSlots(u))imp[k]=l;else u.ax+=l}}
 const impChip=(k,l,cls='')=>`<b class="imp ${cls}" style="--ic:${IMPRINT[k].c}" title="${IMPRINT[k].n} ${ROMAN[l]}: ${IMPRINT[k].d(l)}">${impIcon(k)}${IMPRINT[k].n} ${ROMAN[l]}<small>${IMPRINT[k].d(l)}</small></b>`;
-// the field chips beside the stars: its own passives first (ringed, no number), then the absorbed imprints with their level,
-// each in its imprint's colour
-const impDots=(own,imp)=>(own||[]).map(k=>`<i class="ip own" style="--ic:${IMPRINT[k].c}" title="Own passive: ${IMPRINT[k].n}"></i>`).join('')+Object.entries(imp||{}).map(([k,l])=>`<i class="ip" style="--ic:${IMPRINT[k].c}">${l}</i>`).join('');
+// the field chips beside the stars: its traits first (ringed dots in their tier's colour), then the absorbed imprints with their
+// level, each in its imprint's colour
+const impDots=(tr,imp)=>(tr||[]).map(x=>`<i class="ip own" style="--ic:${TCOL[TRAIT[x.id].t]}" title="Trait: ${TRAIT[x.id].n}"></i>`).join('')+Object.entries(imp||{}).map(([k,l])=>`<i class="ip" style="--ic:${IMPRINT[k].c}">${l}</i>`).join('');
 // ---------- INSPECTION PANEL (imprints v2, owner 2026-12-01) ----------
 // Selecting a unit swaps the slot column for its panel (the machine stays in the DOM, hidden): header with stats and the
-// Absorb LV bar, its absorption slots (open / empty / locked by stars), its own passives below them (one per star, locked
-// rows show the star that adds the next), and a row with its base ability and its 3★ class signature. "← Slot Machine", deselecting, Esc or BATTLE! bring the machine back. On a phone the
+// Absorb LV bar, its absorption slots (open / empty / locked by stars), its traits below them (one per star, locked rows show
+// the star that adds the next), and a row with its base ability and its 3★ class signature. "← Slot Machine", deselecting, Esc or BATTLE! bring the machine back. On a phone the
 // slot column sits under the field, so the panel does too (in both tabs). INSP: a unit opened by right-click (not selected).
 const BASEAB={
  soldier:{n:'Line infantry',d:'No trick: cheap, numerous and steady.'},
@@ -2623,11 +2669,11 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
  const slot=i=>{if(i>=n)return `<div class="islot lock">${LOCK}<span>Locked · opens at ${'★'.repeat(i+1)}</span></div>`;
   const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
   const l=u.imp[k],I=IMPRINT[k];return `<div class="islot" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}${I.g?` <em>${GRADE[I.g]}</em>`:''}</b><small>${I.d(l)}</small></div><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`};
- const os=owns(u),own=i=>{const k=os[i];if(!k)return `<div class="islot own lock">${LOCK}<span>Locked · a new one at ${'★'.repeat(i+1)}</span></div>`;
-  const I=IMPRINT[k];return `<div class="islot own" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n}</b><small>${I.d(1)}</small></div></div>`};
+ const ts=traits(u),own=i=>{const x=ts[i];if(!x)return `<div class="islot own lock">${LOCK}<span>Locked · a new trait at ${'★'.repeat(i+1)}</span></div>`;
+  const T=TRAIT[x.id];return `<div class="islot own" style="--ic:${TCOL[T.t]}"><i class="tgem"></i><div class="grow"><b>${T.n}${T.t?` <em>${TNAME[T.t]}</em>`:''}</b><small>${tdesc(x,u)}</small></div>${T.v?`<span class="pips" title="value roll ${x.r+1} of 5">${[0,1,2,3,4].map(j=>`<i class="${j<=x.r?'on':''}"></i>`).join('')}</span>`:''}</div>`};
  const B=BASEAB[u.type],t3=P?P.t3:null;
  return head+`<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use</span></div><div class="insp-slots">${slot(0)}${slot(1)}${slot(2)}</div>
-  <div class="plabel"><span>Own passives · random</span><span>${os.length}/3</span></div><div class="insp-slots">${own(0)}${own(1)}${own(2)}</div>
+  <div class="plabel"><span>Traits</span><span>${ts.length}/3</span></div><div class="insp-slots">${own(0)}${own(1)}${own(2)}</div>
   <div class="plabel"><span>Abilities</span></div><div class="insp-own">
   <button class="itile" style="--ic:${UNITS[u.type].c}"><i class="dot"></i><b>${B.n}</b><small>Base ability</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>
   <button class="itile ${u.lvl<3?'locked':''}">${u.lvl<3?LOCK:'<i class="dot sig"></i>'}<b>${t3||'Signature'}</b><small>${u.lvl<3?'Signature · at ★★★':'Class signature'}</small><span class="tip">${t3?`<b>${t3}</b>: ${SIG[t3]}<br>`:'Its 2★ class decides its 3★ form and signature.<br>'}Signatures work in battle from the next update.</span></button></div>`}
@@ -2644,7 +2690,7 @@ function giveHTML(u){if(UNITS[u.type].dev)return '<small>Takes no part in absorb
 function previewHTML(s,u){if(UNITS[s.type].dev||UNITS[u.type].dev)return '<small>Takes no part in absorbing</small>';if(s.lock)return `<small>${uname(s)} is locked</small>`;
  const p=absorbPreview(s,u),I=IMPRINT[p.k];
  const line=p.plan==='level'?`${I.n} ${ROMAN[p.from]} → ${ROMAN[p.lv]} ▲`:p.plan==='add'?`NEW ${I.n} ${ROMAN[p.lv]}`:`Slots full: you choose`;
- return `<small>INTO ${uname(u).toUpperCase()}</small><span class="impg" style="--ic:${I.c}">${impIcon(p.k)}${line}</span>${p.plan!=='full'?`<i>${I.d(p.lv)}</i>`:''}<small>+${p.gain} Absorb LV${p.star?` · ${'★'.repeat(p.star)}! +1 own passive`:''}</small>`}
+ return `<small>INTO ${uname(u).toUpperCase()}</small><span class="impg" style="--ic:${I.c}">${impIcon(p.k)}${line}</span>${p.plan!=='full'?`<i>${I.d(p.lv)}</i>`:''}<small>+${p.gain} Absorb LV${p.star?` · ${'★'.repeat(p.star)}! +1 trait`:''}</small>`}
 let HC=null;
 // the card lives on the field itself (above every unit, never clipped by a sprite box), over the unit's head, kept inside the field
 function giveCard(u,html){const fl=$('#field');let c=fl&&fl.querySelector(':scope>.givecard');HC=u;
@@ -2655,11 +2701,11 @@ function giveCard(u,html){const fl=$('#field');let c=fl&&fl.querySelector(':scop
  const x=ur.left+fx*ur.width-fr.left,head=ur.top+hy*ur.height-fr.top,cw=c.offsetWidth,ch=c.offsetHeight;
  const below=head-ch-8<4,y=below?ur.top+fy*ur.height-fr.top+10:head-ch-8;
  c.style.left=Math.max(4,Math.min(fr.width-cw-4,x-cw/2))+'px';c.style.top=Math.max(4,Math.min(fr.height-ch-4,y))+'px'}
-// a fresh summon shows its own passive for a moment (re-applied after re-renders, like the beams)
+// a fresh summon shows its trait for a moment (re-applied after re-renders, like the beams)
 const OT={};
 function applyOwnTags(){const now=performance.now();for(const id in OT){const dt=now-OT[id];if(dt>2200){delete OT[id];continue}
- const u=R.army.find(x=>x.id===+id),el=unitEl(id);if(!u||!el||el.querySelector('.owntag'))continue;const k=owns(u)[0];if(!k)continue;const I=IMPRINT[k];
- el.insertAdjacentHTML('beforeend',`<div class="owntag" style="--ic:${I.c};--od:${-Math.round(dt)}ms">${u.g?`<b style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()} ${UNITS[u.type].n.toUpperCase()}</b> · `:''}${impIcon(k)}${I.n}</div>`);
+ const u=R.army.find(x=>x.id===+id),el=unitEl(id);if(!u||!el||el.querySelector('.owntag'))continue;const x=traits(u)[0];if(!x)continue;const T=TRAIT[x.id];
+ el.insertAdjacentHTML('beforeend',`<div class="owntag" style="--ic:${TCOL[T.t]};--od:${-Math.round(dt)}ms">${u.g?`<b style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()} ${UNITS[u.type].n.toUpperCase()}</b> · `:''}<i class="tgem"></i>${T.n}</div>`);
  setTimeout(()=>unitEl(id)?.querySelector('.owntag')?.remove(),2200-dt)}}
 // the live absorb: the donor dives into the receiver, which pops with what it gained. o.quick: Hold to absorb (short, no busy)
 function absorbInto(s,u,choice,o={}){
@@ -2674,9 +2720,9 @@ function absorbInto(s,u,choice,o={}){
   const ne=unitEl(u.id);if(ne){const c=rc(ne);ne.classList.remove('mergepop');void ne.offsetWidth;ne.classList.add('mergepop');FX.sparks(c.x,c.y,o.quick?7:14,.8);FX.dust(c.x,c.y+c.h*.35,2);
    ne.querySelector('.lvup')?.remove();const t=document.createElement('div'),I=IMPRINT[r.imp];t.className='lvup abs';
    // the imprint it took on, in its colour: IMPRINT GAINED · Deadeye I / Deadeye II ▲ with what it does now. A new star also
-   // says which absorption slot opened and which new own passive it rolled.
+   // says which absorption slot opened and which new trait it rolled.
    const ig=r.res==='convert'?`${impIcon(r.imp)}${I.n} → Absorb LV`:`<em>${r.res==='level'?'IMPRINT UP':'IMPRINT GAINED'}</em>${impIcon(r.imp)}${I.n} ${ROMAN[r.lv]}${r.res==='level'?' ▲':''} <i>${I.d(r.lv)}</i>`;
-   t.innerHTML=`<b>${r.star?`${'★'.repeat(r.star)} ${r.star}-STAR`:`Absorb LV ${abLv(u)}`}</b><span class="impg" style="--ic:${I.c}">${ig}</span>${r.star?`<span class="impg">Slot ${impSlots(u)} open${r.own.map(k=>` · new own <b style="color:${IMPRINT[k].c}">${impIcon(k)}${IMPRINT[k].n}</b>`).join('')}</span>`:''}<small>+${r.gain} Absorb LV${r.credits?` · +${r.credits} credits`:''}${r.energy?` · +${r.energy} energy`:''}</small>`;
+   t.innerHTML=`<b>${r.star?`${'★'.repeat(r.star)} ${r.star}-STAR`:`Absorb LV ${abLv(u)}`}</b><span class="impg" style="--ic:${I.c}">${ig}</span>${r.star?`<span class="impg">Slot ${impSlots(u)} open${r.tr.map(x=>` · new trait <b style="color:${TCOL[TRAIT[x.id].t]}">${TRAIT[x.id].n}</b>`).join('')}</span>`:''}<small>+${r.gain} Absorb LV${r.credits?` · +${r.credits} credits`:''}${r.energy?` · +${r.energy} energy`:''}</small>`;
    if(r.star){t.classList.add('star');shake(.18);FX.tokens(c.x,c.y,10,.9)}
    ne.appendChild(t);setTimeout(()=>t.remove(),o.quick?900:2000)}
   SFX.play('absorb',{vol:o.quick?.45:.7,rate:1+Math.min(.5,(o.k||0)*.05)});buzz(o.quick?6:[8,20,12]);
@@ -2693,7 +2739,7 @@ function absorbInto(s,u,choice,o={}){
 // a merged donor (Lv2+) is 2 or 4 units' worth on the field. Absorbing one just to spin again is the trap the sim found
 // (expert depth-30 clear 20% -> 0%), so the game asks first and says what is lost and what is gained.
 function absorbWarn(s,u,choice){const st=stats(s),g=absorbGain(s),l0=abLv(u),l1=abLvOf((u.ax||0)+g),n=s.lvl===3?4:2,s1=starOf(l1);
- modal(`<h2>Absorb a ${s.lvl}★ unit?</h2><p><b>${uname(s)}</b> is ${'★'.repeat(s.lvl)}, about ${n} units' worth on the field (${st.maxHp} HP · ${st.atk} dmg). Absorbed, it gives ${uname(u)} +${g} Absorb LV (${l0} → ${l1}${s1>u.lvl?`, ${'★'.repeat(s1)}`:''}) and ${IMPRINT[giveOf(s)].n} ${ROMAN[s.lvl]}. Its own passives go with it.</p>
+ modal(`<h2>Absorb a ${s.lvl}★ unit?</h2><p><b>${uname(s)}</b> is ${'★'.repeat(s.lvl)}, about ${n} units' worth on the field (${st.maxHp} HP · ${st.atk} dmg). Absorbed, it gives ${uname(u)} +${g} Absorb LV (${l0} → ${l1}${s1>u.lvl?`, ${'★'.repeat(s1)}`:''}) and ${IMPRINT[giveOf(s)].n} ${ROMAN[s.lvl]}. Its traits go with it.</p>
   <p class="mute">Starred units are usually worth more on the field. If you only need room to spin, fight with the overflow or absorb 1★ units instead.</p>
   <div class="mrow"><button class="btn" id="close">Keep it</button><button class="btn red" id="absYes">Absorb anyway</button></div>`,
   m=>{m.querySelector('#close').onclick=()=>{closeModal();renderField()};m.querySelector('#absYes').onclick=()=>{closeModal();absorbInto(s,u,choice,{okMerged:1})}})}
@@ -3021,6 +3067,7 @@ let F=null;
 // battleSetup/battleTick hold the fight rules with no DOM: startBattle draws them, the ?sim=1 balance sim runs them headless.
 function battleSetup(){
  const P=R.army.map(u=>Object.assign({u,k:u.type,side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal||UNITS[u.type].immortal),harmless:!!(u.dev&&u.dev.harmless),still:UNITS[u.type].still},stats(u),UMOVE[u.type]));
+ for(const f of P)if(f.tSiege)f.rng*=f.tSiege; // Siege Mode
  const CB=clanBonus(); // clans: Iron Bastion HP, Scrapper Gang finishing damage (hurt), Signal Corps attack speed (battleTick)
  for(const f of P){const c=clanOf(f.u),v=c&&CB[c];if(!v)continue;if(c==='bastion')f.maxHp=Math.round(f.maxHp*(1+v));else if(c==='gang')f.exec=v;else f.sig=v}
  // Each Deployer launches its orbs one by one: Lv1 scout+mark, Lv2 +patch, Lv3 +jam (Swarmer: one more).
@@ -3080,7 +3127,7 @@ function step(f,dt){
  if(f.orb){if(F.t<f.launch||f.owner.hp<=0&&!f.out){f.x=f.owner.x+1.5;f.y=f.owner.y-1;if(f.owner.hp<=0)f.hp=0;return}
   if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
  // Jam Rounds slow it; Relentless (hits in a row) and Frenzy (after a kill) hasten it
- const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1);
+ const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1)*(f.khT>F.t?1+f.tKH:1); // + Kill Haste
  f.tm=Math.min(f.cd,f.tm+dt*(f.sig&&!F.sigDown?1+f.sig:1)*sl*hs); // Signal Corps: faster until its first unit falls
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
@@ -3091,11 +3138,11 @@ function step(f,dt){
   const fr=f.side==='E'?o.reduce((a,b)=>b.x<a.x?b:a):o.reduce((a,b)=>b.x>a.x?b:a),gx=fr.x+(f.side==='E'?10:-10),gy=fr.y,d=Math.hypot(gx-f.x,gy-f.y);
   f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(gx-f.x)/d*m;f.y+=(gy-f.y)/d*m}return}
  if(!tgt&&f.side==='E'&&!f.notaunt){const tz=foes.filter(a=>a.taunt);if(tz.length)tgt=closest(f,tz)}
- if(!tgt&&f.role==='snipe'){const inR=foes.filter(a=>dist(f,a)<=f.rng);if(inR.length)tgt=inR.reduce((a,b)=>b.hp<a.hp?b:a)}
+ if(!tgt&&(f.role==='snipe'||f.tHunt)){const inR=foes.filter(a=>dist(f,a)<=f.rng);if(inR.length)tgt=inR.reduce((a,b)=>b.hp<a.hp?b:a)}
  // melee enemies cannot reach flyers (Wasps, orbs) while any ground unit still stands
  if(!tgt){const pool=f.side==='E'&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
  const d=dist(f,tgt);f.tgt=tgt;if(Math.abs(tgt.x-f.x)>.5)f.face=tgt.x<f.x?-1:1;
- if(d>f.rng){if(f.orbit){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
+ if(d>f.rng){if(f.orbit||f.tSiege){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
  f.moving=0;if(f.tm<f.cd)return;f.tm=0;
  atkAnim(f);
  if(heal){const h=Math.min(f.heal,tgt.maxHp-tgt.hp);tgt.hp+=h;shot(f,tgt,shotKind(f,1));floatTxt(tgt,'+'+h,'#3ddc97');return}
@@ -3110,6 +3157,7 @@ function step(f,dt){
  else if((t==='outrider'||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
  if(f.side==='P'&&!f.orb){const au=alive(F.P).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0);mul*=1+au;if(F.inspT>F.t)mul*=1+F.inspV} // + Inspire
  if(f.relent){f.relN=f.relTg===tgt?Math.min(5,(f.relN||0)+1):0;f.relTg=tgt} // Relentless stacks
+ if(f.side==='P'&&!f.orb)mul*=traitMul(f,tgt,foes);
  let hits=[[tgt,1]];
  if(f.all)hits=foes.map(a=>[a,1]);
  else if(f.role==='splash')hits=foes.filter(a=>dist(a,tgt)<=10).map(a=>[a,a===tgt?1:.6]);
@@ -3133,6 +3181,21 @@ function procs(f,tgt,foes,A){
  if(f.stasis&&Math.random()<.15){ringAt(tgt,'#9fe8ff',70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)stun(a,f.stasis*1000,a===tgt?'FROZEN':'')} // Stasis Round
  if(f.toxin&&Math.random()<.25){tgt.psn={until:F.t+3050,next:F.t+1000,dps:f.atk*f.toxin,src:f};floatTxt(tgt,'POISON','#9be04a')} // Toxin
  if(f.jamr&&Math.random()<.25){tgt.slowK=tgt.slowT>F.t?Math.max(tgt.slowK,f.jamr):f.jamr;tgt.slowT=F.t+3000;floatTxt(tgt,'SLOWED',GLIT[1])}} // Jam Rounds
+// traits that act on a kill: Kill Haste, Field Repair (3 a battle), Bounty Chip; every kill counts for Combat Log
+function traitKill(f){if(f.u)f.u.kills=(f.u.kills||0)+1;
+ if(f.tKH)f.khT=F.t+5000;
+ if(f.tFR&&(f.frN||0)<3&&f.hp>0){f.frN=(f.frN||0)+1;const v=Math.min(f.maxHp-f.hp,Math.round(f.maxHp*f.tFR));if(v>0){f.hp+=v;floatTxt(f,'+'+v,'#3ddc97')}}
+ if(f.tBounty&&Math.random()<f.tBounty){R.credits++;floatTxt(f,'+1 CREDIT','#ffd23f')}}
+// traits that change an attack's damage
+function traitMul(f,tgt,foes){let m=1;
+ if(f.tOpen&&!f.opened){f.opened=1;m*=1+f.tOpen;floatTxt(f,'OPENING SALVO',TCOL[0])} // Opening Salvo
+ if(f.tClean&&foes.length===1)m*=1+f.tClean; // Cleanup Protocol
+ if(f.tOpp&&(tgt.stunT>F.t||tgt.slowT>F.t||tgt.psn&&F.t<=tgt.psn.until||tgt.markT>F.t))m*=1+f.tOpp; // Opportunist
+ if(f.tDC)m*=1+f.tDC*(1-f.hp/f.maxHp); // Damage Control
+ if(f.tWarm)m*=1+f.tWarm*Math.min(5,Math.floor(F.t/2000)); // Warm-Up
+ if(f.tAvg)m*=1+f.tAvg*F.P.filter(a=>!a.orb&&a.hp<=0).length; // Avenger
+ if(f.tAdapt&&f.hp>f.maxHp/2)m*=1.2; // Adaptive Armor
+ return m}
 const stun=(a,ms,t)=>{a.stunT=Math.max(a.stunT||0,F.t+ms);if(t)floatTxt(a,t,'#9fe8ff')};
 // team-wide, once per step: Dread Presence (the strongest standing), Shield Dome (the strongest, every 12 s), Static Field (each)
 function teamFx(dt){const P=alive(F.P).filter(f=>!f.orb);
@@ -3157,6 +3220,7 @@ function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return
 // feedback unless it kills. o.col: its number's colour
 function hurt(a,raw,side,src,big,o={}){
  if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
+ if(a.invT>F.t)return; // Failsafe: 1 s at 1 HP, untouchable
  if(!o.dot&&a.dodge&&Math.random()<a.dodge){floatTxt(a,'MISS','#53d1ff');return}
  if(a.markT>F.t)raw*=1.3;
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
@@ -3165,17 +3229,21 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.dr)raw*=1-a.dr; // Plating imprint
  if(a.armor)raw*=1-a.armor; // Juggernaut's plate
  if(a.side==='P'&&F.dread&&src&&src.side==='E')raw*=1-F.dread; // Dread Presence
+ if(a.vuln)raw*=1+a.vuln; // Overclocked
+ if(a.tAdapt&&a.hp<=a.maxHp/2)raw*=.8; // Adaptive Armor
  if(src&&src.harmless)return; // dev panel: "no attack" (it swings and shoots, nothing lands)
  if(a.sh>0){const t=Math.min(a.sh,raw);a.sh-=t;raw-=t;if(raw<.5){floatTxt(a,'SHIELD','#9fd8ff');return}} // Shield Dome
  const was=a.hp;let dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2))),ex=0;
  if(!o.dot&&src&&src.exe&&a.side==='E'&&!a.boss&&was>dmg&&was-dmg<=a.maxHp*src.exe){dmg=was;ex=1} // Executioner
  a.hp=Math.max(0,a.hp-dmg);
  if(a.immortal){a.dmgIn=(a.dmgIn||0)+dmg;a.hp=a.maxHp} // dev panel: "infinite HP" (the hit shows, the bar stays full)
+ if(a.tFail&&!a.fsUsed&&was>0&&a.hp<=0){a.fsUsed=1;a.hp=1;a.invT=F.t+1000;floatTxt(a,'FAILSAFE',TCOL[0])} // Failsafe
  if(a.revive&&!a.rev&&was>0&&a.hp<=0){a.rev=1;a.hp=Math.max(1,Math.round(a.maxHp*a.revive));floatTxt(a,'REBOOT',GLIT[3]);ringAt(a,GLIT[3],55)} // Unbreakable
  if(a.side==='E'&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
  if(a.sig&&was>0&&a.hp<=0&&!F.sigDown){F.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
+ if(kill&&src&&src.side==='P'&&a.side==='E')traitKill(src);
  if(kill&&src&&src.side==='P'&&a.side==='E'){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
   if(src.inspire&&src.hp>0){if(!(F.inspT>F.t)||src.inspire>F.inspV)F.inspV=src.inspire;F.inspT=F.t+4000;floatTxt(src,'INSPIRE',GLIT[2])}}
  if(kill&&a.side==='P'&&a.scuttle)scuttle(a); // Scuttle Charge
@@ -3552,13 +3620,13 @@ const SIMP={ // the scripted player's choices
  core:{gilded:10,fullboard:9,chain:8,orderbook:8,airdrop:7,rally:7,hotstreak:6,whale:6,magnet:5,recycler:4,nudgemotor:5,penny:4,vault:3,fuse:4,oilcan:3,deadcat:2,loose:1,sticky:0,holdlever:0},
 };
 function simSummon(type,mods={}){R.summonsTurn=(R.summonsTurn||0)+1;const p=freeSpot(UNITS[type].row);
- R.army.push({id:uid++,type,lvl:1,g:rollGrade(),p:[],x:p.x,y:p.y,own:[rollOwn()],rally:mods.rally?1:0,gilded:mods.gild?1:0})}
+ R.army.push({id:uid++,type,lvl:1,g:rollGrade(),p:[],x:p.x,y:p.y,tr:[],rally:mods.rally?1:0,gilded:mods.gild?1:0})}
 function simEval(src,moved){let gild=0;
  if(hasCore('gilded')&&!R.gildedUsed){const cnt={};R.grid.forEach(t=>cnt[t]=(cnt[t]||0)+1);const t=Object.keys(cnt).find(k=>cnt[k]===8);
   if(t){R.grid[R.grid.findIndex(x=>x!==t)]=t;R.gildedUsed=1;gild=1}}
  const hits=linesOf(R.grid),pay=moved?hits.filter(l=>l.some(i=>moved.has(i))):hits;
  if(!pay.length)return false;
- R.dry=0;R.runPaid=1;const rally=pay.length>=2&&hasCore('rally');pay.forEach(l=>simSummon(R.grid[l[0]],{rally,gild}));SIM.lines+=pay.length;return true}
+ R.dry=0;R.runPaid=1;if(src!=='spin')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');pay.forEach(l=>simSummon(R.grid[l[0]],{rally,gild}));SIM.lines+=pay.length;return true}
 function simSpin(){
  const cost=spinCost(),first=R.spinsUsed===0,free=first&&cost===0;
  R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=lastPull()||air;
@@ -3893,16 +3961,16 @@ function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,own:f.side==='P'&&f.u?owns(f.u):null,g:f.side==='P'&&f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,own:f.side==='P'&&f.u?traits(f.u):null,g:f.side==='P'&&f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
   info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
-  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:owns(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
+  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Tap the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
   // a selected unit: its panel replaces the Summoner (renderInspect); down here only the quick actions stay
   else if(s){info=`<div class="grow"><b>${uname(s)}</b> <span class="stars">${'★'.repeat(s.lvl)}</span><div class="mute">Tap your side of the field to move it, or another unit to swap.</div></div><div class="ubtns"><button class="btn speed lockb ${s.lock?'on':''}" id="lockU" aria-pressed="${!!s.lock}" title="A locked unit is never absorbed or scrapped">${s.lock?LOCK:UNLOCK}<span>${s.lock?'Locked':'Lock'}</span></button><button class="btn speed" id="scrap" ${s.lock?'disabled':''}>Scrap +2c</button>${impN(s)>=impSlots(s)&&holdDonors(s).length?`<button class="btn speed holdb ${HA.u===s?'on':''}" id="holdAbs" data-hold="${s.id}" title="Hold: takes in unlocked units one by one (commonest first) as Absorb LV">Hold to absorb<small>${holdDonors(s).filter(x=>x.lvl<2).length} unlocked${holdDonors(s).some(x=>x.lvl>1)?` · ${holdDonors(s).filter(x=>x.lvl>1).length} at 2★+`:''}</small></button>`:''}${absBtn}</div>`}
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
-   info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its own passives go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
+   info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its traits go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">
   <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"></div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${th.n} · Lv${R.level}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle
       ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen).length}</b><small>ENEMIES</small></div></div>`
@@ -4002,12 +4070,12 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
 window.dwDev={get R(){return R},get F(){return F},get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
- UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,owns,GRADE,GLIT,
+ UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
  theme,isBoss,isElite,waveMul,waveScale,waveN,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
  addUnit(type,lvl=1,p=null,dev=null,own=null,g=0){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
-  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0,g:Math.max(0,Math.min(3,+g||0)),own:IMPRINT[own]?[own]:[]},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
+  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0,g:Math.max(0,Math.min(3,+g||0)),tr:TRAIT[own]?[{id:own,r:2}]:[]},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
  setWave(foes,fl){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();eFlags(R.enemies,fl);render()}};
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
