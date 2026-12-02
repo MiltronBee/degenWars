@@ -279,6 +279,20 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .fu.sp .sheet{position:absolute;inset:0;background-repeat:no-repeat}
 .fu.sp::before{content:"";position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);width:var(--sw);aspect-ratio:3.2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,4,.55),rgba(12,8,4,.25) 65%,transparent);pointer-events:none}
 .fu.sp.walk .body,.fu.sp .body.atk{animation:none}
+/* unit grades: a glow on the ground at its feet and a soft light rising through it, in the grade's colour (--gc); Common has none */
+.fu .gaura,.fu .gcol{position:absolute;pointer-events:none;left:calc(var(--fx,.5) * 100%)}
+.fu .gaura{top:calc(var(--fy,.9) * 100%);width:calc(var(--sw,60%) * 1.45);aspect-ratio:3;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--gc) 75%,transparent),color-mix(in srgb,var(--gc) 30%,transparent) 62%,transparent);
+ box-shadow:0 0 10px 1px color-mix(in srgb,var(--gc) 55%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--gc) 85%,transparent);animation:gpulse 2.4s ease-in-out infinite}
+.fu .gcol{top:calc(var(--hy,.15) * 100% - 6%);height:calc((var(--fy,.9) - var(--hy,.15)) * 100% + 6%);width:calc(var(--sw,60%) * 1.5);transform:translateX(-50%);
+ background:radial-gradient(50% 100% at 50% 100%,color-mix(in srgb,var(--gc) 55%,transparent),color-mix(in srgb,var(--gc) 22%,transparent) 45%,transparent 75%);mix-blend-mode:screen;animation:gpulse 2.4s ease-in-out infinite}
+.fu .gcol::after{content:"";position:absolute;inset:0 20%;background:radial-gradient(circle,var(--gc) 0 1.1px,transparent 1.7px) 0 0/11px 15px;opacity:.85;
+ -webkit-mask:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent 80%);mask:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent 80%);animation:grise 1.8s linear infinite}
+.fu .gaura.g1,.fu .gcol.g1{opacity:.7}.fu .gcol.g1::after{opacity:.5}
+.fu .gaura.g3{box-shadow:0 0 16px 3px color-mix(in srgb,var(--gc) 65%,transparent),inset 0 0 0 2px var(--gc)}.fu .gcol.g3{width:calc(var(--sw,60%) * 1.8)}
+@keyframes gpulse{50%{filter:brightness(1.25);opacity:.85}}
+@keyframes grise{to{background-position:0 -28px}}
+@media(prefers-reduced-motion:reduce){.fu .gaura,.fu .gcol,.fu .gcol::after{animation:none}}
 .fu.sp .hp{left:calc(var(--fx) * 100% - 15%);right:auto;width:30%;top:calc(var(--hy) * 100% - 9px)}
 .fu.sp.orb .hp{width:60%;left:calc(var(--fx) * 100% - 30%);height:4px}
 .fu.sp .lv{top:calc(var(--hy) * 100% - 24px)}
@@ -1079,6 +1093,7 @@ b.imp .ii{margin-right:3px}
 .islot.lock{background:repeating-linear-gradient(135deg,#1a1511 0 8px,#16120e 8px 16px);border-color:#3a2d20;box-shadow:none;color:#7d6c55;font-size:12.5px}
 .islot.lock .lk{width:16px;height:16px}
 .insp-own{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.islot b em{font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-left:4px}.insp-sub .grd{letter-spacing:.04em}
 .islot.own{min-height:38px;padding:4px 10px;border-color:color-mix(in srgb,var(--ic) 40%,#4d3c29)}.islot.own .ii{width:20px;height:20px}.islot.own.lock{min-height:30px;border-color:#3a2d20}
 .itile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border-radius:10px;background:#1d1611;border:1px solid #4d3c29;color:var(--ink);font:inherit;cursor:help;text-align:center}
 .itile .ii{width:26px;height:26px}.itile .lk{width:20px;height:20px;color:#7d6c55}
@@ -1717,12 +1732,48 @@ const IMPRINT={
  valor:{n:'Valor',w:8,c:'#b78cff',hp:.07,atk:.07,d:l=>`+${Math.round(7*l)}% HP and damage`,ico:'<path d="M2.8 3.6L8 6.8l5.2-3.2M2.8 8.2L8 11.4l5.2-3.2"/>'},
 };
 for(const k in IMPRINT){const f=IMPRINT[k].d;IMPRINT[k].d=l=>f(l*BAL.absorb.ip)} // descriptions show the effective level (× imprint strength)
-const IMP_IDS=Object.keys(IMPRINT);
-// what each type gives when absorbed, whatever its own passives (Fury comes only as an own passive)
-const TYPE_IMP={soldier:'grit',lancer:'plating',sniper:'deadeye',outrider:'overdrive',drone:'evasion',hacker:'nanites',commander:'valor'};
-const giveOf=s=>TYPE_IMP[s.type];
+// ---- Unit grades (docs/design.md "Unit grades", owner 2026-12-02; Slotbound's grades). Every summon rolls a grade by the wave
+// (BAL.grade.odds) that never changes: the same troop with an aura in the grade's colour (the item and core colours), ×k HP and
+// damage, and a different imprint when absorbed (TYPE_IMP). Converting an imprint pays conv Absorb LV per level, by its grade.
+const GRADE=['Common','Rare','Epic','Legendary'],GLIT=['#ece4cf','#8fd0c8','#d2a6d6','#f6d987'];
+function rollGrade(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w>=o[0])row=o;let r=Math.random()*100;for(let g=0;g<4;g++){r-=row[g+1];if(r<0)return g}return 0}
+const gk=u=>BAL.grade.k[u.g||0],convOf=k=>BAL.grade.conv[IMPRINT[k].g||0];
+// The Rare, Epic and Legendary imprints: fx is the stats() field it sets (read in battle: procs, hurt, teamFx, step), v its value
+// at I and at V (straight line between; × the dev panel's Imprint strength over .5), cnt: also a count 1/1/2/2/3 (fx+'N').
+// Rare: a chance on every hit. Epic: a condition (on death, on a kill, every few seconds). Legendary: a big, fight-changing one.
+const pc=v=>Math.round(v*100)+'%',sec=v=>v.toFixed(1)+' s',cntOf=l=>1+((l-1)>>1),ival=(I,l)=>(I.v[0]+(I.v[1]-I.v[0])*(Math.min(5,l)-1)/4)*BAL.absorb.ip/.5;
+Object.assign(IMPRINT,{
+ doubletap:{n:'Double Tap',g:1,fx:'dtap',v:[.4,1],t:v=>`every 3rd attack fires again for ${pc(v)} damage`,ico:'<path d="M1.8 5.5h8M1.8 10.5h8"/><path d="M10.2 3.3l3.6 2.2-3.6 2.2M10.2 8.3l3.6 2.2-3.6 2.2"/>'},
+ scuttle:{n:'Scuttle Charge',g:2,fx:'scuttle',v:[.6,1.4],t:v=>`blows up when it falls: ${pc(v)} of its max HP to enemies within 8 m`,ico:'<circle cx="7" cy="9.6" r="4.3"/><path d="M10 6.4l2-2.2"/><path d="M12.6 1.6l.5 1.3M14.6 3.4l-1.3.4M13.9 5.6l-1-.6"/>'},
+ barrage:{n:'Barrage',g:3,fx:'barrage',v:[1.5,3],t:v=>`12% per attack: a salvo hits the target and up to 3 enemies near it for ${pc(v)} damage`,ico:'<path d="M4.2 1.8L2.8 8.6M8.6 1.8L7.2 8.6M13 1.8l-1.4 6.8"/><path d="M1.4 13.6h13.2"/><path d="M2.4 11.2l.5 1.2M6.8 11.2l.5 1.2M11.2 11.2l.5 1.2"/>'},
+ shieldbash:{n:'Shield Bash',g:1,fx:'bash',v:[.6,1.4],t:v=>`18% per hit: stuns the target for ${sec(v)}`,ico:'<path d="M6.2 2l4.4 1.6v3.6c0 2.7-1.9 4.6-4.4 5.5C3.7 11.8 1.8 9.9 1.8 7.2V3.6z"/><path d="M12.4 4.6l2.2-1M12.8 8h2.2M12.4 11.4l2.2 1"/>'},
+ reactive:{n:'Reactive Armor',g:2,fx:'thorns',v:[.15,.45],t:v=>`returns ${pc(v)} of the melee damage it takes`,ico:'<path d="M8 1.8l5.2 2v4.1c0 3.1-2.3 5.2-5.2 6.3-2.9-1.1-5.2-3.2-5.2-6.3V3.8z"/><path d="M10.4 8H5.6M7.6 6L5.6 8l2 2"/>'},
+ unbreakable:{n:'Unbreakable',g:3,fx:'revive',v:[.4,.8],t:v=>`once per battle, when it falls it reboots with ${pc(v)} HP`,ico:'<path d="M12.6 8.4A4.6 4.6 0 1 1 11.2 4.6"/><path d="M11.6 1.6v3.3H8.3"/><path d="M8 6.4v3.4M6.3 8.1h3.4"/>'},
+ piercing:{n:'Piercing Round',g:1,fx:'pierce',cnt:1,v:[.3,.6],t:(v,l)=>`shots go through to ${cntOf(l)} enem${cntOf(l)>1?'ies':'y'} behind the target for ${pc(v)} damage`,ico:'<path d="M1.4 8h13.2M11.6 5l3 3-3 3"/><circle cx="5" cy="8" r="1.7"/><circle cx="9" cy="8" r="1.7"/>'},
+ executioner:{n:'Executioner',g:2,fx:'exe',v:[.08,.2],t:v=>`finishes off a non-boss enemy its hit leaves at ${pc(v)} HP or less`,ico:'<circle cx="8" cy="8" r="5.6"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8"/>'},
+ stasis:{n:'Stasis Round',g:3,fx:'stasis',v:[1.2,2.8],t:v=>`15% per hit: freezes the target and enemies within 8 m for ${sec(v)}`,ico:'<path d="M8 1.4v13.2M2.3 4.7l11.4 6.6M2.3 11.3l11.4-6.6"/><path d="M6.4 2.8L8 4.3l1.6-1.5M6.4 13.2L8 11.7l1.6 1.5"/>'},
+ relentless:{n:'Relentless',g:1,fx:'relent',v:[.04,.08],t:v=>`+${pc(v)} attack speed for each hit in a row on the same target (up to 5)`,ico:'<path d="M2.2 4l3 4-3 4M6.4 4l3 4-3 4M10.6 4l3 4-3 4"/>'},
+ frenzy:{n:'Frenzy',g:2,fx:'frenzy',v:[.3,.7],t:v=>`after a kill, attacks ${pc(v)} faster for 4 s`,ico:'<path d="M3.6 2.2c1.2 3.6 1.2 7.6-.4 11.6M8 1.8c1.3 4 1.3 8.2-.2 12.4M12.4 2.2c1.2 3.6 1.2 7.6-.4 11.6"/>'},
+ drillstorm:{n:'Drill Storm',g:3,fx:'dstorm',v:[1.2,2.5],t:v=>`12% per attack: spins, hitting every enemy within 10 m for ${pc(v)} damage`,ico:'<path d="M8.6 7.6a1.2 1.2 0 1 1-1.6-1.1c2-.6 3.8 1 3.8 2.9a3.6 3.6 0 0 1-3.6 3.6A5 5 0 0 1 2.2 8a5.8 5.8 0 0 1 11.6-.3"/>'},
+ toxin:{n:'Toxin',g:1,fx:'toxin',v:[.3,.8],t:v=>`25% per hit: poisons the target for 3 s, ${pc(v)} of its damage each second`,ico:'<path d="M6.2 2s3.7 4 3.7 6.8a3.7 3.7 0 0 1-7.4 0C2.5 6 6.2 2 6.2 2z"/><circle cx="12.4" cy="4.6" r="1.4"/><circle cx="12.8" cy="10.4" r="1"/>'},
+ chainspark:{n:'Chain Spark',g:2,fx:'chain',cnt:1,v:[.5,.7],t:(v,l)=>`each hit arcs to ${cntOf(l)} more enem${cntOf(l)>1?'ies':'y'} nearby for ${pc(v)} damage`,ico:'<circle cx="3" cy="12.4" r="1.6"/><circle cx="13" cy="3.6" r="1.6"/><path d="M4.3 11.1L7 7.3l1.8 2.4 3-4.2"/>'},
+ staticfield:{n:'Static Field',g:3,fx:'static',v:[.15,.35],t:v=>`while it stands, every enemy takes ${pc(v)} of its damage each second`,ico:'<circle cx="8" cy="8" r="1.6"/><path d="M5 5a4.2 4.2 0 0 0 0 6M11 5a4.2 4.2 0 0 1 0 6M2.7 2.7a7.5 7.5 0 0 0 0 10.6M13.3 2.7a7.5 7.5 0 0 1 0 10.6"/>'},
+ jamrounds:{n:'Jam Rounds',g:1,fx:'jamr',v:[.2,.45],t:v=>`25% per hit: the target attacks and moves ${pc(v)} slower for 3 s`,ico:'<path d="M1.6 8.4h2.6l1.6-3.2 2.2 6.2 1.6-3H14.4"/><path d="M2 13.4h2M6 13.4h2M10 13.4h2"/>'},
+ regrowth:{n:'Regrowth',g:2,fx:'regrow',v:[.06,.15],t:v=>`every 5 s, repairs the most damaged ally for ${pc(v)} of that ally's max HP`,ico:'<path d="M3 13.2c0-6.2 4-10.2 10.6-10.6C13.2 9.2 9.2 13.2 3 13.2z"/><path d="M3 13.2l6.2-6.2"/>'},
+ shielddome:{n:'Shield Dome',g:3,fx:'dome',v:[.08,.18],t:v=>`at the start and every 12 s, shields all allies for ${pc(v)} of their max HP`,ico:'<path d="M1.4 12.6h13.2M2.7 12.6a5.3 5.3 0 0 1 10.6 0"/><path d="M8 7.3v5.3M5.1 8.3l1.1 4.3M10.9 8.3l-1.1 4.3"/>'},
+ cleave:{n:'Cleave',g:1,fx:'cleave',v:[.3,.7],t:v=>`its attacks also hit enemies next to the target for ${pc(v)} damage`,ico:'<path d="M1.8 13.2c2-6 6.6-9.6 12.4-10.2-3.2 2.6-6.2 6.6-7.2 10.6"/>'},
+ inspire:{n:'Inspire',g:2,fx:'inspire',v:[.1,.25],t:v=>`a kill gives all allies +${pc(v)} damage for 4 s`,ico:'<path d="M3.6 14.4V1.6M3.6 2.4h9.2l-2 3.1 2 3.1H3.6"/>'},
+ dread:{n:'Dread Presence',g:3,fx:'dread',v:[.06,.16],t:v=>`while it stands, all enemies deal ${pc(v)} less damage`,ico:'<path d="M1.4 8S3.8 3.7 8 3.7 14.6 8 14.6 8 12.2 12.3 8 12.3 1.4 8 1.4 8z"/><circle cx="8" cy="8" r="1.8"/>'},
+});
+for(const k in IMPRINT){const I=IMPRINT[k];if(I.g){I.c=GLIT[I.g];I.d=l=>I.t(ival(I,l),l)}}
+const IMP_IDS=Object.keys(IMPRINT),OWN_IDS=IMP_IDS.filter(k=>IMPRINT[k].w);
+// what each type gives when absorbed, by its grade (Common, Rare, Epic, Legendary), whatever its own passives (Fury comes only
+// as an own passive)
+const TYPE_IMP={soldier:['grit','doubletap','scuttle','barrage'],lancer:['plating','shieldbash','reactive','unbreakable'],sniper:['deadeye','piercing','executioner','stasis'],
+ outrider:['overdrive','relentless','frenzy','drillstorm'],drone:['evasion','toxin','chainspark','staticfield'],hacker:['nanites','jamrounds','regrowth','shielddome'],commander:['valor','cleave','inspire','dread']};
+const giveOf=s=>TYPE_IMP[s.type][s.g||0];
 // a random own passive by weight, never one the unit already has
-function rollOwn(not=[]){const ids=IMP_IDS.filter(k=>!not.includes(k));let r=Math.random()*ids.reduce((s,k)=>s+IMPRINT[k].w,0);for(const k of ids){r-=IMPRINT[k].w;if(r<0)return k}return ids[0]}
+function rollOwn(not=[]){const ids=OWN_IDS.filter(k=>!not.includes(k));let r=Math.random()*ids.reduce((s,k)=>s+IMPRINT[k].w,0);for(const k of ids){r-=IMPRINT[k].w;if(r<0)return k}return ids[0]}
 // a unit's own passives, one per star: tops the list up when it gains a star (or was made without them, e.g. by a test hook)
 function owns(u){if(UNITS[u.type].dev)return [];if(!Array.isArray(u.own))u.own=IMPRINT[u.own]?[u.own]:[];const o=u.own,n=Math.min(3,u.lvl||1);
  while(o.length<n)o.push(rollOwn(o));return o.slice(0,n)}
@@ -1983,9 +2034,11 @@ function stats(u){
  if(iv('flak'))f.dr=1-(1-(f.dr||0))*(1-iv('flak'));if(iv('gyro'))f.dodge=1-(1-(f.dodge||0))*(1-iv('gyro'));if(iv('nanites'))f.leech=(f.leech||0)+iv('nanites');
  if(u.rally){hp*=1.1;atk*=1.1} // Rally Banner
  if(u.gilded){hp*=1.25;atk*=1.25} // Gilded Mint
+ {const k=gk(u);hp*=k;atk*=k} // its grade
  const ab=abBonus(u);if(ab){hp*=1+BAL.absorb.lv*ab;atk*=1+BAL.absorb.lv*ab} // Absorb LV past the star
  const ip=BAL.absorb.ip,IL=impLevels(u);for(const k in IL){const I=IMPRINT[k],l=IL[k]*ip;if(I.hp)hp*=1+I.hp*l;if(I.atk)atk*=1+I.atk*l;if(I.cd)cd*=Math.pow(I.cd,l);
-  if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l}
+  if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l;
+  if(I.fx){f[I.fx]=ival(I,IL[k]);if(I.cnt)f[I.fx+'N']=cntOf(IL[k])}} // the graded imprints, by level
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role},f);
 }
 // every imprint at work on a unit: its absorbed ones (u.imp) plus its own passives (I each); the same imprint in both adds up
@@ -2072,7 +2125,8 @@ const BAL={
  // within ~0.95-1.25x of the pre-lock army at every wave on levels 1-3, so the enemy curve stays as it was.
  // Absorption slots by stars (imprints v2: only absorbed imprints; the unit's own takes none), imprint levels up to impMax.
  // Every donor salvages `salvage` credits (scrap pays 2), a Gilded one `gild` more. ip scales every imprint (tuning only).
- absorb:{lv:.05,slots:[0,1,2,3],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.5,star:[0,0,2,5]}, // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
+ absorb:{lv:.05,slots:[0,1,2,3],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.5,star:[0,0,2,5]},
+ grade:{k:[1,1.1,1.2,1.35],conv:[1,1,2,3],odds:[[1,100,0,0,0],[5,90,10,0,0],[11,80,16,4,0],[15,72,20,7,1],[21,62,26,10,2]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (1/2/3/5 made the novice 18% -> 32%: stars come at LV 2 and 5 here), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
 };
 const baseLevels=()=>Object.values(meta.up).reduce((a,b)=>a+(+b||0),0);
 // v6: a level's extra strength (lvlStep) and the base threat fade in over waves 1..BAL.ramp, so every level opens gently
@@ -2845,14 +2899,15 @@ function beamIn(id){beams[id]=performance.now();applyBeams()}
 function applyBeams(){const now=performance.now();
  for(const id in beams){const dt=now-beams[id];if(dt>900){delete beams[id];continue}
   const el=unitEl(id);if(!el||el.classList.contains('beamin'))continue;
-  el.style.setProperty('--bc',UNITS[R.army.find(u=>u.id===+id)?.type]?.c||'#9fe8ff');el.style.setProperty('--bd',-Math.round(dt)+'ms');
+  {const w=R.army.find(u=>u.id===+id);el.style.setProperty('--bc',w&&w.g?GLIT[w.g]:UNITS[w?.type]?.c||'#9fe8ff')}el.style.setProperty('--bd',-Math.round(dt)+'ms');
   el.classList.add('beamin');el.insertAdjacentHTML('beforeend','<i class="beam"></i><i class="bring"></i>');
   setTimeout(()=>{const e=unitEl(id);if(e){e.classList.remove('beamin');e.querySelectorAll('.beam,.bring').forEach(n=>n.remove())}},900-dt)}}
 // the field is on screen (desktop, or the phone's field tab): summons beam in there instead of flying to the army counter
 const fieldShown=()=>{const f=$('#field');if(!f||!f.offsetParent)return false;const r=f.getBoundingClientRect();return r.width>0&&r.bottom>40&&r.top<innerHeight-40};
 function summon(type,fromEl,mods={}){
  const u=UNITS[type],full=false,id=uid++;R.summonsTurn=(R.summonsTurn||0)+1;
- {const p=freeSpot(u.row);R.army.push({id,type,lvl:1,p:[],x:p.x,y:p.y,own:[rollOwn()],rally:mods.rally?1:0,gilded:mods.gild?1:0});OT[id]=performance.now();Codex.unlock('summon',CX[type]||type)}
+ const g=rollGrade();{const p=freeSpot(u.row);R.army.push({id,type,lvl:1,g,p:[],x:p.x,y:p.y,own:[rollOwn()],rally:mods.rally?1:0,gilded:mods.gild?1:0});OT[id]=performance.now();Codex.unlock('summon',CX[type]||type)}
+ if(g>=2)setTimeout(()=>toast(`${GRADE[g]} ${u.n}!`,GLIT[g]),300);
  if(overCap())R.absorb=true; // Absorb mode switches on by itself over the allowance (Slotbound)
  if(overCap())setTimeout(()=>{stamp('OVERCAPACITY',{cls:'grey',sub:`Army ${used()}/${cap()} · all of them fight · absorb or scrap to spin, nudge or blast again`,hold:1300});bus.emit('army_over',{army:used(),cap:cap()})},200);
  const nArmy=army().length;
@@ -2865,7 +2920,7 @@ function summon(type,fromEl,mods={}){
    if(el)setTimeout(()=>{const e=unitEl(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e),fx=parseFloat(cs.getPropertyValue('--fx'))||.5,fy=parseFloat(cs.getPropertyValue('--fy'))||.92;
     FX.sparks(r.left+r.width*fx,r.top+r.height*fy,10,.6)},150)}
   else if(tg){const c=rc(tg);FX.sparks(c.x,c.y,8,.5);FX.dust(c.x,c.y+c.h/2,2)}
-  bus.emit('summon',{unit:type,rarity:RAR(type),army:nArmy,beam:!!beam});buzz(10)};
+  bus.emit('summon',{unit:type,grade:g,rarity:RAR(type),army:nArmy,beam:!!beam});buzz(10)};
  const tg=armyTarget(),beam=!RM()&&R.phase!=='battle'&&fieldShown();
  if(RM()||(!tg&&!beam)||!fromEl.isConnected){land();return Promise.resolve()}
  const a=fromEl.getBoundingClientRect();
@@ -2988,14 +3043,15 @@ function swapUnits(s,u){const [sx,sy,ux,uy]=[s.x,s.y,u.x,u.y];
 // absorbState() is the rule, shared with the sim.
 const impSlots=u=>BAL.absorb.slots[u.lvl]||0,impN=u=>Object.keys(u.imp||{}).length;
 const impPlan=(s,u)=>{const k=giveOf(s);return u.imp&&u.imp[k]!=null?'level':impN(u)<impSlots(u)?'add':'full'};
-const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+Object.values(s.imp||{}).reduce((a,b)=>a+b,0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)+iv('fusion')};
+const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+Object.entries(s.imp||{}).reduce((a,[k,l])=>a+l*convOf(k),0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)+iv('fusion')};
 // s is absorbed into u. choice (slots full): {replace:imprintId} or {convert:1}. Returns what happened, for the feedback.
 function absorbState(s,u,choice={convert:1}){
  const A=BAL.absorb,imp=u.imp||(u.imp={}),k=giveOf(s),L=s.lvl,plan=impPlan(s,u);let gain=absorbGain(s),res=plan;
- if(plan==='level'){const n=Math.min(A.impMax,imp[k]+L);gain+=imp[k]+L-n;imp[k]=n} // levels past the cap become Absorb LV
+ // an imprint turned into Absorb LV pays convOf (1 / 2 / 3 / 5 by its grade) per level
+ if(plan==='level'){const n=Math.min(A.impMax,imp[k]+L);gain+=(imp[k]+L-n)*convOf(k);imp[k]=n} // levels past the cap become Absorb LV
  else if(plan==='add')imp[k]=Math.min(A.impMax,L);
- else if(choice.replace&&imp[choice.replace]!=null){gain+=imp[choice.replace];delete imp[choice.replace];imp[k]=L;res='replace'}
- else{gain+=L;res='convert'}
+ else if(choice.replace&&imp[choice.replace]!=null){gain+=imp[choice.replace]*convOf(choice.replace);delete imp[choice.replace];imp[k]=L;res='replace'}
+ else{gain+=L*convOf(k);res='convert'}
  const lv0=abLv(u);u.ax=(u.ax||0)+gain;const credits=A.salvage+(s.gilded?A.gild:0);R.credits+=credits;
  R.army=R.army.filter(x=>x!==s);if(R.sel===s.id)R.sel=null;if(INSP===s.id)INSP=null;
  const st0=u.lvl,o0=owns(u).length;u.lvl=Math.max(u.lvl,starOf(u.ax));let energy=0; // a new star refunds energy as merges did (MERGE_ENERGY)
@@ -3003,7 +3059,7 @@ function absorbState(s,u,choice={convert:1}){
  return {gain,res,imp:k,lv:imp[k]||0,credits,up:abLv(u)-lv0,star:u.lvl>st0?u.lvl:0,energy,own:owns(u).slice(o0)}} // own: the new own passives
 // what absorbing s into u would do, without doing it: the drag preview and the hover card in Absorb mode
 function absorbPreview(s,u){const A=BAL.absorb,k=giveOf(s),L=s.lvl,plan=impPlan(s,u);let g=absorbGain(s),lv=L,from=0;
- if(plan==='level'){from=u.imp[k];lv=Math.min(A.impMax,from+L);g+=from+L-lv}
+ if(plan==='level'){from=u.imp[k];lv=Math.min(A.impMax,from+L);g+=(from+L-lv)*convOf(k)}
  const st=starOf((u.ax||0)+g);return {k,plan,lv,from,gain:g,star:st>u.lvl?st:0}}
 // (unused since stars come from absorbing; kept for reference) folds one unit's Absorb LV and imprints into another
 function mergeExtras(s,u){const A=BAL.absorb,imp=u.imp||(u.imp={});u.ax=(u.ax||0)+(s.ax||0);u.lock=!!(u.lock||s.lock);
@@ -3038,7 +3094,7 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
  const xs=[st.crit?`${Math.round(st.crit*100)}% crit`:'',st.dodge?`${Math.round(st.dodge*100)}% dodge`:'',st.dr?`${Math.round(st.dr*100)}% less damage taken`:'',st.leech?`heals ${Math.round(st.leech*100)}% of damage dealt`:'',st.heal?`heals ${st.heal}`:''].filter(Boolean);
  const head=`<div class="insp-top"><button class="btn speed" id="inspBack" title="Back to the Summoner (Esc)">← Slot Machine</button>${u.lock?`<span class="insp-lock">${LOCK}Locked</span>`:''}</div>
   <div class="insp-head" style="--uc:${UNITS[u.type].c}"><div class="insp-name"><b>${uname(u)}</b> <span class="stars">${'★'.repeat(u.lvl)}</span></div>${C?`<i class="clan" style="--cc:${C.c}">${C.n}</i>`:''}
-  <div class="insp-sub">${UNITS[u.type].n}${P?` · ${P.n} class: ${P.d}`:u.lvl>=2?' · no class yet':''}${u.gilded?' · <b class="gld">GILDED +25%</b>':''}${u.rally?' · <b class="rly">RALLY +10%</b>':''}</div></div>
+  <div class="insp-sub">${u.g?`<b class="grd" style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()} +${Math.round((gk(u)-1)*100)}%</b> · `:''}${UNITS[u.type].n}${P?` · ${P.n} class: ${P.d}`:u.lvl>=2?' · no class yet':''}${u.gilded?' · <b class="gld">GILDED +25%</b>':''}${u.rally?' · <b class="rly">RALLY +10%</b>':''}</div></div>
   ${u.lvl>=2&&u.p[0]==null&&!dev?`<div class="intel">Pick its class: <button class="btn speed" id="pickCls">Choose</button></div>`:''}
   ${dev?'':`<div class="insp-ab"><div><span>Absorb LV ${abLv(u)}</span><span>${nx?`${'★'.repeat(u.lvl+1)} at LV ${nx}`:'Top star'}</span></div><div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div>${ab?`<small>+${Math.round(BAL.absorb.lv*100*ab)}% HP and damage past its star</small>`:''}</div>`}
   <div class="insp-stats"><div><b>${st.maxHp}</b><small>HP</small></div><div><b>${st.atk}</b><small>Damage</small></div><div><b>${(st.cd/1000).toFixed(1)} s</b><small>Attacks every</small></div><div><b>${UMOVE[u.type].rng>12?'Long':'Melee'}</b><small>Range</small></div></div>
@@ -3047,7 +3103,7 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
  const n=impSlots(u),ks=Object.keys(u.imp||{});
  const slot=i=>{if(i>=n)return `<div class="islot lock">${LOCK}<span>Locked · opens at ${'★'.repeat(i+1)}</span></div>`;
   const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
-  const l=u.imp[k],I=IMPRINT[k];return `<div class="islot" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}</b><small>${I.d(l)}</small></div><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`};
+  const l=u.imp[k],I=IMPRINT[k];return `<div class="islot" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}${I.g?` <em>${GRADE[I.g]}</em>`:''}</b><small>${I.d(l)}</small></div><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`};
  const os=owns(u),own=i=>{const k=os[i];if(!k)return `<div class="islot own lock">${LOCK}<span>Locked · a new one at ${'★'.repeat(i+1)}</span></div>`;
   const I=IMPRINT[k];return `<div class="islot own" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n}</b><small>${I.d(1)}</small></div></div>`};
  const B=BASEAB[u.type],t3=P?P.t3:null;
@@ -3065,7 +3121,7 @@ function renderInspect(u){const sc=$('.slotcol'),box=$('#insp');if(!sc||!box)ret
 // Absorb mode: hovering a unit (long-press on touch) shows what it gives; with a donor picked, what absorbing it there would do.
 // The same card shows over the receiver while dragging a unit onto it.
 function giveHTML(u){if(UNITS[u.type].dev)return '<small>Takes no part in absorbing</small>';const k=giveOf(u),I=IMPRINT[k];
- return `<small>${u.lock?'LOCKED · ':''}GIVES</small><span class="impg" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[u.lvl]}</span><i>${I.d(u.lvl)}</i><small>+${absorbGain(u)} Absorb LV</small>`}
+ return `<small>${u.lock?'LOCKED · ':''}${u.g?`<b style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()}</b> · `:''}GIVES</small><span class="impg" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[u.lvl]}</span><i>${I.d(u.lvl)}</i><small>+${absorbGain(u)} Absorb LV</small>`}
 function previewHTML(s,u){if(UNITS[s.type].dev||UNITS[u.type].dev)return '<small>Takes no part in absorbing</small>';if(s.lock)return `<small>${uname(s)} is locked</small>`;
  const p=absorbPreview(s,u),I=IMPRINT[p.k];
  const line=p.plan==='level'?`${I.n} ${ROMAN[p.from]} → ${ROMAN[p.lv]} ▲`:p.plan==='add'?`NEW ${I.n} ${ROMAN[p.lv]}`:`Slots full: you choose`;
@@ -3084,7 +3140,7 @@ function giveCard(u,html){const fl=$('#field');let c=fl&&fl.querySelector(':scop
 const OT={};
 function applyOwnTags(){const now=performance.now();for(const id in OT){const dt=now-OT[id];if(dt>2200){delete OT[id];continue}
  const u=R.army.find(x=>x.id===+id),el=unitEl(id);if(!u||!el||el.querySelector('.owntag'))continue;const k=owns(u)[0];if(!k)continue;const I=IMPRINT[k];
- el.insertAdjacentHTML('beforeend',`<div class="owntag" style="--ic:${I.c};--od:${-Math.round(dt)}ms">${impIcon(k)}${I.n}</div>`);
+ el.insertAdjacentHTML('beforeend',`<div class="owntag" style="--ic:${I.c};--od:${-Math.round(dt)}ms">${u.g?`<b style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()} ${UNITS[u.type].n.toUpperCase()}</b> · `:''}${impIcon(k)}${I.n}</div>`);
  setTimeout(()=>unitEl(id)?.querySelector('.owntag')?.remove(),2200-dt)}}
 // the live absorb: the donor dives into the receiver, which pops with what it gained. o.quick: Hold to absorb (short, no busy)
 function absorbInto(s,u,choice,o={}){
@@ -3124,9 +3180,9 @@ function absorbWarn(s,u,choice){const st=stats(s),g=absorbGain(s),l0=abLv(u),l1=
   m=>{m.querySelector('#close').onclick=()=>{closeModal();renderField()};m.querySelector('#absYes').onclick=()=>{closeModal();absorbInto(s,u,choice,{okMerged:1})}})}
 // the receiver's imprint slots are full: replace one of its imprints, or convert the new one into Absorb LV
 function absorbChoice(s,u){const I=IMPRINT[giveOf(s)],L=s.lvl,g=absorbGain(s);
- modal(`<h2>Imprint slots full</h2><p>${uname(u)} holds ${impSlots(u)} absorbed imprint${impSlots(u)>1?'s':''}. ${uname(s)} brings <b>${I.n} ${ROMAN[L]}</b> (${I.d(L)}) and +${g} Absorb LV.</p>
-  <div class="opts">${Object.entries(u.imp).map(([k,l])=>`<button class="opt" data-rep="${k}"><span class="grow"><b>Replace ${IMPRINT[k].n} ${ROMAN[l]}</b><small>${IMPRINT[k].d(l)} → ${I.d(L)}. Its ${l} level${l>1?'s become':' becomes'} Absorb LV (+${g+l} in all).</small></span></button>`).join('')}
-  <button class="opt" data-conv="1"><span class="grow"><b>Convert ${I.n}</b><small>Keep the imprints. ${I.n} becomes Absorb LV: +${g+L} in all.</small></span></button></div>
+ modal(`<h2>Imprint slots full</h2><p>${uname(u)} holds ${impSlots(u)} absorbed imprint${impSlots(u)>1?'s':''}. ${s.g?GRADE[s.g]+' ':''}${uname(s)} brings <b style="color:${I.c}">${I.n} ${ROMAN[L]}</b> (${I.d(L)}) and +${g} Absorb LV.</p>
+  <div class="opts">${Object.entries(u.imp).map(([k,l])=>`<button class="opt" data-rep="${k}"><span class="grow"><b>Replace ${IMPRINT[k].n} ${ROMAN[l]}</b><small>${IMPRINT[k].d(l)} → ${I.d(L)}. Its ${l} level${l>1?'s become':' becomes'} Absorb LV (+${g+l*convOf(k)} in all).</small></span></button>`).join('')}
+  <button class="opt" data-conv="1"><span class="grow"><b>Convert ${I.n}</b><small>Keep the imprints. ${I.n} becomes Absorb LV: +${g+L*convOf(giveOf(s))} in all.</small></span></button></div>
   <div class="mrow"><button class="btn" id="close">Cancel</button></div>`,
   m=>{m.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{closeModal();absorbInto(s,u,{replace:b.dataset.rep},{okMerged:1})});
    m.querySelector('[data-conv]').onclick=()=>{closeModal();absorbInto(s,u,{convert:1},{okMerged:1})};m.querySelector('#close').onclick=()=>{closeModal();renderField()}})}
@@ -3134,14 +3190,14 @@ function absorbChoice(s,u){const I=IMPRINT[giveOf(s)],L=s.lvl,g=absorbGain(s);
 // one, Lv1 first and commonest first within a level; a repeated imprint levels up, any other is converted. It pauses a beat
 // when the army gets back within the allowance, so letting go there keeps the rest, and it stops before the first merged
 // unit (see absorbWarn): holding again within 8 s goes on through them. Any pointer up, key up or blur stops it.
-const holdDonors=u=>R.army.filter(x=>x!==u&&!x.lock).sort((a,b)=>a.lvl-b.lvl||RAR(a.type)-RAR(b.type)||(a.ax||0)-(b.ax||0));
+const holdDonors=u=>R.army.filter(x=>x!==u&&!x.lock).sort((a,b)=>(a.g||0)-(b.g||0)||a.lvl-b.lvl||RAR(a.type)-RAR(b.type)||(a.ax||0)-(b.ax||0));
 const HA={u:null,t:0,k:0,okMerged:false,warned:null};
 function holdStart(id){const u=R&&R.army.find(x=>x.id===id);if(!u||HA.u||R.phase==='battle'||busy)return;
  const w=HA.warned;HA.okMerged=!!w&&w.id===id&&performance.now()-w.t<8000;HA.warned=null;HA.u=u;HA.k=0;bus.emit('hold_absorb',{on:true});holdTick()}
 function holdTick(){const u=HA.u;if(!u||!R||!R.army.includes(u)||R.phase==='battle')return holdEnd();
  const d=holdDonors(u)[0];if(!d)return holdEnd();
- if(d.lvl>=2&&!HA.okMerged){holdEnd();HA.warned={id:u.id,t:performance.now()};buzz([12,40,12]);bus.emit('hold_merged',{unit:d.type,lvl:d.lvl});
-  toast(`Next up is a ${d.lvl}★ ${UNITS[d.type].n}: hold again to absorb starred units too`,'#ff8a6b');return}
+ if((d.lvl>=2||d.g)&&!HA.okMerged){holdEnd();HA.warned={id:u.id,t:performance.now()};buzz([12,40,12]);bus.emit('hold_merged',{unit:d.type,lvl:d.lvl,grade:d.g||0});
+  toast(`Next up is a ${d.g?GRADE[d.g]+' ':''}${d.lvl>1?d.lvl+'★ ':''}${UNITS[d.type].n}: hold again to absorb ${d.g?'graded':'starred'} units too`,'#ff8a6b');return}
  const was=overCap();absorbInto(d,u,{convert:1},{quick:1,k:HA.k++});
  HA.t=setTimeout(holdTick,was&&!overCap()?900:Math.max(150,420-35*HA.k))}
 function holdEnd(){if(!HA.u)return;clearTimeout(HA.t);HA.u=null;bus.emit('hold_absorb',{on:false});if(R&&R.phase!=='battle'&&!busy)renderField()}
@@ -3467,7 +3523,7 @@ const lanch=l=>l.reduce((s,f)=>s+f.maxHp,0)*l.reduce((s,f)=>s+(f.atk+(f.heal||0)
 function assistK(q){const A=BAL.assist;if(!A||SIM.probe||R.level>1||R.wave>=A.fade||q>=A.q)return 1;
  const t=R.wave<=A.full?1:1-(R.wave-A.full)/(A.fade-A.full);return 1-t*(1-Math.max(A.min,Math.pow(q/A.q,A.pow)))}
 // one fixed step of the fight: 1 = player won, -1 = player lost (army down or 60 s timeout), 0 = still fighting
-function battleTick(dt){F.t+=dt;
+function battleTick(dt){F.t+=dt;teamFx(dt);
  for(const f of [...F.P,...F.E])if(f.hp>0)step(f,dt);
  separate(F.P);separate(F.E);
  const pa=F.P.some(f=>f.hp>0&&!f.orb),ea=F.E.some(f=>f.hp>0);
@@ -3496,12 +3552,17 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const closest=(f,l)=>l.reduce((b,x)=>!b||dist(f,x)<dist(f,b)?x:b,null);
 function step(f,dt){
  if(f.still&&f.side==='P'){f.moving=0;return} // your Training Dummy (dev panel) only stands there
+ if(f.psn&&F.t<=f.psn.until&&F.t>=f.psn.next){f.psn.next+=1000;hurt(f,f.psn.dps,'P',f.psn.src,0,{dot:1,col:'#9be04a'});if(f.hp<=0)return} // Toxin
+ if(f.regrow&&(f.rgT=(f.rgT??5000)-dt)<=0){f.rgT+=5000;regrow(f)} // Regrowth
+ if(f.stunT>F.t){f.moving=0;return} // Shield Bash, Stasis Round
  const foes=alive(f.side==='P'?F.E:F.P).filter(a=>!a.hid),friends=alive(f.side==='P'?F.P:F.E);
  if(f.side==='E'&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationary units stop here
  if(!foes.length)return;
  if(f.orb){if(F.t<f.launch||f.owner.hp<=0&&!f.out){f.x=f.owner.x+1.5;f.y=f.owner.y-1;if(f.owner.hp<=0)f.hp=0;return}
   if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
- f.tm=Math.min(f.cd,f.tm+dt*(f.sig&&!F.sigDown?1+f.sig:1)); // Signal Corps: faster until its first unit falls
+ // Jam Rounds slow it; Relentless (hits in a row) and Frenzy (after a kill) hasten it
+ const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1);
+ f.tm=Math.min(f.cd,f.tm+dt*(f.sig&&!F.sigDown?1+f.sig:1)*sl*hs); // Signal Corps: faster until its first unit falls
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
   if(h.length){tgt=h[0];heal=true}else{const o=f.owner,d=Math.hypot(o.x+3-f.x,o.y-4-f.y);f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(o.x+3-f.x)/d*m;f.y+=(o.y-4-f.y)/d*m}return}}
@@ -3515,7 +3576,7 @@ function step(f,dt){
  // melee enemies cannot reach flyers (Wasps, orbs) while any ground unit still stands
  if(!tgt){const pool=f.side==='E'&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
  const d=dist(f,tgt);f.tgt=tgt;if(Math.abs(tgt.x-f.x)>.5)f.face=tgt.x<f.x?-1:1;
- if(d>f.rng){if(f.orbit){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
+ if(d>f.rng){if(f.orbit){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
  f.moving=0;if(f.tm<f.cd)return;f.tm=0;
  atkAnim(f);
  if(heal){const h=Math.min(f.heal,tgt.maxHp-tgt.hp);tgt.hp+=h;shot(f,tgt,shotKind(f,1));floatTxt(tgt,'+'+h,'#3ddc97');return}
@@ -3528,40 +3589,85 @@ function step(f,dt){
  if(f.crit&&Math.random()<f.crit){mul*=CRIT_MUL;big=2} // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
  if(f.charge&&!f.charged){f.charged=1;mul*=f.charge;big=1;floatTxt(f,'CHARGE!','#ff8a4c')}
  else if((t==='outrider'||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
- if(f.side==='P'&&!f.orb){const au=alive(F.P).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0);mul*=1+au}
+ if(f.side==='P'&&!f.orb){const au=alive(F.P).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0);mul*=1+au;if(F.inspT>F.t)mul*=1+F.inspV} // + Inspire
+ if(f.relent){f.relN=f.relTg===tgt?Math.min(5,(f.relN||0)+1):0;f.relTg=tgt} // Relentless stacks
  let hits=[[tgt,1]];
  if(f.all)hits=foes.map(a=>[a,1]);
  else if(f.role==='splash')hits=foes.filter(a=>dist(a,tgt)<=10).map(a=>[a,a===tgt?1:.6]);
  else if(f.splash)hits=foes.filter(a=>dist(a,tgt)<=8).map(a=>[a,a===tgt?1:.5]);
+ if(f.cleave)for(const a of foes)if(a!==tgt&&dist(a,tgt)<=6&&!hits.some(h=>h[0]===a))hits.push([a,f.cleave]); // Cleave
  for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);
+ if(f.side==='P'&&!f.orb)procs(f,tgt,foes,f.atk*mul);
 }
+// ---- graded imprints in battle (docs/design.md "Unit grades"). They run live and in the sim; the FX helpers draw only live. ----
+// on an attack: extra blows and area strikes (A: this attack's damage), then the on-hit chances on a target still standing
+function procs(f,tgt,foes,A){
+ if(f.dtap&&f.na%3===0&&tgt.hp>0){if(f.rng>12)shot(f,tgt);hurt(tgt,A*f.dtap,'P',f,0)} // Double Tap
+ if(f.pierce){const d0=dist(f,tgt);for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,f.pierceN))hurt(a,A*f.pierce,'P',f,0)} // Piercing Round
+ if(f.chain){let fr=tgt;const hit=new Set([tgt]);for(let i=0;i<f.chainN;i++){const nx=foes.filter(a=>!hit.has(a)&&a.hp>0&&dist(a,fr)<=14).sort((a,b)=>dist(a,fr)-dist(b,fr))[0];
+  if(!nx)break;hit.add(nx);chainFx(fr,nx);hurt(nx,A*f.chain,'P',f,0);fr=nx}} // Chain Spark
+ if(f.barrage&&Math.random()<.12){floatTxt(tgt,'BARRAGE',GLIT[3]); // Barrage: the target and up to 3 enemies near it
+  for(const a of [tgt,...foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=10).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,3)]){ringAt(a,GLIT[3],45);hurt(a,A*f.barrage,'P',f,0)}}
+ if(f.dstorm&&Math.random()<.12){floatTxt(f,'DRILL STORM',GLIT[3]);ringAt(f,GLIT[3],110);for(const a of foes)if(a.hp>0&&dist(a,f)<=10)hurt(a,A*f.dstorm,'P',f,0)} // Drill Storm
+ if(tgt.hp<=0)return;
+ if(f.bash&&Math.random()<.18)stun(tgt,f.bash*1000,'STUN'); // Shield Bash
+ if(f.stasis&&Math.random()<.15){ringAt(tgt,'#9fe8ff',70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)stun(a,f.stasis*1000,a===tgt?'FROZEN':'')} // Stasis Round
+ if(f.toxin&&Math.random()<.25){tgt.psn={until:F.t+3050,next:F.t+1000,dps:f.atk*f.toxin,src:f};floatTxt(tgt,'POISON','#9be04a')} // Toxin
+ if(f.jamr&&Math.random()<.25){tgt.slowK=tgt.slowT>F.t?Math.max(tgt.slowK,f.jamr):f.jamr;tgt.slowT=F.t+3000;floatTxt(tgt,'SLOWED',GLIT[1])}} // Jam Rounds
+const stun=(a,ms,t)=>{a.stunT=Math.max(a.stunT||0,F.t+ms);if(t)floatTxt(a,t,'#9fe8ff')};
+// team-wide, once per step: Dread Presence (the strongest standing), Shield Dome (the strongest, every 12 s), Static Field (each)
+function teamFx(dt){const P=alive(F.P).filter(f=>!f.orb);
+ F.dread=P.reduce((m,f)=>Math.max(m,f.dread||0),0);
+ const dome=P.reduce((m,f)=>Math.max(m,f.dome||0),0);
+ if(dome&&F.t>=(F.domeT||0)){F.domeT=F.t+12000;floatTxt(P.find(f=>f.dome===dome),'SHIELD DOME',GLIT[3]);for(const a of P){a.sh=Math.max(a.sh||0,Math.round(a.maxHp*dome));ringAt(a,'#9fd8ff',32)}}
+ for(const f of P)if(f.static&&(f.stT=(f.stT??1000)-dt)<=0){f.stT+=1000;for(const e of alive(F.E))if(!e.hid)hurt(e,f.atk*f.static,'P',f,0,{dot:1,col:GLIT[3]})}}
+// Regrowth: the most damaged ally (by share of its HP) gets regrow × its max HP back
+function regrow(f){const h=alive(F.P).filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(!h)return;
+ const v=Math.min(h.maxHp-h.hp,Math.round(h.maxHp*f.regrow));h.hp+=v;floatTxt(h,'+'+v,'#3ddc97');if(h!==f)shot(f,h,'heal')}
+// Scuttle Charge: a fallen unit blows up for scuttle × its max HP, less toward the edge of the blast
+function scuttle(a){const r=8,dmg=a.maxHp*a.scuttle;floatTxt(a,'SCUTTLE CHARGE',GLIT[2]);ringAt(a,GLIT[2],95);if(!F.sim)SFX.play('splat',{vol:.6,vary:.08});
+ for(const e of alive(F.E))if(!e.hid&&dist(e,a)<=r)hurt(e,dmg*(1-.4*dist(e,a)/r),'P',a,0,{dot:1,col:GLIT[2]})}
+function ringAt(f,c,r){if(F.sim||RM()||!f||!f.el)return;const b=f.el.querySelector('.body');if(!b)return;const q=rc(b);FX.ring(q.x,q.y+q.h*.25,c,r)}
+function chainFx(a,b){if(F.sim||RM())return;const p=fpt(a,0),q=fpt(b,0);if(!p||!q)return;FX.beam(p.x,p.y,q.x,q.y,GLIT[2],p.m*.07,.22,{wave:p.m*.1,chop:1,core:.4,halo:.3})}
 function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return;const t=kindOf(f),A=ATK[t];
  let c=A[(f.na-1)%A.length];
  if(t==='outrider'&&f.na===1&&f.charge)c='charge';else if((t==='outrider'||t==='commander')&&f.na%4===0)c='heavy';
  const S=SHEETS[s.dataset.k],L=ATKLEAD[t]&&S&&S.clips[c]?ATKLEAD[t]/S.clips[c].fps*1000:0;
  play(s,c,{once:1,off:L,then:t==='sniper'&&f.na%3===0?'reload':null})}
-function hurt(a,raw,side,src,big){
+// o.dot: damage over time or a blast (poison, Static Field, Scuttle Charge, Reactive Armor): no dodge, no on-hit effects, light
+// feedback unless it kills. o.col: its number's colour
+function hurt(a,raw,side,src,big,o={}){
  if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
- if(a.dodge&&Math.random()<a.dodge){floatTxt(a,'MISS','#53d1ff');return}
+ if(!o.dot&&a.dodge&&Math.random()<a.dodge){floatTxt(a,'MISS','#53d1ff');return}
  if(a.markT>F.t)raw*=1.3;
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
  if(a.side==='P'&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(F.P).some(L=>L.shield&&L.x>a.x&&L.x-a.x<14&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
  if(a.dr)raw*=1-a.dr; // Plating imprint
  if(a.armor)raw*=1-a.armor; // Juggernaut's plate
+ if(a.side==='P'&&F.dread&&src&&src.side==='E')raw*=1-F.dread; // Dread Presence
  if(src&&src.harmless)return; // dev panel: "no attack" (it swings and shoots, nothing lands)
- const was=a.hp,dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2)));a.hp=Math.max(0,a.hp-dmg);
+ if(a.sh>0){const t=Math.min(a.sh,raw);a.sh-=t;raw-=t;if(raw<.5){floatTxt(a,'SHIELD','#9fd8ff');return}} // Shield Dome
+ const was=a.hp;let dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2))),ex=0;
+ if(!o.dot&&src&&src.exe&&a.side==='E'&&!a.boss&&was>dmg&&was-dmg<=a.maxHp*src.exe){dmg=was;ex=1} // Executioner
+ a.hp=Math.max(0,a.hp-dmg);
  if(a.immortal){a.dmgIn=(a.dmgIn||0)+dmg;a.hp=a.maxHp} // dev panel: "infinite HP" (the hit shows, the bar stays full)
+ if(a.revive&&!a.rev&&was>0&&a.hp<=0){a.rev=1;a.hp=Math.max(1,Math.round(a.maxHp*a.revive));floatTxt(a,'REBOOT',GLIT[3]);ringAt(a,GLIT[3],55)} // Unbreakable
  if(a.side==='E'&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
  if(a.sig&&was>0&&a.hp<=0&&!F.sigDown){F.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
- if(src&&src.leech&&src.hp>0&&src.hp<src.maxHp)src.hp=Math.min(src.maxHp,src.hp+Math.max(1,Math.round(dmg*src.leech))); // Nanites imprint
+ if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
+ const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
+ if(kill&&src&&src.side==='P'&&a.side==='E'){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
+  if(src.inspire&&src.hp>0){if(!(F.inspT>F.t)||src.inspire>F.inspV)F.inspV=src.inspire;F.inspT=F.t+4000;floatTxt(src,'INSPIRE',GLIT[2])}}
+ if(kill&&a.side==='P'&&a.scuttle)scuttle(a); // Scuttle Charge
+ if(!o.dot&&src&&src.leech&&src.hp>0&&src.hp<src.maxHp)src.hp=Math.min(src.maxHp,src.hp+Math.max(1,Math.round(dmg*src.leech))); // Nanites imprint
  // a killed enemy drops energy (live and sim alike); a.drop keeps what actually fit under the bank cap, for the cells' flight.
  // Adds (spawned mid-fight) drop none: a boss or a Spore Pod would otherwise pay out more the longer the fight runs.
  if(a.side==='E'&&was>0&&a.hp<=0){const e=a.add?0:a.boss?BAL.drop.boss:a.elite?BAL.drop.elite:a.eg??BAL.drop.energy;a.drop=Math.max(0,Math.min(e,bankCap()-R.energy));R.energy+=a.drop;
   if(a.burst)burst(a)}
  // enemies on screen get the full hit feedback; the headless sim (no elements) and our own units keep the light version
- if(a.side==='E'&&a.el&&!F.sim)hitFx(a,dmg,src,big,was>0&&a.hp<=0);
- else{floatTxt(a,'-'+dmg,side==='P'?'#ffd23f':'#ff6b85');fx(a,'hit')}
+ if(a.side==='E'&&a.el&&!F.sim&&(!o.dot||kill))hitFx(a,dmg,src,big,kill);
+ else{floatTxt(a,'-'+dmg,o.col||(side==='P'?'#ffd23f':'#ff6b85'));fx(a,'hit')}
  const s=sheetOf(a);if(!s)return;
  if(a.hp<=0)play(s,'death',{hold:1});
  else if(!s._a||s._a.loop){const H=HIT[kindOf(a)];if(H&&H.length)play(s,H[(Math.random()*H.length)|0],{once:1})}
@@ -3927,7 +4033,7 @@ const SIMP={ // the scripted player's choices
  core:{gilded:10,fullboard:9,chain:8,orderbook:8,airdrop:7,rally:7,hotstreak:6,whale:6,magnet:5,recycler:4,nudgemotor:5,penny:4,vault:3,fuse:4,oilcan:3,deadcat:2,loose:1,sticky:0,holdlever:0},
 };
 function simSummon(type,mods={}){R.summonsTurn=(R.summonsTurn||0)+1;const p=freeSpot(UNITS[type].row);
- R.army.push({id:uid++,type,lvl:1,p:[],x:p.x,y:p.y,own:[rollOwn()],rally:mods.rally?1:0,gilded:mods.gild?1:0})}
+ R.army.push({id:uid++,type,lvl:1,g:rollGrade(),p:[],x:p.x,y:p.y,own:[rollOwn()],rally:mods.rally?1:0,gilded:mods.gild?1:0})}
 function simEval(src,moved){let gild=0;
  if(hasCore('gilded')&&!R.gildedUsed){const cnt={};R.grid.forEach(t=>cnt[t]=(cnt[t]||0)+1);const t=Object.keys(cnt).find(k=>cnt[k]===8);
   if(t){R.grid[R.grid.findIndex(x=>x!==t)]=t;R.gildedUsed=1;gild=1}}
@@ -3966,7 +4072,7 @@ function simMerge(){if(SIM.rookie&&!R.rkMerge)return;for(let again=1;again;){aga
  for(const u of R.army){const s=R.army.find(x=>x!==u&&!x.lock&&x.type===u.type&&x.lvl===u.lvl&&u.lvl<3);if(!s)continue;
   absorbState(s,u);simPick(u);again=1;break}}}
 const simPick=u=>{if(u.lvl>=2&&u.p[0]==null)u.p[0]=SIM.novice?rnd(2):SIMP.path[u.type]}; // the 2★ class
-const simVal=u=>(UNITS[u.type].hp*UNITS[u.type].atk)*LV[u.lvl]*LV[u.lvl]*Math.pow(1+BAL.absorb.lv*abBonus(u),2);
+const simVal=u=>(UNITS[u.type].hp*UNITS[u.type].atk)*LV[u.lvl]*LV[u.lvl]*gk(u)*gk(u)*Math.pow(1+BAL.absorb.lv*abBonus(u),2);
 // over the allowance with a spin to make: absorb the weakest unit into the one that gains most until the army fits (the novice
 // feeds its strongest). Overflow left at the end of the turn fights. The rookie only absorbs on turns it remembers to merge.
 // SIM.ap, when to cut overflow to keep playing: 1 always (novice, rookie); 2 (expert) at the start of a turn always, since over
@@ -4261,19 +4367,19 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
 }
 function renderToasts(){const t=$('#toasts');if(t)t.innerHTML=R.toasts.map(x=>`<span class="toast" style="color:${x.col}">${x.t}</span>`).join('')}
 function fu(o){const b=o.k&&sheetBox(o.k),ring=b&&o.aura?`<i class="ring" style="width:calc(${(2*AURA_R/SHEETS[o.k].w*100).toFixed(0)}% / var(--uz,1))"></i>`:'';
- return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}">${ring}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
+ return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
 // the army's clans: different classes per clan and the bonus they switch on (2 / 3 / 4)
 function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n[k]);if(!ks.length)return '';
  return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k]);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}"><b>${C.n} ${n[k]}/${CLAN_AT[Math.min(t,2)]}</b>${t?` ${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,own:f.side==='P'&&f.u?owns(f.u):null,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,own:f.side==='P'&&f.u?owns(f.u):null,g:f.side==='P'&&f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
   info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
-  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:owns(u),lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
+  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:owns(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
-  if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Tap the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
+  if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Tap the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
   // a selected unit: its panel replaces the Summoner (renderInspect); down here only the quick actions stay
   else if(s){info=`<div class="grow"><b>${uname(s)}</b> <span class="stars">${'★'.repeat(s.lvl)}</span><div class="mute">Tap your side of the field to move it, or another unit to swap.</div></div><div class="ubtns"><button class="btn speed lockb ${s.lock?'on':''}" id="lockU" aria-pressed="${!!s.lock}" title="A locked unit is never absorbed or scrapped">${s.lock?LOCK:UNLOCK}<span>${s.lock?'Locked':'Lock'}</span></button><button class="btn speed" id="scrap" ${s.lock?'disabled':''}>Scrap +2c</button>${impN(s)>=impSlots(s)&&holdDonors(s).length?`<button class="btn speed holdb ${HA.u===s?'on':''}" id="holdAbs" data-hold="${s.id}" title="Hold: takes in unlocked units one by one (commonest first) as Absorb LV">Hold to absorb<small>${holdDonors(s).filter(x=>x.lvl<2).length} unlocked${holdDonors(s).some(x=>x.lvl>1)?` · ${holdDonors(s).filter(x=>x.lvl>1).length} at 2★+`:''}</small></button>`:''}${absBtn}</div>`}
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
@@ -4377,12 +4483,12 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
 window.dwDev={get R(){return R},get F(){return F},get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
- UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,owns,
+ UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,owns,GRADE,GLIT,
  theme,isBoss,isElite,waveMul,waveScale,waveN,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
- addUnit(type,lvl=1,p=null,dev=null,own=null){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
-  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0,own:IMPRINT[own]?[own]:[]},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
+ addUnit(type,lvl=1,p=null,dev=null,own=null,g=0){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
+  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0,g:Math.max(0,Math.min(3,+g||0)),own:IMPRINT[own]?[own]:[]},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
  setWave(foes,fl){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();eFlags(R.enemies,fl);render()}};
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
