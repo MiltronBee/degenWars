@@ -113,7 +113,7 @@
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   const el = document.createElement('div'); el.id = 'devp'; el.hidden = true; document.body.appendChild(el);
   let tab = 'test', picks = {}, foeFilter = 'theme', results = [], io = null;
-  const add = { t: D.TYPES[0], s: 1, c: '0', n: 1, imm: false, harm: false, own: '' }; // own: its own imprint ('' = random) // the add-troop row keeps its choices across redraws
+  const add = { t: D.TYPES[0], s: 1, c: '0', n: 1, imm: false, harm: false, own: '' }; // own: its first own passive ('' = random; the ones its stars add are random) // the add-troop row keeps its choices across redraws
   const efl = { immortal: false, harmless: false };   // dummies: flags for the enemies a test fights or spawns
   const enemyName = t => (D.ENEMY[t] && D.ENEMY[t].n) || t;
   const themeOf = t => D.THEMES.findIndex(th => th.boss.t === t || th.units.some(u => u.t === t));
@@ -127,9 +127,9 @@
     ${R ? '<button id="dvJump">Set run to this level/wave</button>' : ''}</div>`;
     if (!R) return h;
     // army
-    h += `<h4>Your army (${R.army.length})</h4><div>${R.army.map(u => `<span class="chip">${esc(D.uname(u))} ${'★'.repeat(u.lvl)}${u.own && D.IMPRINT[u.own] && !D.UNITS[u.type].dev ? ` <small style="color:${D.IMPRINT[u.own].c}">${esc(D.IMPRINT[u.own].n)}</small>` : ''}${u.dev && u.dev.immortal ? ' <b title="infinite HP" style="color:#9be07a">∞</b>' : ''}${u.dev && u.dev.harmless ? ' <b title="no attack" style="color:#ff8a7a">⊘</b>' : ''}<button data-del="${u.id}" title="remove">×</button></span>`).join('') || '<span class="mute">empty</span>'}</div>
+    h += `<h4>Your army (${R.army.length})</h4><div>${R.army.map(u => `<span class="chip">${esc(D.uname(u))} ${'★'.repeat(u.lvl)}${D.owns(u).map(k => ` <small style="color:${D.IMPRINT[k].c}">${esc(D.IMPRINT[k].n)}</small>`).join('')}${u.dev && u.dev.immortal ? ' <b title="infinite HP" style="color:#9be07a">∞</b>' : ''}${u.dev && u.dev.harmless ? ' <b title="no attack" style="color:#ff8a7a">⊘</b>' : ''}<button data-del="${u.id}" title="remove">×</button></span>`).join('') || '<span class="mute">empty</span>'}</div>
     <div class="row"><select id="dvT">${['tdummy', ...D.TYPES].map(t => `<option value="${t}" ${add.t === t ? 'selected' : ''}>${esc(D.UNITS[t].n)}</option>`).join('')}</select>
-    <select id="dvS">${[1, 2, 3].map(v => `<option value="${v}" ${add.s === v ? 'selected' : ''}>${v}★</option>`).join('')}</select><select id="dvC"></select><select id="dvO" title="Its own imprint">${['', ...Object.keys(D.IMPRINT)].map(k => `<option value="${k}" ${add.own === k ? 'selected' : ''}>${k ? esc(D.IMPRINT[k].n) : 'random imprint'}</option>`).join('')}</select>
+    <select id="dvS">${[1, 2, 3].map(v => `<option value="${v}" ${add.s === v ? 'selected' : ''}>${v}★</option>`).join('')}</select><select id="dvC"></select><select id="dvO" title="Its first own passive">${['', ...Object.keys(D.IMPRINT)].map(k => `<option value="${k}" ${add.own === k ? 'selected' : ''}>${k ? esc(D.IMPRINT[k].n) : 'random passive'}</option>`).join('')}</select>
     × <input id="dvN" value="${add.n}" style="width:40px"><label class="df"><input type="checkbox" id="dvImm" ${add.imm ? 'checked' : ''} style="width:auto"> ∞ HP</label><label class="df"><input type="checkbox" id="dvHarm" ${add.harm ? 'checked' : ''} style="width:auto"> no attack</label><button id="dvAdd" class="go" ${F ? 'disabled' : ''}>Add</button><button id="dvClr" ${F ? 'disabled' : ''}>Clear army</button></div>`;
     // enemies
     const all = Object.keys(D.ENEMY), ti = D.THEMES.indexOf(th);

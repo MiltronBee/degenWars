@@ -1863,27 +1863,29 @@ The painted zombies had no ground shadow. Every sprite gets one from `.fu.sp::be
 ## Imprints v2: an own imprint per unit, absorption slots, the unit panel (owner, 2026-12-01)
 The owner compared the imprint system with Slotbound and asked for three things. Passives should be random per unit, not fixed per type. What a unit carries and what it gives when absorbed should be visible. Stars should open more slots and evolve the passives. The full spec, with the owner's answers, is the Claude Doc "degenWars: tropas, pasivas y absorción" (https://claude.ai/artifact/UbDYiLdaqr8Mn6M5FuDxwH). It is built in two parts. **Part A is in the game.** Part B, the evolutions and 3★ class signatures in battle, is next.
 
-**Rules (Part A).**
-- **Own imprint.** Every unit is born with an imprint (`u.own`), rolled by `rollOwn()` from a pool of 8 weighted out of 100. The pool is the 7 old imprints plus **Fury** (+10% damage per level): Grit 16, Fury 16, Plating 14, Overdrive 14, Deadeye 11, Evasion 11, Nanites 10, Valor 8. The roll is pure random, with no bias by type; the owner chose that.
-- The own imprint is active on the unit at its star level (I / II / III) and takes no slot. It is what the unit gives when absorbed, at the donor's star level, as before. `ownOf()` rolls one for any unit made without it, such as test hooks and `dwSim.fight` armies.
+**Rules (Part A, corrected by the owner on 2026-12-02).** A unit has two kinds of passive, from the same pool of imprints:
+- **Own passives** (`u.own`, a list). They are random per unit, so two Grunts can carry different ones. A unit has one per star: it is born with one, and each new star adds another (`owns()` tops the list up, so test hooks and `dwSim.fight` armies get theirs too). `rollOwn()` draws them from a pool of 8 weighted out of 100, never one the unit already has. The pool is the 7 old imprints plus **Fury** (+10% damage per level): Grit 16, Fury 16, Plating 14, Overdrive 14, Deadeye 11, Evasion 11, Nanites 10, Valor 8. The roll is pure random, with no bias by type; the owner chose that. Each own passive works at level I and takes no slot. They stay with the unit: absorbing it does **not** pass them on.
+- **Absorbed imprints** (`u.imp`, id -> level). They are fixed by the donor's **type** (`TYPE_IMP`): every Grunt gives Grit, every Lancer Plating, every Longshot Deadeye, every Outrider Overdrive, every Wasp Evasion, every Deployer Nanites, every Commander Valor. Fury comes only as an own passive. The level is the donor's star level, as before.
+- Part A first shipped (f48f2e2) with one own imprint that rose I / II / III with stars and was also what the unit gave when absorbed. The owner corrected that on 2026-12-02: what a unit gives depends on its type, and stars add own passives rather than raising one. Each own passive is level I, so a unit still carries 1 / 2 / 3 own levels at 1★ / 2★ / 3★, the same total as before.
 - **Absorption slots** (`BAL.absorb.slots` 1 / 2 / 3 by stars) hold only absorbed imprints. A matching imprint levels up, up to V; past V the levels become Absorb LV.
 - With the slots full, any absorbed imprint can be replaced, or the new one converted, as before. The donor's own absorbed imprints still become Absorb LV.
-- If the incoming imprint matches the receiver's own, it still goes into a slot, and their levels add up in `stats()` (`impLevels()`). The own imprint changes only with stars.
+- If an absorbed imprint matches one of the receiver's own passives, it still goes into a slot, and their levels add up in `stats()` (`impLevels()`).
 
 **UI.**
 - **Unit panel.** Selecting a unit hides the Summoner and fills `#insp` in the slot column (`renderInspect`). The machine's DOM stays, hidden, so nothing has to be rebuilt. The panel shows:
   - a header: name, class and clan, stars, an Absorb LV bar to the next star, four stats and the extra ones (crit, dodge, damage taken, leech);
-  - the three absorption slots: filled, empty or locked with the star that opens them;
-  - a row with the own imprint (its tooltip says it is what the unit gives), the base ability (`BASEAB`) and the 3★ signature (`SIG`), locked below 3★ and marked as arriving with Part B.
+  - the three absorption slots: filled (with the type it came from), empty or locked with the star that opens them;
+  - the three own passives below them, in the same style: filled, or locked with the star that adds the next one;
+  - a row with the base ability (`BASEAB`) and the 3★ signature (`SIG`), locked below 3★ and marked as arriving with Part B.
   
   "← Slot Machine", Esc, tapping empty ground with nothing selected, or BATTLE! closes it. On a phone the panel takes the compact cabinet's place under the field, in both tabs, capped at 40svh, and the items tray hides while it is open. The under-field info keeps only the quick actions.
 - **Absorb mode.**
-  - Hovering a unit shows a card with what it gives (imprint, level, effect, Absorb LV). With a donor picked, it shows what absorbing into that unit would do (`absorbPreview`, a dry run of `absorbState`).
+  - Hovering a unit shows a card with what it gives (its type's imprint, level, effect, Absorb LV). With a donor picked, it shows what absorbing into that unit would do (`absorbPreview`, a dry run of `absorbState`).
   - Dragging onto a receiver shows the same preview over it. On touch, a long press (450 ms) shows the card.
   - The card is a child of the field, not of the unit, so no sprite box clips it and it stays inside the field.
   - Right-click opens any unit's panel without selecting it (`INSP`), so inspecting never triggers an absorb.
-- **Feedback.** The absorb pop reads "IMPRINT GAINED / IMPRINT UP" with the imprint's icon and colour. A new star adds "Slot N open · own <imprint> ▲". A fresh summon shows its own imprint over its head for 2 s (`OT`, re-applied after re-renders like the beams). The field chips show the own imprint first, ringed, and every chip takes its imprint's colour, no longer the donor type's.
-- **Dev panel.** It can pick the own imprint of a unit it adds, and lists each unit's own imprint.
+- **Feedback.** The absorb pop reads "IMPRINT GAINED / IMPRINT UP" with the imprint's icon and colour. A new star adds "Slot N open · new own <passive>". A fresh summon shows its own passive over its head for 2 s (`OT`, re-applied after re-renders like the beams). The field chips show the own passives first, as ringed dots without a number, then the absorbed imprints with their level; every chip takes its imprint's colour.
+- **Dev panel.** It can pick the first own passive of a unit it adds (the ones its stars add are random), and lists each unit's own passives.
 
 **Balance.** Every unit now carries one more imprint, so at the old strength (`ip` .7) the sim got easier (novice depth-30 clear, levels 1-3: 25/19/14% → 40/27/16%; expert 91% → 97%). At **`ip` .5** it matches v6:
 - novice 25/24/11% (was 25/19/14%; 20.7% vs 20.4% over all three levels);
@@ -1891,3 +1893,7 @@ The owner compared the imprint system with Slotbound and asked for three things.
 - rookie depth-10 clear 44% (32%; wave-10 boss 53% vs 42%).
 
 The rookie gains because its units now carry an imprint even when it rarely absorbs. Imprint values in the Claude Doc are at .5.
+
+The 2026-12-02 correction (own passives one per star at I, absorbed imprints by type) keeps those numbers. Over 600 runs a level, the novice's depth-30 clear on levels 1-3 went from 26.8 / 19.5 / 13.8% to 23.2 / 20.0 / 17.0% (20.0% vs 20.1% overall). The expert went from 90% to 89.5% and the rookie's depth-10 clear from 39% to 41.5% (200 runs each).
+
+**Open for Part B.** The approved evolutions were tied to the own imprint reaching III at 3★. Own passives now stay at I, so the evolutions need a new trigger. Candidates are an absorbed imprint reaching V, or the third own passive at 3★ coming in evolved. Ask the owner.
