@@ -409,7 +409,6 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .tog input{width:18px;height:18px;margin:0;accent-color:#c9a23a}
 @media(max-width:979px){.wrap.ingame .hg-lvl .lvtag{display:none}.hud-gear{width:30px;height:30px}.hud-gear svg{width:18px;height:18px}}
 /* enemy hit feedback: damage numbers, flung corpses, camera shake (world layers only; HUD and ribbons stay put) */
-#field>:is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg){translate:var(--shx,0) var(--shy,0)}
 .dmg{position:absolute;z-index:960;pointer-events:none;white-space:nowrap;font-family:'Russo One',sans-serif;font-weight:400;line-height:1;color:#fff1cf;transform:translate(-50%,-50%);
  text-shadow:0 2px 0 #1a0f08,2px 0 0 #1a0f08,-2px 0 0 #1a0f08,0 -2px 0 #1a0f08,1px 1px 0 #1a0f08,-1px -1px 0 #1a0f08,0 4px 8px rgba(0,0,0,.55);will-change:transform,opacity}
 .dmg.crit{color:#ffb347;text-shadow:0 2px 0 #3a1404,2px 0 0 #3a1404,-2px 0 0 #3a1404,0 -2px 0 #3a1404,1px 1px 0 #3a1404,-1px -1px 0 #3a1404,0 0 12px rgba(255,140,40,.75)}
@@ -1520,6 +1519,7 @@ function play(el,clip,o={}){
  el._a={c,clip,t0:sprT-(o.off||0),loop:c.loop&&!o.once,then:o.then||null,hold:!!o.hold,i:-1};anims.add(el);return c.n/c.fps*1000;
 }
 function tick(now){
+ if(F&&!F.sim&&R&&R.phase==='battle')snapRects();else RCS=null; // read before this frame writes anything (see snapRects)
  const d=now-sprLast;sprLast=now;
  if(now<HS.until){requestAnimationFrame(tick);return} // hitstop: hold every sprite frame (the clock stands still)
  sprT+=d*TS;const k=F?speed:1;
@@ -1913,7 +1913,17 @@ const canBuzz=typeof navigator.vibrate==='function';
 const buzz=p=>{if(!canBuzz||RM()||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;try{navigator.vibrate(p)}catch(e){}};
 const $$=s=>[...document.querySelectorAll(s)];
 const rr=(a,b)=>a+Math.random()*(b-a);
-const rc=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
+// ---- where things are on screen, during a fight (owner 2026-12-02: fights lagged from wave 12 on). Reading a position after
+// the frame has already moved something makes the browser lay the whole page out again, once per read: with 30+ fighters that
+// was ~20 layouts a frame (place() read the field's size per fighter, every hit and shot read a rect). The battle loop now reads
+// the field and every fighter's body once at the top of each frame (snapRects, before any write) and gframe(), rc(), fpt(),
+// dmgNum() and the death fling use that snapshot until the frame ends (RCS null again: live reads).
+let RCS=null;
+const bodyOf=f=>f.el?(f.el._b&&f.el._b.isConnected?f.el._b:(f.el._b=f.el.querySelector('.body'))):null;
+function snapRects(){const fl=$('#field');RCS=new Map();if(!fl||!F)return;RCS.fw=fl.clientWidth;RCS.fh=fl.clientHeight;RCS.set(fl,fl.getBoundingClientRect());
+ for(const L of [F.P,F.E])for(const f of L){const b=bodyOf(f);if(b)RCS.set(b,b.getBoundingClientRect())}}
+const brect=el=>RCS&&RCS.get(el)||el.getBoundingClientRect();
+const rc=el=>{const r=brect(el);return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
 const RAR=t=>t==='commander'||t==='hacker'?2:UNITS[t].w>=16?0:1; // rarest symbols (lowest weights) celebrate louder
 const TEASE=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]]; // lines whose first two cells sit on reels 1-2
 const lineKey=l=>l.join('');
@@ -2070,12 +2080,14 @@ function shake(a){if(RM())return;trauma=Math.min(1,trauma+a);if(!shakeRaf){shake
 function shakeTick(t){const dt=(t-shakeLast)/1000;shakeLast=t;trauma=Math.max(0,trauma-dt*1.6);const s=trauma*trauma,M=14,cab=$('.machine');
  if(s<=.0005||!cab){if(cab)cab.style.transform='';shakeRaf=0;return}
  cab.style.transform=`translate3d(${(Math.random()*2-1)*M*s}px,${(Math.random()*2-1)*M*s}px,0) rotate(${(Math.random()*2-1)*1.6*s}deg)`;shakeRaf=requestAnimationFrame(shakeTick)}
-// battlefield camera shake: same trauma model, written to --shx/--shy on #field; CSS moves only the world layers (HUD stays put)
-let camT=0,camRaf=0,camLast=0;const CAM_M=14;
+// battlefield camera shake: same trauma model, written as translate on each world layer of #field (CAM_SEL; the HUD stays put).
+// Not a CSS variable on #field: an inherited variable that changes restyles every element in the field, every frame of a shake.
+let camT=0,camRaf=0,camLast=0;const CAM_M=14,CAM_SEL=':is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg)';
+const camSet=(fl,v)=>{for(const el of fl.children)if(el.matches(CAM_SEL)&&el.style.translate!==v)el.style.translate=v};
 function camShake(a){if(RM())return;camT=Math.min(1,camT+a);if(!camRaf){camLast=performance.now();camRaf=requestAnimationFrame(camTick)}}
 function camTick(t){const dt=(t-camLast)/1000*TS;camLast=t;camT=Math.max(0,camT-dt*2.2);const s=camT*camT,M=CAM_M,fl=$('#field');
- if(s<=.0005||!fl){if(fl){fl.style.removeProperty('--shx');fl.style.removeProperty('--shy')}camRaf=0;return}
- fl.style.setProperty('--shx',((Math.random()*2-1)*M*s).toFixed(1)+'px');fl.style.setProperty('--shy',((Math.random()*2-1)*M*s).toFixed(1)+'px');camRaf=requestAnimationFrame(camTick)}
+ if(s<=.0005||!fl){if(fl)camSet(fl,'');camRaf=0;return}
+ camSet(fl,((Math.random()*2-1)*M*s).toFixed(1)+'px '+((Math.random()*2-1)*M*s).toFixed(1)+'px');camRaf=requestAnimationFrame(camTick)}
 // hitstop: freeze the fight for ms (battle steps, sprite clips, every animation on the field); effects started after the call still run
 const HS={until:0};
 function hitstop(ms){if(RM())return;const now=performance.now();if(now<HS.until)return;HS.until=now+ms;
@@ -2548,19 +2560,20 @@ const FW=100,FH=60,DEPLOY=45,YMIN=9,YMAX=FH-2;
 // ---- 2.5D ground (ground.js, calibrated in lab/ground.html): the world is a flat plane x 0..FW (left->right),
 // y YMIN..YMAX (far->near); it is drawn through the painting's perspective, so near units are bigger and nothing stands in the sky.
 let GF=null;
-function gframe(){const fl=$('#field');if(!fl||!fl.clientWidth)return null;const W=fl.clientWidth,H=fl.clientHeight,key=matchMedia('(max-width:979px)').matches?'tall':'field';
+const MQ_TALL=matchMedia('(max-width:979px)');
+function gframe(){const fl=$('#field');if(!fl)return null;const W=RCS?RCS.fw:fl.clientWidth,H=RCS?RCS.fh:fl.clientHeight;if(!W)return null;const key=MQ_TALL.matches?'tall':'field';
  if(!GF||GF.W!==W||GF.H!==H||GF.key!==key)GF=Ground.frame(key,W,H);return GF}
 const gab=(x,y)=>[x/FW,(y-YMIN)/(YMAX-YMIN)];
 const ENEMY_M=2.7;
 // put a .fu element on the ground at world (x,y): position, perspective size, depth order, aura ellipse
-function place(el,x,y,k){const G=gframe();if(!el||!G)return;const [a,b]=gab(x,y),bb=Math.max(0,Math.min(1,b)),[sx,sy]=G.toScreen(a,bb),m=G.pxPerM(bb);
+function place(el,x,y,k,G=gframe()){if(!el||!G)return;const [a,b]=gab(x,y),bb=Math.max(0,Math.min(1,b)),[sx,sy]=G.toScreen(a,bb),m=G.pxPerM(bb);
  const S=k&&SHEETS[k],wpx=S?S.w/100*M_FIELD*m:ENEMY_M*m;
  el.style.left=(sx/G.W*100)+'%';el.style.top=(sy/G.H*100)+'%';el.style.width=(wpx/G.W*100)+'%';el.style.zIndex=10+Math.round(bb*900);
  const ring=el.querySelector('.ring');if(ring){const da=AURA_R/FW,db=AURA_R/(YMAX-YMIN),p0=G.toScreen(a-da,bb),p1=G.toScreen(a+da,bb),p2=G.toScreen(a,bb-db),p3=G.toScreen(a,bb+db);
   const rw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),rh=Math.max(4,Math.abs(p3[1]-p2[1]));ring.style.width=(rw/wpx*100)+'%';ring.style.aspectRatio=(rw/rh).toFixed(3)}}
 function placeAll(){if(!R||view!=='game')return;const G=gframe();if(!G)return;
- if(R.phase==='battle'&&F){for(const f of [...F.P,...F.E])place(f.el,f.x,f.y,f.k)}
- else document.querySelectorAll('#field .fu[data-id]').forEach(el=>{const u=R.army.find(x=>x.id===+el.dataset.id);if(u)place(el,u.x,u.y,u.type)});
+ if(R.phase==='battle'&&F){for(const f of [...F.P,...F.E])place(f.el,f.x,f.y,f.k,G)}
+ else document.querySelectorAll('#field .fu[data-id]').forEach(el=>{const u=R.army.find(x=>x.id===+el.dataset.id);if(u)place(el,u.x,u.y,u.type,G)});
  drawPlane()}
 // the deploy zone, deploy line and (while placing) a floor grid, drawn in perspective
 function drawPlane(){const G=gframe(),sv=$('#gplane');if(!G||!sv)return;const P=(a,b)=>G.toScreen(a,b).map(v=>v.toFixed(1)).join(','),dz=DEPLOY/FW;
@@ -3108,7 +3121,7 @@ function startBattle(){
  let last=performance.now();crShown=R.credits;shownEnergy=R.energy; // the HUD counters count up from here as coins and cells land
  const loop=now=>{if(!F)return;if(now<HS.until){last=now;return requestAnimationFrame(loop)} // hitstop: the fight holds
   const dt=Math.min(50,now-last)*speed;last=now;
-  const res=battleTick(dt);drawFighters();
+  if(!RCS)snapRects();let res;try{res=battleTick(dt);drawFighters()}finally{RCS=null} // positions read once, up front (tick)
   if(res>0)return endWave(true);if(res<0)return endWave(false);
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
@@ -3313,7 +3326,7 @@ function callout(t,col){if(F.sim)return;const fl=$('#field');if(!fl)return;fl.qu
 // ---- enemy hit feedback (live battles only) ----
 // flash white 80 ms → impact ring + sparks → sound → damage number → knock wobble (or, on the killing blow, fling + explode + coins)
 const WHITE='brightness(0) invert(1)';
-function hitFx(a,dmg,src,big,killed){const b=a.el.querySelector('.body');if(!b)return;
+function hitFx(a,dmg,src,big,killed){const b=bodyOf(a);if(!b)return;
  const dir=src&&src.x>a.x?-1:1; // pushed away from the attacker (+1 = to the right)
  if(big===1)hitstop(a.boss?110:85); // first, so the effects below keep playing while the world holds
  b.animate([{filter:WHITE},{filter:WHITE}],{duration:80});
@@ -3329,7 +3342,7 @@ function hitFx(a,dmg,src,big,killed){const b=a.el.querySelector('.body');if(!b)r
   {transform:`translate(${dir*k*.15}%,0)`,offset:.8},{transform:'none'}],{duration:big?260:190,easing:'ease-out'})}
 // damage number: pops out big (overshoot), hops up, falls back a little and fades. Lives on #field so it survives the death fade.
 function dmgNum(a,dmg,dir,big,b){const fl=$('#field');if(!fl||fl.querySelectorAll('.dmg').length>40)return;
- const fr=fl.getBoundingClientRect(),br=b.getBoundingClientRect(),s=document.createElement('span');
+ const fr=brect(fl),br=brect(b),s=document.createElement('span');
  s.className='dmg'+(big?' crit':'');s.textContent=dmg+(big?'!':'');
  const nx=Math.max(fr.left+26,Math.min(fr.right-26,br.left+br.width/2)),ny=Math.max(fr.top+40,br.top+br.height*.12);
  s.style.left=((nx-fr.left)/fr.width*100)+'%';s.style.top=((ny-fr.top)/fr.height*100)+'%';
@@ -3359,7 +3372,7 @@ function enemyDeath(a,dir,big,b){const e=a.el;
   SFX.play('explode',{vol:a.boss||fin?1:.7,rate:a.boss?.75:fin?.85:1});camShake(a.boss?.95:fin?.7:big?.45:.25);if(a.boss||fin)flashScreen(a.boss?.35:.22,300);
   dropCredits(c.x,c.y,share);dropEnergy(c.x,c.y,a.drop||0)};
  if(RM())return boom();
- const L=a.boss?1.25:1,fr=$('#field').getBoundingClientRect(),br=b.getBoundingClientRect(),cx=br.left+br.width/2,cy=br.top+br.height/2;
+ const L=a.boss?1.25:1,fr=brect($('#field')),br=brect(b),cx=br.left+br.width/2,cy=br.top+br.height/2;
  const side=dir*Math.max(0,Math.min(br.width*.9*L,dir>0?fr.right-30-cx:cx-fr.left-30)),up=Math.max(0,Math.min(br.height*1.1*L,cy-fr.top-50));
  b.animate([{transform:'none'},{transform:`translate(${(side*.55).toFixed(1)}px,${-up}px) rotate(${dir*150}deg) scale(.95)`,offset:.45},
   {transform:`translate(${side.toFixed(1)}px,${(-up*.6).toFixed(1)}px) rotate(${dir*300}deg) scale(.8)`}],
@@ -3456,9 +3469,10 @@ function separate(arr){const l=alive(arr).filter(f=>!f.orb||f.out);
  if(BAL.crowd.front)for(const a of l)if(a.side==='E'&&a.rng<=12&&a.tgt&&a.tgt.hp>0)a.x=Math.max(a.x,a.tgt.x-BAL.crowd.front);
  for(const a of l){a.x=Math.max(2,Math.min(FW+35,a.x));a.y=Math.max(9,Math.min(FH-2,a.y))}}
 const pos=(x,y)=>`left:${x}%;top:${y/FH*100}%;z-index:${Math.round(y)}`;
-function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)continue;
- place(e,f.x,f.y,f.k);
- e.querySelector('.hp i').style.width=(100*f.hp/f.maxHp)+'%';
+// once a frame: only what changed is written (a standing fighter keeps its place, a full bar its width)
+function drawFighters(){const G=gframe();for(const f of [...F.P,...F.E]){const e=f.el;if(!e)continue;
+ if(e._px!==f.x||e._py!==f.y||e._pg!==G){e._px=f.x;e._py=f.y;e._pg=G;place(e,f.x,f.y,f.k,G)}
+ const hw=(100*f.hp/f.maxHp)+'%';if(e._hw!==hw){e._hw=hw;(e._hp||(e._hp=e.querySelector('.hp i'))).style.width=hw}
  e.classList.toggle('walk',!!f.moving&&f.hp>0);
  const sh=f.hp>0&&sheetOf(f);if(sh){sh._base=baseClip(f);const a=sh._a;
   // a unit that starts walking drops the shot or blow still playing (owner: it slid forward in its shooting pose);
@@ -3470,7 +3484,8 @@ function drawFighters(){for(const f of [...F.P,...F.E]){const e=f.el;if(!e)conti
  // the boss bar; once Mother Rot has burst it follows her Rotlings
  const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}
-function fx(f,c){if(c==='atk'&&f.k)return;const b=f.el?.querySelector('.body');if(!b)return;b.classList.remove('atk','hit');void b.offsetWidth;b.classList.add(c)}
+// restarted on the next frame rather than by reading offsetWidth, which would lay the page out again (see snapRects)
+function fx(f,c){if(c==='atk'&&f.k)return;const b=bodyOf(f);if(!b)return;b.classList.remove('atk','hit');requestAnimationFrame(()=>b.classList.add(c))}
 // labels that land together (a damage number, MARKED, JAMMED) stack up instead of covering each other
 function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span'),n=f.el.querySelectorAll('.float').length;s.className='float';s.textContent=t;s.style.color=col;if(n)s.style.top=`calc(-10% - ${n*16}px)`;f.el.appendChild(s);setTimeout(()=>s.remove(),800)}
 // ---- SHOTS (live only; the damage itself lands at once in step()). Each weapon has its own muzzle flash, shot and firing sound.
@@ -3480,7 +3495,7 @@ function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span'
 const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.91],orb:[0,1.86],'e-spitter':[-.06,1.12]};
 // a fighter's point in viewport px, read off its drawn body (so camera shake and the finale zoom are included): its muzzle
 // (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot
-function fpt(f,gun){const b=f.el&&f.el.querySelector('.body');if(!b)return null;const r=b.getBoundingClientRect();if(!r.width)return null;
+function fpt(f,gun){const b=bodyOf(f);if(!b)return null;const r=brect(b);if(!r.width)return null;
  const S=f.k&&SHEETS[f.k],M=S&&MUZZLE[f.orb?'orb':f.k];
  const gy=S?r.top+S.foot[1]*r.height:r.top+r.height*.82; // gy: the ground under it (a lobbed shot's shadow)
  if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:gy-M[1]*u,gy,m:u/sprScale(f.k)}}
