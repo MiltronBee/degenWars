@@ -2563,10 +2563,10 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
   <div class="insp-stats"><div><b>${st.maxHp}</b><small>HP</small></div><div><b>${st.atk}</b><small>Damage</small></div><div><b>${(st.cd/1000).toFixed(1)} s</b><small>Attacks every</small></div><div><b>${UMOVE[u.type].rng>12?'Long':'Melee'}</b><small>Range</small></div></div>
   ${xs.length?`<div class="insp-xs">${xs.join(' · ')}</div>`:''}`;
  if(dev)return head+`<div class="plabel"><span>Its own</span></div><div class="insp-own"><button class="itile wide"><b>${BASEAB.tdummy.n}</b><small>${BASEAB.tdummy.d}</small></button></div>`;
- const n=impSlots(u),ks=Object.keys(u.imp||{}),src=k=>Object.keys(TYPE_IMP).find(t=>TYPE_IMP[t]===k);
+ const n=impSlots(u),ks=Object.keys(u.imp||{});
  const slot=i=>{if(i>=n)return `<div class="islot lock">${LOCK}<span>Locked · opens at ${'★'.repeat(i+1)}</span></div>`;
   const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
-  const l=u.imp[k],I=IMPRINT[k],t=src(k);return `<div class="islot" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}</b><small>${I.d(l)}${t?` · from ${UNITS[t].n}`:''}</small></div><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`};
+  const l=u.imp[k],I=IMPRINT[k];return `<div class="islot" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}</b><small>${I.d(l)}</small></div><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`};
  const os=owns(u),own=i=>{const k=os[i];if(!k)return `<div class="islot own lock">${LOCK}<span>Locked · a new one at ${'★'.repeat(i+1)}</span></div>`;
   const I=IMPRINT[k];return `<div class="islot own" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n}</b><small>${I.d(1)}</small></div></div>`};
  const B=BASEAB[u.type],t3=P?P.t3:null;

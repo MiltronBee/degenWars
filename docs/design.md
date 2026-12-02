@@ -1874,7 +1874,7 @@ The owner compared the imprint system with Slotbound and asked for three things.
 **UI.**
 - **Unit panel.** Selecting a unit hides the Summoner and fills `#insp` in the slot column (`renderInspect`). The machine's DOM stays, hidden, so nothing has to be rebuilt. The panel shows:
   - a header: name, class and clan, stars, an Absorb LV bar to the next star, four stats and the extra ones (crit, dodge, damage taken, leech);
-  - the three absorption slots: filled (with the type it came from), empty or locked with the star that opens them;
+  - the three absorption slots: filled, empty or locked with the star that opens them (the owner doesn't want the source type shown);
   - the three own passives below them, in the same style: filled, or locked with the star that adds the next one;
   - a row with the base ability (`BASEAB`) and the 3★ signature (`SIG`), locked below 3★ and marked as arriving with Part B.
   
