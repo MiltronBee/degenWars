@@ -452,6 +452,42 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .fieldbtn:active:not(:disabled){transform:translateX(50%) translateY(4px);box-shadow:0 2px 0 #4a0d12}
 .fightbig{font-family:'Russo One';font-size:18px;min-height:48px;padding:8px 18px}
 /* overlays */
+/* ---- tutorial: the Summoner's dialogue box (Tut). Fixed above everything but the dev panel; nothing here animates layout ---- */
+#tut{position:fixed;inset:0;z-index:120;pointer-events:none}
+#tut[hidden]{display:none}
+.tut-catch{position:absolute;inset:0;display:none}
+#tut.block .tut-catch{display:block;pointer-events:auto;background:rgba(8,5,3,.45)}
+#tut.block.has-at .tut-catch{background:none}
+.tut-ring{position:absolute;display:none;border-radius:12px;box-shadow:0 0 0 200vmax rgba(8,5,3,.3)}
+#tut.block .tut-ring{box-shadow:0 0 0 200vmax rgba(8,5,3,.52)}
+.tut-ring i{position:absolute;inset:-3px;border:3px solid var(--gold);border-radius:14px;animation:tutpulse 1.1s ease-in-out infinite}
+@keyframes tutpulse{50%{transform:scale(1.04);opacity:.4}}
+.tut-dlg{position:absolute;left:50%;transform:translateX(-50%);width:min(660px,calc(100vw - 16px));pointer-events:auto;display:flex;align-items:flex-end}
+#tut[data-pos=bottom] .tut-dlg{bottom:max(12px,env(safe-area-inset-bottom))}
+#tut[data-pos=top] .tut-dlg{top:max(10px,env(safe-area-inset-top))}
+.tut-bust{position:relative;flex:0 0 112px;margin:0 -20px -4px 0;z-index:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65))}
+.tut-bust img{display:block;width:100%}
+.tut-bust i{position:absolute;left:var(--x);top:var(--y);width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.9),rgba(255,140,40,0) 70%);mix-blend-mode:screen;animation:tuteye 2.6s ease-in-out infinite}
+#tut.typing .tut-bust{animation:tuttalk .34s ease-in-out infinite}
+@keyframes tuteye{50%{opacity:.3}}
+@keyframes tuttalk{50%{transform:translateY(-3px) rotate(-1.5deg)}}
+.tut-box{position:relative;flex:1;min-width:0;background:linear-gradient(#2c2219,#1a140f);border:2px solid var(--gold);border-radius:12px;padding:20px 16px 6px 30px;box-shadow:0 10px 30px rgba(0,0,0,.7),inset 0 0 0 1px rgba(0,0,0,.6);color:var(--ink)}
+#tut.block .tut-box{cursor:pointer}
+.tut-plate{position:absolute;top:-13px;left:26px;padding:3px 11px 2px;background:var(--gold);color:#1c1408;font-family:'Russo One';font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.tut-text{font-size:17px;line-height:1.45}
+.tut-text b{color:#ffd98a;font-weight:600}
+.tut-foot{display:flex;align-items:center;gap:14px;margin-top:6px;min-height:26px}
+.tut-foot button{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:6px 2px}
+.tut-foot button:hover{color:var(--ink)}
+.tut-pass,.tut-wait{display:none}
+#tut.pass .tut-pass{display:inline}
+#tut.pass .tut-wait{display:inline;margin-left:auto;color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase;animation:tuteye 1.6s ease-in-out infinite}
+.tut-next{margin-left:auto;color:var(--gold);visibility:hidden;animation:tutnext .9s ease-in-out infinite}
+#tut.block:not(.typing) .tut-next{visibility:visible}
+#tut.note .tut-skip{display:none}
+@keyframes tutnext{50%{transform:translateY(3px)}}
+@media(max-width:700px){.tut-bust{flex-basis:70px;margin-right:-14px}.tut-text{font-size:15px}.tut-box{padding:17px 12px 4px 22px}.tut-plate{left:20px}}
+@media(prefers-reduced-motion:reduce){.tut-ring i,.tut-bust i,#tut.typing .tut-bust,.tut-next,.tut-wait{animation:none!important}}
 .ov{position:fixed;inset:0;background:rgba(8,5,3,.8);display:grid;place-items:center;z-index:50;padding:16px;backdrop-filter:blur(3px)}
 .modal{background:linear-gradient(rgba(28,20,14,.94),rgba(18,12,8,.97)),url(art/cabinet.webp) center/cover;border:2px solid #8a6630;border-radius:20px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto;animation:drop .25s;box-shadow:inset 0 0 0 1px #2a1a0c,0 20px 50px rgba(0,0,0,.7)}
 .modal h2{font-size:24px;margin-bottom:6px;color:#f0d8a8}
@@ -1666,6 +1702,7 @@ function newRun(level,depth=pickDepth,sponsor=pickSponsor){
 shownEnergy=R.energy;
  makeWave();rollShop();view='game';mtab='slot';render();Codex.unlock('start','first-run');
  if(SPONSOR[sponsor])toast(`Sponsor: ${CLANS[sponsor].n} · ${sponsorTxt(sponsor)}`,CLANS[sponsor].c);
+ Tut.begin();
 }
 // Incursion: a run pushes 10, 20 or 30 waves deep into the territory. Bosses at 10/20/30, elite waves at 5/15/25.
 const isBoss=w=>w%10===0, isElite=w=>w%10===5;
@@ -1813,6 +1850,138 @@ const bus={h:{},log:[],
  emit(e,d={}){this.log.push({e,d,t:Math.round(performance.now())});if(this.log.length>60)this.log.shift();
   (this.h[e]||[]).slice().forEach(f=>{try{f(d)}catch(err){console.warn(err)}});(this.h['*']||[]).slice().forEach(f=>{try{f(e,d)}catch(err){console.warn(err)}})}};
 window.degenCues=bus;
+// ---------- TUTORIAL (owner 2026-12-03, after Inca Gold Inc.'s El Jefe): the Summoner talks a new player through a run ----------
+// One dialogue box with the cabinet robot's head. say() stops the game until the player taps; ask() points at a control and
+// waits for the game event that proves the player did it (every ask can be skipped); note() is a line that blocks nothing.
+// The intro is scripted over turn 1 and rigs its first two spins (Tut.rig, read by spin()): a sure Grunt line, then a near
+// miss that one nudge completes. After it, each LESSONS entry fires once, the first time its moment comes up. Progress is
+// meta.tut {done, intro, seen:{}}; a save from before the tutorial counts as done (Settings or the home screen turn it back on).
+const Tut=(()=>{
+ const QS=new URLSearchParams(location.search),OFF=['sim','demo','slottest','coretest','dragtest'].some(k=>QS.get(k)!=null)||QS.get('tutorial')==='0';
+ if(!meta.tut)meta.tut=meta.lastDepth?{done:1}:{};
+ if(QS.get('tutorial')==='1')meta.tut={};
+ const T=()=>meta.tut,seen=id=>!!(T().seen&&T().seen[id]),mark=id=>{(T().seen||(T().seen={}))[id]=1;saveMeta()};
+ const STOP={},RIG={1:['lancer','drone','sniper','soldier','soldier','soldier','outrider','sniper','drone'],
+                   2:['drone','sniper','soldier','soldier','outrider','lancer','lancer','lancer','sniper']}; // only the third reel's nudge completes a line
+ const BLURB={soldier:'Cheap, steady, shoots straight.',lancer:'A shield that walks: it goes in front, and whoever stands right behind it takes less fire.',sniper:'Long range, slow, hits hard. Keep it at the back.',
+  outrider:'Fast and up close: its first blow hits double.',drone:'It flies, so melee enemies can\'t reach it while anyone else still stands.',hacker:'It fights through its orbs.',commander:'Everyone near it hits harder.'};
+ let tok=0,el=null,blocking=false,adv=null,pass=null,at=null,posWant=null,typing=null,flags={},rigN=0,flow=false,lastEnd=0,noteT=0;
+ const on=()=>!OFF&&!T().done&&view==='game'&&!!R&&!R.sandbox;
+ const chk=t=>{if(t!==tok)throw STOP},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const calmNow=()=>view==='game'&&!!R&&R.phase==='manage'&&!busy&&!$('#ovl').innerHTML;
+ function mount(){if(el)return;el=document.createElement('div');el.id='tut';el.hidden=true;
+  el.innerHTML=`<div class="tut-catch"></div><div class="tut-ring"><i></i></div><div class="tut-dlg" role="dialog" aria-label="Tutorial"><div class="tut-bust"><img src="art/mq-bot.webp" alt="" draggable="false"><i style="--x:26.9%;--y:32.2%"></i><i style="--x:67%;--y:32.2%"></i><i style="--x:47.3%;--y:53.6%"></i></div><div class="tut-box"><div class="tut-plate">Summoner</div><div class="tut-text" aria-live="polite"></div><div class="tut-foot"><button class="tut-skip" type="button">Skip tutorial</button><button class="tut-pass" type="button">Skip this step ›</button><span class="tut-wait">your move</span><span class="tut-next" aria-hidden="true">▼</span></div></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('.tut-catch').onclick=advance;el.querySelector('.tut-box').onclick=e=>{if(blocking&&!e.target.closest('button'))advance()};
+  el.querySelector('.tut-skip').onclick=()=>set(false);el.querySelector('.tut-pass').onclick=()=>{const f=pass;pass=null;f&&f()}}
+ // the text types itself in, markup kept (each text node is refilled by prefix); a tap finishes the line
+ function stopType(){if(typing){clearInterval(typing.iv);typing=null}el&&el.classList.remove('typing')}
+ function type(html,instant){const box=el.querySelector('.tut-text');stopType();box.style.minHeight='';box.innerHTML=html;if(instant||RM())return;
+  box.style.minHeight=box.offsetHeight+'px'; // the finished line's height, so the box does not grow while it types
+  const nodes=[],w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);while(w.nextNode())nodes.push({n:w.currentNode,full:w.currentNode.nodeValue});
+  nodes.forEach(o=>o.n.nodeValue='');let i=0,k=0,c=0;el.classList.add('typing');
+  typing={fin(){nodes.forEach(o=>o.n.nodeValue=o.full);stopType()}};
+  typing.iv=setInterval(()=>{const o=nodes[i];if(!o)return typing.fin();k+=2;o.n.nodeValue=o.full.slice(0,k);if(k>=o.full.length){i++;k=0}
+   if(++c%3===0)try{SFX.play('tick',{vol:.06,vary:.3})}catch(e){}},24)}
+ function advance(){if(typing)return typing.fin();const f=adv;if(f){adv=null;f()}}
+ function show(html,o={}){mount();clearTimeout(noteT);blocking=!!o.block;at=o.at||null;posWant=o.pos||null;adv=null;pass=null;
+  el.className=(blocking?'block':'')+(o.pass?' pass':'')+(o.note?' note':'');el.hidden=false;type(html,o.note);sync()}
+ function hide(){if(!el)return;clearTimeout(noteT);stopType();el.hidden=true;blocking=false;adv=null;pass=null;at=null}
+ // the ring sits on the step's target (found again every time: a render rebuilds it) and the box takes the far half of the screen
+ function sync(){if(!el||el.hidden)return;const ring=el.querySelector('.tut-ring'),dlg=el.querySelector('.tut-dlg');let t=null,r=null;
+  if(at&&!(R&&R.phase==='battle'))try{t=typeof at==='function'?at():[...document.querySelectorAll(at)].find(e=>e.getClientRects().length)}catch(e){}
+  if(t){r=t.getBoundingClientRect();if(!(r.width>0&&r.height>0))r=null}
+  if(r){const p=6,x=Math.max(2,r.left-p),y=Math.max(2,r.top-p);ring.style.cssText=`display:block;left:${x}px;top:${y}px;width:${Math.min(innerWidth-2,r.right+p)-x}px;height:${Math.min(innerHeight-2,r.bottom+p)-y}px`}else ring.style.display='none';
+  el.classList.toggle('has-at',!!r);el.dataset.pos=posWant||(r&&r.top+r.height/2>innerHeight*.55?'top':'bottom');
+  const cc=innerWidth>=980&&$('.centercol'),cr=cc&&cc.getBoundingClientRect();dlg.style.left=cr&&cr.width>0?cr.left+cr.width/2+'px':''}
+ addEventListener('resize',sync);
+ const ev=(name,pred)=>{const t=tok;return new Promise(res=>{const un=bus.on(name,d=>{if(t!==tok)return un();if(!pred||pred(d)){un();res(d)}})})};
+ const until=(f,ms=160)=>{const t=tok;return new Promise(res=>{const iv=setInterval(()=>{if(t!==tok)return clearInterval(iv);let v;try{v=f()}catch(e){}if(v){clearInterval(iv);res(v)}},ms)})};
+ const calm=()=>until(calmNow);
+ function say(html,o={}){const t=tok;return new Promise(res=>{show(html,{...o,block:1});adv=res}).then(()=>chk(t))}
+ function ask(html,done,o={}){const t=tok;show(html,{...o,pass:1});return Promise.race([done,new Promise(r=>{pass=r})]).then(v=>{chk(t);hide();return v})}
+ function note(html,ms=7000){show(html,{note:1,pos:innerWidth<980?'top':'bottom'});const t=tok;noteT=setTimeout(()=>{if(t===tok&&el.classList.contains('note'))hide()},ms)}
+ const tab=m=>{if(mtab!==m&&R.phase!=='battle'){const b=$('#mode');if(b&&b.dataset.m===m)b.click()}}; // phones show the machine or the field
+ const lastU=()=>R.army[R.army.length-1],uAt=u=>()=>u&&unitEl(u.id);
+
+ async function intro(t){
+  await sleep(900);chk(t);if(!on())throw STOP;await calm();chk(t);
+  await say(`New operator. Good. I'm the <b>Summoner</b>: I print the bots, you aim them.`);
+  await say(`Out there: the <b>${theme(R.level).n}</b>. It comes in waves. Hold the line for <b>${R.depth} waves</b> and the run is yours.`,{at:'#field .fhead'});
+  tab('slot');
+  if(canSpin()){rigN=1;const n=R.army.length;
+   await ask(`First, a spin. Press <b>SPIN</b>, or pull my lever. <b>Three of a kind in a line</b> and I deploy that unit.`,ev('summon'),{at:'#spin'});rigN=0;await calm();chk(t);
+   if(R.army.length>n){const u=lastU();await say(`A <b>${UNITS[u.type].n}</b>. ${BLURB[u.type]||''} It's yours.`,{at:uAt(u)})}
+   await say(`That spin cost <b>energy</b>. You get ${spinCap()} spins a turn and each one costs more than the last. What you don't spend, you keep.`,{at:'#hudEnergy'})}
+  if(canSpin()){rigN=2;const n=R.army.length;
+   await ask(`Again. Not every spin pays.`,ev('spin_start'),{at:'#spin'});rigN=0;await calm();chk(t);
+   if(R.army.length===n&&R.nudges>0&&!overCap()&&nudgePreview(2,1).sure.length){
+    await ask(`No line. But look at the third reel: that <b>Lancer</b> sits one cell too high. A <b>NUDGE</b> drops a reel by one cell, and every nudge button says what it would do. Press the one that says <b>1 sure line</b>.`,ev('summon'),{at:'#nudges button[data-c="2"][data-d="1"]'});await calm();chk(t);
+    if(R.army.length>n){const u=lastU();await say(`A <b>${UNITS[u.type].n}</b>. ${BLURB[u.type]||''} You get ${nudgesPerTurn()} nudge${nudgesPerTurn()>1?'s':''} a turn.`,{at:uAt(u)})}}}
+  if(canSpin()){const last=lastPull();
+   await ask(last?`One more, and the button says <b>sure win</b>: the last spin you can afford in a turn always pays. Take it.`:`Spin again while you can pay for it.`,ev('spin_start'),{at:'#spin'});await calm();chk(t)}
+  if(R.army.length){tab('field');let moved=false;const drop=ev('unit_drop').then(()=>{moved=true});
+   await ask(`Now put them where you want them. <b>Tap a unit</b> (or just drag it).`,Promise.race([drop,until(()=>R.sel!=null)]),{at:uAt(R.army[0])});
+   if(!moved)await ask(`Now tap the ground on <b>your side</b> of the line. Shields in front, shooters behind.`,drop,{at:'#field .zone',pos:'bottom'});
+   await calm();chk(t);
+   await say(`Fights run on their own. Once you press BATTLE! it's all on them: your say is who is in the army and where each one stands.`);
+   const end=Promise.race([ev('turn_start'),until(()=>view!=='game'||!R)]);let lost=false;ev('life_lost').then(()=>{lost=true});
+   await ask(`Send them. Press <b>BATTLE!</b>`,ev('turn_end'),{at:'#fight2'});
+   note(`They fight on their own. <b>Speed</b> is on the rail if you're in a hurry.`);
+   await end;chk(t);hide();if(view!=='game'||!R)throw STOP;await calm();chk(t);
+   await say(lost?`They got through, and that cost you a <b>♥</b>. You have ${R.lives} left.`:`Wave down. Every wave pays <b>credits</b> for the shop, and every turn brings <b>+${perTurn()} energy</b>.`,{at:lost?'#field .fhead':'#hudCredits'});
+   await say(`This track is the run. Lose a normal wave: −1 ♥ of 3. Lose an <b>elite</b> wave (5) or a <b>boss</b> (10) and the run is over.`,{at:'#field .fhead'})}
+  await say(`That's the loop: spin, place, fight. I'll speak up when something new matters. Go.`);
+  T().intro=1;saveMeta()}
+
+ const LESSONS=[
+  {id:'class',when:()=>flags.cls&&!busy&&!!$('#ovl .opt[data-k]'),async run(t){flags.cls=0;
+   await say(`Absorb LV ${BAL.absorb.star[2]}: this one is <b>2★</b> and picks a <b>class</b>, for good. The class also puts it in a <b>clan</b>: the tag on each card.`,{pos:'top'});hide();
+   await Promise.race([ev('class_pick'),until(()=>!$('#ovl').innerHTML)]);chk(t);await calm();chk(t);tab('field');
+   await say(`A clan pays when you field <b>different classes</b> of it. The count is here, and your Sponsor already counts as one.`,{at:'.clans .clan'});
+   await say(`Tap any unit to open its file: its stats, the <b>traits</b> it was born with and the <b>imprints</b> it has absorbed.`)}},
+  {id:'slots',when:()=>flags.slots&&!busy&&!!$('#ovl [data-conv]'),async run(){flags.slots=0;
+   await say(`Its imprint slots are full: a 1★ holds 1, a 2★ holds 2, a 3★ holds 3. It gains Absorb LV either way. <b>Replace</b> the old imprint with the new one, or <b>convert</b> the new one into extra Absorb LV. Nothing is wasted.`,{pos:'top'})}},
+  {id:'cores',when:()=>flags.cache&&!busy&&!!$('#ovl').innerHTML,async run(t){flags.cache=0;await sleep(900);chk(t);
+   await say(`A core cache. <b>Cores</b> plug into me and change how the machine itself behaves. Pick one.`,{pos:'top'})}},
+  {id:'lost',when:()=>flags.lost&&calmNow(),async run(){flags.lost=0;
+   await say(`That wave got through: <b>−1 ♥</b>. Normal waves forgive you; elites and bosses don't. If they keep breaking the line, absorb: fewer, stronger units.`,{at:'#field .fhead'})}},
+  {id:'over',when:()=>flags.over&&calmNow()&&overCap(),async run(){flags.over=0;
+   await say(`You're over the allowance: <b>${used()}/${cap()}</b>. All of them still fight, but I lock spins, nudges and blasts until you <b>absorb</b> or <b>scrap</b> back down to ${cap()}.`,{at:'#hudUnits'})}},
+  {id:'absorb',when:()=>calmNow()&&R.wave>=2&&R.army.filter(u=>!u.lock).length>=3,async run(t){tab('field');
+   await say(`Now the trick that wins runs: <b>Absorb</b>. One unit eats another and gains <b>Absorb LV</b>. At LV ${BAL.absorb.star[2]} it becomes <b>2★</b>, at LV ${BAL.absorb.star[3]} <b>3★</b>. Stars come from nothing else.`);
+   await say(`The one that's eaten is gone for good, but it leaves its <b>imprint</b>: a passive the eater keeps. Two strong bots beat five weak ones.`);
+   if(!R.absorb)await ask(`Press <b>ABSORB</b>.`,until(()=>R.absorb),{at:'#absorbBtn'});
+   let got=null;const done=ev('absorb').then(d=>{got=d});
+   await ask(`Now <b>drag one unit onto another</b>. Or tap the one to feed, then the one that eats it.`,done,{at:'#field .zone'});await calm();chk(t);
+   if(got)await say(`Done. The bar under it is its Absorb LV: feed it again and it reaches 2★. Absorb mode stays on until you press the button again.`,{at:'#absorbBtn'})}},
+  {id:'grade',when:()=>calmNow()&&R.army.some(u=>u.g>0),async run(){const u=R.army.find(u=>u.g>0);
+   await say(`See that aura? This one came out <b>${GRADE[u.g]}</b>: tougher, hits harder, and it leaves a better imprint when absorbed. Its grade also decides which clan it joins at 2★.`,{at:uAt(u)})}},
+  {id:'shop',when:()=>calmNow()&&R.wave>=3&&R.credits>=10,async run(){
+   await say(`You have credits. The <b>Black Market</b> sells <b>items</b> that work for the whole army; buy one you already own and it levels up. New stock every 2 waves.`,{at:'#shop'})}},
+  {id:'blast',when:()=>calmNow()&&R.wave>=3&&R.blasts>0&&seen('absorb')&&!overCap(),async run(){tab('slot');
+   await say(`One more tool: <b>BLAST</b>, once a turn. Pick a symbol on my reels and every copy of it is blown off the board and replaced. Use it to clear what stands in the way of a line.`,{at:'#blast'})}},
+  {id:'elite',when:()=>calmNow()&&isElite(R.wave),async run(){
+   await say(`Wave ${R.wave} is an <b>elite</b> wave: one of them is far tougher than the rest, and losing here <b>ends the run</b>. Spend what you have.`,{at:'#field .fhead'})}},
+  {id:'boss',when:()=>calmNow()&&isBoss(R.wave),async run(){
+   await say(`Wave ${R.wave}: the <b>boss</b>. Lose and the run is over. Everything you saved was for this.`,{at:'#field .fhead'})}},
+  {id:'outro',when:()=>calmNow()&&seen('absorb')&&seen('class')&&R.wave>=6,async run(){
+   await say(`That's everything I teach. The <b>Codex</b> keeps files on what you meet out there, and if you want me back, I'm in <b>Settings</b>. Good hunting.`,{at:'#hudCodex'});
+   T().done=1;saveMeta()}},
+ ];
+ function run(f){const t=++tok;flow=true;f(t).catch(e=>{if(e!==STOP)console.warn('tutorial',e)}).finally(()=>{if(t===tok){flow=false;rigN=0;hide();lastEnd=performance.now()}})}
+ function cancel(){tok++;flow=false;rigN=0;hide()}
+ function begin(){cancel();flags={};if(OFF||T().done)return;if(!T().intro)run(intro)}
+ // on, from the start, or off for good
+ function set(v){cancel();meta.tut=v?{}:{done:1};saveMeta();if(v&&view==='game'&&R&&!R.sandbox&&R.turn===1&&!R.spinsUsed&&!R.army.length)begin()}
+ bus.on('life_lost',()=>{if(T().intro)flags.lost=1});bus.on('army_over',()=>{flags.over=1});bus.on('core_cache_open',()=>{flags.cache=1});
+ setInterval(()=>{
+  if(flow){if(view!=='game'||!R)cancel();else if(at)sync();return}
+  if(!on()||!T().intro||performance.now()-lastEnd<1400)return; // an intro cut short by the end of a run starts over with the next run
+  const L=LESSONS.find(l=>{try{return !seen(l.id)&&l.when()}catch(e){return false}});if(L){mark(L.id);run(L.run)}},350);
+ document.addEventListener('keydown',e=>{if(!blocking||!el||el.hidden)return;if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();advance()}},true);
+ const api={begin,set,advance,flag:k=>{flags[k]=1},rig:()=>flow&&RIG[rigN]?RIG[rigN].slice():null,blocking:()=>blocking&&!!el&&!el.hidden,get pending(){return !OFF&&!T().done}};
+ window.dwTut=api;return api})();
 // ---- sound settings: a master volume plus one volume per category (0-100), saved in this browser ----
 const SET_KEY='degenWars.settings.v1';
 const settings=Object.assign({master:90,music:70,sfx:100,ui:100,mute:false},(()=>{try{return JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){return {}}})());
@@ -2291,7 +2460,7 @@ async function spin(power=.3){
  R.holdReel=null;R.stickyHold=false;
  if(fly)R.flyFree=false;else R.spinsUsed++;R.blast=false;R.chain=0;SL.nonce++;if(free)R.freeSpin=false;Codex.unlock('start','first-spin');
  begin();payEnergy(cost);seedSpin();
- const forced=SL.force&&window.dwForce?window.dwForce(SL.force):null;
+ const forced=Tut.rig()||(SL.force&&window.dwForce?window.dwForce(SL.force):null); // the tutorial's first two spins, or a debug grid
  const roll=()=>{const g=Array.from({length:9},()=>randSym(SL.rng));held.forEach(i=>g[i]=prev[i]);return g};
  const lk=forced?0:sure?2:luck();let g=forced||pickGrid(roll,lk);
  if(lk===2&&!linesOf(g).length){const l=LINES[Math.floor(SL.rng()*8)],t=randSym(SL.rng);l.forEach(i=>g[i]=t)}
@@ -2811,7 +2980,7 @@ function absorbWarn(s,u,choice){const st=stats(s),g=absorbGain(s),l0=abLv(u),l1=
   <div class="mrow"><button class="btn" id="close">Keep it</button><button class="btn red" id="absYes">Absorb anyway</button></div>`,
   m=>{m.querySelector('#close').onclick=()=>{closeModal();renderField()};m.querySelector('#absYes').onclick=()=>{closeModal();absorbInto(s,u,choice,{okMerged:1})}})}
 // the receiver's imprint slots are full: replace one of its imprints, or convert the new one into Absorb LV
-function absorbChoice(s,u){const I=IMPRINT[giveOf(s)],L=s.lvl,g=absorbGain(s);
+function absorbChoice(s,u){const I=IMPRINT[giveOf(s)],L=s.lvl,g=absorbGain(s);Tut.flag('slots');
  modal(`<h2>Imprint slots full</h2><p>${uname(u)} holds ${impSlots(u)} absorbed imprint${impSlots(u)>1?'s':''}. ${s.g?GRADE[s.g]+' ':''}${uname(s)} brings <b style="color:${I.c}">${I.n} ${ROMAN[L]}</b> (${I.d(L)}) and +${g} Absorb LV.</p>
   <div class="opts">${Object.entries(u.imp).map(([k,l])=>`<button class="opt" data-rep="${k}"><span class="grow"><b>Replace ${IMPRINT[k].n} ${ROMAN[l]}</b><small>${IMPRINT[k].d(l)} → ${I.d(L)}. Its ${l} level${l>1?'s become':' becomes'} Absorb LV (+${g+l*convOf(k)} in all).</small></span></button>`).join('')}
   <button class="opt" data-conv="1"><span class="grow"><b>Convert ${I.n}</b><small>Keep the imprints. ${I.n} becomes Absorb LV: +${g+L*convOf(giveOf(s))} in all.</small></span></button></div>
@@ -2848,7 +3017,7 @@ function tapGround(x,y){
  if(R.phase==='battle'||busy)return;if(R.sel===null){if(INSP!=null){INSP=null;renderField()}return}
  const s=R.army.find(u=>u.id===R.sel);if(!s)return;
  if(x>DEPLOY){toast('Deploy on your side of the line','#ff4d6d');return}
- R.sel=null;glideTo(s,x,y);
+ R.sel=null;glideTo(s,x,y);bus.emit('unit_drop',{unit:s.type,tap:true});
 }
 // Picking a unit under the pointer. A sprite frame is 1.2-1.6x wider than the body drawn in it (room for the animations),
 // so neighbouring .fu boxes overlap and a click went to whichever box was on top (the unit lower on screen), even on the
@@ -2910,6 +3079,7 @@ function bindDrag(fl){
  fl.addEventListener('contextmenu',e=>{if(e.pointerType&&e.pointerType!=='mouse'){e.preventDefault();return}if(!R||R.phase==='battle'||busy)return;const el=pickUnit(e);if(!el||!el.dataset.id)return;e.preventDefault();INSP=+el.dataset.id;renderField()});
 }
 function choosePath(u){if(!u||u.lvl<2||u.p[0]!=null||!R.army.includes(u))return;
+ Tut.flag('cls');
  modal(`<h2>${UNITS[u.type].n} reached 2★</h2><p>Pick its class. It sets the unit's clan and its 3★ form, and can't be undone.${u.g?` This ${GRADE[u.g]} unit joins ${CLAN_BAND[u.g]>1?'the Black Box, whatever its class':'the advanced clan of its class'}.`:''}</p><div class="opts">${PATHS[u.type].map((o,k)=>{const C=CLANS[pathClan(u,k)],have=clanCounts()[pathClan(u,k)]||0;return `<button class="opt" data-k="${k}"><span style="width:42px;height:42px">${sprite(u.type)}</span><span class="grow"><b>${o.n} <i class="clan" style="--cc:${C.c}">${C.n}</i></b><small>${o.d}. 3★: ${o.t3} (+25% HP, +20% damage).</small><small class="cldesc">${clanTiers(C)}${have?` · you have ${have}`:''}</small></span></button>`}).join('')}</div>`,
   m=>m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{u.p[0]=+b.dataset.k;closeModal();const C=CLANS[clanOf(u)];toast(`${uname(u)} joins the ${C.n}`,C.c);bus.emit('class_pick',{unit:u.type,cls:PATHS[u.type][u.p[0]].n,clan:clanOf(u)});render()}));
 }
@@ -3952,12 +4122,14 @@ function openSettings(){
  modal(`<h2>Settings</h2><div class="plabel"><span>Sound</span></div>${row('master','Master')}
   ${SFX.CATS.filter(([k])=>used.has(k)).map(([k,n])=>row(k,n,k==='music'&&!SFX.track?'No music playing yet':'')).join('')}
   <label class="tog"><input type="checkbox" id="setMute" ${settings.mute?'checked':''}><span>Mute all sound</span></label>
+  <div class="plabel" style="margin-top:16px"><span>Tutorial</span></div><label class="tog" style="margin-top:8px"><input type="checkbox" id="setTut" ${Tut.pending?'checked':''}><span>The Summoner walks you through the run</span></label><p id="setTutNote" style="color:var(--mute);font-size:13px;margin:6px 2px 0">${Tut.pending?'On.':'Off. Tick it to play the tutorial again from the start.'}</p>
   <div class="mrow"><button class="btn gold" id="setOk">Done</button></div>`,m=>{
   const paint=i=>{i.style.setProperty('--p',i.value+'%');i.nextElementSibling.textContent=i.value};
   m.querySelectorAll('.slider').forEach(i=>{paint(i);
    i.oninput=()=>{settings[i.dataset.k]=+i.value;paint(i);SFX.apply()};
    i.onchange=()=>{saveSettings();if(i.dataset.k!=='music')SFX.play('coin',{vol:.8})}}); // let go: a sample at the new level
   m.querySelector('#setMute').onchange=e=>{settings.mute=e.target.checked;SFX.apply();saveSettings()};
+  m.querySelector('#setTut').onchange=e=>{const v=e.target.checked,fresh=view==='game'&&R&&R.turn===1&&!R.spinsUsed&&!R.army.length;m.querySelector('#setTutNote').textContent=v?(fresh?'On: it starts when you close this.':'On: it starts with your next run.'):'Off.';if(v&&fresh){closeModal();Tut.set(true)}else Tut.set(v)};
   m.querySelector('#setOk').onclick=closeModal})}
 document.addEventListener('click',e=>{if(e.target.closest('#hudSet,#homeSet'))openSettings()});
 // UI clicks (category ui): menus (home screen, dialogs, shop, codex) play 'click', in-game controls play 'button'.
@@ -4113,6 +4285,7 @@ function renderHome(){
   <h3 style="font-size:16px">Pick a level</h3><div class="levels">${lv.map(l=>`<button class="lvl ${l===pickLevel?'on':''}" data-l="${l}"><b>Level ${l}</b><small>${theme(l).n}</small></button>`).join('')}</div>
   <h3 style="font-size:16px">Incursion depth</h3><div class="levels depths">${[10,20,30].map(d=>`<button class="lvl dep ${d===pickDepth?'on':''}" data-d="${d}"><b>${d} waves</b><small>${d/10} boss${d>10?'es':''} · ${d===10?'raid':d===20?'push':'deep strike'}</small></button>`).join('')}</div>
   <h3 style="font-size:16px">Sponsor</h3><div class="levels spons">${Object.keys(SPONSOR).map(k=>`<button class="lvl spn ${k===pickSponsor?'on':''}" data-s="${k}" style="--cc:${CLANS[k].c}"><b>${CLANS[k].n}</b><small>${sponsorTxt(k)}</small></button>`).join('')}</div>
+  <label class="tog" style="margin:0 2px 12px"><input type="checkbox" id="homeTut" ${Tut.pending?'checked':''}><span>Tutorial: the Summoner walks you through the run</span></label>
   <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
   <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY</button>
   <button class="btn cx-open" id="homeCodex" style="width:100%;margin-top:10px;font-family:'Russo One';font-size:18px">CODEX <small id="cxPct" style="font-family:'Chakra Petch';font-size:13px;color:var(--mute)"></small><span data-codex-badge hidden></span></button>
@@ -4124,6 +4297,7 @@ function renderHome(){
  document.querySelectorAll('.lvl[data-l]').forEach(b=>b.onclick=()=>{pickLevel=+b.dataset.l;renderHome()});
  document.querySelectorAll('.lvl[data-d]').forEach(b=>b.onclick=()=>{pickDepth=+b.dataset.d;renderHome()});
  document.querySelectorAll('.lvl[data-s]').forEach(b=>b.onclick=()=>{pickSponsor=b.dataset.s;renderHome()});
+ $('#homeTut').onchange=e=>Tut.set(e.target.checked);
  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPS.find(x=>x.id===b.dataset.u);const n=meta.up[u.id];if(meta.chips<u.costs[n])return;meta.chips-=u.costs[n];meta.up[u.id]++;saveMeta();renderHome()});
  $('#go').onclick=()=>newRun(pickLevel,pickDepth);
  $('#homeCodex').onclick=()=>Codex.open();Codex.ready.then(()=>{const p=Codex.progress(),c=$('#cxPct');if(c)c.textContent=p.total?`${p.pct}% declassified`:'';Codex.badge()});

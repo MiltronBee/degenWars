@@ -1953,3 +1953,16 @@ The owner asked for a faction system "heavily inspired" by Slotbound's factions,
 - **Sponsors** (ours; Slotbound has no run-start pick): the home screen offers the three core clans. The Sponsor counts as one class of its clan for the whole run and its two troop types land 30% more often on the reels (`SPONSOR`, `wOf`, `R.sponsor`, `meta.lastSponsor`). The simulator takes `sponsor` per job and defaults to none.
 
 Simulator (level 1–3, novice policy, 30 waves; one run of 200–300 is good to about ±5 points): clears went from 52 / 33 / 32% to about 60 / 43 / 40% without a Sponsor and 67 / 45 / 43% with one (every live run has one); expert stays at 98–100% and a first-time player's 10-wave run near 50%. The curve was not touched: the owner plans to raise the whole difficulty. Raising `BAL.c` from .0105 to about .0128 puts the novice numbers back near where they were (54 / 44 / 37% with a Sponsor).
+
+## Tutorial: the Summoner walks a new player through a run (owner, 2026-12-03)
+
+The owner asked for a guide like El Jefe, the llama of Inca Gold Inc.: a character that greets a new player when a run starts and explains each mechanic step by step ("first make a spin, then you can move your troop wherever you like…"). Built as `Tut` in game.src.html:
+
+- **The guide is the Summoner**, the cabinet's robot head (`art/mq-bot.webp`), in a dialogue box with a name plate, text that types itself in and a ▼ to go on. No new art was made; a dedicated character can replace the image later.
+- **Three kinds of line.** `say()` stops the game until the player taps (click, Space, Enter, or A/B on a pad). `ask()` points a gold ring at a control and waits for the game event that proves the player did it; every ask has "Skip this step". `note()` blocks nothing (used during the fight). "Skip tutorial" ends it for good.
+- **The intro is scripted over turn 1**: greeting → SPIN (rigged: a sure Grunt line) → energy and spin prices → a second spin (rigged: a near miss that only the third reel's nudge completes) → NUDGE → the last, sure spin → tap a unit and place it → BATTLE! → what a won wave pays, hearts, elite and boss waves. The two rigged grids are `RIG` and reach `spin()` through `Tut.rig()`.
+- **Lessons fire once each, the first time their moment comes up** (`LESSONS`): Absorb (wave 2+, 3 units: explains Absorb LV, stars and imprints, then has the player absorb one), full imprint slots (replace or convert), class and clan at 2★, the unit file, grades (first Rare or better), the Black Market (wave 3+, 10 credits), BLAST, over the allowance, a lost heart, the first elite and boss wave, core caches, and a closing line at wave 6+ once Absorb and class are done.
+- **Who sees it.** `meta.tut` = `{done, intro, seen}`. A save from before the tutorial counts as done. The home screen and Settings both have a switch that turns it back on from the start; `?tutorial=1` forces it and `?tutorial=0` (or any test mode) keeps it off. An intro cut short by the end of a run starts over with the next run.
+- **Phones**: the box takes the half of the screen away from its target and switches the Summon/Field tab when a step needs the other one.
+
+The text is in English, like the rest of the game.

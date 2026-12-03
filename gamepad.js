@@ -345,6 +345,10 @@ function step(s, t, dt) {
   if (pressed || moving) { try { stopAttract(); armIdle(); } catch (e) {} }
   if (pressed && G.slowmo) { try { G.skipSlowmo(); } catch (e) {} } // any button skips the final kill's slow motion
   if (pressed) { try { const c = SFX.init(); if (c && c.state === 'suspended') c.resume(); if (SFX.track && SFX.track.el.paused) SFX.track.el.play().catch(() => {}); } catch (e) {} }
+  if (on && window.dwTut && window.dwTut.blocking()) { // the tutorial is talking: A or B moves it on, nothing else gets through
+    if ((hit(BT.A) || hit(BT.B)) && !woke) window.dwTut.advance();
+    prev = now; return;
+  }
   if (on) {
     if (hit(BT.A) && !woke) pressA(); // the first touch of the pad only shows the highlight
     if (!now[BT.A] && prev[BT.A] && holdBtn) { holdBtn = false; G.holdEnd(); }
