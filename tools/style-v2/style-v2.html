@@ -295,6 +295,9 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .fu .gcol .gsp::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 15px);background:radial-gradient(circle,var(--gc) 0 1.1px,transparent 1.7px) 0 0/11px 15px;animation:grise .96s linear infinite}
 .fu .gaura.g1,.fu .gcol.g1{opacity:.7}.fu .gcol.g1 .gsp{opacity:.5}
 .fu .gaura.g3{box-shadow:0 0 16px 3px color-mix(in srgb,var(--gc) 65%,transparent),inset 0 0 0 2px var(--gc)}.fu .gcol.g3{width:calc(var(--sw,60%) * 1.8)}
+/* Prototype: a prism ring (static conic gradient: nothing here repaints) under a wider column */
+.fu .gaura.g4{width:calc(var(--sw,60%) * 1.7);background:conic-gradient(from 20deg,#ff7ad9,#ffd86b,#7dffb0,#6bd0ff,#b78cff,#ff7ad9);-webkit-mask:radial-gradient(closest-side,transparent 52%,#000 58%,#000 92%,transparent);mask:radial-gradient(closest-side,transparent 52%,#000 58%,#000 92%,transparent);box-shadow:none;opacity:.95}
+.fu .gcol.g4{width:calc(var(--sw,60%) * 2)}.fu .gcol.g4 .gsp{opacity:1}
 @keyframes gpulse{50%{opacity:.85}} /* opacity only: runs on the GPU (a filter pulse here cost a style pass a frame per graded unit) */
 @keyframes grise{to{transform:translateY(-15px)}}
 @media(prefers-reduced-motion:reduce){.fu .gaura,.fu .gcol,.fu .gcol .gsp::after{animation:none}}
@@ -475,6 +478,7 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .lvl b{font-family:var(--f-num);font-weight:700;display:block}
 .lvl small{color:var(--mute)}
 .lvl.on{border-color:var(--gold);background:rgba(60,42,20,.9);box-shadow:inset 0 0 14px rgba(217,164,65,.2)}
+.levels.spons{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.lvl.spn b{color:var(--cc)}.lvl.spn.on{border-color:var(--cc);box-shadow:inset 0 0 14px color-mix(in srgb,var(--cc) 25%,transparent)}
 .how{color:var(--mute);font-size:14px;padding-left:18px;margin:8px 0 0}
 .how li{margin:4px 0}
 .how b{color:var(--ink)}
@@ -1694,15 +1698,16 @@ const UNITS={
  tdummy:{n:'Training Dummy',w:0,hp:400,atk:0,cd:1e9,role:'melee',c:'#c9a86a',d:'#6b4a2a',row:0,dev:1,still:1,immortal:1,tip:'Dev panel: it stands still, never attacks and never falls. Put it in front to watch how the enemies hit.'},
 };
 const TYPES=Object.keys(UNITS).filter(t=>!UNITS[t].dev), WSUM=TYPES.reduce((s,t)=>s+UNITS[t].w,0);
-// 2★ classes: pick 1 of 2 at 2★ (Slotbound). cl: the class's clan; t3: its fixed 3★ form (STAR3), no second choice.
+// 2★ classes: pick 1 of 2 at 2★ (Slotbound). cl: the class's core clan, cl2: its advanced clan (the unit's grade decides which, see
+// clanOf); t3: its fixed 3★ form (STAR3), no second choice.
 const PATHS={
- soldier:[{n:'Rifleman',cl:'gang',t3:'Sharpshooter',d:'+40% damage',atk:1.4},{n:'Grenadier',cl:'bastion',t3:'Demolisher',d:'Shots splash nearby enemies',splash:1}],
- lancer:[{n:'Bulwark',cl:'bastion',t3:'Iron Wall',d:'+50% HP, draws enemy fire',hp:1.5,taunt:1},{n:'Breaker',cl:'gang',t3:'Wrecker',d:'+60% damage',atk:1.6}],
- sniper:[{n:'Marksman',cl:'signal',t3:'Railmaster',d:'+50% damage',atk:1.5},{n:'Ghost',cl:'gang',t3:'Phantom',d:'Dodges 35% of hits',dodge:.35}],
- outrider:[{n:'Lancehead',cl:'gang',t3:'Drillhead',d:'Charge hits for triple damage',charge:3},{n:'Raider',cl:'signal',t3:'Reaver',d:'Attacks 35% faster',cd:.65}],
- drone:[{n:'Hornet',cl:'signal',t3:'Stinger',d:'+50% damage',atk:1.5},{n:'Bomber',cl:'bastion',t3:'Payload',d:'Shots splash nearby enemies',splash:1}],
- hacker:[{n:'Swarmer',cl:'signal',t3:'Hivemind',d:'Launches one extra orb',extraOrb:1},{n:'Overseer',cl:'bastion',t3:'Architect',d:'Orbs are twice as strong',orbPow:2}],
- commander:[{n:'Warlord',cl:'bastion',t3:'Warmaster',d:'Aura grows to +35% damage',aura:1.75},{n:'Duelist',cl:'gang',t3:'Champion',d:'+50% HP and damage',hp:1.5,atk:1.5}],
+ soldier:[{n:'Rifleman',cl:'gang',cl2:'reclaim',t3:'Sharpshooter',d:'+40% damage',atk:1.4},{n:'Grenadier',cl:'bastion',cl2:'foundry',t3:'Demolisher',d:'Shots splash nearby enemies',splash:1}],
+ lancer:[{n:'Bulwark',cl:'bastion',cl2:'foundry',t3:'Iron Wall',d:'+50% HP, draws enemy fire',hp:1.5,taunt:1},{n:'Breaker',cl:'gang',cl2:'reclaim',t3:'Wrecker',d:'+60% damage',atk:1.6}],
+ sniper:[{n:'Marksman',cl:'signal',cl2:'foundry',t3:'Railmaster',d:'+50% damage',atk:1.5},{n:'Ghost',cl:'gang',cl2:'reclaim',t3:'Phantom',d:'Dodges 35% of hits',dodge:.35}],
+ outrider:[{n:'Lancehead',cl:'gang',cl2:'reclaim',t3:'Drillhead',d:'Charge hits for triple damage',charge:3},{n:'Raider',cl:'signal',cl2:'foundry',t3:'Reaver',d:'Attacks 35% faster',cd:.65}],
+ drone:[{n:'Hornet',cl:'signal',cl2:'reclaim',t3:'Stinger',d:'+50% damage',atk:1.5},{n:'Bomber',cl:'bastion',cl2:'foundry',t3:'Payload',d:'Shots splash nearby enemies',splash:1}],
+ hacker:[{n:'Swarmer',cl:'signal',cl2:'reclaim',t3:'Hivemind',d:'Launches one extra orb',extraOrb:1},{n:'Overseer',cl:'bastion',cl2:'foundry',t3:'Architect',d:'Orbs are twice as strong',orbPow:2}],
+ commander:[{n:'Warlord',cl:'bastion',cl2:'foundry',t3:'Warmaster',d:'Aura grows to +35% damage',aura:1.75},{n:'Duelist',cl:'gang',cl2:'reclaim',t3:'Champion',d:'+50% HP and damage',hp:1.5,atk:1.5}],
 };
 // The Deployer's orbs (assets/units/orb/sheet-<role>): one model, four role colours.
 const ORBS={
@@ -1713,15 +1718,28 @@ const ORBS={
 };
 const ORB_ORDER=['scout','mark','patch','jam'];
 const STAR3={hp:1.25,atk:1.2}; // 3★ is a fixed upgrade of the 2★ class (Slotbound): +25% HP, +20% damage, and the class's 3★ name
-// Clans (Slotbound's factions): every 2★ class (and its 3★ form) belongs to one clan; 1★ units have none. A clan's bonus switches on
-// with 2 / 3 / 4 DIFFERENT classes of it in the army (two of one class count once) and applies to that clan's units in battle.
+// Clans (Slotbound's factions; docs/design.md "Clans v2", owner 2026-12-03): every 2★ class (and its 3★ form) belongs to one
+// clan; 1★ units have none. As in Slotbound, where each grade's families lead to other factions, the clan comes from the class
+// AND the unit's grade (clanOf, CLAN_BAND): a Common unit joins its class's core clan (cl), a Rare or Epic one its advanced clan
+// (cl2), a Legendary or Prototype one the Black Box. A clan's bonus switches on with `at` DIFFERENT classes of it in the army
+// (two of one class count once; the run's Sponsor counts as one more for its clan). all: the bonus is the whole army's
+// (Foundry: iv(); Black Box: battleTick); the others go to that clan's units in battle (battleSetup). The numbers start from
+// Slotbound's Empire, Outlaw, Tribe, Undead, Engineer and Celestial.
 const CLANS={
- bastion:{n:'Iron Bastion',c:'#e0b04a',v:[.1,.16,.22],d:v=>`+${Math.round(v*100)}% max HP`},
- gang:{n:'Scrapper Gang',c:'#e8704a',v:[.15,.25,.4],d:v=>`+${Math.round(v*100)}% damage to enemies at 40% HP or less`},
- signal:{n:'Signal Corps',c:'#5cc0e8',v:[.08,.14,.2],d:v=>`attack ${Math.round(v*100)}% faster until the first Signal Corps unit falls`},
+ bastion:{n:'Iron Bastion',c:'#e0b04a',at:[2,3,4],v:[.1,.2,.35],d:v=>`start each battle with a shield of ${Math.round(v*100)}% of max HP`},
+ gang:{n:'Scrapper Gang',c:'#e8704a',at:[2,3,4],v:[.15,.25,.4],d:v=>`+${Math.round(v*100)}% damage to enemies at 40% HP or less`},
+ signal:{n:'Signal Corps',c:'#5cc0e8',at:[2,3,4],v:[.08,.14,.2],d:v=>`attack ${Math.round(v*100)}% faster (half of it once a Signal Corps unit has fallen)`},
+ reclaim:{n:'Reclaimers',c:'#9bd36a',band:1,at:[2,3,4],v:[.03,.04,.05],d:v=>`+${Math.round(v*100)}% damage each time a unit falls, friend or foe (up to 10 times a battle)`},
+ foundry:{n:'Foundry',c:'#b9c6d8',band:1,all:1,at:[2,3],v:[1,2],tiers:'battle items work one level higher / every item does',d:v=>v>1?'every item works one level higher':'battle items work one level higher'},
+ blackbox:{n:'Black Box',c:'#b78cff',band:2,all:1,at:[2,3],v:[.2,.4],d:v=>`once a battle, with one unit left standing, every fallen unit reboots with ${Math.round(v*100)}% HP`},
 };
-const CLAN_AT=[2,3,4];
-const clanTiers=C=>`${C.n}: ${C.d(C.v[0]).replace(/[0-9]+%/,C.v.map(v=>Math.round(v*100)+'%').join(' / '))} with ${CLAN_AT.join(' / ')} different classes`;
+// Sponsors (owner 2026-12-03; ours: Slotbound has no run-start pick): a core clan picked on the home screen before wave 1. For the
+// whole run it counts as one class of its clan (clanCounts) and tilts two reel symbols toward the troops that clan is built on (wOf).
+const SPONSOR={bastion:{reel:{lancer:1.3,commander:1.3}},gang:{reel:{outrider:1.3,sniper:1.3}},signal:{reel:{drone:1.3,hacker:1.3}}};
+const sponsorTxt=k=>`${Object.keys(SPONSOR[k].reel).map(t=>UNITS[t].n).join(' and ')} land ${Math.round((Object.values(SPONSOR[k].reel)[0]-1)*100)}% more often · counts as one ${CLANS[k].n} class`;
+const CLAN_BAND=[0,1,1,2,2],BANDN=['core','advanced','Black Box']; // a unit's grade -> its clan band
+const BATTLE_ITEMS=new Set(['kevlar','optics','servo','over','flak','gyro','nanites']); // Foundry's first tier
+const clanTiers=C=>`${C.n}: ${C.tiers||C.d(C.v[0]).replace(/[0-9]+%/,C.v.map(v=>Math.round(v*100)+'%').join(' / '))} with ${C.at.join(' / ')} different classes`;
 // Imprints (docs/design.md "Imprints v2" and "Unit grades"): what a unit gives when another absorbs it, fixed by the donor's type
 // and grade (TYPE_IMP: every Common Grunt gives Grit, every Rare one Double Tap...), at the donor's star level, into absorption
 // slots that open with stars (BAL.absorb.slots: 1 / 2 / 3); u.imp: id -> level, up to BAL.absorb.impMax. What a unit is born
@@ -1740,9 +1758,11 @@ for(const k in IMPRINT){const f=IMPRINT[k].d;IMPRINT[k].d=l=>f(l*BAL.absorb.ip)}
 // ---- Unit grades (docs/design.md "Unit grades", owner 2026-12-02; Slotbound's grades). Every summon rolls a grade by the wave
 // (BAL.grade.odds) that never changes: the same troop with an aura in the grade's colour (the item and core colours), ×k HP and
 // damage, and a different imprint when absorbed (TYPE_IMP). Converting an imprint pays conv Absorb LV per level, by its grade.
-const GRADE=['Common','Rare','Epic','Legendary'],GLIT=['#ece4cf','#8fd0c8','#d2a6d6','#f6d987'];
-function rollGrade(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w>=o[0])row=o;let r=Math.random()*100;for(let g=0;g<4;g++){r-=row[g+1];if(r<0)return g}return 0}
-const gk=u=>BAL.grade.k[u.g||0],convOf=k=>BAL.grade.conv[IMPRINT[k].g||0];
+// Prototype (owner 2026-12-03, Slotbound's Prism): the top grade. A full board (all 8 lines) makes its last unit one, and
+// late waves roll it rarely. One absorption slot more at every star, the Black Box clan, and a team-wide imprint when absorbed.
+const GRADE=['Common','Rare','Epic','Legendary','Prototype'],GLIT=['#ece4cf','#8fd0c8','#d2a6d6','#f6d987','#ff7ad9'];
+function rollGrade(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w>=o[0])row=o;let r=Math.random()*100;for(let g=0;g<GRADE.length;g++){r-=row[g+1]||0;if(r<0)return g}return 0}
+const gk=u=>BAL.grade.k[u.g||0]||1.5,convOf=k=>BAL.grade.conv[IMPRINT[k].g||0]||8; // the fallbacks: a saved dev-panel table from before the Prototype grade
 // The Rare, Epic and Legendary imprints: fx is the stats() field it sets (read in battle: procs, hurt, teamFx, step), v its value
 // at I and at V (straight line between; × the dev panel's Imprint strength over .5), cnt: also a count 1/1/2/2/3 (fx+'N').
 // Rare: a chance on every hit. Epic: a condition (on death, on a kill, every few seconds). Legendary: a big, fight-changing one.
@@ -1768,13 +1788,21 @@ Object.assign(IMPRINT,{
  shielddome:{n:'Shield Dome',g:3,fx:'dome',v:[.08,.18],t:v=>`at the start and every 12 s, shields all allies for ${pc(v)} of their max HP`,ico:'<path d="M1.4 12.6h13.2M2.7 12.6a5.3 5.3 0 0 1 10.6 0"/><path d="M8 7.3v5.3M5.1 8.3l1.1 4.3M10.9 8.3l-1.1 4.3"/>'},
  cleave:{n:'Cleave',g:1,fx:'cleave',v:[.3,.7],t:v=>`its attacks also hit enemies next to the target for ${pc(v)} damage`,ico:'<path d="M1.8 13.2c2-6 6.6-9.6 12.4-10.2-3.2 2.6-6.2 6.6-7.2 10.6"/>'},
  inspire:{n:'Inspire',g:2,fx:'inspire',v:[.1,.25],t:v=>`a kill gives all allies +${pc(v)} damage for 4 s`,ico:'<path d="M3.6 14.4V1.6M3.6 2.4h9.2l-2 3.1 2 3.1H3.6"/>'},
+ // Prototype: team-wide (teamFx and battleSetup take the strongest one in the army)
+ suppress:{n:'Suppression',g:4,fx:'supp',v:[.08,.2],t:v=>`while it stands, every enemy attacks ${pc(v)} slower`,ico:'<path d="M2 4.5h12M2 8h8M2 11.5h4"/><path d="M11.5 9.5l2.5 2-2.5 2"/>'},
+ aegis:{n:'Aegis Protocol',g:4,fx:'aegis',v:[.8,2],t:v=>`while it stands, the first time each ally would fall it holds at 1 HP, untouchable for ${sec(v)}`,ico:'<path d="M8 1.8l5.2 2v4.1c0 3.1-2.3 5.2-5.2 6.3-2.9-1.1-5.2-3.2-5.2-6.3V3.8z"/><path d="M5.6 8l1.7 1.7 3.1-3.3"/>'},
+ scan:{n:'Weak Point Scan',g:4,fx:'scan',v:[.08,.2],t:v=>`every enemy enters the battle with ${pc(v)} less HP`,ico:'<path d="M2 5V2.5h2.5M11.5 2.5H14V5M14 11v2.5h-2.5M4.5 13.5H2V11"/><circle cx="8" cy="8" r="2.2"/>'},
+ blitz:{n:'Blitz Protocol',g:4,fx:'blitz',v:[.15,.35],t:v=>`for the first 8 s of a battle, the whole army attacks ${pc(v)} faster`,ico:'<path d="M6.2 1.5L2.2 8.4h3.2L4.6 14.5 9 7.2H5.9z"/><path d="M11 3.5l3 4.5-3 4.5"/>'},
+ corrode:{n:'Corrosive Swarm',g:4,fx:'corr',v:[.005,.015],t:v=>`while it stands, every allied hit also burns ${(v*100).toFixed(1)}% of the target's max HP (a quarter on bosses)`,ico:'<circle cx="4.5" cy="4.5" r="1.6"/><circle cx="11" cy="5.5" r="2.2"/><circle cx="6.5" cy="11" r="2.6"/><circle cx="12.5" cy="12" r="1.2"/>'},
+ backup:{n:'Backup Core',g:4,fx:'backup',v:[.3,.7],t:v=>`while it stands, the first unit to fall each battle reboots with ${pc(v)} HP`,ico:'<rect x="3" y="3" width="10" height="10" rx="2"/><path d="M8 5.6v4.8M5.6 8h4.8"/>'},
+ command:{n:'Supreme Command',g:4,fx:'command',v:[.08,.2],t:v=>`the whole army starts each battle with +${pc(v)} HP and damage`,ico:'<path d="M2.5 12.5l1-7 3 3L8 3.5l1.5 5 3-3 1 7z"/>'},
  dread:{n:'Dread Presence',g:3,fx:'dread',v:[.06,.16],t:v=>`while it stands, all enemies deal ${pc(v)} less damage`,ico:'<path d="M1.4 8S3.8 3.7 8 3.7 14.6 8 14.6 8 12.2 12.3 8 12.3 1.4 8 1.4 8z"/><circle cx="8" cy="8" r="1.8"/>'},
 });
 for(const k in IMPRINT){const I=IMPRINT[k];if(I.g){I.c=GLIT[I.g];I.d=l=>I.t(ival(I,l),l)}}
 const IMP_IDS=Object.keys(IMPRINT);
-// what each type gives when absorbed, by its grade (Common, Rare, Epic, Legendary), whatever its traits
-const TYPE_IMP={soldier:['grit','doubletap','scuttle','barrage'],lancer:['plating','shieldbash','reactive','unbreakable'],sniper:['deadeye','piercing','executioner','stasis'],
- outrider:['overdrive','relentless','frenzy','drillstorm'],drone:['evasion','toxin','chainspark','staticfield'],hacker:['nanites','jamrounds','regrowth','shielddome'],commander:['valor','cleave','inspire','dread']};
+// what each type gives when absorbed, by its grade (Common, Rare, Epic, Legendary, Prototype), whatever its traits
+const TYPE_IMP={soldier:['grit','doubletap','scuttle','barrage','suppress'],lancer:['plating','shieldbash','reactive','unbreakable','aegis'],sniper:['deadeye','piercing','executioner','stasis','scan'],
+ outrider:['overdrive','relentless','frenzy','drillstorm','blitz'],drone:['evasion','toxin','chainspark','staticfield','corrode'],hacker:['nanites','jamrounds','regrowth','shielddome','backup'],commander:['valor','cleave','inspire','dread','command']};
 const giveOf=s=>TYPE_IMP[s.type][s.g||0];
 // ---- Traits (docs/design.md "Traits", owner 2026-12-02; Slotbound's traits): what a unit is born with, a list apart from the
 // imprints. One at summon, one more at 2★ and at 3★, never a repeat; u.tr = [{id, r}], r the value roll (0-4). The tier comes
@@ -2038,11 +2066,13 @@ meta.up=Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},m
 if(meta.coreSockets&&!meta.up.cores)meta.up.cores=Math.min(2,meta.coreSockets);delete meta.coreSockets;
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 let INSP=null; // a unit shown in the inspection panel without being selected (right-click in Absorb mode)
-let mtab='slot', R=null, view='home', pickLevel=meta.maxLevel, pickDepth=meta.lastDepth||10, busy=false, speed=1, uid=1;
+let mtab='slot', R=null, view='home', pickLevel=meta.maxLevel, pickDepth=meta.lastDepth||10, pickSponsor=SPONSOR[meta.lastSponsor]?meta.lastSponsor:'bastion', busy=false, speed=1, uid=1;
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);
 const has=id=>!R||!R.items.includes(id)?0:(R.ilv&&R.ilv[id])||1; // an owned item's level (0 = not owned)
-const iv=id=>{const L=has(id),it=ITEM[id];return L&&it.v?it.v[L-1]:0}; // its value at that level
+// its value at that level. Foundry (clan): battle items, or every item, work one level higher (past the top level, one more step)
+const iv=id=>{const L=has(id),it=ITEM[id];if(!L||!it.v)return 0;const f=clanBonus().foundry||0,n=it.v.length,x=L+(f>1||f&&BATTLE_ITEMS.has(id)?1:0);
+ return x<=n?it.v[x-1]:it.v[n-1]+(x-n)*(it.v[n-1]-it.v[n-2])};
 const hasCore=id=>!!R&&!!R.cores&&R.cores.includes(id); // socketed only; the bag is inactive
 const cap=()=>5+meta.up.cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+meta.up.slots, spinCap=()=>3+meta.up.spins+has('reactor');
 // energy income for the turn at wave w (BAL.econ.wave: income grows as the run goes deeper)
@@ -2059,7 +2089,7 @@ const army=()=>R.army;
 // rng: reel rolls pass the market-seeded SL.rng; everything else uses Math.random
 // Whale Magnet: the two lowest-weight symbols get +50% weight
 const WHALE=TYPES.slice().sort((a,b)=>UNITS[a].w-UNITS[b].w).slice(0,2);
-const wOf=t=>UNITS[t].w*(hasCore('whale')&&WHALE.includes(t)?1.5:1),wSum=()=>TYPES.reduce((s,t)=>s+wOf(t),0);
+const wOf=t=>UNITS[t].w*(hasCore('whale')&&WHALE.includes(t)?1.5:1)*(R&&SPONSOR[R.sponsor]&&SPONSOR[R.sponsor].reel[t]||1),wSum=()=>TYPES.reduce((s,t)=>s+wOf(t),0);
 function randSym(rng=Math.random){let r=rng()*wSum();for(const t of TYPES){r-=wOf(t);if(r<0)return t}return 'soldier'}
 // ---- hidden luck: bad-luck protection (owner 2026-11-26, after Slotbound). Never shown in the UI. ----
 // R.dry = spins in a row that paid nothing (any paying spin, nudge or blast resets it).
@@ -2090,6 +2120,8 @@ function stats(u){
  const ip=BAL.absorb.ip,IL=impLevels(u);for(const k in IL){const I=IMPRINT[k],l=IL[k]*ip;if(I.hp)hp*=1+I.hp*l;if(I.atk)atk*=1+I.atk*l;if(I.cd)cd*=Math.pow(I.cd,l);
   if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l;
   if(I.fx){f[I.fx]=ival(I,IL[k]);if(I.cnt)f[I.fx+'N']=cntOf(IL[k])}} // the graded imprints, by level
+ if(u.lvl>=3&&u.p[0]!=null){f.sg=PATHS[u.type][u.p[0]].t3; // its 3★ class signature (SIG; read in battle as f.sg)
+  if(f.sg==='Iron Wall')f.thorns=(f.thorns||0)+.15;if(f.sg==='Railmaster'){f.pierce=Math.max(f.pierce||0,.6);f.pierceN=(f.pierceN||0)+1}}
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role},f);
 }
 // every imprint at work on a unit (its absorbed ones)
@@ -2097,19 +2129,24 @@ const impLevels=u=>u.imp||{};
 function uname(u){const g=u.gilded?'Gilded ':'',b=UNITS[u.type].n,P=u.lvl>=2&&u.p[0]!=null&&PATHS[u.type][u.p[0]];return g+(!P?b:u.lvl===3?P.t3:P.n)}
 const starOf=ax=>{const S=BAL.absorb.star;return ax>=S[3]?3:ax>=S[2]?2:1}; // stars come from Absorb LV
 const abBonus=u=>Math.max(0,abLv(u)-BAL.absorb.star[u.lvl]); // Absorb LV past the current star: +5% HP and damage each
-const clanOf=u=>u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]].cl:null;
-function clanCounts(list=R.army){const m={};for(const u of list){const c=clanOf(u);if(c)(m[c]||(m[c]=new Set())).add(u.type+u.p[0])}const o={};for(const k in m)o[k]=m[k].size;return o}
-const clanTier=n=>CLAN_AT.filter(t=>n>=t).length; // 0 off, 1-3
-function clanBonus(list=R.army){const n=clanCounts(list),o={};for(const k in n){const t=clanTier(n[k]);if(t)o[k]=CLANS[k].v[t-1]}return o}
+const pathClan=(u,k)=>{const P=PATHS[u.type][k],b=CLAN_BAND[u.g||0];return b===2?'blackbox':b?P.cl2:P.cl}; // the clan class k gives this unit, by its grade
+const clanOf=u=>u.lvl>=2&&u.p[0]!=null?pathClan(u,u.p[0]):null;
+function clanCounts(list=R&&R.army||[]){const m={};for(const u of list){const c=clanOf(u);if(c)(m[c]||(m[c]=new Set())).add(u.type+u.p[0])}const o={};for(const k in m)o[k]=m[k].size;
+ if(R&&R.sponsor&&list===R.army)o[R.sponsor]=(o[R.sponsor]||0)+1; // the Sponsor counts as one class of its clan
+ return o}
+const clanTier=(n,k)=>CLANS[k].at.filter(t=>n>=t).length; // 0 off, 1-3
+function clanBonus(list=R&&R.army||[]){const n=clanCounts(list),o={};for(const k in n){const t=clanTier(n[k],k);if(t)o[k]=CLANS[k].v[t-1]}return o}
 
-function freshRun(level,depth){
- return {level,depth,wave:1,turn:1,energy:BAL.econ.start+10*meta.up.start,credits:5,spinsUsed:0,nudges:1+meta.up.nudge,blasts:1,items:[],
+function freshRun(level,depth,sponsor=null){
+ return {level,depth,sponsor,wave:1,turn:1,energy:BAL.econ.start+10*meta.up.start,credits:5,spinsUsed:0,nudges:1+meta.up.nudge,blasts:1,items:[],
   cores:[],coreBag:[],sockBonus:0,spinRun:0,dry:0,runPaid:0,lives:BAL.lives,streak:0,rerolls:0,summonsTurn:0,freeSpin:false,peek:null,holdReel:null,stickyHold:false,holdUsed:0,stickyUsed:0,magnetTurn:0,chainTurn:0,gildedUsed:0,
   grid:Array.from({length:9},()=>randSym()),army:[],enemies:[],offers:[],sel:null,blast:false,toasts:[],phase:'manage',chain:0,heat:0}}
-function newRun(level,depth=pickDepth){
- meta.lastDepth=depth;saveMeta();
- R=freshRun(level,depth);shownEnergy=R.energy;
+function newRun(level,depth=pickDepth,sponsor=pickSponsor){
+ meta.lastDepth=depth;meta.lastSponsor=sponsor;saveMeta();
+ R=freshRun(level,depth,sponsor);R.grid=Array.from({length:9},()=>randSym()); // the opening board, by the Sponsor's reel weights
+shownEnergy=R.energy;
  makeWave();rollShop();view='game';mtab='slot';render();Codex.unlock('start','first-run');
+ if(SPONSOR[sponsor])toast(`Sponsor: ${CLANS[sponsor].n} · ${sponsorTxt(sponsor)}`,CLANS[sponsor].c);
 }
 // Incursion: a run pushes 10, 20 or 30 waves deep into the territory. Bosses at 10/20/30, elite waves at 5/15/25.
 const isBoss=w=>w%10===0, isElite=w=>w%10===5;
@@ -2178,7 +2215,7 @@ const BAL={
  // Every donor salvages `salvage` credits (scrap pays 2), a Gilded one `gild` more. ip scales every imprint (tuning only).
  absorb:{lv:.05,slots:[0,1,2,3],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.5,star:[0,0,2,5]},
  trait:{odds:[[70,25,5],[60,38,2],[40,50,10]],roll:[40,25,18,12,5]}, // traits: % Common/Rare/Legendary at summon, to 2★, to 3★; value roll, lowest first
- grade:{k:[1,1.1,1.2,1.35],conv:[1,2,3,5],odds:[[1,100,0,0,0],[5,90,10,0,0],[11,80,16,4,0],[15,72,20,7,1],[21,62,26,10,2]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (Slotbound's 1/2/3/5, the owner's call: the sim novice went 18% -> 32%, to be met by raising the whole game's difficulty later), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
+ grade:{k:[1,1.1,1.2,1.35,1.5],conv:[1,2,3,5,8],odds:[[1,100,0,0,0,0],[5,90,10,0,0,0],[11,80,16,4,0,0],[15,71.9,20,7,1,.1],[21,61.7,26,10,2,.3]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (Slotbound's 1/2/3/5, the owner's call: the sim novice went 18% -> 32%, to be met by raising the whole game's difficulty later), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
 };
 const baseLevels=()=>Object.values(meta.up).reduce((a,b)=>a+(+b||0),0);
 // v6: a level's extra strength (lvlStep) and the base threat fade in over waves 1..BAL.ramp, so every level opens gently
@@ -2937,8 +2974,8 @@ async function celebrate(pay,src){
   shake(.1+.05*k+.03*chain);buzz(12+4*k);await wait(gap)}
  const label=tier===4?'FULL HOUSE':tier===3?`COMBO ×${n}`:tier===2?'DOUBLE':'LINE';
  const over=Math.max(0,used()+n-cap()),units=[...new Set(syms)].map(t=>'+ '+UNITS[t].n).join(' ');
- const rally=n>=2&&hasCore('rally'),gild=!!R.gildNow;
- stamp(label,{cls:'t'+tier,sub:units,size:[1,.9,1.05,1.2,1.4][tier],hold:HOLD[tier]+250});
+ const rally=n>=2&&hasCore('rally'),gild=!!R.gildNow,proto=n>=8?n-1:-1; // a full board (all 8 lines, however it was completed): its last unit is a Prototype
+ stamp(label,{cls:'t'+tier,sub:units+(n>=8?' · 1 PROTOTYPE':''),size:[1,.9,1.05,1.2,1.4][tier],hold:HOLD[tier]+250});
  if(chain>=2){stamp(`CHAIN ×${chain}`,{cls:'chain',sub:src==='nudge'?'nudge paid':src==='blast'?'blast paid':src==='cascade'?'cascade':'',hold:HOLD[tier]+150});bus.emit('chain_'+Math.min(chain,6),{chain})}
  shake([0,.2,.32,.5,.9][tier]+Math.min(.25,(chain-1)*.08));
  if(tier===4){const w=rc($('.window'));for(let k=0;k<14;k++)setTimeout(()=>FX.tokens(rr(w.x-w.w/2,w.x+w.w/2),w.y-w.h/2-20,9,1.1),k*90)}
@@ -2947,7 +2984,7 @@ async function celebrate(pay,src){
  if(rally)coreFire('rally',`${n} lines · +10% HP and damage`);
  if(hasCore('whale')&&syms.some(t=>WHALE.includes(t)))coreFire('whale',[...new Set(syms.filter(t=>WHALE.includes(t)))].map(t=>UNITS[t].n).join(' + ')+' line');
  // flights start once the stamp has been read; busy covers them (no battle mid-flight)
- const flights=pay.map((l,k)=>wait((tier>=3?520:380)+k*(tier===4?70:130)).then(()=>summon(R.grid[l[0]],mids[k],{rally,gild})));
+ const flights=pay.map((l,k)=>wait((tier>=3?520:380)+k*(tier===4?70:130)).then(()=>summon(R.grid[l[0]],mids[k],k===proto?{rally,gild,g:4}:{rally,gild})));
  await Promise.all([wait(HOLD[tier]+(n-1)*60),...flights]);
  clearSvg('.win');bezel()?.classList.remove('flare');$('.marquee')?.classList.remove('win-glow');setChase(.9);
 }
@@ -2974,7 +3011,7 @@ function applyBeams(){const now=performance.now();
 const fieldShown=()=>{const f=$('#field');if(!f||!f.offsetParent)return false;const r=f.getBoundingClientRect();return r.width>0&&r.bottom>40&&r.top<innerHeight-40};
 function summon(type,fromEl,mods={}){
  const u=UNITS[type],full=false,id=uid++;R.summonsTurn=(R.summonsTurn||0)+1;
- const g=rollGrade();{const p=freeSpot(u.row);R.army.push({id,type,lvl:1,g,p:[],x:p.x,y:p.y,tr:[],rally:mods.rally?1:0,gilded:mods.gild?1:0});OT[id]=performance.now();Codex.unlock('summon',CX[type]||type)}
+ const g=mods.g??rollGrade();{const p=freeSpot(u.row);R.army.push({id,type,lvl:1,g,p:[],x:p.x,y:p.y,tr:[],rally:mods.rally?1:0,gilded:mods.gild?1:0});OT[id]=performance.now();Codex.unlock('summon',CX[type]||type)}
  if(g>=2)setTimeout(()=>toast(`${GRADE[g]} ${u.n}!`,GLIT[g]),300);
  if(overCap())R.absorb=true; // Absorb mode switches on by itself over the allowance (Slotbound)
  if(overCap())setTimeout(()=>{stamp('OVERCAPACITY',{cls:'grey',sub:`Army ${used()}/${cap()} · all of them fight · absorb or scrap to spin, nudge or blast again`,hold:1300});bus.emit('army_over',{army:used(),cap:cap()})},200);
@@ -3117,7 +3154,7 @@ function swapUnits(s,u){const [sx,sy,ux,uy]=[s.x,s.y,u.x,u.y];
 // Absorb LV first). A new star opens a slot and adds a trait (traits). With the slots full the player replaces one (its levels turn
 // into Absorb LV) or converts the new one into Absorb LV. Locked units are never consumed (absorb, Hold to absorb, scrap).
 // absorbState() is the rule, shared with the sim.
-const impSlots=u=>BAL.absorb.slots[u.lvl]||0,impN=u=>Object.keys(u.imp||{}).length;
+const impSlots=u=>(BAL.absorb.slots[u.lvl]||0)+((u.g||0)>=4?1:0),impN=u=>Object.keys(u.imp||{}).length;
 const impPlan=(s,u)=>{const k=giveOf(s);return u.imp&&u.imp[k]!=null?'level':impN(u)<impSlots(u)?'add':'full'};
 const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+traits(s).reduce((a,x)=>a+(x.id==='spare'?tv(x):0),0)+Object.entries(s.imp||{}).reduce((a,[k,l])=>a+l*convOf(k),0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)+iv('fusion')};
 // s is absorbed into u. choice (slots full): {replace:imprintId} or {convert:1}. Returns what happened, for the feedback.
@@ -3159,13 +3196,13 @@ const BASEAB={
  commander:{n:'Command aura',d:'Allies within its aura hit 20% harder; every 4th blow is heavy (×1.6).'},
  tdummy:{n:'Straw target',d:'Stands still, never attacks and never falls.'},
 };
-// 3★ class signatures, by 3★ form (they work in battle from the next update, Part B of docs/design.md "Imprints v2")
+// 3★ class signatures, by 3★ form: stats() sets f.sg, and step, procs, hurt and battleSetup read it
 const SIG={Sharpshooter:'Every 3rd shot fires twice.',Demolisher:'Its blasts mark enemies: they take 15% more damage for 2 s.','Iron Wall':'Returns 15% of the melee damage it takes.',
- Wrecker:'+30% damage to elites and bosses.',Railmaster:'Its shot pierces and also hits the enemy behind.',Phantom:'After a dodge, its next shot is a sure crit.',
+ Wrecker:'+30% damage to elites and bosses.',Railmaster:'Its shot pierces: the enemy behind takes 60% of it.',Phantom:'After a dodge, its next shot is a sure crit.',
  Drillhead:'A kill recharges its drill charge.',Reaver:'Enemies it hits attack 15% slower for 2 s.',Stinger:'Shoots 2 enemies at once (the second at half damage).',
- Payload:'When it falls it drops a bomb: 3× its damage in an area.',Hivemind:'Its patch orbs heal twice as much.',Architect:'At the start of a battle it shields the 2 nearest allies for 15% of their HP.',
+ Payload:'When it falls it drops a bomb on its target: 3× its damage in an area.',Hivemind:'Its patch orbs heal twice as much.',Architect:'At the start of a battle it shields the 2 nearest allies for 15% of their HP.',
  Warmaster:'Its aura also cuts the damage allies take by 10%.',Champion:'A kill heals it for 10% of its max HP.'};
-function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].dev,P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,C=P&&CLANS[P.cl];
+function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].dev,P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,C=P&&CLANS[clanOf(u)];
  const nx=u.lvl<3?S[u.lvl+1]:0,lo=u.lvl>1?S[u.lvl]:0,pct=nx?Math.max(0,Math.min(100,100*((u.ax||0)-lo)/(nx-lo))):100,ab=abBonus(u);
  const xs=[st.crit?`${Math.round(st.crit*100)}% crit`:'',st.dodge?`${Math.round(st.dodge*100)}% dodge`:'',st.dr?`${Math.round(st.dr*100)}% less damage taken`:'',st.leech?`heals ${Math.round(st.leech*100)}% of damage dealt`:'',st.heal?`heals ${st.heal}`:''].filter(Boolean);
  const head=`<div class="insp-top"><button class="btn speed" id="inspBack" title="Back to the Summoner (Esc)">← Slot Machine</button>${u.lock?`<span class="insp-lock">${LOCK}Locked</span>`:''}</div>
@@ -3177,17 +3214,17 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
   ${xs.length?`<div class="insp-xs">${xs.join(' · ')}</div>`:''}`;
  if(dev)return head+`<div class="plabel"><span>Its own</span></div><div class="insp-own"><button class="itile wide"><b>${BASEAB.tdummy.n}</b><small>${BASEAB.tdummy.d}</small></button></div>`;
  const n=impSlots(u),ks=Object.keys(u.imp||{});
- const slot=i=>{if(i>=n)return `<div class="islot lock">${LOCK}<span>Locked · opens at ${'★'.repeat(i+1)}</span></div>`;
+ const pr=(u.g||0)>=4?1:0,slot=i=>{if(i>=n)return `<div class="islot lock">${LOCK}<span>Locked · opens at ${'★'.repeat(i+1-pr)}</span></div>`;
   const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
   const l=u.imp[k],I=IMPRINT[k];return `<div class="islot" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}${I.g?` <em>${GRADE[I.g]}</em>`:''}</b><small>${I.d(l)}</small></div><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`};
  const ts=traits(u),own=i=>{const x=ts[i];if(!x)return `<div class="islot own lock">${LOCK}<span>Locked · a new trait at ${'★'.repeat(i+1)}</span></div>`;
   const T=TRAIT[x.id];return `<div class="islot own" style="--ic:${TCOL[T.t]}"><i class="tgem"></i><div class="grow"><b>${T.n}${T.t?` <em>${TNAME[T.t]}</em>`:''}</b><small>${tdesc(x,u)}</small></div>${T.v?`<span class="pips" title="value roll ${x.r+1} of 5">${[0,1,2,3,4].map(j=>`<i class="${j<=x.r?'on':''}"></i>`).join('')}</span>`:''}</div>`};
  const B=BASEAB[u.type],t3=P?P.t3:null;
- return head+`<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use</span></div><div class="insp-slots">${slot(0)}${slot(1)}${slot(2)}</div>
+ return head+`<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use</span></div><div class="insp-slots">${slot(0)}${slot(1)}${slot(2)}${pr?slot(3):''}</div>
   <div class="plabel"><span>Traits</span><span>${ts.length}/3</span></div><div class="insp-slots">${own(0)}${own(1)}${own(2)}</div>
   <div class="plabel"><span>Abilities</span></div><div class="insp-own">
   <button class="itile" style="--ic:${UNITS[u.type].c}"><i class="dot"></i><b>${B.n}</b><small>Base ability</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>
-  <button class="itile ${u.lvl<3?'locked':''}">${u.lvl<3?LOCK:'<i class="dot sig"></i>'}<b>${t3||'Signature'}</b><small>${u.lvl<3?'Signature · at ★★★':'Class signature'}</small><span class="tip">${t3?`<b>${t3}</b>: ${SIG[t3]}<br>`:'Its 2★ class decides its 3★ form and signature.<br>'}Signatures work in battle from the next update.</span></button></div>`}
+  <button class="itile ${u.lvl<3?'locked':''}">${u.lvl<3?LOCK:'<i class="dot sig"></i>'}<b>${t3||'Signature'}</b><small>${u.lvl<3?'Signature · at ★★★':'Class signature'}</small><span class="tip">${t3?`<b>${t3}</b>: ${SIG[t3]}`:'Its 2★ class decides its 3★ form and signature.'}</span></button></div>`}
 function renderInspect(u){const sc=$('.slotcol'),box=$('#insp');if(!sc||!box)return;const on=!!u;
  sc.classList.toggle('inspecting',on);$('.game')?.classList.toggle('inspecting',on);
  if(!on){box.innerHTML='';return}
@@ -3354,7 +3391,7 @@ function bindDrag(fl){
  fl.addEventListener('contextmenu',e=>{if(e.pointerType&&e.pointerType!=='mouse'){e.preventDefault();return}if(!R||R.phase==='battle'||busy)return;const el=pickUnit(e);if(!el||!el.dataset.id)return;e.preventDefault();INSP=+el.dataset.id;renderField()});
 }
 function choosePath(u){if(!u||u.lvl<2||u.p[0]!=null||!R.army.includes(u))return;
- modal(`<h2>${UNITS[u.type].n} reached 2★</h2><p>Pick its class. It sets the unit's clan and its 3★ form, and can't be undone.</p><div class="opts">${PATHS[u.type].map((o,k)=>{const C=CLANS[o.cl];return `<button class="opt" data-k="${k}"><span style="width:42px;height:42px">${sprite(u.type)}</span><span class="grow"><b>${o.n} <i class="clan" style="--cc:${C.c}">${C.n}</i></b><small>${o.d}. 3★: ${o.t3} (+25% HP, +20% damage).</small><small class="cldesc">${clanTiers(C)}</small></span></button>`}).join('')}</div>`,
+ modal(`<h2>${UNITS[u.type].n} reached 2★</h2><p>Pick its class. It sets the unit's clan and its 3★ form, and can't be undone.${u.g?` This ${GRADE[u.g]} unit joins ${CLAN_BAND[u.g]>1?'the Black Box, whatever its class':'the advanced clan of its class'}.`:''}</p><div class="opts">${PATHS[u.type].map((o,k)=>{const C=CLANS[pathClan(u,k)],have=clanCounts()[pathClan(u,k)]||0;return `<button class="opt" data-k="${k}"><span style="width:42px;height:42px">${sprite(u.type)}</span><span class="grow"><b>${o.n} <i class="clan" style="--cc:${C.c}">${C.n}</i></b><small>${o.d}. 3★: ${o.t3} (+25% HP, +20% damage).</small><small class="cldesc">${clanTiers(C)}${have?` · you have ${have}`:''}</small></span></button>`}).join('')}</div>`,
   m=>m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{u.p[0]=+b.dataset.k;closeModal();const C=CLANS[clanOf(u)];toast(`${uname(u)} joins the ${C.n}`,C.c);bus.emit('class_pick',{unit:u.type,cls:PATHS[u.type][u.p[0]].n,clan:clanOf(u)});render()}));
 }
 function scrap(){if(R.sel===null)return;const su=R.army.find(u=>u.id===R.sel);if(su&&su.lock){toast(`${uname(su)} is locked`,'#ff8a6b');return}
@@ -3579,18 +3616,26 @@ let F=null;
 function battleSetup(){
  const P=R.army.map(u=>Object.assign({u,k:u.type,side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal||UNITS[u.type].immortal),harmless:!!(u.dev&&u.dev.harmless),still:UNITS[u.type].still},stats(u),UMOVE[u.type]));
  for(const f of P)if(f.tSiege)f.rng*=f.tSiege; // Siege Mode
- const CB=clanBonus(); // clans: Iron Bastion HP, Scrapper Gang finishing damage (hurt), Signal Corps attack speed (battleTick)
- for(const f of P){const c=clanOf(f.u),v=c&&CB[c];if(!v)continue;if(c==='bastion')f.maxHp=Math.round(f.maxHp*(1+v));else if(c==='gang')f.exec=v;else f.sig=v}
+ // clans: Iron Bastion shield (below), Scrapper Gang finishing damage (hurt), Signal Corps attack speed and Reclaimers (step);
+ // Foundry works through iv(), the Black Box in battleTick
+ const CB=clanBonus();
+ for(const f of P){const c=clanOf(f.u),v=c&&CB[c];if(!v)continue;if(c==='bastion')f.sh0=v;else if(c==='gang')f.exec=v;else if(c==='signal')f.sig=v;else if(c==='reclaim')f.reap=v}
  // Each Deployer launches its orbs one by one: Lv1 scout+mark, Lv2 +patch, Lv3 +jam (Swarmer: one more).
  for(const h of P.filter(f=>f.orbs)){const L=LV[h.u.lvl],pw=h.orbPow||1,n=Math.min(4,1+h.u.lvl+(h.extraOrb||0));
   ORB_ORDER.slice(0,n).forEach((r,i)=>P.push({orb:r,k:'orb-'+r,owner:h,side:'P',fly:1,launch:500+i*650,x:h.x,y:h.y,
-   maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:Math.round(7*L*pw),cd:1600,role:'orb',rng:28,spd:12}))}
+   maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:Math.round(7*L*pw*(r==='patch'&&h.sg==='Hivemind'?2:1)),cd:1600,role:'orb',rng:28,spd:12}))}
  const E=R.enemies.map(e=>Object.assign({},e,{side:'E',x:e.x+30,k:eKey(e.t)}));
+ // Prototype imprints that act before the fight: Supreme Command (the army), Weak Point Scan (the wave), Blitz Protocol (its clock)
+ const best=k=>P.reduce((m,f)=>Math.max(m,f[k]||0),0),cmd=best('command'),scan=best('scan');
+ if(cmd)for(const f of P)if(!f.orb){f.maxHp=Math.round(f.maxHp*(1+cmd));f.atk=Math.round(f.atk*(1+cmd))}
+ if(scan)for(const e of E)e.maxHp=Math.max(1,Math.round(e.maxHp*(1-scan)));
  const P0=P.filter(f=>!f.orb),q=lanch(P0)/Math.max(1e-9,lanch(E)),k=assistK(q);
  if(k<1)for(const e of E){e.maxHp=Math.max(1,Math.round(e.maxHp*k));e.atk=e.atk&&Math.max(1,Math.round(e.atk*k));e.s*=k;if(e.heal)e.heal=Math.max(1,Math.round(e.heal*k))}
  for(const f of [...P,...E]){f.hp=f.maxHp;f.tm=Math.random()*f.cd*.5}
+ for(const f of P)if(f.sh0)f.shd=Math.round(f.maxHp*f.sh0); // Iron Bastion
+ for(const a of P)if(a.sg==='Architect')P.filter(x=>x!==a&&!x.orb).sort((x,y)=>dist(a,x)-dist(a,y)).slice(0,2).forEach(x=>x.shd=(x.shd||0)+Math.round(x.maxHp*.15)); // Architect (3★ signature)
  for(const e of E){if(e.warp){e.hid=1;e.x=FW+60}if(e.spawn)e.sp=e.spawn.first||e.spawn.every} // Lurkers wait out of sight; spawners start their clocks
- return {P,E,t:0,q,assist:k};
+ return {P,E,t:0,q,assist:k,falls:0,miracle:CB.blackbox||0,blitz:best('blitz'),scan};
 }
 // ---- hidden assist (Difficulty v4, owner 2026-11-27: new players stuck on waves 3-4 "even with several troops") ----
 // Lanchester strength of a side = total HP × total damage per second (heals count half). q = army / wave.
@@ -3603,6 +3648,7 @@ function assistK(q){const A=BAL.assist;if(!A||SIM.probe||R.level>1||R.wave>=A.fa
 function battleTick(dt){F.t+=dt;teamFx(dt);
  for(const f of [...F.P,...F.E])if(f.hp>0)step(f,dt);
  separate(F.P);separate(F.E);
+ if(F.miracle&&!F.mirUsed){const U=F.P.filter(f=>!f.orb),up=U.filter(f=>f.hp>0);if(up.length===1&&U.length>1&&F.E.some(f=>f.hp>0)){F.mirUsed=1;blackBox(U)}}
  const pa=F.P.some(f=>f.hp>0&&!f.orb),ea=F.E.some(f=>f.hp>0);
  return !ea?1:!pa||F.t>60000?-1:0}
 function startBattle(){
@@ -3639,7 +3685,7 @@ function step(f,dt){
   if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
  // Jam Rounds slow it; Relentless (hits in a row) and Frenzy (after a kill) hasten it
  const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1)*(f.khT>F.t?1+f.tKH:1); // + Kill Haste
- f.tm=Math.min(f.cd,f.tm+dt*(f.sig&&!F.sigDown?1+f.sig:1)*sl*hs); // Signal Corps: faster until its first unit falls
+ f.tm=Math.min(f.cd,f.tm+dt*(f.sig?1+f.sig*(F.sigDown?.5:1):1)*sl*hs*teamHaste(f)); // Signal Corps: faster, and half of it once one of its units has fallen
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
   if(h.length){tgt=h[0];heal=true}else{const o=f.owner,d=Math.hypot(o.x+3-f.x,o.y-4-f.y);f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(o.x+3-f.x)/d*m;f.y+=(o.y-4-f.y)/d*m}return}}
@@ -3663,23 +3709,31 @@ function step(f,dt){
  // damage bonuses: Outrider charge (first blow), heavy every 4th blow, Commander aura nearby
  // big = the game's "critical" blows (charge and heavy): they get hitstop, camera shake and a big number
  let mul=1,big=0;const t=f.u&&f.u.type;
- if(f.crit&&Math.random()<f.crit){mul*=CRIT_MUL;big=2} // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
+ if(f.sureCrit||f.crit&&Math.random()<f.crit){f.sureCrit=0;mul*=CRIT_MUL;big=2} // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
  if(f.charge&&!f.charged){f.charged=1;mul*=f.charge;big=1;floatTxt(f,'CHARGE!','#ff8a4c')}
  else if((t==='outrider'||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
  if(f.side==='P'&&!f.orb){const au=alive(F.P).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0);mul*=1+au;if(F.inspT>F.t)mul*=1+F.inspV} // + Inspire
  if(f.relent){f.relN=f.relTg===tgt?Math.min(5,(f.relN||0)+1):0;f.relTg=tgt} // Relentless stacks
  if(f.side==='P'&&!f.orb)mul*=traitMul(f,tgt,foes);
+ if(f.reap)mul*=1+f.reap*Math.min(10,F.falls||0); // Reclaimers: every unit that has fallen, up to 10
+ if(f.sg==='Wrecker'&&(tgt.boss||tgt.elite))mul*=1.3;
  let hits=[[tgt,1]];
  if(f.all)hits=foes.map(a=>[a,1]);
  else if(f.role==='splash')hits=foes.filter(a=>dist(a,tgt)<=10).map(a=>[a,a===tgt?1:.6]);
  else if(f.splash)hits=foes.filter(a=>dist(a,tgt)<=8).map(a=>[a,a===tgt?1:.5]);
  if(f.cleave)for(const a of foes)if(a!==tgt&&dist(a,tgt)<=6&&!hits.some(h=>h[0]===a))hits.push([a,f.cleave]); // Cleave
+ if(f.sg==='Stinger'){const o=foes.filter(a=>a!==tgt&&dist(f,a)<=f.rng&&!hits.some(h=>h[0]===a)).sort((a,b)=>dist(f,a)-dist(f,b))[0];if(o){hits.push([o,.5]);shot(f,o)}} // Stinger: a second target at half damage
  for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);
+ if(f.sg==='Demolisher')for(const [a] of hits)if(a.hp>0)a.dmT=F.t+2000; // Demolisher: its blasts mark what they hit
  if(f.side==='P'&&!f.orb)procs(f,tgt,foes,f.atk*mul);
+ if(F.corr&&f.side==='P'&&!f.orb&&tgt.hp>0)hurt(tgt,tgt.maxHp*F.corr*(tgt.boss?.25:1),'P',f,0,{dot:1,col:GLIT[4]}); // Corrosive Swarm
 }
+// team-wide attack speed (Prototype imprints, teamFx): Suppression slows every enemy, Blitz Protocol hastens the army's opening
+const teamHaste=f=>f.side==='E'?(F.supp?1-F.supp:1):F.blitz&&F.t<BLITZ_MS?1+F.blitz:1,BLITZ_MS=8000;
 // ---- graded imprints in battle (docs/design.md "Unit grades"). They run live and in the sim; the FX helpers draw only live. ----
 // on an attack: extra blows and area strikes (A: this attack's damage), then the on-hit chances on a target still standing
 function procs(f,tgt,foes,A){
+ if(f.sg==='Sharpshooter'&&f.na%3===0&&tgt.hp>0){shot(f,tgt);hurt(tgt,A,'P',f,0)} // Sharpshooter: every 3rd shot fires twice
  if(f.dtap&&f.na%3===0&&tgt.hp>0){if(f.rng>12)shot(f,tgt);hurt(tgt,A*f.dtap,'P',f,0)} // Double Tap
  if(f.pierce){const d0=dist(f,tgt);for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,f.pierceN))hurt(a,A*f.pierce,'P',f,0)} // Piercing Round
  if(f.chain){let fr=tgt;const hit=new Set([tgt]);for(let i=0;i<f.chainN;i++){const nx=foes.filter(a=>!hit.has(a)&&a.hp>0&&dist(a,fr)<=14).sort((a,b)=>dist(a,fr)-dist(b,fr))[0];
@@ -3688,6 +3742,7 @@ function procs(f,tgt,foes,A){
   for(const a of [tgt,...foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=10).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,3)]){ringAt(a,GLIT[3],45);hurt(a,A*f.barrage,'P',f,0)}}
  if(f.dstorm&&Math.random()<.12){floatTxt(f,'DRILL STORM',GLIT[3]);ringAt(f,GLIT[3],110);for(const a of foes)if(a.hp>0&&dist(a,f)<=10)hurt(a,A*f.dstorm,'P',f,0)} // Drill Storm
  if(tgt.hp<=0)return;
+ if(f.sg==='Reaver'&&!(tgt.slowT>F.t&&tgt.slowK>.15)){tgt.slowK=.15;tgt.slowT=F.t+2000} // Reaver: what it hits attacks 15% slower
  if(f.bash&&Math.random()<.18)stun(tgt,f.bash*1000,'STUN'); // Shield Bash
  if(f.stasis&&Math.random()<.15){ringAt(tgt,'#9fe8ff',70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)stun(a,f.stasis*1000,a===tgt?'FROZEN':'')} // Stasis Round
  if(f.toxin&&Math.random()<.25){tgt.psn={until:F.t+3050,next:F.t+1000,dps:f.atk*f.toxin,src:f};floatTxt(tgt,'POISON','#9be04a')} // Toxin
@@ -3710,9 +3765,11 @@ function traitMul(f,tgt,foes){let m=1;
 const stun=(a,ms,t)=>{a.stunT=Math.max(a.stunT||0,F.t+ms);if(t)floatTxt(a,t,'#9fe8ff')};
 // team-wide, once per step: Dread Presence (the strongest standing), Shield Dome (the strongest, every 12 s), Static Field (each)
 function teamFx(dt){const P=alive(F.P).filter(f=>!f.orb);
+ F.wm=P.filter(f=>f.sg==='Warmaster'); // Warmasters standing (hurt)
+ for(const k of ['supp','aegis','corr','backup'])F[k]=P.reduce((m,f)=>Math.max(m,f[k]||0),0); // Prototype imprints that hold while their unit stands
  F.dread=P.reduce((m,f)=>Math.max(m,f.dread||0),0);
  const dome=P.reduce((m,f)=>Math.max(m,f.dome||0),0);
- if(dome&&F.t>=(F.domeT||0)){F.domeT=F.t+12000;floatTxt(P.find(f=>f.dome===dome),'SHIELD DOME',GLIT[3]);for(const a of P){a.sh=Math.max(a.sh||0,Math.round(a.maxHp*dome));ringAt(a,'#9fd8ff',32)}}
+ if(dome&&F.t>=(F.domeT||0)){F.domeT=F.t+12000;floatTxt(P.find(f=>f.dome===dome),'SHIELD DOME',GLIT[3]);for(const a of P){a.shd=Math.max(a.shd||0,Math.round(a.maxHp*dome));ringAt(a,'#9fd8ff',32)}}
  for(const f of P)if(f.static&&(f.stT=(f.stT??1000)-dt)<=0){f.stT+=1000;for(const e of alive(F.E))if(!e.hid)hurt(e,f.atk*f.static,'P',f,0,{dot:1,col:GLIT[3]})}}
 // Regrowth: the most damaged ally (by share of its HP) gets regrow × its max HP back
 function regrow(f){const h=alive(F.P).filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(!h)return;
@@ -3720,6 +3777,14 @@ function regrow(f){const h=alive(F.P).filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)
 // Scuttle Charge: a fallen unit blows up for scuttle × its max HP, less toward the edge of the blast
 function scuttle(a){const r=8,dmg=a.maxHp*a.scuttle;floatTxt(a,'SCUTTLE CHARGE',GLIT[2]);ringAt(a,GLIT[2],95);if(!F.sim)SFX.play('splat',{vol:.6,vary:.08});
  for(const e of alive(F.E))if(!e.hid&&dist(e,a)<=r)hurt(e,dmg*(1-.4*dist(e,a)/r),'P',a,0,{dot:1,col:GLIT[2]})}
+// Payload (3★ signature): a fallen Payload drops its bomb on what it was shooting, 3 × its damage, less toward the edge
+function payload(a){const r=8,c=a.tgt&&a.tgt.hp>0?a.tgt:a,dmg=a.atk*3;floatTxt(a,'PAYLOAD','#e0e070');ringAt(c,'#e0e070',95);if(!F.sim)SFX.play('splat',{vol:.6,vary:.08});
+ for(const e of alive(F.E))if(!e.hid&&dist(e,c)<=r)hurt(e,dmg*(1-.4*dist(e,c)/r),'P',a,0,{dot:1,col:'#e0e070'})}
+// a fallen unit stands up again with k × its max HP (the Black Box clan, Backup Core): its sprite leaves the death pose
+function reboot(a,k,txt='REBOOT',col=CLANS.blackbox.c){a.hp=Math.max(1,Math.round(a.maxHp*k));a.tm=0;a.stunT=0;a.psn=null;a.invT=F.t+400;
+ if(a.el&&!F.sim){a.el.classList.remove('dead');const s=sheetOf(a);if(s)play(s,baseClip(a))}floatTxt(a,txt,col);ringAt(a,col,60)}
+// Black Box (clan): once a battle, with one unit left standing, every fallen unit reboots with F.miracle × its max HP
+function blackBox(U){for(const a of U)if(a.hp<=0)reboot(a,F.miracle);if(!F.sim){callout('Black Box · reboot',CLANS.blackbox.c);SFX.play('phase',{vol:.5})}}
 function ringAt(f,c,r){if(F.sim||RM()||!f||!f.el)return;const b=f.el.querySelector('.body');if(!b)return;const q=rc(b);FX.ring(q.x,q.y+q.h*.25,c,r)}
 function chainFx(a,b){if(F.sim||RM())return;const p=fpt(a,0),q=fpt(b,0);if(!p||!q)return;FX.beam(p.x,p.y,q.x,q.y,GLIT[2],p.m*.07,.22,{wave:p.m*.1,chop:1,core:.4,halo:.3})}
 function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return;const t=kindOf(f),A=ATK[t];
@@ -3732,8 +3797,10 @@ function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return
 function hurt(a,raw,side,src,big,o={}){
  if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
  if(a.invT>F.t)return; // Failsafe: 1 s at 1 HP, untouchable
- if(!o.dot&&a.dodge&&Math.random()<a.dodge){floatTxt(a,'MISS','#53d1ff');return}
+ if(!o.dot&&a.dodge&&Math.random()<a.dodge){if(a.sg==='Phantom')a.sureCrit=1;floatTxt(a,'MISS','#53d1ff');return} // Phantom: its next shot crits
  if(a.markT>F.t)raw*=1.3;
+ if(a.dmT>F.t)raw*=1.15; // a Demolisher's mark
+ if(a.side==='P'&&!a.orb&&F.wm&&F.wm.some(c=>c!==a&&dist(c,a)<=AURA_R))raw*=.9; // Warmaster: its aura also guards
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
  if(a.side==='P'&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(F.P).some(L=>L.shield&&L.x>a.x&&L.x-a.x<14&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
@@ -3743,21 +3810,28 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.vuln)raw*=1+a.vuln; // Overclocked
  if(a.tAdapt&&a.hp<=a.maxHp/2)raw*=.8; // Adaptive Armor
  if(src&&src.harmless)return; // dev panel: "no attack" (it swings and shoots, nothing lands)
- if(a.sh>0){const t=Math.min(a.sh,raw);a.sh-=t;raw-=t;if(raw<.5){floatTxt(a,'SHIELD','#9fd8ff');return}} // Shield Dome
+ if(a.shd>0){const t=Math.min(a.shd,raw);a.shd-=t;raw-=t;if(raw<.5){floatTxt(a,'SHIELD','#9fd8ff');return}} // shields: Iron Bastion, Shield Dome, Architect (shd: `sh` is the fighter's cached sprite sheet)
  const was=a.hp;let dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2))),ex=0;
  if(!o.dot&&src&&src.exe&&a.side==='E'&&!a.boss&&was>dmg&&was-dmg<=a.maxHp*src.exe){dmg=was;ex=1} // Executioner
  a.hp=Math.max(0,a.hp-dmg);
  if(a.immortal){a.dmgIn=(a.dmgIn||0)+dmg;a.hp=a.maxHp} // dev panel: "infinite HP" (the hit shows, the bar stays full)
  if(a.tFail&&!a.fsUsed&&was>0&&a.hp<=0){a.fsUsed=1;a.hp=1;a.invT=F.t+1000;floatTxt(a,'FAILSAFE',TCOL[0])} // Failsafe
  if(a.revive&&!a.rev&&was>0&&a.hp<=0){a.rev=1;a.hp=Math.max(1,Math.round(a.maxHp*a.revive));floatTxt(a,'REBOOT',GLIT[3]);ringAt(a,GLIT[3],55)} // Unbreakable
+ if(a.side==='P'&&!a.orb&&was>0&&a.hp<=0){ // Prototype imprints: Aegis Protocol (each unit once), then Backup Core (the first to fall)
+  if(F.aegis&&!a.agUsed){a.agUsed=1;a.hp=1;a.invT=F.t+F.aegis*1000;floatTxt(a,'AEGIS',GLIT[4])}
+  else if(F.backup&&!F.bkUsed){F.bkUsed=1;reboot(a,F.backup,'BACKUP CORE',GLIT[4])}}
  if(a.side==='E'&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
  if(a.sig&&was>0&&a.hp<=0&&!F.sigDown){F.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
+ if(kill&&!a.orb)F.falls=(F.falls||0)+1; // Reclaimers count every fall
  if(kill&&src&&src.side==='P'&&a.side==='E')traitKill(src);
  if(kill&&src&&src.side==='P'&&a.side==='E'){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
+  if(src.sg==='Drillhead')src.charged=0; // Drillhead: a kill recharges its drill charge
+  if(src.sg==='Champion'&&src.hp>0){const v=Math.min(src.maxHp-src.hp,Math.round(src.maxHp*.1));if(v>0){src.hp+=v;floatTxt(src,'+'+v,'#3ddc97')}} // Champion
   if(src.inspire&&src.hp>0){if(!(F.inspT>F.t)||src.inspire>F.inspV)F.inspV=src.inspire;F.inspT=F.t+4000;floatTxt(src,'INSPIRE',GLIT[2])}}
  if(kill&&a.side==='P'&&a.scuttle)scuttle(a); // Scuttle Charge
+ if(kill&&a.side==='P'&&a.sg==='Payload')payload(a);
  if(!o.dot&&src&&src.leech&&src.hp>0&&src.hp<src.maxHp)src.hp=Math.min(src.maxHp,src.hp+Math.max(1,Math.round(dmg*src.leech))); // Nanites imprint
  // a killed enemy drops energy (live and sim alike); a.drop keeps what actually fit under the bank cap, for the cells' flight.
  // Adds (spawned mid-fight) drop none: a boss or a Spore Pod would otherwise pay out more the longer the fight runs.
@@ -3792,7 +3866,7 @@ function warpIn(f){f.hid=0;const P=alive(F.P).filter(a=>!a.orb).sort((a,b)=>a.x-
  if(f.el&&!F.sim){place(f.el,f.x,f.y,null);floatTxt(f,'BLINK','#e070ff');eFx(f,'warp')}}
 // a mid-fight enemy (an add): a regular of type t at its spawner's wave scale, unless o says otherwise
 function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
- const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s*BAL.ehp)),atk:Math.round(d.atk*s*BAL.eatk),
+ const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s*BAL.ehp*(1-(F.scan||0)))),atk:Math.round(d.atk*s*BAL.eatk),
   x:Math.min(FW+20,x),y:Math.max(YMIN,Math.min(YMAX,y))},o);
  e.hp=e.maxHp;e.tm=e.cd*.3;F.E.push(e);
  if(!F.sim){mountE(e);if(!d.dev)Codex.unlock('encounter',t)}
@@ -4135,13 +4209,13 @@ const SIMP={ // the scripted player's choices
  core:{gilded:10,fullboard:9,chain:8,orderbook:8,airdrop:7,rally:7,hotstreak:6,whale:6,magnet:5,recycler:4,nudgemotor:5,penny:4,vault:3,fuse:4,oilcan:3,deadcat:2,loose:1,sticky:0,holdlever:0},
 };
 function simSummon(type,mods={}){R.summonsTurn=(R.summonsTurn||0)+1;const p=freeSpot(UNITS[type].row);
- R.army.push({id:uid++,type,lvl:1,g:rollGrade(),p:[],x:p.x,y:p.y,tr:[],rally:mods.rally?1:0,gilded:mods.gild?1:0})}
+ R.army.push({id:uid++,type,lvl:1,g:mods.g??rollGrade(),p:[],x:p.x,y:p.y,tr:[],rally:mods.rally?1:0,gilded:mods.gild?1:0})}
 function simEval(src,moved){let gild=0;
  if(hasCore('gilded')&&!R.gildedUsed){const cnt={};R.grid.forEach(t=>cnt[t]=(cnt[t]||0)+1);const t=Object.keys(cnt).find(k=>cnt[k]===8);
   if(t){R.grid[R.grid.findIndex(x=>x!==t)]=t;R.gildedUsed=1;gild=1}}
  const hits=linesOf(R.grid),pay=moved?hits.filter(l=>l.some(i=>moved.has(i))):hits;
  if(!pay.length)return false;
- R.dry=0;R.runPaid=1;if(src!=='spin')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');pay.forEach(l=>simSummon(R.grid[l[0]],{rally,gild}));SIM.lines+=pay.length;return true}
+ R.dry=0;R.runPaid=1;if(src!=='spin')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');const proto=pay.length>=8?pay.length-1:-1;pay.forEach((l,k)=>simSummon(R.grid[l[0]],k===proto?{rally,gild,g:4}:{rally,gild}));SIM.lines+=pay.length;return true}
 function simSpin(){
  const cost=spinCost(),first=R.spinsUsed===0,free=first&&cost===0;
  R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=lastPull()||air;
@@ -4235,9 +4309,9 @@ function simBattle(real=true){
 // at the end of the turn on the most common symbol, random merge paths, random shop picks, no formation (units stay where they land).
 // SIM.rookie (skill:'rookie', a first-time player; owner 2026-11-27: "stuck on wave 3-4 even with several troops"): the novice
 // without nudges or blasts, who merges only on some turns (mergeP, default .35) and never scraps a unit to keep spinning.
-const SIM={dt:40,lines:0,novice:false,rookie:false,mergeP:.35,ap:2};
+const SIM={dt:40,lines:0,novice:false,rookie:false,mergeP:.35,ap:2,sponsor:null};
 function simRun(level,depth){
- R=freshRun(level,depth);makeWave();rollShop();const log=[];
+ R=freshRun(level,depth,SIM.sponsor);makeWave();rollShop();const log=[];
  for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,stars:R.army.reduce((s,u)=>s+u.lvl,0)/Math.max(1,R.army.length),q:b.q,k:b.k,t:b.t});
   if(!b.won){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
   R.credits+=waveCredits(R.wave);if(R.wave>=R.depth)return {died:0,log};
@@ -4248,8 +4322,8 @@ function simRun(level,depth){
 function simFoes(foes){if(!foes)return ()=>{};const keep={},mrg=(o,v)=>{for(const k in v)if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))mrg(o[k]=Object.assign({},o[k]),v[k]);else o[k]=v[k]};
  for(const t in foes){keep[t]=JSON.parse(JSON.stringify(ENEMY[t]));mrg(ENEMY[t],foes[t])}
  return ()=>{for(const t in keep){for(const k in ENEMY[t])delete ENEMY[t][k];Object.assign(ENEMY[t],keep[t])}}}
-if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1}={}){
- SIM.dt=dt;SIM.ap=ap;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
+if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1,sponsor=null}={}){
+ SIM.dt=dt;SIM.ap=ap;SIM.sponsor=sponsor;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
  const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),au=Array(depth+1).fill(0),as=Array(depth+1).fill(0),death={};let clear=0;
  try{for(let k=0;k<n;k++){const r=simRun(level,depth);if(!r.died)clear++;else death[r.died]=(death[r.died]||0)+1;
   for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>60000)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
@@ -4275,7 +4349,7 @@ if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n
   SIM.dt=dt;const bal0=JSON.stringify(BAL);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];
   const keep=meta;meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
   const win=Array.from({length:depth+1},()=>mults.map(()=>0)),att=Array(depth+1).fill(0);
-  try{for(let k=0;k<n;k++){R=freshRun(level,depth);makeWave();rollShop();
+  try{for(let k=0;k<n;k++){R=freshRun(level,depth,SIM.sponsor);makeWave();rollShop();
    for(;;){simManage();const real=R.enemies;att[R.wave]++;
     mults.forEach((m,i)=>{const e0=R.energy;SIM.probe=m;makeWave();SIM.probe=0;if(simBattle(false).won)win[R.wave][i]++;R.energy=e0}); // probe fights don't pay their energy drops
     R.enemies=real;simBattle(false); // the real wave, for its energy drops (the run goes on as if won)
@@ -4470,9 +4544,9 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
 function renderToasts(){const t=$('#toasts');if(t)t.innerHTML=R.toasts.map(x=>`<span class="toast" style="color:${x.col}">${x.t}</span>`).join('')}
 function fu(o){const b=o.k&&sheetBox(o.k),ring=b&&o.aura?`<i class="ring" style="width:calc(${(2*AURA_R/SHEETS[o.k].w*100).toFixed(0)}% / var(--uz,1))"></i>`:'';
  return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"><i class="gsp"></i></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
-// the army's clans: different classes per clan and the bonus they switch on (2 / 3 / 4)
+// the army's clans: different classes per clan (the Sponsor counts as one) and the bonus they switch on, by the clan's own tiers
 function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n[k]);if(!ks.length)return '';
- return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k]);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}"><b>${C.n} ${n[k]}/${CLAN_AT[Math.min(t,2)]}</b>${t?` ${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
+ return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k],k);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}${R.sponsor===k?' · your Sponsor counts as one class':''}"><b>${R.sponsor===k?'★ ':''}${C.n} ${n[k]}/${C.at[Math.min(t,C.at.length-1)]}</b>${t?` ${C.all?'army: ':''}${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
@@ -4519,16 +4593,18 @@ function renderHome(){
   <p>Spin the Summoner to build a tiny army, merge it into something scary, and hold the line against zombies, aliens and rogue machines. It's hard. Losing still pays chips.</p>
   <h3 style="font-size:16px">Pick a level</h3><div class="levels">${lv.map(l=>`<button class="lvl ${l===pickLevel?'on':''}" data-l="${l}"><b>Level ${l}</b><small>${theme(l).n}</small></button>`).join('')}</div>
   <h3 style="font-size:16px">Incursion depth</h3><div class="levels depths">${[10,20,30].map(d=>`<button class="lvl dep ${d===pickDepth?'on':''}" data-d="${d}"><b>${d} waves</b><small>${d/10} boss${d>10?'es':''} · ${d===10?'raid':d===20?'push':'deep strike'}</small></button>`).join('')}</div>
+  <h3 style="font-size:16px">Sponsor</h3><div class="levels spons">${Object.keys(SPONSOR).map(k=>`<button class="lvl spn ${k===pickSponsor?'on':''}" data-s="${k}" style="--cc:${CLANS[k].c}"><b>${CLANS[k].n}</b><small>${sponsorTxt(k)}</small></button>`).join('')}</div>
   <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
   <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY</button>
   <button class="btn cx-open" id="homeCodex" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">CODEX <small id="cxPct" style="font-family:var(--f-ui);font-size:13px;color:var(--mute)"></small><span data-codex-badge hidden></span></button>
   <button class="btn" id="homeSet" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">SETTINGS</button>
-  <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 50% more. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Merge</b> two equal units to level up and pick a class.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
+  <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 50% more. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Absorb</b> one unit into another to gain stars. At 2★ it picks a class, and the class sets its <b>clan</b>: different classes of one clan switch on its bonus. Your <b>Sponsor</b> counts as one.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
   <div class="panel parts"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="font-size:22px">Upgrades</h2><span class="stat"><span class="dot" style="background:var(--blue)"></span>${meta.chips} <i>chips</i></span></div>
   <div class="opts">${UPS.map(u=>{const n=meta.up[u.id],max=u.costs.length,c=u.costs[n];return `<button class="opt" data-u="${u.id}" ${n<max&&meta.chips>=c?'':'disabled'}><span class="grow"><b>${u.n}</b><span class="pips">${u.costs.map((_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</span><small>${u.d}</small></span><span class="price">${n<max?c+' chips':'MAX'}</span></button>`}).join('')}</div>
   <p style="color:var(--mute);font-size:13px;margin:12px 0 0">Army ${cap()} units · ${3+meta.up.spins} spins/turn · ${25+5*meta.up.energy} energy/turn · ${2+meta.up.slots} item slots · ${1+meta.up.cores} core socket${meta.up.cores?'s':''} · each upgrade level adds ${(BAL.threat*100).toFixed(1)}% threat</p></div></div>`;
  document.querySelectorAll('.lvl[data-l]').forEach(b=>b.onclick=()=>{pickLevel=+b.dataset.l;renderHome()});
  document.querySelectorAll('.lvl[data-d]').forEach(b=>b.onclick=()=>{pickDepth=+b.dataset.d;renderHome()});
+ document.querySelectorAll('.lvl[data-s]').forEach(b=>b.onclick=()=>{pickSponsor=b.dataset.s;renderHome()});
  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPS.find(x=>x.id===b.dataset.u);const n=meta.up[u.id];if(meta.chips<u.costs[n])return;meta.chips-=u.costs[n];meta.up[u.id]++;saveMeta();renderHome()});
  $('#go').onclick=()=>newRun(pickLevel,pickDepth);
  $('#homeCodex').onclick=()=>Codex.open();Codex.ready.then(()=>{const p=Codex.progress(),c=$('#cxPct');if(c)c.textContent=p.total?`${p.pct}% declassified`:'';Codex.badge()});
@@ -4590,7 +4666,7 @@ window.dwDev={get R(){return R},get F(){return F},gframe,gab,get testing(){retur
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
  addUnit(type,lvl=1,p=null,dev=null,own=null,g=0){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
-  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0,g:Math.max(0,Math.min(3,+g||0)),tr:TRAIT[own]?[{id:own,r:2}]:[]},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
+  R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0,g:Math.max(0,Math.min(GRADE.length-1,+g||0)),tr:TRAIT[own]?[{id:own,r:2}]:[]},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
  setWave(foes,fl){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();eFlags(R.enemies,fl);render()}};
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
