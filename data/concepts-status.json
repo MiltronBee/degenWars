@@ -500,5 +500,29 @@
   "model": true,
   "model_approved": true,
   "rig": true
+ },
+ "general": {
+  "name": "General",
+  "tier": "mech",
+  "role": "The army's old general: the character who talks to the player (the tutorial guide). Not a fighter: an ancient command machine that has outlived every war it was built for.",
+  "variants": {
+   "v1": {
+    "desc": "An ancient field-marshal command machine, tall, gaunt and slightly stooped with age, clearly an officer and not a line soldier: a cast-steel peaked officer's cap housing welded over its head with a tarnished brass cap badge, a long heavy greatcoat of oxide-red-lined olive canvas and riveted armour plates hanging open to its knees over a narrow boiler-plate chest, tarnished brass epaulettes with fringe, three rows of dented medal plaques and campaign ribbons on the chest, a thin exhaust pipe at the jaw that smokes faintly like a cigar, a short swagger baton held in the right hand, the left forearm an older mismatched replacement part, empty holster at the hip, no large weapon. Family signature shared by all our mechs: a small cluster of three recessed round optical lenses in the head housing, glowing a dim warm amber.",
+    "png": true,
+    "meshy": false
+   },
+   "v2": {
+    "desc": "A broad, heavyset bunker-general machine, short and wide like a walking stove, built to stand over a map table: a barrel chest made from a riveted boiler with a row of medal plaques, a flat wide steel helmet with a single faded rank star plate on the front, a pair of field binocular periscopes on a bracket folded up above one shoulder, a field radio with a long whip antenna and a rolled map case strapped to its back, a short weathered oxide-red canvas cape over the left shoulder only, big blunt hands resting on a heavy walking cane made from an old gun barrel, thick short legs. Dark olive and burnt umber with aged brass trim, no large weapon. Family signature shared by all our mechs: a small cluster of three recessed round optical lenses in the head housing, glowing a dim warm amber.",
+    "png": true,
+    "meshy": false
+   },
+   "v3": {
+    "desc": "A proud, upright old cavalry-general machine with a lean straight-backed build: an armoured kepi-style cap tilted slightly on its head housing, one of its three lenses covered by a riveted steel patch like an eyepatch so only two glow, a loudspeaker horn set in its throat for shouting orders, a faded mustard sash worn diagonally across a narrow ribbed chest with a few medals, a long dress coat with a high stiff collar and tails in cold ash grey with oxide-red lining, tall riding-boot-shaped leg armour, a ceremonial sabre sheathed at the left hip, hands clasped behind its back or held at its sides, no large weapon. Family signature shared by all our mechs: a small cluster of three recessed round optical lenses in the head housing, glowing a dim warm amber.",
+    "png": true,
+    "meshy": false
+   }
+  },
+  "approved": null,
+  "updated": 1796326917
  }
 }
