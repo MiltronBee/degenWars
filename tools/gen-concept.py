@@ -72,6 +72,15 @@ OR_MODEL = 'google/gemini-3.1-flash-image'   # the same image model, through Ope
 EDIT = ('Repaint the character in this reference concept painting as a new version of the same concept art: exactly the same painterly '
         'oil-painting style, palette, brushwork, framing, three-quarter view, A-pose and plain light grey background. Change ONLY what is '
         'listed below and keep everything else about the design as it is. Changes: ')
+BUST = ('Repaint the character in this reference concept painting as a head-and-shoulders bust portrait for a game dialogue box. '
+        'Keep EXACTLY the same character design: the same head, helmet, lenses, chest, medals, cape, backpack gear, colours, wear and markings, '
+        'in exactly the same painterly oil-painting style, palette and brushwork, with strong dark outline brushwork and a bold readable silhouette. '
+        'Framing: from the middle of the chest up, the head and shoulders large and filling most of the frame, the whole helmet inside the frame, '
+        'the body turned in three-quarter view toward the RIGHT side of the picture and the head looking slightly toward the viewer, '
+        'the lower edge of the chest simply cut off by the bottom of the picture. The three round lenses glow a warm amber. '
+        'The background must be a perfectly flat, uniform, solid pure chroma-key magenta (#FF00FF) colour filling the whole canvas edge to edge: '
+        'no texture, no brushstrokes, no gradient, no scenery, no cast shadow. No magenta or pink anywhere on the character. '
+        'No text, no letters, no logos, no watermark, no signature, no frame.')
 # tier 'infected' (zombies and other organic enemies): the same clean-render step, for skin and cloth instead of metal
 MESHY_RENDER_ORGANIC = ('Re-render the character in this reference image as a clean, high-quality 3D game character render for an image-to-3D tool. '
     'Keep EXACTLY the same design: the same silhouette, proportions, face, clothes and their tears, accessories, footwear, skin colour and markings. '
@@ -163,6 +172,10 @@ def main():
         src = out / f'{unit}-{flag("--edit")}.png'; v = flag('--as'); dst = out / f'{unit}-{v}.png'
         ok = gen(dst, EDIT + spec['variants'][v] + ' ' + meshy_text(spec), key, ref=src)
         print(f'{unit} {v} (edit of {flag("--edit")}):', 'ok' if ok else 'FAILED'); save_status(unit, spec, out); return
+    if flag('--bust'):   # a head-and-shoulders portrait of a concept on chroma magenta, for a dialogue box (keyed out by hand afterwards)
+        v = flag('--bust'); src = out / f'{unit}-{v}.png'; dst = out / f'{unit}-{v}-bust.png'
+        ok = gen(dst, BUST, key, ref=src)
+        print(f'{unit} {v} bust:', 'ok' if ok else 'FAILED'); return
     if flag('--meshy'):
         v = flag('--meshy'); src = out / f'{unit}-{v}.png'; dst = out / f'{unit}-{v}-meshy.png'
         prompt = MESHY_RENDER_ORGANIC if spec.get('tier') == 'infected' else MESHY_RENDER if spec.get('humanoid', True) else MESHY_RENDER.replace(

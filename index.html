@@ -452,8 +452,9 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .fieldbtn:active:not(:disabled){transform:translateX(50%) translateY(4px);box-shadow:0 2px 0 #4a0d12}
 .fightbig{font-family:var(--f-disp);font-size:18px;min-height:48px;padding:8px 18px}
 /* overlays */
-/* ---- tutorial: the Summoner's dialogue box (Tut). Fixed above everything but the dev panel; nothing here animates layout ---- */
-#tut{position:fixed;inset:0;z-index:120;pointer-events:none}
+/* ---- tutorial: General Kessel's dialogue box (Tut). Fixed above everything but the pad's highlight and the dev panel (hidden under the open Codex); nothing here animates layout ---- */
+#tut{position:fixed;inset:0;z-index:990;pointer-events:none}
+#tut.under{visibility:hidden}
 #tut[hidden]{display:none}
 .tut-catch{position:absolute;inset:0;display:none}
 #tut.block .tut-catch{display:block;pointer-events:auto;background:rgba(8,5,3,.45)}
@@ -462,18 +463,19 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 #tut.block .tut-ring{box-shadow:0 0 0 200vmax rgba(8,5,3,.52)}
 .tut-ring i{position:absolute;inset:-3px;border:3px solid var(--gold);border-radius:14px;animation:tutpulse 1.1s ease-in-out infinite}
 @keyframes tutpulse{50%{transform:scale(1.04);opacity:.4}}
-.tut-dlg{position:absolute;left:50%;transform:translateX(-50%);width:min(660px,calc(100vw - 16px));pointer-events:auto;display:flex;align-items:flex-end}
+.tut-dlg{position:absolute;left:50%;transform:translateX(-50%);width:min(700px,calc(100vw - 16px));pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start}
 #tut[data-pos=bottom] .tut-dlg{bottom:max(12px,env(safe-area-inset-bottom))}
 #tut[data-pos=top] .tut-dlg{top:max(10px,env(safe-area-inset-top))}
-.tut-bust{position:relative;flex:0 0 112px;margin:0 -20px -4px 0;z-index:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65))}
+/* the general stands behind the box's top-left corner: his bust fades out at the bottom, where the box covers it */
+.tut-bust{position:relative;flex:none;width:232px;margin:0 0 -30px 12px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7));pointer-events:none}
 .tut-bust img{display:block;width:100%}
-.tut-bust i{position:absolute;left:var(--x);top:var(--y);width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.9),rgba(255,140,40,0) 70%);mix-blend-mode:screen;animation:tuteye 2.6s ease-in-out infinite}
-#tut.typing .tut-bust{animation:tuttalk .34s ease-in-out infinite}
+.tut-bust i{position:absolute;left:var(--x);top:var(--y);width:7%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.9),rgba(255,140,40,0) 70%);mix-blend-mode:screen;animation:tuteye 2.6s ease-in-out infinite}
+#tut.typing .tut-bust{animation:tuttalk .34s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes tuteye{50%{opacity:.3}}
 @keyframes tuttalk{50%{transform:translateY(-3px) rotate(-1.5deg)}}
-.tut-box{position:relative;flex:1;min-width:0;background:linear-gradient(#2c2219,#1a140f);border:2px solid var(--gold);border-radius:12px;padding:20px 16px 6px 30px;box-shadow:0 10px 30px rgba(0,0,0,.7),inset 0 0 0 1px rgba(0,0,0,.6);color:var(--ink)}
+.tut-box{position:relative;z-index:1;width:100%;background:linear-gradient(#2c2219,#1a140f);border:2px solid var(--gold);border-radius:12px;padding:20px 18px 6px 22px;box-shadow:0 10px 30px rgba(0,0,0,.7),inset 0 0 0 1px rgba(0,0,0,.6);color:var(--ink)}
 #tut.block .tut-box{cursor:pointer}
-.tut-plate{position:absolute;top:-13px;left:26px;padding:3px 11px 2px;background:var(--gold);color:#1c1408;font-family:var(--f-disp);font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.tut-plate{position:absolute;top:-13px;left:252px;padding:3px 11px 2px;background:var(--gold);color:#1c1408;font-family:var(--f-disp);font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
 .tut-text{font-size:17px;line-height:1.45}
 .tut-text b{color:#ffd98a;font-weight:600}
 .tut-foot{display:flex;align-items:center;gap:14px;margin-top:6px;min-height:26px}
@@ -486,7 +488,7 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 #tut.block:not(.typing) .tut-next{visibility:visible}
 #tut.note .tut-skip{display:none}
 @keyframes tutnext{50%{transform:translateY(3px)}}
-@media(max-width:700px){.tut-bust{flex-basis:70px;margin-right:-14px}.tut-text{font-size:15px}.tut-box{padding:17px 12px 4px 22px}.tut-plate{left:20px}}
+@media(max-width:700px){.tut-bust{width:150px;margin:0 0 -20px 4px}.tut-text{font-size:15px}.tut-box{padding:17px 12px 4px 14px}.tut-plate{left:160px}.tut-foot{gap:10px}#tut.pass .tut-wait{display:none}}
 @media(prefers-reduced-motion:reduce){.tut-ring i,.tut-bust i,#tut.typing .tut-bust,.tut-next,.tut-wait{animation:none!important}}
 .ov{position:fixed;inset:0;background:rgba(8,5,3,.8);display:grid;place-items:center;z-index:50;padding:16px;backdrop-filter:blur(3px)}
 .modal{background:linear-gradient(rgba(28,20,14,.94),rgba(18,12,8,.97)),url(art/cabinet.webp) center/cover;border:2px solid #8a6630;border-radius:20px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto;animation:drop .25s;box-shadow:inset 0 0 0 1px #2a1a0c,0 20px 50px rgba(0,0,0,.7)}
@@ -2331,8 +2333,8 @@ const bus={h:{},log:[],
  emit(e,d={}){this.log.push({e,d,t:Math.round(performance.now())});if(this.log.length>60)this.log.shift();
   (this.h[e]||[]).slice().forEach(f=>{try{f(d)}catch(err){console.warn(err)}});(this.h['*']||[]).slice().forEach(f=>{try{f(e,d)}catch(err){console.warn(err)}})}};
 window.degenCues=bus;
-// ---------- TUTORIAL (owner 2026-12-03, after Inca Gold Inc.'s El Jefe): the Summoner talks a new player through a run ----------
-// One dialogue box with the cabinet robot's head. say() stops the game until the player taps; ask() points at a control and
+// ---------- TUTORIAL (owner 2026-12-03, after Inca Gold Inc.'s El Jefe): General Kessel talks a new player through a run ----------
+// One dialogue box with the general's bust. say() stops the game until the player taps; ask() points at a control and
 // waits for the game event that proves the player did it (every ask can be skipped); note() is a line that blocks nothing.
 // The intro is scripted over turn 1 and rigs its first two spins (Tut.rig, read by spin()): a sure Grunt line, then a near
 // miss that one nudge completes. After it, each LESSONS entry fires once, the first time its moment comes up. Progress is
@@ -2342,6 +2344,7 @@ const Tut=(()=>{
  if(!meta.tut)meta.tut=meta.lastDepth?{done:1}:{};
  if(QS.get('tutorial')==='1')meta.tut={};
  const T=()=>meta.tut,seen=id=>!!(T().seen&&T().seen[id]),mark=id=>{(T().seen||(T().seen={}))[id]=1;saveMeta()};
+ const GUIDE='Gen. Kessel'; // the guide: the army's old general (art/g-general.webp, concept general v2, owner's pick 2026-12-03)
  const STOP={},RIG={1:['lancer','drone','sniper','soldier','soldier','soldier','outrider','sniper','drone'],
                    2:['drone','sniper','soldier','soldier','outrider','lancer','lancer','lancer','sniper']}; // only the third reel's nudge completes a line
  const BLURB={soldier:'Cheap, steady, shoots straight.',lancer:'A shield that walks: it goes in front, and whoever stands right behind it takes less fire.',sniper:'Long range, slow, hits hard. Keep it at the back.',
@@ -2351,7 +2354,7 @@ const Tut=(()=>{
  const chk=t=>{if(t!==tok)throw STOP},sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const calmNow=()=>view==='game'&&!!R&&R.phase==='manage'&&!busy&&!$('#ovl').innerHTML;
  function mount(){if(el)return;el=document.createElement('div');el.id='tut';el.hidden=true;
-  el.innerHTML=`<div class="tut-catch"></div><div class="tut-ring"><i></i></div><div class="tut-dlg" role="dialog" aria-label="Tutorial"><div class="tut-bust"><img src="art/mq-bot.webp" alt="" draggable="false"><i style="--x:26.9%;--y:32.2%"></i><i style="--x:67%;--y:32.2%"></i><i style="--x:47.3%;--y:53.6%"></i></div><div class="tut-box"><div class="tut-plate">Summoner</div><div class="tut-text" aria-live="polite"></div><div class="tut-foot"><button class="tut-skip" type="button">Skip tutorial</button><button class="tut-pass" type="button">Skip this step ›</button><span class="tut-wait">your move</span><span class="tut-next" aria-hidden="true">▼</span></div></div></div>`;
+  el.innerHTML=`<div class="tut-catch"></div><div class="tut-ring"><i></i></div><div class="tut-dlg" role="dialog" aria-label="Tutorial"><div class="tut-bust"><img src="art/g-general.webp" alt="" draggable="false"><i style="--x:58.9%;--y:40%"></i><i style="--x:55.3%;--y:43.6%"></i><i style="--x:61%;--y:45.2%"></i></div><div class="tut-box"><div class="tut-plate">${GUIDE}</div><div class="tut-text" aria-live="polite"></div><div class="tut-foot"><button class="tut-skip" type="button">Skip tutorial</button><button class="tut-pass" type="button">Skip this step ›</button><span class="tut-wait">your move</span><span class="tut-next" aria-hidden="true">▼</span></div></div></div>`;
   document.body.appendChild(el);
   el.querySelector('.tut-catch').onclick=advance;el.querySelector('.tut-box').onclick=e=>{if(blocking&&!e.target.closest('button'))advance()};
   el.querySelector('.tut-skip').onclick=()=>set(false);el.querySelector('.tut-pass').onclick=()=>{const f=pass;pass=null;f&&f()}}
@@ -2387,11 +2390,11 @@ const Tut=(()=>{
 
  async function intro(t){
   await sleep(900);chk(t);if(!on())throw STOP;await calm();chk(t);
-  await say(`New operator. Good. I'm the <b>Summoner</b>: I print the bots, you aim them.`);
+  await say(`New operator. Good. I'm <b>General Kessel</b>. That machine is the <b>Summoner</b>: it prints the bots, you aim them, and I see that you live long enough to learn how.`);
   await say(`Out there: the <b>${theme(R.level).n}</b>. It comes in waves. Hold the line for <b>${R.depth} waves</b> and the run is yours.`,{at:'#field .fhead'});
   tab('slot');
   if(canSpin()){rigN=1;const n=R.army.length;
-   await ask(`First, a spin. Press <b>SPIN</b>, or pull my lever. <b>Three of a kind in a line</b> and I deploy that unit.`,ev('summon'),{at:'#spin'});rigN=0;await calm();chk(t);
+   await ask(`First, a spin. Press <b>SPIN</b>, or pull the lever. <b>Three of a kind in a line</b> and the Summoner deploys that unit.`,ev('summon'),{at:'#spin'});rigN=0;await calm();chk(t);
    if(R.army.length>n){const u=lastU();await say(`A <b>${UNITS[u.type].n}</b>. ${BLURB[u.type]||''} It's yours.`,{at:uAt(u)})}
    await say(`That spin cost <b>energy</b>. You get ${spinCap()} spins a turn and each one costs more than the last. What you don't spend, you keep.`,{at:'#hudEnergy'})}
   if(canSpin()){rigN=2;const n=R.army.length;
@@ -2412,7 +2415,7 @@ const Tut=(()=>{
    await end;chk(t);hide();if(view!=='game'||!R)throw STOP;await calm();chk(t);
    await say(lost?`They got through, and that cost you a <b>♥</b>. You have ${R.lives} left.`:`Wave down. Every wave pays <b>credits</b> for the shop, and every turn brings <b>+${perTurn()} energy</b>.`,{at:lost?'#field .fhead':'#hudCredits'});
    await say(`This track is the run. Lose a normal wave: −1 ♥ of 3. Lose an <b>elite</b> wave (5) or a <b>boss</b> (10) and the run is over.`,{at:'#field .fhead'})}
-  await say(`That's the loop: spin, place, fight. I'll speak up when something new matters. Go.`);
+  await say(`That's the loop: spin, place, fight. I'll speak up when something new matters. Dismissed.`);
   T().intro=1;saveMeta()}
 
  const LESSONS=[
@@ -2424,11 +2427,11 @@ const Tut=(()=>{
   {id:'slots',when:()=>flags.slots&&!busy&&!!$('#ovl [data-conv]'),async run(){flags.slots=0;
    await say(`Its imprint slots are full: a 1★ holds 1, a 2★ holds 2, a 3★ holds 3. It gains Absorb LV either way. <b>Replace</b> the old imprint with the new one, or <b>convert</b> the new one into extra Absorb LV. Nothing is wasted.`,{pos:'top'})}},
   {id:'cores',when:()=>flags.cache&&!busy&&!!$('#ovl').innerHTML,async run(t){flags.cache=0;await sleep(900);chk(t);
-   await say(`A core cache. <b>Cores</b> plug into me and change how the machine itself behaves. Pick one.`,{pos:'top'})}},
+   await say(`A core cache. <b>Cores</b> plug into the Summoner and change how the machine itself behaves. Pick one.`,{pos:'top'})}},
   {id:'lost',when:()=>flags.lost&&calmNow(),async run(){flags.lost=0;
    await say(`That wave got through: <b>−1 ♥</b>. Normal waves forgive you; elites and bosses don't. If they keep breaking the line, absorb: fewer, stronger units.`,{at:'#field .fhead'})}},
   {id:'over',when:()=>flags.over&&calmNow()&&overCap(),async run(){flags.over=0;
-   await say(`You're over the allowance: <b>${used()}/${cap()}</b>. All of them still fight, but I lock spins, nudges and blasts until you <b>absorb</b> or <b>scrap</b> back down to ${cap()}.`,{at:'#hudUnits'})}},
+   await say(`You're over the allowance: <b>${used()}/${cap()}</b>. All of them still fight, but the Summoner locks spins, nudges and blasts until you <b>absorb</b> or <b>scrap</b> back down to ${cap()}.`,{at:'#hudUnits'})}},
   {id:'absorb',when:()=>calmNow()&&R.wave>=2&&R.army.filter(u=>!u.lock).length>=3,async run(t){tab('field');
    await say(`Now the trick that wins runs: <b>Absorb</b>. One unit eats another and gains <b>Absorb LV</b>. At LV ${BAL.absorb.star[2]} it becomes <b>2★</b>, at LV ${BAL.absorb.star[3]} <b>3★</b>. Stars come from nothing else.`);
    await say(`The one that's eaten is gone for good, but it leaves its <b>imprint</b>: a passive the eater keeps. Two strong bots beat five weak ones.`);
@@ -2441,7 +2444,7 @@ const Tut=(()=>{
   {id:'shop',when:()=>calmNow()&&R.wave>=3&&R.credits>=10,async run(){
    await say(`You have credits. The <b>Black Market</b> sells <b>items</b> that work for the whole army; buy one you already own and it levels up. New stock every 2 waves.`,{at:'#shop'})}},
   {id:'blast',when:()=>calmNow()&&R.wave>=3&&R.blasts>0&&seen('absorb')&&!overCap(),async run(){tab('slot');
-   await say(`One more tool: <b>BLAST</b>, once a turn. Pick a symbol on my reels and every copy of it is blown off the board and replaced. Use it to clear what stands in the way of a line.`,{at:'#blast'})}},
+   await say(`One more tool: <b>BLAST</b>, once a turn. Pick a symbol on the reels and every copy of it is blown off the board and replaced. Use it to clear what stands in the way of a line.`,{at:'#blast'})}},
   {id:'elite',when:()=>calmNow()&&isElite(R.wave),async run(){
    await say(`Wave ${R.wave} is an <b>elite</b> wave: one of them is far tougher than the rest, and losing here <b>ends the run</b>. Spend what you have.`,{at:'#field .fhead'})}},
   {id:'boss',when:()=>calmNow()&&isBoss(R.wave),async run(){
@@ -2457,6 +2460,7 @@ const Tut=(()=>{
  function set(v){cancel();meta.tut=v?{}:{done:1};saveMeta();if(v&&view==='game'&&R&&!R.sandbox&&R.turn===1&&!R.spinsUsed&&!R.army.length)begin()}
  bus.on('life_lost',()=>{if(T().intro)flags.lost=1});bus.on('army_over',()=>{flags.over=1});bus.on('core_cache_open',()=>{flags.cache=1});
  setInterval(()=>{
+  if(el)el.classList.toggle('under',!!$('#codex.show'));
   if(flow){if(view!=='game'||!R)cancel();else if(at)sync();return}
   if(!on()||!T().intro||performance.now()-lastEnd<1400)return; // an intro cut short by the end of a run starts over with the next run
   const L=LESSONS.find(l=>{try{return !seen(l.id)&&l.when()}catch(e){return false}});if(L){mark(L.id);run(L.run)}},350);
@@ -4603,7 +4607,7 @@ function openSettings(){
  modal(`<h2>Settings</h2><div class="plabel"><span>Sound</span></div>${row('master','Master')}
   ${SFX.CATS.filter(([k])=>used.has(k)).map(([k,n])=>row(k,n,k==='music'&&!SFX.track?'No music playing yet':'')).join('')}
   <label class="tog"><input type="checkbox" id="setMute" ${settings.mute?'checked':''}><span>Mute all sound</span></label>
-  <div class="plabel" style="margin-top:16px"><span>Tutorial</span></div><label class="tog" style="margin-top:8px"><input type="checkbox" id="setTut" ${Tut.pending?'checked':''}><span>The Summoner walks you through the run</span></label><p id="setTutNote" style="color:var(--mute);font-size:13px;margin:6px 2px 0">${Tut.pending?'On.':'Off. Tick it to play the tutorial again from the start.'}</p>
+  <div class="plabel" style="margin-top:16px"><span>Tutorial</span></div><label class="tog" style="margin-top:8px"><input type="checkbox" id="setTut" ${Tut.pending?'checked':''}><span>General Kessel walks you through the run</span></label><p id="setTutNote" style="color:var(--mute);font-size:13px;margin:6px 2px 0">${Tut.pending?'On.':'Off. Tick it to play the tutorial again from the start.'}</p>
   <div class="mrow"><button class="btn gold" id="setOk">Done</button></div>`,m=>{
   const paint=i=>{i.style.setProperty('--p',i.value+'%');i.nextElementSibling.textContent=i.value};
   m.querySelectorAll('.slider').forEach(i=>{paint(i);
@@ -4766,7 +4770,7 @@ function renderHome(){
   <h3 style="font-size:16px">Pick a level</h3><div class="levels">${lv.map(l=>`<button class="lvl ${l===pickLevel?'on':''}" data-l="${l}"><b>Level ${l}</b><small>${theme(l).n}</small></button>`).join('')}</div>
   <h3 style="font-size:16px">Incursion depth</h3><div class="levels depths">${[10,20,30].map(d=>`<button class="lvl dep ${d===pickDepth?'on':''}" data-d="${d}"><b>${d} waves</b><small>${d/10} boss${d>10?'es':''} · ${d===10?'raid':d===20?'push':'deep strike'}</small></button>`).join('')}</div>
   <h3 style="font-size:16px">Sponsor</h3><div class="levels spons">${Object.keys(SPONSOR).map(k=>`<button class="lvl spn ${k===pickSponsor?'on':''}" data-s="${k}" style="--cc:${CLANS[k].c}"><b>${CLANS[k].n}</b><small>${sponsorTxt(k)}</small></button>`).join('')}</div>
-  <label class="tog" style="margin:0 2px 12px"><input type="checkbox" id="homeTut" ${Tut.pending?'checked':''}><span>Tutorial: the Summoner walks you through the run</span></label>
+  <label class="tog" style="margin:0 2px 12px"><input type="checkbox" id="homeTut" ${Tut.pending?'checked':''}><span>Tutorial: General Kessel walks you through the run</span></label>
   <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
   <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY</button>
   <button class="btn cx-open" id="homeCodex" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">CODEX <small id="cxPct" style="font-family:var(--f-ui);font-size:13px;color:var(--mute)"></small><span data-codex-badge hidden></span></button>
