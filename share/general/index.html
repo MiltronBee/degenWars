@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>General de degenWars: propuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14110d;--panel:#211a13;--line:#4d3c29;--ink:#ecdfc6;--mute:#a8977a;--brass:#d9a441;
+ --display:'Russo One','Arial Narrow',sans-serif;--body:'Chakra Petch','Segoe UI',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding:28px 18px 40px}
+main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.02em;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--mute);max-width:65ch}
+.lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+figure a{display:block}
+figure img{display:block;width:100%;height:auto;background:#c8c6c0}
+figcaption{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.tag{font-family:var(--display);font-size:13px;letter-spacing:.14em;color:var(--brass)}
+h2{font-family:var(--display);font-weight:400;font-size:19px;margin:0}
+figcaption p{margin:0;color:var(--mute);font-size:15px}
+footer{color:var(--mute);font-size:15px;max-width:65ch}
+footer b{color:var(--ink);font-weight:600}
+@media(max-width:760px){.lineup{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>El General: tres propuestas</h1>
+<p>Personaje guía del tutorial, pintado con el mismo estilo y la misma familia que las tropas (los tres lentes en la cabeza). Toca una imagen para verla en grande.</p>
+</header>
+<div class="lineup">
+<figure><a href="general-v1.webp"><img src="general-v1.webp" alt="Propuesta 1: máquina alta y delgada con gorra de oficial, abrigo largo, charreteras, medallas, puro y bastón de mando" width="900" height="1200"></a>
+<figcaption><span class="tag">V1</span><h2>El mariscal</h2><p>Alto, flaco y algo encorvado por los años. Gorra de oficial, abrigo largo con charreteras, medallas, puro y bastón de mando. Un brazo es un repuesto que no hace juego.</p></figcaption></figure>
+<figure><a href="general-v2.webp"><img src="general-v2.webp" alt="Propuesta 2: máquina ancha y baja con casco con estrella, capa roja, radio, mapa a la espalda y bastón hecho de un cañón" width="900" height="1200"></a>
+<figcaption><span class="tag">V2</span><h2>El general de búnker</h2><p>Ancho y pesado, como una estufa que camina. Casco con estrella, media capa roja, radio y mapas a la espalda, binoculares al hombro y un bastón hecho con un cañón viejo.</p></figcaption></figure>
+<figure><a href="general-v3.webp"><img src="general-v3.webp" alt="Propuesta 3: máquina erguida con quepí, parche en un lente, altavoz en la garganta, banda mostaza, abrigo gris y sable" width="900" height="1200"></a>
+<figcaption><span class="tag">V3</span><h2>El oficial de caballería</h2><p>Erguido y orgulloso. Quepí, un lente tapado con un parche, altavoz en la garganta para gritar órdenes, banda mostaza, abrigo gris y sable al cinto.</p></figcaption></figure>
+</div>
+<footer>Lo que sigue al elegir: se pinta el <b>busto</b> del elegido para la caja de diálogo del tutorial y se le pone nombre. Si además se quiere caminando en el campo como las tropas, se hace el modelo 3D y sus animaciones, que es un trabajo aparte.</footer>
+</main>
+</body>
+</html>
