@@ -138,14 +138,18 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/', inset
     for (const r of B.T) { const f = facOf(r.id); if (f < 0) continue; c.save(); c.beginPath(); for (const h of r.hexes) hexPath(c, T[h].x, T[h].y, 1.0); c.clip(); outline(c, r.id); stroke(c, FC[f].l, 0.22, 0.95); c.restore(); }
     // roads
     const tg = new Set(view.targets), mine = (id) => view.own[id] === view.me;
+    // only the roads that matter now (owner 2026-12-04: "muchas líneas… no deberían verse todas, solo las disponibles para
+    // atacar"): gold from your ground to what you can attack, light between your own territories, and a thin dashed line for
+    // the roads of the territory you tapped (where it leads). Every other road stays hidden.
+    const sel = view.sel;
     for (const rd of roads) {
-      const hot = (mine(rd.a) && tg.has(rd.b)) || (mine(rd.b) && tg.has(rd.a)), [p0, p1, p2] = rd.pts;
-      // roads read at a glance (owner 2026-12-04, after Demacia Rising's map): a solid light line on a dark bed; the ones that
-      // lead to your targets are gold, with a trace running along them
+      const hot = (mine(rd.a) && tg.has(rd.b)) || (mine(rd.b) && tg.has(rd.a)), own = mine(rd.a) || mine(rd.b), ofSel = sel >= 0 && (rd.a === sel || rd.b === sel), [p0, p1, p2] = rd.pts;
+      if (!hot && !own && !ofSel) continue;
       const path = () => { c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); };
-      c.lineCap = 'round'; path(); stroke(c, '#140d08', hot ? 0.24 : 0.17, 0.6);
-      path(); stroke(c, hot ? '#ffd166' : '#efe6d2', hot ? 0.12 : 0.075, hot ? 1 : 0.88);
-      if (hot) { c.setLineDash([0.14, 0.22]); c.lineDashOffset = -((now / 50) % 36) / 10; path(); stroke(c, '#fff8e2', 0.055, 0.95); c.setLineDash([]); }
+      c.lineCap = 'round';
+      if (hot) { path(); stroke(c, '#140d08', 0.24, 0.6); path(); stroke(c, '#ffd166', 0.12, 1); c.setLineDash([0.14, 0.22]); c.lineDashOffset = -((now / 50) % 36) / 10; path(); stroke(c, '#fff8e2', 0.055, 0.95); c.setLineDash([]); }
+      else if (own) { path(); stroke(c, '#140d08', 0.17, 0.55); path(); stroke(c, '#efe6d2', 0.075, 0.85); }
+      else { c.setLineDash([0.16, 0.14]); path(); stroke(c, '#140d08', 0.13, 0.5); path(); stroke(c, '#efe6d2', 0.05, 0.8); c.setLineDash([]); }
       c.lineCap = 'butt';
     }
     // targets pulse, the selection glows

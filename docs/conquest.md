@@ -51,8 +51,9 @@ A bot turn costs 15–40 ms of the main thread (9 headless battles at most).
 ## Files
 - `conquest/match.js`: the rules, pure and ready for a server. `board(seed)` groups hexes into territories, roads, waves,
   points, names. `newMatch`, `targets`, `canAttack`, `resolve`, `income`, `score`, `winner`, `timeLeft`. Tuning in `CQ`.
-- `conquest/board.js`: the painted map renderer (pan, pinch, wheel, tap): owner washes, solid light roads (gold and moving
-  toward your targets), pulsing targets, pieces with garrison size, and a name tag on every territory with an icon for its
+- `conquest/board.js`: the painted map renderer (pan, pinch, wheel, tap): owner washes, only the roads that matter (gold and moving
+  toward your targets, light between your own territories, dashed for the tapped territory's; the rest hidden, owner
+  2026-12-04: "too many lines"), pulsing targets, pieces with garrison size, and a name tag on every territory with an icon for its
   kind (castle HQ, swords lair, star landmark, $ Exchange, peak pass, house land) in its owner's colour, placed so tags never
   cover each other, a piece or a wave tag. Owner 2026-12-04, after Demacia Rising's map: its readability, not its style.
   The board fits beside the territory card (`inset`).
