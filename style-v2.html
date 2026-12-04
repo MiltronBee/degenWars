@@ -4785,7 +4785,7 @@ function renderMap(){
   <div class="cqzoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Fit the map">⊡</button></div>
   <aside class="cqcard" id="cqcard"></aside><div class="cqfeed" id="cqfeed"></div><div class="toasts" id="toasts"></div></div>`;
  if(cqBoard)cqBoard.destroy();
- cqBoard=CQB.createBoard($('#cqcv'),cqB(),{onTap:t=>{cqSel=t;cqDraw()}});
+ cqBoard=CQB.createBoard($('#cqcv'),cqB(),{onTap:t=>{cqSel=t;cqDraw()},inset:()=>innerWidth>760?{t:64,r:350,b:26,l:56}:{t:56,b:150}}); // the bar, the card and the zoom buttons cover those edges
  $('.cqzoom').onclick=e=>{const z=e.target.dataset.z;if(z==='fit')cqBoard.fit();else if(z)cqBoard.zoom(z==='in'?1.5:1/1.5)};
  cqDraw()}
 function cqDraw(){if(view!=='map'||!CQ)return;cqBoard&&cqBoard.set(cqView());cqBar();cqCard();cqFeed();renderToasts()}

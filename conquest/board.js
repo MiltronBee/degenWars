@@ -36,7 +36,8 @@ const disc = (c, x, y, r, face, rim, w = 0.22) => { c.beginPath(); c.arc(x, y, r
 const texCache = {};
 const loadImg = (src) => texCache[src] || (texCache[src] = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
 
-export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/' } = {}) {
+// inset(): screen px the page covers on each side ({t, r, b, l}); fit() centres the board in what's left
+export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/', inset = () => ({}) } = {}) {
   const map = B.m, T = map.tiles, R = map.R, ctx = cv.getContext('2d');
   let W = 0, H = 0, DPR = 1, cam = { x: 0, y: 0, z: 20 }, dirty = true, cache = null, cacheZ = 70, tex = {}, view = { own: [], fac: [], me: 0, sel: -1, targets: [], gar: [] }, raf = 0, alive = true;
   // edge k of a hex (corners k, k+1) faces the neighbour at angle 60k+30: which hex is across it
@@ -139,10 +140,13 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/' } = {}
     const tg = new Set(view.targets), mine = (id) => view.own[id] === view.me;
     for (const rd of roads) {
       const hot = (mine(rd.a) && tg.has(rd.b)) || (mine(rd.b) && tg.has(rd.a)), [p0, p1, p2] = rd.pts;
-      c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]);
-      c.setLineDash(hot ? [0.22, 0.14] : [0.12, 0.16]); c.lineDashOffset = hot ? -((now / 60) % 36) / 10 : 0;
-      stroke(c, '#120c08', hot ? 0.2 : 0.13, 0.7); c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); stroke(c, hot ? '#ffd77a' : '#e8cf8e', hot ? 0.1 : 0.06, hot ? 0.95 : 0.55);
-      c.setLineDash([]);
+      // roads read at a glance (owner 2026-12-04, after Demacia Rising's map): a solid light line on a dark bed; the ones that
+      // lead to your targets are gold, with a trace running along them
+      const path = () => { c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); };
+      c.lineCap = 'round'; path(); stroke(c, '#140d08', hot ? 0.24 : 0.17, 0.6);
+      path(); stroke(c, hot ? '#ffd166' : '#efe6d2', hot ? 0.12 : 0.075, hot ? 1 : 0.88);
+      if (hot) { c.setLineDash([0.14, 0.22]); c.lineDashOffset = -((now / 50) % 36) / 10; path(); stroke(c, '#fff8e2', 0.055, 0.95); c.setLineDash([]); }
+      c.lineCap = 'butt';
     }
     // targets pulse, the selection glows
     const pulse = 0.5 + 0.5 * Math.sin(now / 260);
@@ -183,16 +187,52 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/' } = {}
   function txt(c, s, x, y, size, font, base) { c.save(); c.translate(x, y); c.scale(1 / TXK, 1 / TXK); c.font = font.replace('{}', (size * TXK).toFixed(1)); c.textAlign = 'center'; c.textBaseline = base || 'alphabetic'; c.fillText(s, 0, 0); c.restore(); }
   function txtW(c, s, size, font) { c.save(); c.font = font.replace('{}', (size * TXK).toFixed(1)); const w = c.measureText(s).width / TXK; c.restore(); return w; }
   const LFONT = '600 {}px "Barlow Condensed","Chakra Petch","Arial Narrow",sans-serif';
-  // names: the selection, targets and held ground first; the rest only once zoomed in, and never one on top of another
+  // names (owner 2026-12-04: always visible, as on Demacia Rising's map, in our own look): a parchment tag per territory with an
+  // icon for its kind (castle HQ, swords lair, star landmark, $ the Exchange, peak pass, house land) in its owner's colour.
+  // Each tag tries below, above, right and left of its piece and takes the first spot clear of the pieces and the tags
+  // already placed; the selection, your targets, held ground, HQs, lairs, landmarks and the Exchange go first and always show
+  // (on the least crowded spot if none is clear). On a small screen (zoomed far out) plain neutral land waits for a zoom.
+  function iconPath(c, kind) { // unit glyphs, about 2 across
+    c.beginPath();
+    if (kind === 'hq') { const p = [[-0.8, 0.8], [-0.8, -0.55], [-0.48, -0.55], [-0.48, -0.25], [-0.16, -0.25], [-0.16, -0.55], [0.16, -0.55], [0.16, -0.25], [0.48, -0.25], [0.48, -0.55], [0.8, -0.55], [0.8, 0.8]]; p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); return 'fill'; }
+    if (kind === 'lmk') { for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 0.42 : 0.95; c.lineTo(r * Math.cos(a), r * Math.sin(a)); } c.closePath(); return 'fill'; }
+    if (kind === 'pass') { [[-0.95, 0.7], [-0.3, -0.6], [0.05, -0.05], [0.35, -0.4], [0.95, 0.7]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); return 'fill'; }
+    if (kind === 'lair') { c.moveTo(-0.75, -0.75); c.lineTo(0.75, 0.75); c.moveTo(0.75, -0.75); c.lineTo(-0.75, 0.75); c.moveTo(0.3, 0.8); c.lineTo(0.8, 0.3); c.moveTo(-0.3, 0.8); c.lineTo(-0.8, 0.3); return 'stroke'; }
+    [[-0.7, 0.75], [-0.7, -0.05], [0, -0.75], [0.7, -0.05], [0.7, 0.75]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); return 'fill';
+  }
+  function split(s) { if (s.length <= 13 || !s.includes(' ')) return [s]; let best = -1; for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (best < 0 || Math.abs(i - s.length / 2) < Math.abs(best - s.length / 2))) best = i; return [s.slice(0, best), s.slice(best + 1)]; }
   function labels(c, z) {
     const tg = new Set(view.targets), pr = (r) => (r.id === view.sel ? 0 : tg.has(r.id) ? 1 : view.own[r.id] >= 0 ? 2 : r.kind !== 'land' && r.kind !== 'pass' ? 3 : 4);
-    const all = z > 58, L = B.T.filter((r) => all || pr(r) < 3 || (z > 44 && pr(r) < 4)).sort((a, b) => pr(a) - pr(b)), boxes = [], size = Math.max(0.22, Math.min(0.3, 9 / z));
+    const small = z < 24, s = Math.max(0.2, Math.min(0.36, (small ? 10 : 12) / z)), lh = s * 1.08, ir = s * 0.78;
+    const L = B.T.filter((r) => !small || pr(r) < 4).sort((a, b) => pr(a) - pr(b) || a.id - b.id);
+    const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+    // what a tag must not cover: every piece, and the wave tag (E15, B20) beside lairs, landmarks, the Exchange and a neutral HQ
+    const boxes = [];
+    for (const r of B.T) {
+      const t = T[r.hx], f = facOf(r.id), tall = r.kind === 'hq' || f >= 0, rad = r.kind === 'lair' || r.kind === 'exchange' ? 0.52 : 0.42;
+      boxes.push({ x0: t.x - rad, x1: t.x + rad, y0: t.y - (tall ? 0.85 : rad), y1: t.y + rad });
+      if (f < 0 && (r.kind === 'lair' || r.kind === 'lmk' || r.kind === 'exchange' || r.kind === 'hq')) boxes.push({ x0: t.x + 0.15, x1: t.x + 0.97, y0: t.y - 0.7, y1: t.y - 0.26 });
+    }
+    const over = (b) => boxes.reduce((n, o) => n + (hit(o, b) ? (Math.min(o.x1, b.x1) - Math.max(o.x0, b.x0)) * (Math.min(o.y1, b.y1) - Math.max(o.y0, b.y0)) : 0), 0);
     for (const r of L) {
-      const t = T[r.hx], f = facOf(r.id), x = t.x, y = t.y + (r.kind === 'hq' || f >= 0 ? 0.66 : 0.78), hi = r.id === view.sel, w = txtW(c, r.name, size, LFONT) + 0.18, h = size * 1.25;
-      const bx = { x0: x - w / 2, x1: x + w / 2, y0: y - h * 0.8, y1: y + h * 0.3 };
-      if (!hi && boxes.some((b) => b.x0 < bx.x1 && bx.x0 < b.x1 && b.y0 < bx.y1 && bx.y0 < b.y1)) continue;
-      boxes.push(bx); c.fillStyle = hi ? 'rgba(16,11,7,.92)' : 'rgba(16,11,7,.74)'; c.fillRect(bx.x0, bx.y0, w, bx.y1 - bx.y0);
-      c.fillStyle = hi ? '#fff1c8' : tg.has(r.id) ? '#ffe3a0' : 'rgba(239,228,207,.92)'; txt(c, r.name, x, y, size, LFONT);
+      const t = T[r.hx], f = facOf(r.id), lines = split(r.name), tw = Math.max(...lines.map((l) => txtW(c, l, s, LFONT)));
+      const w = ir * 2 + s * 0.35 + tw + s * 0.5, h = Math.max(lines.length * lh + s * 0.42, ir * 2 + s * 0.24), top = r.kind === 'hq' || f >= 0 ? 0.95 : 0.5;
+      const spots = [[t.x - w / 2, t.y + 0.46], [t.x - w / 2, t.y - top - h], [t.x + 0.5, t.y - h / 2 + 0.12], [t.x - 0.5 - w, t.y - h / 2], [t.x + 0.4, t.y + 0.3], [t.x - 0.4 - w, t.y + 0.3]];
+      const cand = spots.map(([x0, y0]) => ({ x0, x1: x0 + w, y0, y1: y0 + h }));
+      let at = cand.find((b) => !boxes.some((o) => hit(o, b)));
+      if (!at) { if (pr(r) > (small ? 2 : 3)) continue; at = cand.reduce((a, b) => (over(b) < over(a) ? b : a)); } // must show: the least crowded spot
+      boxes.push(at);
+      const hi = r.id === view.sel, isT = tg.has(r.id), rr = Math.min(h / 2, s * 0.5);
+      c.beginPath(); c.roundRect ? c.roundRect(at.x0, at.y0, w, h, rr) : c.rect(at.x0, at.y0, w, h);
+      c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 0.25 * z; c.shadowOffsetY = 0.04 * z; c.fillStyle = hi ? '#fffaf0' : '#efe5cd'; c.fill(); c.restore();
+      c.lineWidth = hi ? 0.07 : isT ? 0.06 : 0.03; c.strokeStyle = hi ? '#ffffff' : isT ? '#e0a33a' : '#6b5238'; c.stroke();
+      const cx = at.x0 + s * 0.22 + ir, cy = at.y0 + h / 2;
+      c.beginPath(); c.arc(cx, cy, ir, 0, 7); c.fillStyle = f >= 0 ? FC[f].m : r.kind === 'exchange' ? '#5a4320' : '#2c241c'; c.fill(); c.lineWidth = 0.025; c.strokeStyle = f >= 0 ? FC[f].d : '#1a130d'; c.stroke();
+      c.fillStyle = c.strokeStyle = '#f6ecd3';
+      if (r.kind === 'exchange') txt(c, '$', cx, cy + s * 0.04, s * 1.05, 'bold {}px Impact,"Arial Black",sans-serif', 'middle');
+      else { c.save(); c.translate(cx, cy); const g = ir * 0.55; c.scale(g, g); const how = iconPath(c, r.kind); if (how === 'fill') c.fill(); else { c.lineWidth = 0.28; c.lineCap = 'round'; c.stroke(); } c.restore(); }
+      c.fillStyle = '#2a1f14'; const tx = at.x0 + ir * 2 + s * 0.35 + tw / 2, ty0 = cy - ((lines.length - 1) * lh) / 2;
+      lines.forEach((l, i) => txt(c, l, tx, ty0 + i * lh, s, hi || isT ? LFONT.replace('600', '700') : LFONT, 'middle'));
     }
   }
   function lairIcon(c, x, y, b) {
@@ -215,10 +255,11 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/' } = {}
 
   // ------------------------------------------------ camera, input, loop
   function resize() { const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true; }
-  const fitZ = () => { const e = extent(); return Math.min(W / (e.w + 1.6), H / (e.h + 1.6)); };
+  const ins = () => { const o = inset() || {}; return { t: o.t || 0, r: o.r || 0, b: o.b || 0, l: o.l || 0 }; };
+  const fitZ = () => { const e = extent(), i = ins(); return Math.min(Math.max(80, W - i.l - i.r) / (e.w + 1.6), Math.max(80, H - i.t - i.b) / (e.h + 1.6)); };
   const clampZ = (z) => Math.max(fitZ() * 0.85, Math.min(120, z));
   const clampCam = () => { const e = extent(); cam.x = Math.max(-e.w / 2, Math.min(e.w / 2, cam.x)); cam.y = Math.max(-e.h / 2, Math.min(e.h / 2, cam.y)); };
-  function fit() { cam.z = fitZ(); cam.x = 0; cam.y = 0; dirty = true; }
+  function fit() { const i = ins(); cam.z = fitZ(); cam.x = (i.r - i.l) / (2 * cam.z); cam.y = (i.b - i.t) / (2 * cam.z); dirty = true; }
   function zoomAt(sx, sy, f) { const [wx, wy] = toW(sx, sy); cam.z = clampZ(cam.z * f); cam.x = wx - (sx - W / 2) / cam.z; cam.y = wy - (sy - H / 2) / cam.z; clampCam(); dirty = true; }
   const ptrs = new Map(); let pan = null, pinch = null, downAt = null;
   const onDown = (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); downAt = { x: e.offsetX, y: e.offsetY, t: performance.now(), moved: false };
