@@ -1,6 +1,6 @@
 # degenWars: The War Table (map spec v1)
 
-*Companion to `design.md` §2. Lab: `/lab/map.html?seed=season-1&r=8`. Code: `lab/map-core.js` (generator and rules, pure, no DOM; meant to become the server engine), `lab/map.js` (renderer and sandbox UI), `lab/map.css`, `lab/art/` (3 painted textures, 330 KB). Pacing numbers below come from `map-core.js` run headless (6 seeds per row).*
+*Companion to `design.md` §2. Lab: `/lab/map.html?seed=season-1&r=8`. Code: `conquest/map-core.js` (generator and rules, pure, no DOM; meant to become the server engine; moved from `lab/` on 2026-12-04 for the Conquest mode), `lab/map.js` (renderer and sandbox UI), `lab/map.css`, `conquest/art/` (3 painted textures, 330 KB). Pacing numbers below come from `map-core.js` run headless (6 seeds per row).*
 
 ## 1. Size: radius 8 (217 hexes) by default
 

@@ -1,0 +1,77 @@
+/* degenWars · Conquest: the map view, its territory card and news, the camp's conquest strip, the setup modal */
+.cqmap{position:fixed;inset:0;background:#120d09;overflow:hidden;z-index:1;font-family:var(--f-ui,system-ui)}
+#cqcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#cqcv:active{cursor:grabbing}
+.cqbar{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px 18px;
+ background:linear-gradient(#0e0a07f2 60%,#0e0a0700);color:var(--ink,#ddd9ce);pointer-events:none}
+.cqbar>*{pointer-events:auto}
+.cq-brand{font-family:var(--f-disp,Impact);font-size:20px;letter-spacing:.08em;color:#e6c47e}
+.cq-score{display:flex;align-items:center;gap:8px}
+.cq-side{display:flex;align-items:baseline;gap:6px;padding:4px 10px;border:1px solid #3a2e22;border-radius:4px;background:#1a130dcc}
+.cq-side i{width:10px;height:10px;border-radius:2px;background:var(--cc);align-self:center;box-shadow:0 0 0 1px #000}
+.cq-side b{font-size:15px}.cq-side em{font-style:normal;font-family:var(--f-num,system-ui);font-weight:700;font-size:22px;color:#fff1c8}
+.cq-side small{font-size:12px;color:var(--mute,#a6a79f)}
+.cq-side.me{border-color:var(--cc)}
+.cq-vs{font-size:12px;color:var(--mute,#a6a79f);text-transform:uppercase}
+.cq-clock{font-family:var(--f-num,system-ui);font-weight:700;font-size:24px;color:#fff1c8;min-width:64px;text-align:center;padding:2px 10px;border:1px solid #5a4320;border-radius:4px;background:#1a130dcc}
+.cq-clock.low,#cqClock2.low,#cqClock3.low{color:#ff8a6b}
+.cq-me{display:flex;align-items:center;gap:6px;font-size:14px}.cq-me svg{width:16px;height:16px;color:#e6c47e}.cq-me b{margin-right:6px}.cq-me small{color:var(--mute,#a6a79f)}
+.cq-acts{margin-left:auto;display:flex;gap:8px}.cq-acts .btn{padding:8px 16px}
+.cqzoom{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;gap:6px}
+.cqzoom button{width:38px;height:38px;border-radius:50%;border:1px solid #8a6a3c;background:#1a130de6;color:#e6c47e;font-size:20px;cursor:pointer}
+.cqcard{position:absolute;right:12px;top:76px;width:330px;max-height:calc(100% - 92px);overflow:auto;z-index:3;padding:14px 16px;border-radius:4px;
+ background:#e3d6b6 url(art/paper.webp) center/cover;color:#2a2119;box-shadow:0 6px 22px #000c,inset 0 0 40px #5c483855;font-size:15px;line-height:1.35}
+.cqcard p{margin:6px 0}
+.cq-tip b{font-family:var(--f-disp,Impact);font-size:18px;letter-spacing:.04em}
+.cq-tip .mute,.cqcard .mute{color:#5c4838;font-size:13px}
+.cq-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;border-bottom:1px solid #8a6a3c66;padding-bottom:6px;margin-bottom:8px;position:relative;padding-right:26px}
+.cq-head b{font-family:var(--f-disp,Impact);font-size:20px;letter-spacing:.03em}
+.cq-head small{width:100%;color:#5c4838;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.cq-x{position:absolute;right:-4px;top:-6px;border:0;background:none;font-size:24px;color:#5c4838;cursor:pointer}
+.cq-own{font-weight:700;margin:4px 0;padding-left:10px;border-left:4px solid var(--cc,#3d3f24)}
+.cq-own.neutral{border-left-color:#7a1d16}
+.cq-foes,.cq-gl{font-size:14px;color:#3a2c1e;margin:4px 0 8px}
+.cq-units{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.cq-u{position:relative;width:44px;height:44px;border-radius:4px;background:#2a2119;box-shadow:inset 0 0 0 2px var(--gc);overflow:hidden}
+.cq-u img,.cq-u svg{width:100%;height:100%;object-fit:cover}
+.cq-u i{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:10px;line-height:12px;text-align:center;color:#ffd23f;background:#000a}
+.cq-btns{display:flex;gap:8px;margin-top:10px}.cq-btns .btn{flex:1;padding:10px 8px}
+.cq-why{font-size:14px;color:#5c4838;font-style:italic}
+.cq-warn{font-size:13px;color:#a8322a;margin:6px 0 0}
+.cqfeed{position:absolute;left:62px;bottom:12px;z-index:3;max-width:min(440px,calc(100% - 420px));display:flex;flex-direction:column-reverse;gap:4px;pointer-events:none}
+.cq-n{background:#1a130de0;color:var(--ink,#ddd9ce);border-left:3px solid #8a6a3c;padding:5px 10px;font-size:13px;border-radius:2px}
+.cq-n.k-win{border-left-color:#8a9f5e}.cq-n.k-loss{border-left-color:#c2553e}.cq-n.k-rival{border-left-color:#7d9294}
+.cq-n b{font-weight:700;color:#fff1c8}
+.cq-n:nth-child(n+4){opacity:.7}
+.cqmap .toasts{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+/* home and setup */
+.cq-home{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.cq-home .btn{width:100%;font-family:var(--f-disp,Impact);font-size:18px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cq-home .btn small{font-family:var(--f-ui,system-ui);font-size:12px;font-weight:500;opacity:.85}
+.cq-setup{max-width:640px}
+.cq-setup .cq-h{font-size:15px;margin:12px 0 6px}
+.cq-setup .levels{display:flex;flex-wrap:wrap;gap:8px}
+.cq-setup .lvl{flex:1 1 150px;text-align:left}
+.cq-setup .cq-facs .lvl.on{box-shadow:inset 0 0 0 2px var(--cc)}
+.cq-fell{display:flex;align-items:center;gap:12px;margin:8px 0}
+.cq-fell img,.cq-fell svg{width:64px;height:64px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--gc);filter:grayscale(.7) brightness(.8)}
+/* the camp's strip (replaces the incursion track) */
+.cq-track{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cq-track .tlab b{color:#fff1c8}
+.cq-mini{display:flex;gap:12px;font-size:13px}.cq-mini span{display:flex;align-items:center;gap:5px}.cq-mini i{width:9px;height:9px;border-radius:2px;background:var(--cc)}
+.cq-intel{color:#e6c47e}
+@media (max-width:760px){
+ .cqbar{flex-wrap:nowrap;gap:6px;padding:6px 8px 14px}
+ .cq-brand,.cq-vs,.cq-me,.cq-side small{display:none}
+ .cq-score{gap:4px;min-width:0;flex:1 1 auto}
+ .cq-side{padding:3px 6px;gap:4px;min-width:0}
+ .cq-side b{font-size:13px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .cq-side em{font-size:18px}
+ .cq-clock{font-size:17px;min-width:0;padding:2px 6px}
+ .cq-acts{margin-left:0;gap:4px}.cq-acts .btn{padding:6px 10px;font-size:13px}
+ .cqcard{left:0;right:0;top:auto;bottom:0;width:auto;max-height:46%;border-radius:10px 10px 0 0;padding:10px 14px}
+ .cq-tip p:not(:first-of-type){display:none}
+ .cqfeed{left:8px;right:8px;max-width:none;bottom:auto;top:58px}
+ .cq-n:nth-child(n+3){display:none}
+ .cqzoom{bottom:auto;top:120px;left:8px}
+}

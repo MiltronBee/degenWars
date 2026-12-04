@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #lvl{position:absolute;left:10px;top:10px;font:11px var(--mono);letter-spacing:.14em;color:var(--rumber);background:#120e0bcc;padding:3px 7px;border:1px solid #3a2e22}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:12px var(--mono);background:#1c1511ee;border:1px solid #6e5436;padding:6px 10px;color:var(--ivory);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%}
 #toast.on{opacity:1}
-#panel{position:fixed;right:0;top:48px;bottom:0;width:var(--panelW);background:#1a1410 url(art/paper.webp) center/cover;background-blend-mode:multiply;
+#panel{position:fixed;right:0;top:48px;bottom:0;width:var(--panelW);background:#1a1410 url(../conquest/art/paper.webp) center/cover;background-blend-mode:multiply;
   border-left:1px solid #3a2e22;display:flex;flex-direction:column;z-index:4;box-shadow:-4px 0 14px #000a}
 #panel::before{content:"";position:absolute;inset:0;background:#17110ce0;pointer-events:none}
 #tabs{position:relative;display:flex;border-bottom:1px solid #4a3a2a}
@@ -62,7 +62,7 @@ td,th{padding:3px 4px;border-bottom:1px solid #3a2e2266;text-align:right}
 th{color:var(--rumber);font-weight:normal} td:first-child,th:first-child{text-align:left}
 .ok{color:#9bb48a} .bad{color:#e0674c}
 /* tile card: a paper field card */
-.card{position:relative;background:url(art/paper.webp) center/cover;color:#2a2119;border-radius:2px;padding:12px 13px 12px;box-shadow:0 3px 12px #000c,inset 0 0 30px #5c483855;margin-bottom:10px}
+.card{position:relative;background:url(../conquest/art/paper.webp) center/cover;color:#2a2119;border-radius:2px;padding:12px 13px 12px;box-shadow:0 3px 12px #000c,inset 0 0 30px #5c483855;margin-bottom:10px}
 .card .serial{font:10px var(--mono);letter-spacing:.12em;color:#5c4838;display:flex;justify-content:space-between}
 .card h2{margin:2px 0 0;font:normal 22px/1.05 var(--stencil);letter-spacing:.06em;color:#211e1b;text-transform:uppercase}
 .card .sub{font:13px var(--serif);font-style:italic;color:#4a3b2d;margin-bottom:6px}
@@ -75,7 +75,7 @@ th{color:var(--rumber);font-weight:normal} td:first-child,th:first-child{text-al
 .pbar{display:flex;align-items:center;gap:6px;font:11px var(--mono)}
 .pbar span{display:inline-block;height:7px;background:#211e1b33;flex:1;position:relative}
 .pbar span b{position:absolute;left:0;top:0;bottom:0}
-.event{background:url(art/paper.webp) center/cover;color:#211e1b;padding:10px 12px;border-radius:2px;box-shadow:0 3px 10px #000c;position:relative;margin:6px 0}
+.event{background:url(../conquest/art/paper.webp) center/cover;color:#211e1b;padding:10px 12px;border-radius:2px;box-shadow:0 3px 10px #000c;position:relative;margin:6px 0}
 .event .suit{font:11px var(--stencil);letter-spacing:.16em}
 .event b{display:block;font:normal 18px var(--stencil);letter-spacing:.06em;margin:2px 0}
 .event .s-bull{color:#45663f} .event .s-bear{color:#8a3a24} .event .s-crab{color:#3e5468} .event .s-chaos{color:#a24f12} .event .s-field{color:#5c4838}

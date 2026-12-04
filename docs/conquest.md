@@ -1,0 +1,65 @@
+# Conquest (multiplayer mode, prototype)
+
+Asked by the owner on 2026-12-04: a mode next to the story (wave) runs, built like Risk plus LoL's Demacia Rising
+on top of the War Table ([map.md](map.md)). Phase 1, built here: a 1v1 match against a bot on this device.
+Phase 2: the same match between two people through a small server (the rules are already in a pure module for that).
+
+## Owner decisions (2026-12-04)
+- Keep the War Table's 3 factions (Rust Bears, Verdigris Bulls, Slate Crabs) and add the new ideas.
+- 1v1 first, more players later.
+- Asynchronous but short: a match lasts the same hour(s), never days. Picked at setup: 30, 60 or 90 minutes.
+- One army for the whole match.
+- Winner: most territory points when the clock runs out (still under review).
+- Losing an attack costs one unit, picked at random, "so the player feels it and has to spin again".
+- Sponsors and base upgrades don't count; everyone starts equal.
+
+## How a match plays
+- **Board:** the War Table generator (radius 6, 127 hexes) grouped into ~40 territories joined by roads. Each player
+  starts on their faction's HQ near the centre. In 1v1 the third faction's HQ is neutral ground (elite wave 15, 2 pts).
+  The Exchange in the centre is a boss-20 territory worth 3 points. Lairs (boss 20) and landmarks (elite 5 or 15) are
+  worth 2. Ordinary land and passes are worth 1.
+- **Difficulty:** a neutral territory plays a story wave of its biome's enemy (Rotlands → Zombie Horde, Crash Site →
+  Alien Swarm, Foundry → Rogue Machines). Its wave grows with its hex distance from the HQs: about 2 next to them, 11–16
+  far out. Lairs sit in the corners. The centre itself is the Exchange (boss 20), so "harder toward the centre" holds
+  only for that one territory. The rest gets harder going out from the bases.
+- **Reach:** you can only attack a territory that shares a road with one you hold. Player HQs can't be attacked.
+- **Camp:** the usual game screen (Summoner, absorb, items, formation). From the map you pick a target, then "Prepare in
+  camp" or "Attack!". The camp's rail has a Map button and the clock.
+- **Win an attack:** the territory is yours and a copy of your army as it stood guards it (its garrison: units, stars,
+  items, cores, formation). Credits as for that wave; neutral elite and boss territories also drop their cache.
+- **Lose an attack:** one random unit of your army is gone for good.
+- **Rival ground:** you fight its garrison, mirrored onto the enemy side (it walks in from the right in the formation it
+  was given, with its own items, cores, clan bonuses, Black Box and Blitz).
+- **Turns:** each attack is one turn (energy, shop restock, grade and shop odds advance as in a run). Holding ground adds
+  +1 energy a turn per territory beyond the HQ (max +15) and +1 army allowance per 4 (max +4).
+- **End:** when the clock runs out, most points wins; equal points is a draw. Pays chips: 3 + territories held, +10 for a win.
+  You can leave the match from the menu; the clock and the rival keep going, and Base shows **Resume conquest**.
+
+## The bot (Phase 1 rival)
+It plays its own run of the same machine with the balance sim's player (`simManage`). On its turn it scouts the
+likeliest targets with trial fights on a copy of its purse, attacks the best bet, and follows the same rules
+(garrison on a win, a random unit lost on a defeat).
+- **Rookie:** a turn every 140 s; scouts 2 targets once each; 30% of turns it attacks a random reachable target blind.
+- **Veteran:** a turn every 100 s; scouts 4 targets twice each.
+
+In a 60-minute match with nobody contesting, the Rookie takes about 24 territories (3 failed attacks) and the Veteran about 34.
+At 95 s and 70 s with full scouting both cleared the board without a loss, which is why they were slowed down.
+A bot turn costs 15–40 ms of the main thread (9 headless battles at most).
+
+## Files
+- `conquest/match.js`: the rules, pure and ready for a server. `board(seed)` groups hexes into territories, roads, waves,
+  points, names. `newMatch`, `targets`, `canAttack`, `resolve`, `income`, `score`, `winner`, `timeLeft`. Tuning in `CQ`.
+- `conquest/board.js`: the painted map renderer (pan, pinch, wheel, tap): owner washes, roads (gold and moving toward your
+  targets), pulsing targets, pieces with garrison size, names without overlaps.
+- `conquest/map-core.js`, `conquest/art/`: the War Table generator and textures (moved from `lab/`; `lab/map.html` still uses them).
+- `conquest/conquest.css`: map view, territory card, news feed, setup modal, the camp strip.
+- `game.src.html`: the CONQUEST block before `render()` (state, map view, camp hooks, PvP setup `cqArm`, end of an attack
+  `cqEnd`, the bot `cqBotTurn`, clock `cqTick`, save/resume under `degenWars.cq.v1`). The battle code is side-symmetric
+  for this: per-side team state `F.ts`, `enemy` marks story enemies, `u` marks units (so garrison units keep their stars, traits and procs).
+- Tests: `?cq=<faction 0-2>&bot=rookie|veteran&min=60` starts a match at once; `window.dwCq` exposes its state and hooks.
+
+## Not built yet / open
+- Faction passives (the War Table's faction rules) are not in yet: the 3 factions only differ in colour and start spot.
+- Phase 2 server: real 1v1 between two people (matchmaking, accounts or match codes, the server running `match.js`).
+- Balance: the story game is currently easy (see the balance pass), so garrisons and high waves fall fast.
+- The owner's reference screenshot (Screenshot 2026-12-04 084808.png) hasn't arrived yet.

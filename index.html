@@ -1724,6 +1724,7 @@ b,strong{font-weight:700}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" aria-live="polite"></div>
 <link rel="stylesheet" href="codex-v2.css">
+<link rel="stylesheet" href="conquest/conquest.css">
 <script src="codex.js"></script>
 <script src="ground.js"></script>
 <script>
@@ -1880,8 +1881,8 @@ const TRAIT={
  rapidfire:{n:'Rapid Fire',t:1,src:'p',d:()=>'attacks 40% faster, deals 30% less damage',s:()=>({cd:1/1.4,atk:.7})},
  siege:{n:'Siege Mode',t:1,src:'p',ok:u=>UNITS[u.type].role!=='melee',d:()=>'never moves; +40% range and +15% damage',s:()=>({atk:1.15,f:{tSiege:1.4}})},
  adaptive:{n:'Adaptive Armor',t:2,src:'p',d:()=>'above 50% HP: +20% damage; at 50% or less: takes 20% less damage',s:()=>({f:{tAdapt:1}})},
- elitehunter:{n:'Elite Hunter',t:2,v:[.3,.35,.4,.45,.5],d:v=>`+${pc(v)} damage in elite waves`,s:v=>R&&isElite(R.wave)?{atk:1+v}:null},
- bosskiller:{n:'Boss Killer',t:2,v:[.3,.35,.4,.45,.5],d:v=>`+${pc(v)} damage in boss waves`,s:v=>R&&isBoss(R.wave)?{atk:1+v}:null},
+ elitehunter:{n:'Elite Hunter',t:2,v:[.3,.35,.4,.45,.5],d:v=>`+${pc(v)} damage in elite waves`,s:v=>R&&isElite(fw())?{atk:1+v}:null},
+ bosskiller:{n:'Boss Killer',t:2,v:[.3,.35,.4,.45,.5],d:v=>`+${pc(v)} damage in boss waves`,s:v=>R&&isBoss(fw())?{atk:1+v}:null},
  versatile:{n:'Versatile',t:2,src:'p',d:()=>'gets both the melee item bonus (Servo) and the ranged one (Optics)'},
 };
 const TRAIT_IDS=Object.keys(TRAIT),luckOf=u=>Math.floor(Math.max(0,(R&&R.lucky||0)-(u.luck0||0))/2);
@@ -2109,6 +2110,8 @@ let meta={chips:0,maxLevel:1,up:{cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,
 try{const m=JSON.parse(localStorage.getItem(META_KEY));if(m&&m.up)meta=Object.assign(meta,m)}catch(e){}
 meta.up=Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},meta.up); // old saves: no Core Socket yet
 if(meta.coreSockets&&!meta.up.cores)meta.up.cores=Math.min(2,meta.coreSockets);delete meta.coreSockets;
+// Conquest (owner 2026-12-04: "todos empiezan igual para ser justos"): base upgrades and Sponsors don't count there
+const NOUP={cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},UP=()=>R&&R.cq?NOUP:meta.up;
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 let INSP=null; // a unit shown in the inspection panel without being selected (right-click in Absorb mode)
 let mtab='slot', R=null, view='home', pickLevel=meta.maxLevel, pickDepth=meta.lastDepth||10, pickSponsor=SPONSOR[meta.lastSponsor]?meta.lastSponsor:'bastion', busy=false, speed=1, uid=1;
@@ -2119,11 +2122,11 @@ const has=id=>!R||!R.items.includes(id)?0:(R.ilv&&R.ilv[id])||1; // an owned ite
 const iv=id=>{const L=has(id),it=ITEM[id];if(!L||!it.v)return 0;const f=clanBonus().foundry||0,n=it.v.length,x=L+(f>1||f&&BATTLE_ITEMS.has(id)?1:0);
  return x<=n?it.v[x-1]:it.v[n-1]+(x-n)*(it.v[n-1]-it.v[n-2])};
 const hasCore=id=>!!R&&!!R.cores&&R.cores.includes(id); // socketed only; the bag is inactive
-const cap=()=>5+meta.up.cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+meta.up.slots, spinCap=()=>3+meta.up.spins+has('reactor');
+const cap=()=>5+UP().cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+UP().slots, spinCap=()=>3+UP().spins+has('reactor');
 // energy income for the turn at wave w (BAL.econ.wave: income grows as the run goes deeper)
-const perTurn=(w=R.wave)=>BAL.econ.turn+Math.round(BAL.econ.wave*(w-1))+5*meta.up.energy+iv('cell');
+const perTurn=(w=R.wave)=>BAL.econ.turn+Math.round(BAL.econ.wave*(w-1))+5*UP().energy+iv('cell')+(R&&R.cq?R.cq.inc||0:0);
 const bankCap=()=>BANK+(hasCore('vault')?40:0);
-const nudgesPerTurn=()=>1+meta.up.nudge+iv('coil')+(hasCore('nudgemotor')?1:0);
+const nudgesPerTurn=()=>1+UP().nudge+iv('coil')+(hasCore('nudgemotor')?1:0);
 // cost of spin #n this turn: Dead Cat free spin, Penny Slot first spin 5, Hot Streak -20% per paid spin this turn
 function costAt(n,streak=R.streak||0){
  if(n===0&&R.freeSpin&&hasCore('deadcat'))return 0;
@@ -2196,6 +2199,7 @@ shownEnergy=R.energy;
 }
 // Incursion: a run pushes 10, 20 or 30 waves deep into the territory. Bosses at 10/20/30, elite waves at 5/15/25.
 const isBoss=w=>w%10===0, isElite=w=>w%10===5;
+const fw=()=>R&&R.cq&&R.cq.tw?R.cq.tw:R.wave; // the wave being fought: in Conquest, the target territory's (R.wave counts turns there)
 // ---------- DIFFICULTY v2/v3 (2026-11-25/26; docs/design.md "Difficulty v2" and "v3", tuned with the ?sim=1 balance sim) ----------
 // Every enemy's HP and attack are multiplied by
 //   m(L,w) = curve(t,w) · spike(t,w) · lvlStep^(L−1) · threat(w)          t = theme of level L, w = wave
@@ -2263,7 +2267,7 @@ const BAL={
  trait:{odds:[[70,25,5],[60,38,2],[40,50,10]],roll:[40,25,18,12,5]}, // traits: % Common/Rare/Legendary at summon, to 2★, to 3★; value roll, lowest first
  grade:{k:[1,1.1,1.2,1.35,1.5],conv:[1,2,3,5,8],odds:[[1,100,0,0,0,0],[5,90,10,0,0,0],[11,80,16,4,0,0],[15,71.9,20,7,1,.1],[21,61.7,26,10,2,.3]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (Slotbound's 1/2/3/5, the owner's call: the sim novice went 18% -> 32%, to be met by raising the whole game's difficulty later), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
 };
-const baseLevels=()=>Object.values(meta.up).reduce((a,b)=>a+(+b||0),0);
+const baseLevels=()=>Object.values(UP()).reduce((a,b)=>a+(+b||0),0);
 // v6: a level's extra strength (lvlStep) and the base threat fade in over waves 1..BAL.ramp, so every level opens gently
 // (owner 2026-12-01: wave 4 was a wall; the early waves had been tuned on level 1, which also has the hidden assist)
 const rampK=w=>Math.min(1,Math.max(0,(w-1)/(BAL.ramp-1)));
@@ -2279,8 +2283,8 @@ function waveMul(L,w){
 const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
 const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/waveN(w)*BAL.crowd.k};
 let FOES=null; // ?demo=battle&foes=...: exactly these enemies
-function makeWave(){
- const th=theme(R.level),w=R.wave,s=waveScale(R.level,w);
+function makeWave(L=R.level,w=R.wave){
+ const th=theme(L),s=waveScale(L,w);
  let n=waveN(w);const list=[];
  const tier=Math.max(0,Math.min(2,Math.floor(w/10)-1)),byTier=v=>Array.isArray(v)?v[tier]:v; // a boss's knobs: one value, or one per boss wave
  if(isBoss(w)){list.push(th.boss);n=Math.max(1,n-BAL.bossUnit.minus-(byTier(th.boss.minus)||0)) // a boss that brings its own adds comes with fewer escorts
@@ -2357,7 +2361,7 @@ const Tut=(()=>{
  const BLURB={soldier:'Cheap, steady, shoots straight.',lancer:'A shield that walks: it goes in front, and whoever stands right behind it takes less fire.',sniper:'Long range, slow, hits hard. Keep it at the back.',
   outrider:'Fast and up close: its first blow hits double.',drone:'It flies, so melee enemies can\'t reach it while anyone else still stands.',hacker:'It fights through its orbs.',commander:'Everyone near it hits harder.'};
  let tok=0,el=null,blocking=false,adv=null,pass=null,at=null,posWant=null,typing=null,flags={},rigN=0,flow=false,lastEnd=0,noteT=0;
- const on=()=>!OFF&&!T().done&&view==='game'&&!!R&&!R.sandbox;
+ const on=()=>!OFF&&!T().done&&view==='game'&&!!R&&!R.sandbox&&!R.cq;
  const chk=t=>{if(t!==tok)throw STOP},sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const calmNow=()=>view==='game'&&!!R&&R.phase==='manage'&&!busy&&!$('#ovl').innerHTML;
  function mount(){if(el)return;el=document.createElement('div');el.id='tut';el.hidden=true;
@@ -3809,7 +3813,7 @@ function battleSetup(){
  for(const h of P.filter(f=>f.orbs)){const L=LV[h.u.lvl],pw=h.orbPow||1,n=Math.min(4,1+h.u.lvl+(h.extraOrb||0));
   ORB_ORDER.slice(0,n).forEach((r,i)=>P.push({orb:r,k:'orb-'+r,owner:h,side:'P',fly:1,launch:500+i*650,x:h.x,y:h.y,
    maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:Math.round(7*L*pw*(r==='patch'&&h.sg==='Hivemind'?2:1)),cd:1600,role:'orb',rng:28,spd:12}))}
- const E=R.enemies.map(e=>Object.assign({},e,{side:'E',x:e.x+30,k:eKey(e.t)}));
+ const E=R.enemies.map(e=>Object.assign({},e,{side:'E',x:e.x+30,k:eKey(e.t),enemy:1}));
  // Prototype imprints that act before the fight: Supreme Command (the army), Weak Point Scan (the wave), Blitz Protocol (its clock)
  const best=k=>P.reduce((m,f)=>Math.max(m,f[k]||0),0),cmd=best('command'),scan=best('scan');
  if(cmd)for(const f of P)if(!f.orb){f.maxHp=Math.round(f.maxHp*(1+cmd));f.atk=Math.round(f.atk*(1+cmd))}
@@ -3820,30 +3824,35 @@ function battleSetup(){
  for(const f of P)if(f.sh0)f.shd=Math.round(f.maxHp*f.sh0); // Iron Bastion
  for(const a of P)if(a.sg==='Architect')P.filter(x=>x!==a&&!x.orb).sort((x,y)=>dist(a,x)-dist(a,y)).slice(0,2).forEach(x=>x.shd=(x.shd||0)+Math.round(x.maxHp*.15)); // Architect (3★ signature)
  for(const e of E){if(e.warp){e.hid=1;e.x=FW+60}if(e.spawn)e.sp=e.spawn.first||e.spawn.every} // Lurkers wait out of sight; spawners start their clocks
- return {P,E,t:0,q,assist:k,falls:0,miracle:CB.blackbox||0,blitz:best('blitz'),scan};
+ const o={P,E,t:0,q,assist:k,falls:0,miracle:CB.blackbox||0,blitz:best('blitz'),scan};
+ o.ts={P:o,E:{}}; // team state per side: the player's is F itself; a garrison's (Conquest PvP) gets its own
+ if(R.cq&&R.cq.gar)cqArm(o); // Conquest: the territory's garrison takes the enemy side
+ return o;
 }
+// sides: the other side, a side's fighters, a side's team state (Black Box, Inspire, Prototype imprints, Signal Corps)
+const opp=s=>s==='P'?'E':'P',team=s=>s==='P'?F.P:F.E,tsd=s=>F.ts[s];
 // ---- hidden assist (Difficulty v4, owner 2026-11-27: new players stuck on waves 3-4 "even with several troops") ----
 // Lanchester strength of a side = total HP × total damage per second (heals count half). q = army / wave.
 // On level 1's first waves an army below BAL.assist.q times the wave meets a softer wave: enemy HP and attack × (q/q*)^pow,
 // never below min; in full up to wave full, gone from wave fade (6: waves 1-5 only). A strong army (any expert) never triggers it. Not shown in the UI.
 const lanch=l=>l.reduce((s,f)=>s+f.maxHp,0)*l.reduce((s,f)=>s+(f.atk+(f.heal||0)*.5)/f.cd,0);
-function assistK(q){const A=BAL.assist;if(!A||SIM.probe||R.level>1||R.wave>=A.fade||q>=A.q)return 1;
+function assistK(q){const A=BAL.assist;if(!A||SIM.probe||R.cq||R.level>1||R.wave>=A.fade||q>=A.q)return 1;
  const t=R.wave<=A.full?1:1-(R.wave-A.full)/(A.fade-A.full);return 1-t*(1-Math.max(A.min,Math.pow(q/A.q,A.pow)))}
 // one fixed step of the fight: 1 = player won, -1 = player lost (army down or 60 s timeout), 0 = still fighting
 function battleTick(dt){F.t+=dt;teamFx(dt);
  for(const f of [...F.P,...F.E])if(f.hp>0)step(f,dt);
  separate(F.P);separate(F.E);
- if(F.miracle&&!F.mirUsed){const U=F.P.filter(f=>!f.orb),up=U.filter(f=>f.hp>0);if(up.length===1&&U.length>1&&F.E.some(f=>f.hp>0)){F.mirUsed=1;blackBox(U)}}
- const pa=F.P.some(f=>f.hp>0&&!f.orb),ea=F.E.some(f=>f.hp>0);
+ for(const sd of ['P','E']){const T=tsd(sd);if(T.miracle&&!T.mirUsed){const U=team(sd).filter(f=>!f.orb),up=U.filter(f=>f.hp>0);if(up.length===1&&U.length>1&&team(opp(sd)).some(f=>f.hp>0)){T.mirUsed=1;blackBox(U,T)}}}
+ const pa=F.P.some(f=>f.hp>0&&!f.orb),ea=F.E.some(f=>f.hp>0&&!f.orb);
  return !ea?1:!pa||F.t>60000?-1:0}
 function startBattle(){
- if(busy)return;if(!army().length){toast('You have no units. Spin first!','#ff4d6d');return}
+ if(busy)return;if(R.cq&&!cqPreBattle())return;if(!army().length){toast('You have no units. Spin first!','#ff4d6d');return}
  const nc=R.army.find(u=>u.lvl>=2&&u.p[0]==null);if(nc){choosePath(nc);return} // a 2★ without a class picks one first
  if(TEST_NEXT||R.sandbox){TEST={snap:TEST_NEXT||testSnap()};TEST_NEXT=null} // a test fight (dev panel): the run is put back afterwards
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
  R.sel=null;INSP=null;giveCard(null); // the unit panel gives the Summoner back for the fight
- F=battleSetup();if(BLOG)BLOG.start(F,!!TEST);const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev)Codex.unlock('encounter',e.t)});
+ F=battleSetup();if(BLOG)BLOG.start(F,!!TEST);const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev&&e.enemy)Codex.unlock('encounter',e.t)});
  for(const f of P){const t=f.u&&f.u.type;
   if(t==='commander'){play(sheetOf(f),'rally',{once:1});setTimeout(()=>floatTxt(f,'RALLY!','#b78cff'),250)}
   if(t==='hacker')play(sheetOf(f),'deploy',{once:1})}
@@ -3864,13 +3873,13 @@ function step(f,dt){
  if(f.regrow&&(f.rgT=(f.rgT??5000)-dt)<=0){f.rgT+=5000;regrow(f)} // Regrowth
  if(f.stunT>F.t){f.moving=0;return} // Shield Bash, Stasis Round
  const foes=alive(f.side==='P'?F.E:F.P).filter(a=>!a.hid),friends=alive(f.side==='P'?F.P:F.E);
- if(f.side==='E'&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationary units stop here
+if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationary units stop here
  if(!foes.length)return;
  if(f.orb){if(F.t<f.launch||f.owner.hp<=0&&!f.out){f.x=f.owner.x+1.5;f.y=f.owner.y-1;if(f.owner.hp<=0)f.hp=0;return}
   if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
  // Jam Rounds slow it; Relentless (hits in a row) and Frenzy (after a kill) hasten it
  const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1)*(f.khT>F.t?1+f.tKH:1); // + Kill Haste
- f.tm=Math.min(f.cd,f.tm+dt*(f.sig?1+f.sig*(F.sigDown?.5:1):1)*sl*hs*teamHaste(f)); // Signal Corps: faster, and half of it once one of its units has fallen
+ f.tm=Math.min(f.cd,f.tm+dt*(f.sig?1+f.sig*(tsd(f.side).sigDown?.5:1):1)*sl*hs*teamHaste(f)); // Signal Corps: faster, and half of it once one of its units has fallen
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
   if(h.length){tgt=h[0];heal=true}else{const o=f.owner,d=Math.hypot(o.x+3-f.x,o.y-4-f.y);f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(o.x+3-f.x)/d*m;f.y+=(o.y-4-f.y)/d*m}return}}
@@ -3879,10 +3888,10 @@ function step(f,dt){
  if(!tgt&&f.heal&&!f.atk){const o=friends.filter(a=>a!==f&&!a.hid&&!a.still);if(!o.length){f.moving=0;return}
   const fr=f.side==='E'?o.reduce((a,b)=>b.x<a.x?b:a):o.reduce((a,b)=>b.x>a.x?b:a),gx=fr.x+(f.side==='E'?10:-10),gy=fr.y,d=Math.hypot(gx-f.x,gy-f.y);
   f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(gx-f.x)/d*m;f.y+=(gy-f.y)/d*m}return}
- if(!tgt&&f.side==='E'&&!f.notaunt){const tz=foes.filter(a=>a.taunt);if(tz.length)tgt=closest(f,tz)}
+ if(!tgt&&(f.enemy||F.pvp)&&!f.notaunt){const tz=foes.filter(a=>a.taunt);if(tz.length)tgt=closest(f,tz)}
  if(!tgt&&(f.role==='snipe'||f.tHunt)){const inR=foes.filter(a=>dist(f,a)<=f.rng);if(inR.length)tgt=inR.reduce((a,b)=>b.hp<a.hp?b:a)}
  // melee enemies cannot reach flyers (Wasps, orbs) while any ground unit still stands
- if(!tgt){const pool=f.side==='E'&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
+ if(!tgt){const pool=(f.enemy||F.pvp)&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
  const d=dist(f,tgt);f.tgt=tgt;if(Math.abs(tgt.x-f.x)>.5)f.face=tgt.x<f.x?-1:1;
  if(d>f.rng){if(f.orbit||f.tSiege){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
  f.moving=0;if(f.tm<f.cd)return;f.tm=0;
@@ -3897,9 +3906,9 @@ function step(f,dt){
  if(f.sureCrit||f.crit&&Math.random()<f.crit){f.sureCrit=0;mul*=CRIT_MUL;big=2} // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
  if(f.charge&&!f.charged){f.charged=1;mul*=f.charge;big=1;floatTxt(f,'CHARGE!','#ff8a4c')}
  else if((t==='outrider'||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
- if(f.side==='P'&&!f.orb){const au=alive(F.P).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0);mul*=1+au;if(F.inspT>F.t)mul*=1+F.inspV} // + Inspire
+ if(f.u&&!f.orb){const au=alive(team(f.side)).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0),T=tsd(f.side);mul*=1+au;if(T.inspT>F.t)mul*=1+T.inspV} // + Inspire
  if(f.relent){f.relN=f.relTg===tgt?Math.min(5,(f.relN||0)+1):0;f.relTg=tgt} // Relentless stacks
- if(f.side==='P'&&!f.orb)mul*=traitMul(f,tgt,foes);
+ if(f.u&&!f.orb)mul*=traitMul(f,tgt,foes);
  if(f.reap)mul*=1+f.reap*Math.min(10,F.falls||0); // Reclaimers: every unit that has fallen, up to 10
  if(f.sg==='Wrecker'&&(tgt.boss||tgt.elite))mul*=1.3;
  let hits=[[tgt,1]];
@@ -3910,22 +3919,23 @@ function step(f,dt){
  if(f.sg==='Stinger'){const o=foes.filter(a=>a!==tgt&&dist(f,a)<=f.rng&&!hits.some(h=>h[0]===a)).sort((a,b)=>dist(f,a)-dist(f,b))[0];if(o){hits.push([o,.5]);shot(f,o)}} // Stinger: a second target at half damage
  for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);
  if(f.sg==='Demolisher')for(const [a] of hits)if(a.hp>0)a.dmT=F.t+2000; // Demolisher: its blasts mark what they hit
- if(f.side==='P'&&!f.orb)procs(f,tgt,foes,f.atk*mul);
- if(F.corr&&f.side==='P'&&!f.orb&&tgt.hp>0)hurt(tgt,tgt.maxHp*F.corr*(tgt.boss?.25:1),'P',f,0,{dot:1,col:GLIT[4]}); // Corrosive Swarm
+ if(f.u&&!f.orb)procs(f,tgt,foes,f.atk*mul);
+ const cor=tsd(f.side).corr;if(cor&&f.u&&!f.orb&&tgt.hp>0)hurt(tgt,tgt.maxHp*cor*(tgt.boss?.25:1),f.side,f,0,{dot:1,col:GLIT[4]}); // Corrosive Swarm
 }
 // team-wide attack speed (Prototype imprints, teamFx): Suppression slows every enemy, Blitz Protocol hastens the army's opening
-const teamHaste=f=>f.side==='E'?(F.supp?1-F.supp:1):F.blitz&&F.t<BLITZ_MS?1+F.blitz:1,BLITZ_MS=8000;
+const teamHaste=f=>{const o=tsd(opp(f.side)),m=tsd(f.side);return (o.supp?1-o.supp:1)*(m.blitz&&F.t<BLITZ_MS?1+m.blitz:1)},BLITZ_MS=8000;
 // ---- graded imprints in battle (docs/design.md "Unit grades"). They run live and in the sim; the FX helpers draw only live. ----
 // on an attack: extra blows and area strikes (A: this attack's damage), then the on-hit chances on a target still standing
 function procs(f,tgt,foes,A){
- if(f.sg==='Sharpshooter'&&f.na%3===0&&tgt.hp>0){shot(f,tgt);hurt(tgt,A,'P',f,0)} // Sharpshooter: every 3rd shot fires twice
- if(f.dtap&&f.na%3===0&&tgt.hp>0){if(f.rng>12)shot(f,tgt);hurt(tgt,A*f.dtap,'P',f,0)} // Double Tap
- if(f.pierce){const d0=dist(f,tgt);for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,f.pierceN))hurt(a,A*f.pierce,'P',f,0)} // Piercing Round
+ const sd=f.side;
+ if(f.sg==='Sharpshooter'&&f.na%3===0&&tgt.hp>0){shot(f,tgt);hurt(tgt,A,sd,f,0)} // Sharpshooter: every 3rd shot fires twice
+ if(f.dtap&&f.na%3===0&&tgt.hp>0){if(f.rng>12)shot(f,tgt);hurt(tgt,A*f.dtap,sd,f,0)} // Double Tap
+ if(f.pierce){const d0=dist(f,tgt);for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,f.pierceN))hurt(a,A*f.pierce,sd,f,0)} // Piercing Round
  if(f.chain){let fr=tgt;const hit=new Set([tgt]);for(let i=0;i<f.chainN;i++){const nx=foes.filter(a=>!hit.has(a)&&a.hp>0&&dist(a,fr)<=14).sort((a,b)=>dist(a,fr)-dist(b,fr))[0];
-  if(!nx)break;hit.add(nx);chainFx(fr,nx);hurt(nx,A*f.chain,'P',f,0);fr=nx}} // Chain Spark
+  if(!nx)break;hit.add(nx);chainFx(fr,nx);hurt(nx,A*f.chain,sd,f,0);fr=nx}} // Chain Spark
  if(f.barrage&&Math.random()<.12){floatTxt(tgt,'BARRAGE',GLIT[3]); // Barrage: the target and up to 3 enemies near it
-  for(const a of [tgt,...foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=10).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,3)]){ringAt(a,GLIT[3],45);hurt(a,A*f.barrage,'P',f,0)}}
- if(f.dstorm&&Math.random()<.12){floatTxt(f,'DRILL STORM',GLIT[3]);ringAt(f,GLIT[3],110);for(const a of foes)if(a.hp>0&&dist(a,f)<=10)hurt(a,A*f.dstorm,'P',f,0)} // Drill Storm
+  for(const a of [tgt,...foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=10).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,3)]){ringAt(a,GLIT[3],45);hurt(a,A*f.barrage,sd,f,0)}}
+ if(f.dstorm&&Math.random()<.12){floatTxt(f,'DRILL STORM',GLIT[3]);ringAt(f,GLIT[3],110);for(const a of foes)if(a.hp>0&&dist(a,f)<=10)hurt(a,A*f.dstorm,sd,f,0)} // Drill Storm
  if(tgt.hp<=0)return;
  if(f.sg==='Reaver'&&!(tgt.slowT>F.t&&tgt.slowK>.15)){tgt.slowK=.15;tgt.slowT=F.t+2000} // Reaver: what it hits attacks 15% slower
  if(f.bash&&Math.random()<.18)stun(tgt,f.bash*1000,'STUN'); // Shield Bash
@@ -3936,7 +3946,7 @@ function procs(f,tgt,foes,A){
 function traitKill(f){if(f.u)f.u.kills=(f.u.kills||0)+1;
  if(f.tKH)f.khT=F.t+5000;
  if(f.tFR&&(f.frN||0)<3&&f.hp>0){f.frN=(f.frN||0)+1;const v=Math.min(f.maxHp-f.hp,Math.round(f.maxHp*f.tFR));if(v>0){f.hp+=v;floatTxt(f,'+'+v,'#3ddc97')}}
- if(f.tBounty&&Math.random()<f.tBounty){R.credits++;floatTxt(f,'+1 CREDIT','#ffd23f')}}
+ if(f.tBounty&&f.side==='P'&&Math.random()<f.tBounty){R.credits++;floatTxt(f,'+1 CREDIT','#ffd23f')}}
 // traits that change an attack's damage
 function traitMul(f,tgt,foes){let m=1;
  if(f.tOpen&&!f.opened){f.opened=1;m*=1+f.tOpen;floatTxt(f,'OPENING SALVO',TCOL[0])} // Opening Salvo
@@ -3944,32 +3954,33 @@ function traitMul(f,tgt,foes){let m=1;
  if(f.tOpp&&(tgt.stunT>F.t||tgt.slowT>F.t||tgt.psn&&F.t<=tgt.psn.until||tgt.markT>F.t))m*=1+f.tOpp; // Opportunist
  if(f.tDC)m*=1+f.tDC*(1-f.hp/f.maxHp); // Damage Control
  if(f.tWarm)m*=1+f.tWarm*Math.min(5,Math.floor(F.t/2000)); // Warm-Up
- if(f.tAvg)m*=1+f.tAvg*F.P.filter(a=>!a.orb&&a.hp<=0).length; // Avenger
+ if(f.tAvg)m*=1+f.tAvg*team(f.side).filter(a=>!a.orb&&a.hp<=0).length; // Avenger
  if(f.tAdapt&&f.hp>f.maxHp/2)m*=1.2; // Adaptive Armor
  return m}
 const stun=(a,ms,t)=>{a.stunT=Math.max(a.stunT||0,F.t+ms);if(t)floatTxt(a,t,'#9fe8ff')};
 // team-wide, once per step: Dread Presence (the strongest standing), Shield Dome (the strongest, every 12 s), Static Field (each)
-function teamFx(dt){const P=alive(F.P).filter(f=>!f.orb);
- F.wm=P.filter(f=>f.sg==='Warmaster'); // Warmasters standing (hurt)
- for(const k of ['supp','aegis','corr','backup'])F[k]=P.reduce((m,f)=>Math.max(m,f[k]||0),0); // Prototype imprints that hold while their unit stands
- F.dread=P.reduce((m,f)=>Math.max(m,f.dread||0),0);
+function teamFx(dt){for(const sd of F.pvp?['P','E']:['P'])teamFx1(dt,sd)}
+function teamFx1(dt,sd){const P=alive(team(sd)).filter(f=>!f.orb),T=tsd(sd);
+ T.wm=P.filter(f=>f.sg==='Warmaster'); // Warmasters standing (hurt)
+ for(const k of ['supp','aegis','corr','backup'])T[k]=P.reduce((m,f)=>Math.max(m,f[k]||0),0); // Prototype imprints that hold while their unit stands
+ T.dread=P.reduce((m,f)=>Math.max(m,f.dread||0),0);
  const dome=P.reduce((m,f)=>Math.max(m,f.dome||0),0);
- if(dome&&F.t>=(F.domeT||0)){F.domeT=F.t+12000;floatTxt(P.find(f=>f.dome===dome),'SHIELD DOME',GLIT[3]);for(const a of P){a.shd=Math.max(a.shd||0,Math.round(a.maxHp*dome));ringAt(a,'#9fd8ff',32)}}
- for(const f of P)if(f.static&&(f.stT=(f.stT??1000)-dt)<=0){f.stT+=1000;for(const e of alive(F.E))if(!e.hid)hurt(e,f.atk*f.static,'P',f,0,{dot:1,col:GLIT[3]})}}
+ if(dome&&F.t>=(T.domeT||0)){T.domeT=F.t+12000;floatTxt(P.find(f=>f.dome===dome),'SHIELD DOME',GLIT[3]);for(const a of P){a.shd=Math.max(a.shd||0,Math.round(a.maxHp*dome));ringAt(a,'#9fd8ff',32)}}
+ for(const f of P)if(f.static&&(f.stT=(f.stT??1000)-dt)<=0){f.stT+=1000;for(const e of alive(team(opp(sd))))if(!e.hid)hurt(e,f.atk*f.static,sd,f,0,{dot:1,col:GLIT[3]})}}
 // Regrowth: the most damaged ally (by share of its HP) gets regrow × its max HP back
-function regrow(f){const h=alive(F.P).filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(!h)return;
+function regrow(f){const h=alive(team(f.side)).filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(!h)return;
  const v=Math.min(h.maxHp-h.hp,Math.round(h.maxHp*f.regrow));h.hp+=v;floatTxt(h,'+'+v,'#3ddc97');if(h!==f)shot(f,h,'heal')}
 // Scuttle Charge: a fallen unit blows up for scuttle × its max HP, less toward the edge of the blast
 function scuttle(a){const r=8,dmg=a.maxHp*a.scuttle;floatTxt(a,'SCUTTLE CHARGE',GLIT[2]);ringAt(a,GLIT[2],95);if(!F.sim)SFX.play('splat',{vol:.6,vary:.08});
- for(const e of alive(F.E))if(!e.hid&&dist(e,a)<=r)hurt(e,dmg*(1-.4*dist(e,a)/r),'P',a,0,{dot:1,col:GLIT[2]})}
+ for(const e of alive(team(opp(a.side))))if(!e.hid&&dist(e,a)<=r)hurt(e,dmg*(1-.4*dist(e,a)/r),a.side,a,0,{dot:1,col:GLIT[2]})}
 // Payload (3★ signature): a fallen Payload drops its bomb on what it was shooting, 3 × its damage, less toward the edge
 function payload(a){const r=8,c=a.tgt&&a.tgt.hp>0?a.tgt:a,dmg=a.atk*3;floatTxt(a,'PAYLOAD','#e0e070');ringAt(c,'#e0e070',95);if(!F.sim)SFX.play('splat',{vol:.6,vary:.08});
- for(const e of alive(F.E))if(!e.hid&&dist(e,c)<=r)hurt(e,dmg*(1-.4*dist(e,c)/r),'P',a,0,{dot:1,col:'#e0e070'})}
+ for(const e of alive(team(opp(a.side))))if(!e.hid&&dist(e,c)<=r)hurt(e,dmg*(1-.4*dist(e,c)/r),a.side,a,0,{dot:1,col:'#e0e070'})}
 // a fallen unit stands up again with k × its max HP (the Black Box clan, Backup Core): its sprite leaves the death pose
 function reboot(a,k,txt='REBOOT',col=CLANS.blackbox.c){a.hp=Math.max(1,Math.round(a.maxHp*k));a.tm=0;a.stunT=0;a.psn=null;a.invT=F.t+400;
  if(a.el&&!F.sim){a.el.classList.remove('dead');const s=sheetOf(a);if(s)play(s,baseClip(a))}floatTxt(a,txt,col);ringAt(a,col,60)}
 // Black Box (clan): once a battle, with one unit left standing, every fallen unit reboots with F.miracle × its max HP
-function blackBox(U){for(const a of U)if(a.hp<=0)reboot(a,F.miracle);if(!F.sim){callout('Black Box · reboot',CLANS.blackbox.c);SFX.play('phase',{vol:.5})}}
+function blackBox(U,T=F){for(const a of U)if(a.hp<=0)reboot(a,T.miracle);if(!F.sim){callout('Black Box · reboot',CLANS.blackbox.c);SFX.play('phase',{vol:.5})}}
 function ringAt(f,c,r){if(F.sim||RM()||!f||!f.el)return;const b=f.el.querySelector('.body');if(!b)return;const q=rc(b);FX.ring(q.x,q.y+q.h*.25,c,r)}
 function chainFx(a,b){if(F.sim||RM())return;const p=fpt(a,0),q=fpt(b,0);if(!p||!q)return;FX.beam(p.x,p.y,q.x,q.y,GLIT[2],p.m*.07,.22,{wave:p.m*.1,chop:1,core:.4,halo:.3})}
 function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return;const t=kindOf(f),A=ATK[t];
@@ -3986,43 +3997,44 @@ function hurt(a,raw,side,src,big,o={}){
  if(!o.dot&&a.dodge&&Math.random()<a.dodge){if(a.sg==='Phantom')a.sureCrit=1;floatTxt(a,'MISS','#53d1ff');return} // Phantom: its next shot crits
  if(a.markT>F.t)raw*=1.3;
  if(a.dmT>F.t)raw*=1.15; // a Demolisher's mark
- if(a.side==='P'&&!a.orb&&F.wm&&F.wm.some(c=>c!==a&&dist(c,a)<=AURA_R))raw*=.9; // Warmaster: its aura also guards
+ const aT=tsd(a.side);
+ if(a.u&&!a.orb&&aT.wm&&aT.wm.some(c=>c!==a&&dist(c,a)<=AURA_R))raw*=.9; // Warmaster: its aura also guards
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
- if(a.side==='P'&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(F.P).some(L=>L.shield&&L.x>a.x&&L.x-a.x<14&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
+ if(a.u&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(team(a.side)).some(L=>L.shield&&(a.side==='P'?L.x>a.x&&L.x-a.x<14:L.x<a.x&&a.x-L.x<14)&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
  if(a.dr)raw*=1-a.dr; // Plating imprint
  if(a.armor)raw*=1-a.armor; // Juggernaut's plate
- if(a.side==='P'&&F.dread&&src&&src.side==='E')raw*=1-F.dread; // Dread Presence
+ if(a.u&&aT.dread&&src&&src.side!==a.side)raw*=1-aT.dread; // Dread Presence
  if(a.vuln)raw*=1+a.vuln; // Overclocked
  if(a.tAdapt&&a.hp<=a.maxHp/2)raw*=.8; // Adaptive Armor
  if(src&&src.harmless)return; // dev panel: "no attack" (it swings and shoots, nothing lands)
  if(a.shd>0){const t=Math.min(a.shd,raw);a.shd-=t;raw-=t;if(raw<.5){floatTxt(a,'SHIELD','#9fd8ff');return}} // shields: Iron Bastion, Shield Dome, Architect (shd: `sh` is the fighter's cached sprite sheet)
  const was=a.hp;let dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2))),ex=0;
- if(!o.dot&&src&&src.exe&&a.side==='E'&&!a.boss&&was>dmg&&was-dmg<=a.maxHp*src.exe){dmg=was;ex=1} // Executioner
+ if(!o.dot&&src&&src.exe&&a.side!==src.side&&!a.boss&&was>dmg&&was-dmg<=a.maxHp*src.exe){dmg=was;ex=1} // Executioner
  a.hp=Math.max(0,a.hp-dmg);
  if(a.immortal){a.dmgIn=(a.dmgIn||0)+dmg;a.hp=a.maxHp} // dev panel: "infinite HP" (the hit shows, the bar stays full)
  if(a.tFail&&!a.fsUsed&&was>0&&a.hp<=0){a.fsUsed=1;a.hp=1;a.invT=F.t+1000;floatTxt(a,'FAILSAFE',TCOL[0])} // Failsafe
  if(a.revive&&!a.rev&&was>0&&a.hp<=0){a.rev=1;a.hp=Math.max(1,Math.round(a.maxHp*a.revive));floatTxt(a,'REBOOT',GLIT[3]);ringAt(a,GLIT[3],55)} // Unbreakable
- if(a.side==='P'&&!a.orb&&was>0&&a.hp<=0){ // Prototype imprints: Aegis Protocol (each unit once), then Backup Core (the first to fall)
-  if(F.aegis&&!a.agUsed){a.agUsed=1;a.hp=1;a.invT=F.t+F.aegis*1000;floatTxt(a,'AEGIS',GLIT[4])}
-  else if(F.backup&&!F.bkUsed){F.bkUsed=1;reboot(a,F.backup,'BACKUP CORE',GLIT[4])}}
- if(a.side==='E'&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
- if(a.sig&&was>0&&a.hp<=0&&!F.sigDown){F.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
+ if(a.u&&!a.orb&&was>0&&a.hp<=0){ // Prototype imprints: Aegis Protocol (each unit once), then Backup Core (the first to fall)
+  if(aT.aegis&&!a.agUsed){a.agUsed=1;a.hp=1;a.invT=F.t+aT.aegis*1000;floatTxt(a,'AEGIS',GLIT[4])}
+  else if(aT.backup&&!aT.bkUsed){aT.bkUsed=1;reboot(a,aT.backup,'BACKUP CORE',GLIT[4])}}
+ if(a.enemy&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
+ if(a.sig&&was>0&&a.hp<=0&&!aT.sigDown){aT.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
  if(BLOG)BLOG.hit(a,dmg,was,src,o,kill); // battle log (F1): what landed
  if(kill&&!a.orb)F.falls=(F.falls||0)+1; // Reclaimers count every fall
- if(kill&&src&&src.side==='P'&&a.side==='E')traitKill(src);
- if(kill&&src&&src.side==='P'&&a.side==='E'){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
+ if(kill&&src&&src.u&&src.side!==a.side)traitKill(src);
+ if(kill&&src&&src.u&&src.side!==a.side){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
   if(src.sg==='Drillhead')src.charged=0; // Drillhead: a kill recharges its drill charge
   if(src.sg==='Champion'&&src.hp>0){const v=Math.min(src.maxHp-src.hp,Math.round(src.maxHp*.1));if(v>0){src.hp+=v;floatTxt(src,'+'+v,'#3ddc97')}} // Champion
-  if(src.inspire&&src.hp>0){if(!(F.inspT>F.t)||src.inspire>F.inspV)F.inspV=src.inspire;F.inspT=F.t+4000;floatTxt(src,'INSPIRE',GLIT[2])}}
- if(kill&&a.side==='P'&&a.scuttle)scuttle(a); // Scuttle Charge
- if(kill&&a.side==='P'&&a.sg==='Payload')payload(a);
+  const sT=tsd(src.side);if(src.inspire&&src.hp>0){if(!(sT.inspT>F.t)||src.inspire>sT.inspV)sT.inspV=src.inspire;sT.inspT=F.t+4000;floatTxt(src,'INSPIRE',GLIT[2])}}
+ if(kill&&a.u&&a.scuttle)scuttle(a); // Scuttle Charge
+ if(kill&&a.u&&a.sg==='Payload')payload(a);
  if(!o.dot&&src&&src.leech&&src.hp>0&&src.hp<src.maxHp)src.hp=Math.min(src.maxHp,src.hp+Math.max(1,Math.round(dmg*src.leech))); // Nanites imprint
  // a killed enemy drops energy (live and sim alike); a.drop keeps what actually fit under the bank cap, for the cells' flight.
  // Adds (spawned mid-fight) drop none: a boss or a Spore Pod would otherwise pay out more the longer the fight runs.
- if(a.side==='E'&&was>0&&a.hp<=0){const e=a.add?0:a.boss?BAL.drop.boss:a.elite?BAL.drop.elite:a.eg??BAL.drop.energy;a.drop=Math.max(0,Math.min(e,bankCap()-R.energy));R.energy+=a.drop;
+ if(a.side==='E'&&!a.orb&&was>0&&a.hp<=0){const e=a.add?0:a.boss?BAL.drop.boss:a.elite?BAL.drop.elite:a.eg??BAL.drop.energy;a.drop=Math.max(0,Math.min(e,bankCap()-R.energy));R.energy+=a.drop;
   if(a.burst)burst(a)}
  // enemies on screen get the full hit feedback; the headless sim (no elements) and our own units keep the light version
  if(a.side==='E'&&a.el&&!F.sim&&(!o.dot||kill))hitFx(a,dmg,src,big,kill);
@@ -4121,10 +4133,10 @@ function dmgNum(a,dmg,dir,big,b){const fl=$('#field');if(!fl||fl.querySelectorAl
 let crShown=0;
 function enemyDeath(a,dir,big,b){const e=a.el;
  // the wave's credits are paid out across its own enemies as they fall; adds (spawned mid-fight) pay nothing
- const n=F.E.filter(x=>!x.add).length,cr=waveCredits(R.wave),k=a.add?F.kills||0:F.kills=(F.kills||0)+1,share=a.add?0:Math.floor(cr*k/n)-Math.floor(cr*(k-1)/n);
+ const n=F.E.filter(x=>!x.add&&!x.orb).length,cr=waveCredits(fw()),k=a.add||a.orb?F.kills||0:F.kills=(F.kills||0)+1,share=a.add||a.orb?0:Math.floor(cr*k/n)-Math.floor(cr*(k-1)/n);
  F.paid=(F.paid||0)+share;R.credits+=share;
  const mk=F.mk||(F.mk={n:0,t:-1e9});mk.n=F.t-mk.t<=MK_WIN?mk.n+1:1;mk.t=F.t;if(mk.n>=2)multiKill(mk.n);
- const fin=F.E.every(x=>x.hp<=0)&&finaleStart(b,a.boss||a.part); // the wave's last enemy: slow motion until it blows up
+ const fin=F.E.every(x=>x.hp<=0||x.orb)&&finaleStart(b,a.boss||a.part); // the wave's last enemy: slow motion until it blows up
  e.classList.add('flung');
  const boom=()=>{const c=rc(b);e.classList.add('gone');if(fin)sloRelease(); // time snaps back with the blast
   FX.boom(c.x,c.y,a.boss?1.8:fin?1.35:1);
@@ -4223,9 +4235,9 @@ function showCredits(c){const h=$('#hudCredits b'),a=$('#shop small'),b=$('#shop
 // (owner: in a crowd they shoved each other round and hit the dummy from the far side)
 function separate(arr){const l=alive(arr).filter(f=>!f.orb||f.out);
  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(!a.fly!==!b.fly)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-  if(d<5.5){if(d<.01){dx=0;dy=1;d=1}const p=(5.5-d)/2,c=a.side==='E'?BAL.crowd.queue:0,q=b.x>a.x?1-c:1+c;
+  if(d<5.5){if(d<.01){dx=0;dy=1;d=1}const p=(5.5-d)/2,c=a.enemy?BAL.crowd.queue:0,q=b.x>a.x?1-c:1+c;
    a.x-=dx/d*p*q;a.y-=dy/d*p;b.x+=dx/d*p*(2-q);b.y+=dy/d*p}}
- if(BAL.crowd.front)for(const a of l)if(a.side==='E'&&a.rng<=12&&a.tgt&&a.tgt.hp>0)a.x=Math.max(a.x,a.tgt.x-BAL.crowd.front);
+ if(BAL.crowd.front)for(const a of l)if(a.enemy&&a.rng<=12&&a.tgt&&a.tgt.hp>0)a.x=Math.max(a.x,a.tgt.x-BAL.crowd.front);
  for(const a of l){a.x=Math.max(2,Math.min(FW+35,a.x));a.y=Math.max(9,Math.min(FH-2,a.y))}}
 const pos=(x,y)=>`left:${x}%;top:${y/FH*100}%;z-index:${Math.round(y)}`;
 // once a frame: only what changed is written (a standing fighter keeps its place, a full bar its width)
@@ -4241,10 +4253,10 @@ function drawFighters(){const G=gframe();for(const f of [...F.P,...F.E]){const e
   if(f.cast&&SHEETS[sh.dataset.k]?.clips.spawn){if(a?.clip!=='spawn')play(sh,'spawn',{once:1})}
   else if(!a||a.loop&&a.clip!==sh._base||f.moving&&!a.loop&&!NOCUT.has(a.clip))play(sh,sh._base)
   // face the target (owner: in a crowd they hit it from behind without turning). Sheets face right (units) or left (enemies)
-  if(f.face)e.classList.toggle('flip',f.face!==(f.side==='E'?-1:1))}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
+  if(f.face)e.classList.toggle('flip',f.face!==(f.enemy?-1:1))}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
  // the boss bar; once Mother Rot has burst it follows her Rotlings
  const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
- const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen).length}
+ const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}
 // restarted on the next frame rather than by reading offsetWidth, which would lay the page out again (see snapRects)
 function fx(f,c){if(c==='atk'&&f.k)return;const b=bodyOf(f);if(!b)return;b.classList.remove('atk','hit');requestAnimationFrame(()=>b.classList.add(c))}
 // labels that land together (a damage number, MARKED, JAMMED) stack up instead of covering each other
@@ -4264,7 +4276,7 @@ function fpt(f,gun){const b=bodyOf(f);if(!b)return null;const r=brect(b);if(!r.w
 // what a fighter fires: by unit (and its 2★ class: Grenadier and Bomber lob), orb role, or enemy
 function shotKind(f,heal){if(f.orb)return f.orb==='patch'?'patch':f.orb;
  if(heal)return 'heal';
- if(f.side==='E')return f.t==='spitter'?'acid':f.t==='gunner'?'bullet':'plasma';
+ if(f.enemy)return f.t==='spitter'?'acid':f.t==='gunner'?'bullet':'plasma';
  const t=f.u&&f.u.type;return t==='sniper'?'rail':t==='drone'?(f.splash?'bomb':'burst'):t==='hacker'?'zap':f.splash?'grenade':'bolt'}
 // firing sound (SFX.synth 'sh_<name>') and its volume. Shots fire constantly, so they sit under the hits: levelled offline to a
 // loudest-100 ms RMS of about .016-.035 (a ranged hit plays at about .065), the Longshot's rail at about .055 (it fires least and is the signature)
@@ -4318,7 +4330,8 @@ function endWave(won){
  // the fight is over: back to the prep music, where it left off, and the survivors cheer (after the final kill's slow motion, if any)
  sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
  // Units that fell come back next turn (owner rule, 2026-11-25): the army is kept whole.
- f.E.forEach(e=>{if(e.hp<=0&&!e.dev)Codex.unlock(e.boss?'boss':'kill',e.t)});setTimeout(()=>Codex.flush(),1200);
+ f.E.forEach(e=>{if(e.hp<=0&&!e.dev&&e.enemy)Codex.unlock(e.boss?'boss':'kill',e.t)});setTimeout(()=>Codex.flush(),1200);
+ if(R.cq)return cqEnd(won,f,fin);
  sloAfter(()=>setTimeout(()=>{
   if(won){const bonus=isBoss(R.wave)?10:isElite(R.wave)?5:0,cr=waveCredits(R.wave);R.credits+=cr-(f.paid||0); // kills already paid their share
    if(isBoss(R.wave)&&hasCore('merc'))R.merc=Math.min(4,mercLeft()+1); // Mercenary Terminal: a boss beaten is one more contract
@@ -4565,7 +4578,7 @@ const IC=(()=>{const v=(p,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill=
   field:v('<path d="M2.5 19.5 9 9l4 6 3-4 5.5 8.5z"/><circle cx="17" cy="6" r="2"/>'),
   slot:v('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M3 12h18"/>'),
   swords:v('<path d="M4 4l10.5 10.5M20 4 9.5 14.5"/><path d="M4 4h3.5L17 13.5M20 4h-3.5L7 13.5"/><path d="M13 16l5 5M11 16l-5 5M15.5 13.5l-3 3M8.5 13.5l3 3"/>')}})();
-const platesHTML=full=>UPS.map(u=>{const n=meta.up[u.id];return `<div class="plate ${n?'':'off'}" title="${u.n}: ${u.d}"><span class="plate-t"><b>${full?u.n:UPSHORT[u.id]}</b>${full?`<small>${u.d}</small>`:''}</span><span class="lamps">${u.costs.map((_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</span></div>`}).join('');
+const platesHTML=full=>UPS.map(u=>{const n=UP()[u.id];return `<div class="plate ${n?'':'off'}" title="${u.n}: ${u.d}"><span class="plate-t"><b>${full?u.n:UPSHORT[u.id]}</b>${full?`<small>${u.d}</small>`:''}</span><span class="lamps">${u.costs.map((_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</span></div>`}).join('');
 const ITEM_MAX=5,CORE_COST=[0,300,800];
 const LOCK=`<svg class="lk" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 // item inventory: owned items, open empty sockets up to slotsMax(), locked sockets up to ITEM_MAX
@@ -4576,7 +4589,7 @@ const socketsHTML=sel=>R.items.map(id=>{const it=ITEM[id],L=has(id);return `<div
 // slot cores (designed, docs/design.md 6.1; not built yet): sockets on the cabinet + a 3-slot core bag. Renders R.cores / R.coreBag when present.
 function fillItems(){if(!R)return;const sk=$('#sockets');if(sk){sk.innerHTML=socketsHTML();$('#sockN').textContent=`${R.items.length}/${slotsMax()} · max ${ITEM_MAX}`}
  const s2=$('#shop2');if(s2){s2.disabled=R.phase==='battle'||busy;$('#shop2c').textContent=R.credits+' credits';s2.onclick=openShop}}
-const coreOpen=()=>1+Math.min(2,(meta.up.cores||0)+(R&&R.sockBonus||0));
+const coreOpen=()=>1+Math.min(2,(UP().cores||0)+(R&&R.sockBonus||0));
 // cabinet core row: sockets show the canister art, the bag shows small art; tap a core for its card
 const coresHTML=()=>{const cs=R.cores||[],bag=R.coreBag||[];
  const sock=k=>{if(k>=coreOpen())return `<span class="core lock" title="Locked core socket: Core Socket upgrade at base (${CORE_COST[k]} chips)">${LOCK}<small>${CORE_COST[k]}</small></span>`;
@@ -4642,16 +4655,191 @@ document.addEventListener('click',e=>{const el=e.target.closest('button,[role=bu
 function hudHTML(){
  const th=theme(R.level),w=R.wave,full=used()>=cap(),boss=isBoss(w)?'Boss wave':`Boss in ${Math.ceil(w/10)*10-w}`;
  return `<div class="hud" role="group" aria-label="Resources">
-  <div class="hg hg-lvl" title="Level ${R.level} · ${th.n}"><button class="hud-gear" id="hudSet" aria-label="Settings" title="Settings">${IC.gear}</button><span class="lvtag">LV<b>${R.level}</b></span><span class="thm">${th.n}</span></div>
+  ${R.cq?cqHudBits():`<div class="hg hg-lvl" title="Level ${R.level} · ${th.n}"><button class="hud-gear" id="hudSet" aria-label="Settings" title="Settings">${IC.gear}</button><span class="lvtag">LV<b>${R.level}</b></span><span class="thm">${th.n}</span></div>`}
   <div class="hg hg-econ"><span class="stat" id="hudEnergy" title="Energy. Unspent energy carries over (max ${bankCap()}). Next turn +${perTurn(R.wave+1)}. Red stripes: what the next spin costs.">${IC.energy}<b>${R.energy}</b><i>/${bankCap()}</i><span class="ebar"><i id="ebar"></i><i id="ecost"></i></span></span><span class="stat" id="hudCredits" title="Credits: spend them in the Shop">${IC.credit}<b>${R.credits}</b><i>credits</i></span><span class="stat" id="hudChips" title="Chips: kept between runs, spent on parts at base">${IC.chip}<b>${meta.chips}</b><i>chips</i></span></div>
   <div class="hg"><span class="stat ${full?'full':''} ${used()>cap()?'over':''}" id="hudUnits" title="Units on the field / army allowance">${IC.units}<b>${used()}/${cap()}</b><i>units</i></span></div>
-  <div class="hg hg-wave"><span class="stat" title="Incursion wave">${IC.wave}<b>${w}/${R.depth}</b><i>wave</i></span><span class="stat hide-s ${isBoss(w)?'hot':''}" title="Next boss">${IC.skull}<b>${boss}</b></span></div></div>`}
+  ${R.cq?cqHudTarget():`<div class="hg hg-wave"><span class="stat" title="Incursion wave">${IC.wave}<b>${w}/${R.depth}</b><i>wave</i></span><span class="stat hide-s ${isBoss(w)?'hot':''}" title="Next boss">${IC.skull}<b>${boss}</b></span></div>`}</div>`}
 function bindHud(){Codex.badge();renderEbar()}
 // music follows the phase: battle music while a fight runs (boss waves have their own), prep music everywhere else (home included)
-function syncMusic(){SFX.playlist(F&&R?(isBoss(R.wave)?'boss':'battle'):'prep')}
+function syncMusic(){SFX.playlist(F&&R?(isBoss(fw())?'boss':'battle'):'prep')}
+// ---------- CONQUEST (owner 2026-12-04: Risk + Demacia Rising on the War Table; 1v1 first) ----------
+// conquest/match.js holds the rules (pure, ready for a server), conquest/board.js draws the map; this block is the mode's flow.
+// The camp is the usual game screen (spin, absorb, arrange the army); the map picks the target, which must touch one of
+// your territories along a road. Neutral ground fights the story mode's enemies (harder far from the bases); a rival's
+// ground fights the army that took it (its garrison: a copy of that army, frozen at the moment of victory). Win: the
+// territory is yours and your army's copy guards it. Lose: one of your units falls for good, at random (owner). Each attack is
+// one turn; holding ground adds energy and army allowance every turn (Risk's reinforcements). Most points when the clock
+// runs out wins. Base upgrades and Sponsors don't count here (UP()). For now the rival is a bot that plays the same machine
+// with the balance sim's player (simManage) on its own clock: CQ_BOTS.
+let CQM=null,CQB=null,CQ=null,cqBoard=null,cqSel=-1,cqTimer=0;
+const CQ_MAPIC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>';
+const CQ_KEY='degenWars.cq.v1',BOT_NAMES=['Gen. Rugpull','Marshal Dump','Col. Exit Liquidity','Adm. Paperhands','Maj. Margin Call'];
+// pace: a person's turn (spin, arrange, fight, pick the next target) takes ~1.5-2 min; at 95 s a turn the Rookie took 37 of 41
+// territories in an hour and never lost (2026-12-04 sim), so it plays slower and scouts less, and sometimes picks a fight blind
+const CQ_BOTS={rookie:{n:'Rookie',skill:'novice',every:140,scout:[2,1],blind:.3,d:'plays like a new player, a turn every ~2.5 min, sometimes attacks blind'},veteran:{n:'Veteran',skill:'expert',every:100,scout:[4,2],blind:0,d:'plays like an expert, a turn every ~1.5 min, scouts before it attacks'}};
+const CQ_FAC=[{n:'Rust Bears',m:'"Everything goes to zero. Be ready."',c:'#b0573b'},{n:'Verdigris Bulls',m:'"Number go up."',c:'#7d9c78'},{n:'Slate Crabs',m:'"Sideways is a direction."',c:'#8ba0b4'}];
+const cqReady=()=>CQM?Promise.resolve():Promise.all([import('./conquest/match.js'),import('./conquest/board.js')]).then(([m,b])=>{CQM=m;CQB=b});
+const cqB=()=>CQM.board(CQ.S.seed);
+const cqName=pi=>pi===CQ.me?'You':CQ.S.players[pi].name;
+const cqCol=pi=>CQ_FAC[CQ.S.players[pi].fi].c;
+const cqClock=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function cqSave(){if(!CQ||CQ.done)return;const r=R&&R.cq?R:CQ.meR;if(!r)return;try{localStorage.setItem(CQ_KEY,JSON.stringify({v:1,cq:Object.assign({},CQ,{meR:null}),R:Object.assign({},r,{phase:'manage',toasts:[],sel:null})}))}catch(e){}}
+const cqSaved=()=>{try{const j=JSON.parse(localStorage.getItem(CQ_KEY));return j&&j.v===1&&j.cq&&j.R?j:null}catch(e){return null}};
+// a fresh run for the mode: no base upgrades, no Sponsor
+function cqNewRun(){const keep=R;R=freshRun(1,999,null);R.cq={tgt:null,tw:0,inc:0,gar:null,prev:{}};R.energy=BAL.econ.start;R.nudges=nudgesPerTurn();R.grid=Array.from({length:9},()=>randSym());R.enemies=[];rollShop();const r=R;R=keep;return r}
+// what a won attack leaves behind: the army as it stood, its items and cores (they shape its stats), and when it won
+const cqSnap=()=>JSON.parse(JSON.stringify({army:R.army.map(u=>Object.assign({},u,{lock:0})),items:R.items,ilv:R.ilv||{},cores:R.cores,turn:R.turn,wave:R.wave}));
+// a garrison's fighters, built under its own run (its items, cores and clans) and mirrored onto the enemy side: it walks in
+// from the right like any enemy, in the formation it was given
+function cqGhost(g){const keep=R;let D=null;
+ try{R=Object.assign(freshRun(1,999,null),JSON.parse(JSON.stringify(g)),{cq:{},enemies:[],sponsor:null});D=battleSetup()}finally{R=keep}
+ return D}
+function cqArm(o){const D=cqGhost(R.cq.gar);if(!D)return;const X=FW+35;
+ for(const f of D.P){f.side='E';f.x=X-f.x;f.face=-1}
+ o.E=D.P;o.pvp=1;o.ts.E={miracle:D.miracle,blitz:D.blitz};o.q=1;o.assist=1;
+ if(D.scan)for(const f of o.P)if(!f.orb){f.maxHp=Math.max(1,Math.round(f.maxHp*(1-D.scan)));f.hp=f.maxHp} // Weak Point Scan works both ways
+ if(o.scan)for(const e of o.E)if(!e.orb){e.maxHp=Math.max(1,Math.round(e.maxHp*(1-o.scan)));e.hp=e.maxHp}}
+// the wave a territory sends (rolled once a turn, so looking again doesn't reroll it)
+function cqPrev(t){const T=cqB().T[t];R.cq.prev=R.cq.prev||{};if(!R.cq.prev[t]){const keep=R.enemies;makeWave(T.level,T.wave);R.cq.prev[t]=R.enemies;R.enemies=keep}return R.cq.prev[t]}
+// aim the run at t: its roster and wave (neutral) or its garrison (a rival's)
+function cqAim(t){const B=cqB(),S=CQ.S,T=B.T[t],g=S.own[t]>=0?S.gar[t]:null;R.cq.tgt=t;R.level=T.level;
+ if(g){R.cq.gar=g;R.enemies=[];const w=Math.max(1,Math.min(29,g.wave||g.turn||1));R.cq.tw=w%5?w:w+1}
+ else{R.cq.gar=null;R.cq.tw=T.wave;R.enemies=cqPrev(t)}}
+function cqLoseUnit(){if(!R.army.length)return null;const i=rnd(R.army.length),u=R.army.splice(i,1)[0];if(INSP===u.id)INSP=null;if(R.sel===u.id)R.sel=null;return u}
+// the end of one side's turn: income from held ground, the next turn's energy, shop restock
+function cqTurn(pi){const inc=CQM.income(CQ.S,pi);R.cq.inc=inc.energy;R.capBonus=inc.cap;R.cq.tgt=null;R.cq.tw=0;R.cq.gar=null;R.cq.prev={};R.enemies=[];
+ const mt=mtab,se=shownEnergy;turnAdvance();restock();if(pi!==CQ.me){mtab=mt;shownEnergy=se}}
+function cqNews(html,kind){CQ.news.unshift({at:Date.now(),html,kind});CQ.news.length=Math.min(CQ.news.length,14);if(view==='map')cqFeed()}
+// ---- the bot: its own run, the sim's player at the machine, then the best bet among the territories it can reach ----
+function cqBotTurn(){const b=CQ.bot,S=CQ.S,B=cqB(),pi=b.pi,keep={R,F,sim:Object.assign({},SIM)};let ev=null,tname='';
+ try{R=b.R;F=null;SIM.novice=b.skill!=='expert';SIM.rookie=false;SIM.ap=b.skill==='expert'?2:1;SIM.mergeP=.35;
+  simManage();
+  const tg=CQM.targets(B,S,pi);if(!tg.length){cqTurn(pi);return}
+  // scout: fight the likeliest targets a few times on a copy of its purse (Veteran 4 targets × 2, Rookie 2 × 1), take the best bet;
+  // the Rookie sometimes skips that and attacks whatever is next to it
+  const bt=CQ_BOTS[b.kind]||CQ_BOTS.rookie,[nT,nK]=bt.scout;let best=null;
+  if(Math.random()<bt.blind)best={t:tg[rnd(tg.length)]};
+  else{const cand=tg.slice().sort((a,c)=>(S.own[a]>=0?(S.gar[a].wave||9):B.T[a].wave)-(S.own[c]>=0?(S.gar[c].wave||9):B.T[c].wave)).slice(0,nT);
+   for(const t of cand){cqAim(t);let w=0;for(let k=0;k<nK;k++){const e=R.energy,c=R.credits;if(S.own[t]<0){makeWave(B.T[t].level,B.T[t].wave)}if(simBattle(false).won)w++;R.energy=e;R.credits=c}
+    const v=w/nK>=.5?10+B.T[t].pts+(S.own[t]===CQ.me?1.5:0)+w:w;if(!best||v>best.v)best={t,v}}}
+  const t=best.t,T=B.T[t],was=S.own[t];tname=T.name;cqAim(t);if(was<0)R.enemies=cqPrev(t);
+  const res=simBattle(true),tw=R.cq.tw;
+  if(res.won){R.credits+=waveCredits(tw);ev=CQM.resolve(B,S,pi,t,true,cqSnap(),Date.now());const tier=was<0&&dropTier(tw);if(tier)simCache(tier)}
+  else{cqLoseUnit();ev=CQM.resolve(B,S,pi,t,false,null,Date.now())}
+  cqTurn(pi);
+ }finally{b.R=R;R=keep.R;F=keep.F;Object.assign(SIM,keep.sim)}
+ if(!ev)return;const who=cqName(ev.pi);
+ if(ev.won&&ev.from===CQ.me){cqNews(`<b>${who}</b> took <b>${tname}</b> from you.`,'loss');if(R&&R.cq)toast(`⚠ ${who} took ${tname} from you`,'#ff6b6b');if(R&&R.cq&&R.cq.tgt===ev.t)cqAim(ev.t)}
+ else if(!ev.won&&ev.from===CQ.me){cqNews(`<b>${who}</b> attacked <b>${tname}</b>: your garrison held.`,'win');if(R&&R.cq)toast(`${tname} held against ${who}`,'#9be07a')}
+ else if(ev.won){cqNews(`<b>${who}</b> took <b>${tname}</b>.`,'rival');if(R&&R.cq&&R.cq.tgt===ev.t)cqAim(ev.t)}
+ else cqNews(`<b>${who}</b> failed to take <b>${tname}</b>.`,'rival');
+ CQ.flash=ev.t;CQ.flashT=performance.now()}
+function cqTick(){if(!CQ||CQ.done)return;const now=Date.now(),S=CQ.S,left=CQM.timeLeft(S,now);
+ for(const id of ['cqClock','cqClock2','cqClock3']){const el=document.getElementById(id);if(el){el.textContent=cqClock(left);el.classList.toggle('low',left<5*60000)}}
+ if(!F&&!busy){let n=0;while(CQ.bot&&now>=CQ.bot.next&&CQ.bot.next<S.ends&&n<3){cqBotTurn();CQ.bot.next+=CQ.bot.every;n++}
+  if(n){cqSave();if(view==='map')cqDraw();else if(view==='game'&&R&&R.cq&&R.phase!=='battle')refresh()}}
+ if(left<=0&&!F)cqFinish()}
+const cqStart=()=>{clearInterval(cqTimer);cqTimer=setInterval(cqTick,1000)};
+// ---- starting, resuming, leaving, finishing ----
+async function newConquest(o){await cqReady();const now=Date.now(),seed='cq-'+now.toString(36)+rnd(1296).toString(36);
+ const others=[0,1,2].filter(x=>x!==o.fi),rf=others[rnd(2)],bot=CQ_BOTS[o.bot]||CQ_BOTS.rookie;
+ const S=CQM.newMatch({seed,players:[{fi:o.fi,name:'You'},{fi:rf,name:BOT_NAMES[rnd(BOT_NAMES.length)],bot:1}],minutes:o.minutes,now});
+ CQ={S,me:0,bot:{pi:1,R:null,skill:bot.skill,every:bot.every*1000,next:now+bot.every*1000*.6,kind:o.bot},news:[],flash:-1,done:0};
+ R=cqNewRun();CQ.bot.R=cqNewRun();cqSel=-1;view='map';mtab='slot';
+ cqNews(`The match is on: <b>${o.minutes} minutes</b>. You hold <b>${cqB().T[S.players[0].home].name}</b>; <b>${S.players[1].name}</b> holds ${cqB().T[S.players[1].home].name}.`,'info');
+ render();cqSave();cqStart()}
+async function cqResume(){const j=cqSaved();if(!j)return;await cqReady();CQ=j.cq;CQ.flash=-1;R=j.R;
+ uid=1+Math.max(0,...[R.army,CQ.bot&&CQ.bot.R?CQ.bot.R.army:[],...CQ.S.gar.filter(Boolean).map(g=>g.army)].flat().map(u=>u.id||0));
+ shownEnergy=R.energy;cqSel=-1;view='map';render();cqStart();cqTick()}
+function cqLeave(){cqSave();clearInterval(cqTimer);if(cqBoard){cqBoard.destroy();cqBoard=null}R=null;view='home';render()}
+function cqFinish(){if(!CQ||CQ.done)return;CQ.done=1;clearInterval(cqTimer);
+ const B=cqB(),S=CQ.S,sc=CQM.score(B,S),w=CQM.winner(B,S),me=CQ.me,op=1-me,n=CQM.count(S,me),won=w===me,chips=3+n+(won?10:0);
+ meta.chips+=chips;saveMeta();try{localStorage.removeItem(CQ_KEY)}catch(e){}
+ if(view!=='map'){view='map';render()}
+ modal(`<h2 style="color:${won?'var(--gold)':w<0?'var(--ink)':'var(--red)'}">${won?'Victory':w<0?'Draw':'Defeat'}</h2>
+  <p>Time's up. You hold <b>${n}</b> ${n===1?'territory':'territories'} for <b>${sc[me]}</b> point${sc[me]===1?'':'s'}; ${S.players[op].name} holds ${CQM.count(S,op)} for ${sc[op]}.</p>
+  <p class="mute" style="font-size:13px">Attacks: you ${S.players[me].won} won, ${S.players[me].lost} lost · ${S.players[op].name} ${S.players[op].won} won, ${S.players[op].lost} lost.</p>
+  <div class="stat" style="display:inline-flex;font-size:18px"><span class="dot" style="background:var(--blue)"></span>+${chips} chips</div>
+  <div class="mrow"><button class="btn" id="cqHome">Base</button><button class="btn gold" id="cqAgain">New match</button></div>`,m=>{
+  m.querySelector('#cqHome').onclick=()=>{closeModal();CQ=null;if(cqBoard){cqBoard.destroy();cqBoard=null}R=null;view='home';render()};
+  m.querySelector('#cqAgain').onclick=()=>{closeModal();const fi=S.players[me].fi,k=CQ.bot.kind,min=S.minutes;CQ=null;newConquest({fi,bot:k,minutes:min})}})}
+function cqSetup(){const sv=cqSaved();let o={fi:0,bot:'rookie',minutes:60};
+ const draw=m=>{m.innerHTML=`<h2>Conquest · 1v1</h2><p class="mute" style="font-size:14px">A match on the War Table. You start on your faction's HQ; territories join by roads and you can only attack one next to yours. Neutral ground holds the enemy (harder further out). Take your rival's ground and you fight the army that took it. Most points when the clock runs out wins.</p>
+  <h3 class="cq-h">Faction</h3><div class="levels cq-facs">${CQ_FAC.map((f,i)=>`<button class="lvl ${o.fi===i?'on':''}" data-fi="${i}" style="--cc:${f.c}"><b style="color:${f.c}">${f.n}</b><small>${f.m}</small></button>`).join('')}</div>
+  <h3 class="cq-h">Rival</h3><div class="levels">${Object.entries(CQ_BOTS).map(([k,b])=>`<button class="lvl ${o.bot===k?'on':''}" data-bot="${k}"><b>Bot · ${b.n}</b><small>${b.d}</small></button>`).join('')}<button class="lvl" disabled><b>Online player</b><small>coming next: two people, one match</small></button></div>
+  <h3 class="cq-h">Length</h3><div class="levels">${[30,60,90].map(n=>`<button class="lvl ${o.minutes===n?'on':''}" data-min="${n}"><b>${n} min</b><small>${n===30?'quick':n===60?'standard':'long'}</small></button>`).join('')}</div>
+  ${sv?`<p class="cq-warn">Starting a new match drops the one in progress.</p>`:''}
+  <div class="mrow"><button class="btn" id="cqX">Cancel</button><button class="btn gold" id="cqGo">Start the match</button></div>`;
+  m.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{o.fi=+b.dataset.fi;draw(m)});m.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>{o.bot=b.dataset.bot;draw(m)});
+  m.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{o.minutes=+b.dataset.min;draw(m)});
+  m.querySelector('#cqX').onclick=closeModal;m.querySelector('#cqGo').onclick=()=>{closeModal();try{localStorage.removeItem(CQ_KEY)}catch(e){}newConquest(o)}};
+ modal('',m=>{m.classList.add('cq-setup');draw(m)})}
+// ---- the map view ----
+function cqView(){const S=CQ.S;return {own:S.own,fac:S.players.map(p=>p.fi),me:CQ.me,sel:cqSel,targets:CQ.done?[]:CQM.targets(cqB(),S,CQ.me),gar:S.gar.map(g=>g?g.army.length:0),flash:CQ.flash??-1,flashT:CQ.flashT}}
+function renderMap(){
+ $('#app').classList.add('ingame');
+ $('#app').innerHTML=`<div class="cqmap"><canvas id="cqcv" aria-label="Conquest map"></canvas><header class="cqbar" id="cqbar"></header>
+  <div class="cqzoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Fit the map">⊡</button></div>
+  <aside class="cqcard" id="cqcard"></aside><div class="cqfeed" id="cqfeed"></div><div class="toasts" id="toasts"></div></div>`;
+ if(cqBoard)cqBoard.destroy();
+ cqBoard=CQB.createBoard($('#cqcv'),cqB(),{onTap:t=>{cqSel=t;cqDraw()}});
+ $('.cqzoom').onclick=e=>{const z=e.target.dataset.z;if(z==='fit')cqBoard.fit();else if(z)cqBoard.zoom(z==='in'?1.5:1/1.5)};
+ cqDraw()}
+function cqDraw(){if(view!=='map'||!CQ)return;cqBoard&&cqBoard.set(cqView());cqBar();cqCard();cqFeed();renderToasts()}
+function cqBar(){const el=$('#cqbar');if(!el)return;const B=cqB(),S=CQ.S,sc=CQM.score(B,S),left=CQM.timeLeft(S,Date.now());
+ el.innerHTML=`<span class="cq-brand">CONQUEST</span>
+  <span class="cq-score">${S.players.map((p,i)=>`<span class="cq-side ${i===CQ.me?'me':''}" style="--cc:${cqCol(i)}"><i></i><b>${i===CQ.me?'You':p.name}</b><em>${sc[i]}</em><small>${CQM.count(S,i)} terr.</small></span>`).join('<span class="cq-vs">vs</span>')}</span>
+  <span class="cq-clock ${left<5*60000?'low':''}" id="cqClock" title="Time left in the match">${cqClock(left)}</span>
+  <span class="cq-me">${IC.energy}<b>${R.energy}</b>${IC.units}<b>${R.army.length}/${cap()}</b><small>turn ${R.turn}</small></span>
+  <span class="cq-acts"><button class="btn gold" id="cqCamp">Camp</button><button class="btn" id="cqMenu" aria-label="Menu">☰</button></span>`;
+ $('#cqCamp').onclick=()=>{view='game';mtab='slot';render()};
+ $('#cqMenu').onclick=()=>modal(`<h2>Conquest</h2><p>The clock keeps running while you're away, and so does ${S.players[1-CQ.me].name}. Come back from the base with <b>Resume</b>.</p><div class="mrow"><button class="btn" id="cqBase">Back to base</button><button class="btn red" id="cqQuit">Forfeit</button><button class="btn gold" id="cqStay">Keep playing</button></div>`,m=>{
+  m.querySelector('#cqStay').onclick=closeModal;m.querySelector('#cqBase').onclick=()=>{closeModal();cqLeave()};
+  m.querySelector('#cqQuit').onclick=()=>{closeModal();S.ends=Date.now();S.forfeit=CQ.me;for(const t in S.own)if(S.own[t]===CQ.me&&+t!==S.players[CQ.me].home)S.own[t]=-1;cqFinish()}})}
+function cqUnits(g){return `<div class="cq-units">${g.army.map(u=>`<span class="cq-u" title="${uname(u)} ${'★'.repeat(u.lvl)}" style="--gc:${GLIT[u.g||0]||'#888'}">${sprite(u.type)}<i>${'★'.repeat(u.lvl)}</i></span>`).join('')}</div>`}
+function cqFoes(list){const c={};for(const e of list)c[e.boss?e.n+' (boss)':e.elite?e.n:e.n]=(c[e.boss?e.n+' (boss)':e.elite?e.n:e.n]||0)+1;return Object.entries(c).map(([n,k])=>`${k>1?k+' × ':''}${n}`).join(' · ')}
+function cqCard(){const el=$('#cqcard');if(!el)return;const B=cqB(),S=CQ.S,t=cqSel;
+ if(t<0){el.innerHTML=`<div class="cq-tip"><b>Your move</b><p>Gold borders pulse on what you can attack: territories next to yours along a road. Tap one to see what holds it, then attack from here or prepare in the camp.</p><p>Win and it's yours: a copy of your army stays to guard it. Lose and one of your units falls for good.</p><p class="mute">Each attack is a turn. Every 4 territories held add +1 army allowance; each one adds +1 energy a turn.</p></div>`;return}
+ const T=B.T[t],o=S.own[t],ok=CQ.done?{ok:false,why:'The match is over.'}:CQM.canAttack(B,S,CQ.me,t),kind={hq:'Faction HQ',exchange:'The centre',lair:'Lair',lmk:'Landmark',pass:'Mountain pass',land:'Territory'}[T.kind],biome=['Rotlands','Crash Site','Foundry'][T.biome||0];
+ let body='';
+ if(o<0){const L=cqPrev(t),th=theme(T.level);body=`<div class="cq-own neutral">Held by the <b>${th.n}</b> · ${isBoss(T.wave)?'BOSS':isElite(T.wave)?'ELITE':'wave'} ${T.wave}</div><div class="cq-foes">${L.length} enemies: ${cqFoes(L)}</div>`}
+ else{const g=S.gar[t];body=`<div class="cq-own" style="--cc:${cqCol(o)}">${o===CQ.me?'Yours':`Held by <b>${S.players[o].name}</b>`}${t===S.players[o].home?' · HQ':''}</div>${g?`<div class="cq-gl">${o===CQ.me?'Your garrison':'Its garrison'}: the army that took it on turn ${g.turn} (${g.army.length} units)</div>${cqUnits(g)}`:''}`}
+ const prep=R.cq.tgt===t;
+ el.innerHTML=`<div class="cq-head"><b>${T.name}</b><small>${kind} · ${biome} · ${T.pts} pt${T.pts>1?'s':''}</small><button class="cq-x" id="cqX" aria-label="Close">×</button></div>${body}
+  ${ok.ok?`<div class="cq-btns"><button class="btn" id="cqPrep">${prep?'Targeted · Camp':'Prepare in camp'}</button><button class="btn red" id="cqGo" ${R.army.length?'':'disabled'}>Attack!</button></div>${R.army.length?'':'<p class="cq-warn">No units: spin in the camp first.</p>'}`:`<p class="cq-why">${o===CQ.me?(t===S.players[o].home?'Your HQ. It cannot be attacked.':'Yours. Rivals who attack it fight the garrison above.'):ok.why}</p>`}`;
+ $('#cqX').onclick=()=>{cqSel=-1;cqDraw()};
+ if(ok.ok){$('#cqPrep').onclick=()=>{cqAim(t);view='game';mtab='field';render()};$('#cqGo').onclick=()=>{cqAim(t);view='game';mtab='field';render();setTimeout(startBattle,350)}}}
+function cqFeed(){const el=$('#cqfeed');if(!el)return;el.innerHTML=CQ.news.slice(0,5).map(n=>`<div class="cq-n k-${n.kind}">${n.html}</div>`).join('')}
+// ---- the camp: what the HUD and the field show in this mode ----
+function cqHudBits(){const B=cqB(),t=R.cq.tgt,T=t!=null?B.T[t]:null,o=T?CQ.S.own[t]:-1;
+ return `<div class="hg hg-lvl"><button class="hud-gear" id="hudSet" aria-label="Settings" title="Settings">${IC.gear}</button><span class="lvtag">CQ</span><span class="thm">Turn ${R.turn}</span></div>`}
+function cqHudTarget(){const B=cqB(),t=R.cq.tgt,T=t!=null?B.T[t]:null,o=T?CQ.S.own[t]:-1;
+ return `<div class="hg hg-wave"><span class="stat" title="Your target">${IC.wave}<b>${T?T.name:'No target'}</b><i>${T?(o>=0?'garrison of '+CQ.S.players[o].name:theme(T.level).n+' · '+(isBoss(T.wave)?'boss ':isElite(T.wave)?'elite ':'wave ')+T.wave):'pick one on the map'}</i></span><span class="stat hide-s" title="Time left in the match"><b id="cqClock2">${cqClock(CQM.timeLeft(CQ.S,Date.now()))}</b><i>left</i></span></div>`}
+function cqTrack(battle){const B=cqB(),S=CQ.S,sc=CQM.score(B,S),t=R.cq.tgt,T=t!=null?B.T[t]:null;
+ return `<div class="track cq-track"><div class="tlab"><span>${T?`${battle?'Attacking':'Target'}: <b>${T.name}</b>`:'No target: pick one on the map'}</span></div><div class="cq-mini">${S.players.map((p,i)=>`<span style="--cc:${cqCol(i)}"><i></i>${i===CQ.me?'You':p.name} <b>${sc[i]}</b></span>`).join('')}</div></div>`}
+function cqIntel(){const t=R.cq.tgt;if(t==null)return '';const o=CQ.S.own[t];
+ return `<div class="intel cq-intel">${o>=0?`Garrison: ${R.cq.gar?R.cq.gar.army.map(u=>uname(u)+' '+'★'.repeat(u.lvl)).join(' · '):'none'}`:`Waiting for you: ${cqFoes(R.enemies)}`}</div>`}
+// before a fight: a target, still in reach, set up as it stands now (it may have changed hands since you aimed)
+function cqPreBattle(){const t=R.cq.tgt;if(t==null){view='map';render();return false}
+ const ok=CQM.canAttack(cqB(),CQ.S,CQ.me,t);if(!ok.ok){toast(ok.why,'#ff8a6b');R.cq.tgt=null;view='map';cqSel=t;render();return false}
+ const g=CQ.S.own[t]>=0?CQ.S.gar[t]:null;if(g!==R.cq.gar||(!g&&!R.enemies.length))cqAim(t);return true}
+function cqEnd(won,f,fin){
+ sloAfter(()=>setTimeout(()=>{
+  const B=cqB(),S=CQ.S,t=R.cq.tgt,T=B.T[t],was=S.own[t],tw=R.cq.tw,now=Date.now();let lost=null;
+  if(won){R.credits+=Math.max(0,waveCredits(tw)-(f.paid||0));CQM.resolve(B,S,CQ.me,t,true,cqSnap(),now);
+   cqNews(`You took <b>${T.name}</b>${was>=0?` from <b>${S.players[was].name}</b>`:''}.`,'win')}
+  else{lost=cqLoseUnit();CQM.resolve(B,S,CQ.me,t,false,null,now);cqNews(`Your attack on <b>${T.name}</b> failed${lost?`: your ${uname(lost)} fell`:''}.`,'loss')}
+  CQ.flash=t;CQ.flashT=performance.now();
+  const tier=won&&was<0?dropTier(tw):null;cqTurn(CQ.me);cqSel=t;cqSave();
+  const go=()=>{closeModal();view='map';render();if(won)toast(`${T.name} is yours · +${CQM.income(S,CQ.me).energy} energy a turn from your ground`,'#ffd23f');if(CQM.over(S,Date.now()))cqFinish()};
+  if(lost)modal(`<h2 style="color:var(--red)">Attack failed</h2><div class="cq-fell" style="--gc:${GLIT[lost.g||0]||'#888'}">${sprite(lost.type)}<b>${uname(lost)} ${'★'.repeat(lost.lvl)}</b></div><p>It fell at ${T.name} and is gone for good. Spin to fill the ranks.</p><div class="mrow"><button class="btn gold" id="cqOk">Back to the map</button></div>`,m=>m.querySelector('#cqOk').onclick=go);
+  else if(!won)modal(`<h2 style="color:var(--red)">Attack failed</h2><p>Your army fell at ${T.name}.</p><div class="mrow"><button class="btn gold" id="cqOk">Back to the map</button></div>`,m=>m.querySelector('#cqOk').onclick=go);
+  else if(tier)openCache(tier,go);else go();
+ },fin?650:900))}
 function render(keepModal){
  syncMusic();
  if(view==='home')return renderHome();
+ if(view==='map'&&CQ)return renderMap();
  $('#app').innerHTML=`<div class="game tab-${mtab}${R&&R.phase==='battle'?' fighting':''}"><div class="slotcol"></div><div class="centercol">${hudHTML()}<div class="fieldcol"></div><div class="toasts" id="toasts"></div></div><nav class="actrail" id="tabs" aria-label="Actions"></nav></div>`;
  $('#app').classList.add('ingame');renderField();renderSlotCol();renderTabs();bindHud();
 }
@@ -4720,14 +4908,15 @@ function renderControls(){
  const lb=$('#leverbay');if(lb){lb.classList.toggle('locked',!ok&&!busy);setHint(ok||busy?'PULL':'LOCKED')}
 }
 // the icon rail (desktop: right edge; phone: bottom action bar). Keeps #tabs as its id.
-function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle',toField=mtab==='slot';
- t.innerHTML=`<button class="rb cx-open" id="hudCodex" aria-label="Open codex">${IC.codex}<span>Codex</span><span data-codex-badge hidden></span></button>
+function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle',toField=mtab==='slot',cq=!!R.cq,noTgt=cq&&R.cq.tgt==null;
+ t.innerHTML=`${cq?`<button class="rb" id="cqMap" ${b?'disabled':''} title="The conquest map: pick a target">${CQ_MAPIC}<span>Map</span><small id="cqClock3">${cqClock(CQM.timeLeft(CQ.S,Date.now()))}</small></button>`:''}<button class="rb cx-open" id="hudCodex" aria-label="Open codex">${IC.codex}<span>Codex</span><span data-codex-badge hidden></span></button>
   <button class="rb" id="shop" ${b||busy?'disabled':''} title="Black Market: spend credits on items">${IC.shop}<span>Shop</span><small>${R.credits}c</small></button>
   <button class="rb" id="parts" title="Kit: items, slot cores and installed parts">${IC.parts}<span>Kit</span><small>${R.items.length}/${slotsMax()}</small></button>
   <button class="rb" id="spd" title="Battle speed">${IC.speed}<span>Speed</span><small>${speed}x</small></button>
   <button class="rb rb-mode" id="mode" data-m="${toField?'field':'slot'}" ${b?'disabled':''} aria-label="${toField?'Show the battlefield':'Show the Summoner'}">${toField?IC.field:IC.slot}<span>${toField?'Field':'Summon'}</span><small>${toField?army().length+'/'+cap():(spinCap()-R.spinsUsed)+' spins'}</small></button>
   <span class="rspacer"></span>
-  <button class="btn red battlebtn" id="fight2" ${!b&&army().length&&!busy?'':'disabled'}>${IC.swords}<span>${b?'ENGAGED':'BATTLE!'}</span></button>`;
+  <button class="btn red battlebtn" id="fight2" ${!b&&(army().length||noTgt)&&!busy?'':'disabled'}>${IC.swords}<span>${b?'ENGAGED':cq?(noTgt?'TARGET':'ATTACK!'):'BATTLE!'}</span></button>`;
+ if(cq&&!b)$('#cqMap').onclick=()=>{view='map';cqSel=R.cq.tgt??-1;render()};
  $('#hudCodex').onclick=()=>Codex.open();Codex.badge();
  $('#shop').onclick=openShop;$('#parts').onclick=openParts;$('#fight2').onclick=startBattle;
  $('#spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('#spd small').textContent=speed+'x'};
@@ -4742,8 +4931,8 @@ function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n
 function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.side==='E'?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.side==='P'&&f.u?f.u.lvl:0,ab:f.side==='P'&&f.u?abBonus(f.u):0,imp:f.side==='P'&&f.u?f.u.imp:null,own:f.side==='P'&&f.u?traits(f.u):null,g:f.side==='P'&&f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
-  info=`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(R.wave)?', boss included':isElite(R.wave)?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,ab:f.u?abBonus(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+  info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
@@ -4753,8 +4942,8 @@ function renderField(){
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
    info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its traits go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">
-  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"></div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${th.n} · Lv${R.level}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle
-      ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen).length}</b><small>ENEMIES</small></div></div>`
+  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"></div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle
+      ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}</b><small>ENEMIES</small></div></div>`
       :`<div class="ucount"><div class="${army().length>=cap()?'full':''}"><b>${army().length}/${cap()}</b><small>UNITS</small></div></div>`}
   ${units}</div></div><div class="underfield"><div class="info ${!battle&&s?'sel':''}">${info}</div>
   <div class="tray itemtray"><div class="itemhead"><div class="plabel"><span>Items · bend the army</span><span id="sockN"></span></div></div><div class="itemrow"><div class="sockets" id="sockets"></div><button class="btn shopbtn" id="shop2">${IC.shop}<span>Shop</span><small id="shop2c"></small></button></div><div class="plates" title="Installed parts (buy at base; full list in Kit)">${platesHTML()}</div></div></div></div>`;
@@ -4771,7 +4960,7 @@ function renderField(){
  if(!battle){applyBeams();applyOwnTags()} // a summon beam (and its imprint tag) still running survives the re-render
 }
 // Incursion progress line: one notch per wave, elite (5/15/25) and boss (10/20/30) markers, the current wave lit.
-function trackHTML(battle){const N=R.depth,w=R.wave;let o='';
+function trackHTML(battle){if(R.cq)return cqTrack(battle);const N=R.depth,w=R.wave;let o='';
  for(let i=1;i<=N;i++){const k=isBoss(i)?'boss':isElite(i)?'elite':'',st=i<w?'done':i===w?'now':'';
   o+=`<i class="tn ${k} ${st}" style="left:${((i-.5)/N*100).toFixed(2)}%" title="Wave ${i}${k==='boss'?' · Boss':k==='elite'?' · Elite wave':''}">${i===w?`<b>${i}</b>`:k==='boss'&&N>10?`<em>${i}</em>`:''}</i>`}
  const nb=Math.ceil(w/10)*10,next=isBoss(w)?'Boss wave!':isElite(w)?'Elite wave':`Boss in ${nb-w}`;
@@ -4789,6 +4978,7 @@ function renderHome(){
   <label class="tog" style="margin:0 2px 12px"><input type="checkbox" id="homeTut" ${Tut.pending?'checked':''}><span>Tutorial: General Kessel walks you through the run</span></label>
   <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
   <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY</button>
+  ${(()=>{const sv=cqSaved();return `<div class="cq-home">${sv?`<button class="btn red" id="cqResume">RESUME CONQUEST<small>${sv.cq.S.players.map(p=>p.name).join(' vs ')} · ${cqClock(Math.max(0,sv.cq.S.ends-Date.now()))} left</small></button>`:''}<button class="btn ${sv?'':'red'}" id="cqNew">${sv?'NEW CONQUEST':'CONQUEST · 1v1'}<small>Take the War Table, territory by territory</small></button></div>`})()}
   <button class="btn cx-open" id="homeCodex" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">CODEX <small id="cxPct" style="font-family:var(--f-ui);font-size:13px;color:var(--mute)"></small><span data-codex-badge hidden></span></button>
   <button class="btn" id="homeSet" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">SETTINGS</button>
   <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 50% more. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Absorb</b> one unit into another to gain stars. At 2★ it picks a class, and the class sets its <b>clan</b>: different classes of one clan switch on its bonus. Your <b>Sponsor</b> counts as one.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
@@ -4801,6 +4991,7 @@ function renderHome(){
  $('#homeTut').onchange=e=>Tut.set(e.target.checked);
  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPS.find(x=>x.id===b.dataset.u);const n=meta.up[u.id];if(meta.chips<u.costs[n])return;meta.chips-=u.costs[n];meta.up[u.id]++;saveMeta();renderHome()});
  $('#go').onclick=()=>newRun(pickLevel,pickDepth);
+ $('#cqNew').onclick=()=>cqSetup();if($('#cqResume'))$('#cqResume').onclick=()=>cqResume();
  $('#homeCodex').onclick=()=>Codex.open();Codex.ready.then(()=>{const p=Codex.progress(),c=$('#cxPct');if(c)c.textContent=p.total?`${p.pct}% declassified`:'';Codex.badge()});
 }
 Codex.setHold(()=>!!F);
@@ -4816,6 +5007,9 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
  const q=new URLSearchParams(location.search);
  // ?slottest=<line1|line2|combo|near|full|dud|nudge|blast|idle>[&army=N][&gear=1]: slot-feel test hook (headless screenshots).
  // Forced grids are built with Math.random and labelled RIGGED (DEBUG) on the tape.
+ // ?cq=<faction 0-2>[&bot=rookie|veteran][&min=60]: start a Conquest match at once (tests); window.dwCq: its state and hooks
+ if(q.get('cq')!=null)newConquest({fi:+q.get('cq')||0,bot:q.get('bot')||'rookie',minutes:+(q.get('min')||60)});
+ window.dwCq={get CQ(){return CQ},get R(){return R},get view(){return view},get F(){return F},play:()=>{const k=Object.assign({},SIM);SIM.novice=false;SIM.ap=2;try{simManage()}finally{Object.assign(SIM,k)}render();return R.army.length},get M(){return CQM},board:()=>cqB(),bot:()=>{cqBotTurn();cqDraw()},aim:t=>cqAim(t),sel:t=>{cqSel=t;cqDraw()},finish:()=>cqFinish(),save:()=>cqSave()};
  const st=q.get('slottest');
  if(st){newRun(1);R.energy=150;R.nudges=3;R.blasts=3;if(q.get('gear'))R.items.push('gear');
   if(st==='dry'){R.energy=5;R.nudges=0;R.blasts=0}

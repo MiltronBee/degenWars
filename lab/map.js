@@ -1,5 +1,5 @@
 // degenWars · War Table lab renderer + sandbox UI. All rules live in map-core.js.
-import * as C from './map-core.js';
+import * as C from '../conquest/map-core.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const S3 = Math.sqrt(3);
@@ -569,7 +569,7 @@ async function pollMarket() { if (location.protocol === 'file:') return updateBa
 // ---------------------------------------------------------------- boot
 function loop() { if (dirty) draw(); requestAnimationFrame(loop); }
 async function boot() {
-  const [paint, table] = await Promise.all([loadImg('art/paint.webp'), loadImg('art/table.webp')]);
+  const [paint, table] = await Promise.all([loadImg('../conquest/art/paint.webp'), loadImg('../conquest/art/table.webp')]);
   tex.paint = paint; tex.table = table;
   resize();
   newMap();
