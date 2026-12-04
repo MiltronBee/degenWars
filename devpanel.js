@@ -57,7 +57,7 @@
     'plate.spd': 'speed × after', 'plate.cd': 'attack time × after' };
   const QUICK = [
     ['Enemies', [['ehp', 'Enemy HP ×'], ['eatk', 'Enemy damage ×'], ['nPer', 'Enemies added per wave'], ['n0', 'Enemies at wave 0'], ['nMax', 'Most enemies in a wave'],
-      ['elite.hp', 'Elite HP ×'], ['elite.atk', 'Elite damage ×'], ['bossUnit.hp', 'Boss HP ×'], ['bossUnit.atk', 'Boss damage ×'], ['bossUnit.minus', 'Boss wave: escorts fewer by']]],
+      ['elite.hp', 'Elite HP ×'], ['elite.atk', 'Elite damage ×'], ['bossUnit.hp', 'Boss HP ×'], ['bossUnit.atk', 'Boss damage ×'], ['bossUnit.minus', 'Boss wave: escorts fewer by'], ['tilt', 'HP vs attack tilt (0 = off)'], ['fightMax', 'Fight time limit (ms)']]],
     ['Curve (enemy stats × this per wave)', [['a', 'a  (a + b·w + c·w²)'], ['b', 'b'], ['c', 'c'], ['early.0', 'Zombie waves 1-4'], ['early.1', 'Alien waves 1-2'], ['early.2', 'Machine waves 1-2'],
       ['theme', 'Theme strength Z / A / M'], ['ease.k', 'Level 1 starts at (×)'], ['ease.k2', 'Later levels start at (×)'], ['ease.until', 'Ease gone by wave'],
       ['boss.0', 'Boss spikes Zombie W10/20/30'], ['boss.1', 'Boss spikes Alien'], ['boss.2', 'Boss spikes Machines'], ['eliteWave', 'Elite spikes W5/15/25'],
@@ -141,7 +141,7 @@
       const boss = F.E.find(e => e.boss), bs = boss && (c.st.get(boss) || {});
       const sum = l => l.reduce((a, f) => a + f, 0);
       delete c.F; delete c.st;
-      Object.assign(c, { won: !!won, secs: r1(F.t / 1000), timeout: !won && F.t > 60000, army, foes: Object.values(foes),
+      Object.assign(c, { won: !!won, secs: r1(F.t / 1000), timeout: !won && F.t > (D.BAL.fightMax || 60000), army, foes: Object.values(foes),
         boss: boss ? { t: boss.t, hp: boss.maxHp, atk: boss.atk, hitsIn: bs.hi, died: bs.die, left: r1(Math.max(0, boss.hp) / boss.maxHp), swings: bs.sw, landed: bs.ho } : null,
         armyHpLeft: r1(sum(P.map(f => Math.max(0, f.hp))) / Math.max(1, sum(P.map(f => f.maxHp)))),
         runOver: R && c.mode === 'story' ? (won ? R.wave >= R.depth : !(R.lives > 1 && c.kind === 'normal')) : null });
@@ -217,6 +217,7 @@
   const enemyName = t => (D.ENEMY[t] && D.ENEMY[t].n) || t;
   const themeOf = t => D.THEMES.findIndex(th => th.boss.t === t || th.units.some(u => u.t === t));
   const isBossT = t => D.THEMES.some(th => th.boss.t === t);
+  const tk = s => Math.pow(Math.max(1, s), D.BAL.tilt || 0); // BAL.tilt: HP × this, attack ÷ this (game.src.html tiltK)
 
   function testHTML() {
     const R = D.R, F = D.F, L = R ? R.level : 1, W = R ? R.wave : 1, s = D.waveScale(L, W), th = R ? D.theme(R.level) : D.THEMES[0];
@@ -238,7 +239,7 @@
     h += `<h4>Enemies</h4><div class="row"><select id="dvF"><option value="theme" ${foeFilter === 'theme' ? 'selected' : ''}>This level's roster</option>${D.THEMES.map((t, i) => `<option value="${i}" ${foeFilter === String(i) ? 'selected' : ''}>${esc(t.n)}</option>`).join('')}<option value="all" ${foeFilter === 'all' ? 'selected' : ''}>All</option></select>
     <span class="mute">waiting: ${Object.entries(waiting).map(([t, n]) => `${n} ${esc(enemyName(t))}`).join(', ') || 'none'}</span></div>
     ${list.map(t => { const d = D.ENEMY[t], bk = isBossT(t) ? D.BAL.bossUnit.hp * ((Array.isArray(d.hpk) ? d.hpk[Math.max(0, Math.min(2, Math.floor(W / 10) - 1))] : d.hpk) || 1) : 1;
-      return `<div class="foe"><span>${esc(d.n)} <span class="mute">${isBossT(t) ? 'boss · ' : ''}HP ${Math.round(d.hp * s * bk * D.BAL.ehp)} · dmg ${Math.round(d.atk * s * (isBossT(t) ? D.BAL.bossUnit.atk : 1) * D.BAL.eatk)}</span></span>
+      return `<div class="foe"><span>${esc(d.n)} <span class="mute">${isBossT(t) ? 'boss · ' : ''}HP ${Math.round(d.hp * s * tk(s) * bk * D.BAL.ehp)} · dmg ${Math.round(d.atk * s / tk(s) * (isBossT(t) ? D.BAL.bossUnit.atk : 1) * D.BAL.eatk)}</span></span>
       <button data-pm="${t}">−</button><span class="n">${picks[t] || 0}</span><button data-pp="${t}">+</button></div>` }).join('')}
     <div class="mute" style="margin-top:4px">HP and damage at wave ${W} on level ${L}. Picked: ${Object.entries(picks).filter(([, n]) => n).map(([t, n]) => `${n} ${esc(enemyName(t))}`).join(', ') || 'none (a test fights the waiting wave)'}</div>
     <div class="row"><span class="mute">These enemies:</span><label class="df"><input type="checkbox" id="dvEImm" ${efl.immortal ? 'checked' : ''} style="width:auto"> ∞ HP</label><label class="df"><input type="checkbox" id="dvEHarm" ${efl.harmless ? 'checked' : ''} style="width:auto"> no attack</label><span class="mute">(the Training Dummy is always ∞ and never moves)</span></div>
@@ -258,7 +259,7 @@
     const R = D.R, L = R ? R.level : 1, W = R ? R.wave : 1, s = D.waveScale(L, W);
     return `<div class="mute">Base numbers; in a wave they are × the wave's scale (now ×${s.toFixed(2)} at level ${L}, wave ${W}). Hover a field for what it does.</div>` +
       D.THEMES.map((th, i) => `<h4>${esc(th.n)}</h4>` + [...th.units.map(u => u.t), th.boss.t, ...(i === 0 ? ['rotling'] : [])].map(t => { const d = D.ENEMY[t];
-        return `<div class="card"><b>${esc(d.n)}</b> <span class="mute">${t}${isBossT(t) ? ' · boss' : ''}</span><span class="pv">W${W}: HP ${Math.round(d.hp * s * D.BAL.ehp)} · dmg ${Math.round(d.atk * s * D.BAL.eatk)}</span>
+        return `<div class="card"><b>${esc(d.n)}</b> <span class="mute">${t}${isBossT(t) ? ' · boss' : ''}</span><span class="pv">W${W}: HP ${Math.round(d.hp * s * tk(s) * D.BAL.ehp)} · dmg ${Math.round(d.atk * s / tk(s) * D.BAL.eatk)}</span>
         <div>${EF.map(p => field('e', t, p, p, HELP[p])).join('')}${field('em', t, 'rng', 'rng', HELP.rng)}${field('em', t, 'spd', 'spd', HELP.spd)}</div></div>` }).join('')).join('');
   }
   function balanceHTML() {

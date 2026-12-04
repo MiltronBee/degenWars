@@ -2227,31 +2227,39 @@ const fw=()=>R&&R.cq&&R.cq.tw?R.cq.tw:R.wave; // the wave being fought: in Conqu
 // waves 6–15), bosses ~75–85%; see docs/design.md "Difficulty v5".
 const BAL={
  a:2.38, b:.434, c:.0105,                          // v5: 0.7 × the v2-v4 curve (3.4, .62, .015)
- early:[[1,1.9,3,3.7],[.6,1.1],[.42,.85]],         // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
+ early:[[1,1.7,3,3.2],[.6,1.1],[.42,.85]],         // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
                                                    // v5: Alien and Machine wave 2 were the hardest of their run (.68/1.75, .45/1.55; novice 41-56%)
+                                                   // v7: Zombie waves 2 and 4 1.9 -> 1.7 and 3.7 -> 3.2: two or three big enemies hit a 2-4 unit army harder than five small ones
  theme:[1,.58,.49],                                // Zombie Horde, Alien Swarm, Rogue Machines
- boss:[[.95,1,1.1],[.95,1,.9],[.75,.9,.85]],       // boss-wave spike per theme at waves 10/20/30. v6: Zombie wave 10 .95 -> .8 with Mother Rot's
+ boss:[[.66,.9,1],[.75,1,.9],[.65,.9,.85]],      // boss-wave spike per theme at waves 10/20/30. v6: Zombie wave 10 .95 -> .8 with Mother Rot's
                                                    // HP .6 -> .5 and a Walker every 12 s (was 9): an army that cruised waves 1-9 could not take her
                                                    // to half (owner); a typical item-less wave-9 army won 38%, then 77%. Then wave 10 became
                                                    // Mother Rot + 3 Rotlings only (escort): 95% at .8, so back to .95 (typical ~75%). v5 re-fit for a novice at ~75-90% (was [.7,1,1.04],
                                                    // [.54,.53,.45], [.6,.7,.62]: with the v5 curve the Alien bosses had become free wins)
+                                                   // v7 (was [.95,1,1.1],[.95,1,.9],[.75,.9,.85]): Mother Rot fights on after her brood bursts out, and fewer enemies give a boss wave
+                                                   // a larger scale; refit on the owner's own logged armies: the stronger one wins wave 10 with ~60% HP left (83% at .6), the novice ~90%
  eliteWave:[1,.95,.9],                             // elite-wave spike at waves 5/15/25 (v6: wave 5 1.25 → 1; it was the hardest early wave off level 1)
  lvlStep:1.08,
  ehp:1, eatk:1,
- crowd:{queue:0,front:1.5,k:1.04},                  // separate(): of two overlapping enemies the rear one takes (1+queue)/2 of the push; melee enemies stay
+ tilt:.4,                                         // v7 (owner 2026-12-04, option A): an enemy's HP × tiltK(s) and its attack ÷ tiltK(s), tiltK = s^tilt (s = the wave's stat
+                                                   // scale): HP × attack stays the same, but late enemies take more hits and one blow no longer drops a 1★ troop
+ crowd:{queue:0,front:1.5,k:.85},                  // separate(): of two overlapping enemies the rear one takes (1+queue)/2 of the push; melee enemies stay
                                                    // within `front` of their target's x (0 = off). Keeping them off the far side means fewer hit at
                                                    // once (novice depth-30 clear 26% -> 35%), so every enemy is k × stronger to hold the difficulty
                                                    // (sim: 25/19/14% novice levels 1-3, rookie 12%, expert 89%, as before). queue .6 eased it more.                                    // every enemy's HP and attack × these (dev panel levers; 1 = as tuned here)
+                                                   // v7: k .85 (was 1.04) holds the normal waves near the earlier difficulty with fewer, sturdier enemies (sim: owner and novice profiles)
  ramp:10,                                          // v6: level step and base threat reach full strength at this wave (rampK)
- ease:{k:.5,until:26,k2:.55},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave 26.
+ ease:{k:.56,until:30,k2:.6},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave `until`.
                                                    // v6 (was .7 / .75): waves 4-9 eased for armies still at about 5 units of 1-2★
+                                                   // v7 (was .5 / 26 / .55): "raise the enemies a little" (owner, 2026-12-04): waves 5-9 ~+7% on level 1, mid-game as v7
  econ:{start:48,turn:25,wave:0,grow:1.5},           // run economy: start energy, income per turn (+wave·(w−1)), spin cost growth per spin in a turn
  drop:{energy:2,elite:6,boss:15,ref:[1,.55,9]},     // energy a killed enemy drops (owner: growth should be earned in battle, not handed out).
                                                    // ref [n0,nPer,nMax]: the enemy count before 2026-12-01. Regulars share energy × that count,
                                                    // so a wave pays the same energy however many enemies it brings
+ fightMax:90000,                                    // v7: a fight still going after this many ms is lost (was 60 s; sturdier enemies make longer fights)
  lives:3,                                           // hearts per run: a lost normal wave costs one and the run goes on; elite and boss waves are all or nothing
  threat:.017, tw:.09,
- n0:1, nPer:.8, nMax:18,                           // v5: more enemies, each weaker (was .55 and 9)
+ n0:1, nPer:.5, nMax:10,                           // v7 (owner 2026-12-04, option A: fewer, sturdier enemies, and less lag): was .8 / 18 (v5), .55 / 9 before
  elite:{hp:1.8,atk:1.3},                           // an elite vs a regular of the same wave
  bossUnit:{hp:3,atk:.85,minus:2},                 // the boss vs a regular of the same wave; escorts = count − minus. Was hp 2.2, atk 1.6:
                                                    // the wave-10 boss one-shot every Lv2 unit (121 dmg a hit on level 1) and a normal Lv2
@@ -2284,6 +2292,7 @@ function waveMul(L,w){
  return curve*spike*(1+(lv-1)*rampK(w))}
 // the wave's enemy count, and each enemy's stat scale: v5, more enemies and each weaker in proportion to the old count (drop.ref)
 const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
+const tiltK=s=>Math.pow(Math.max(1,s),BAL.tilt||0); // BAL.tilt: an enemy's power moves from its attack to its HP as the waves grow
 const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/waveN(w)*BAL.crowd.k};
 let FOES=null; // ?demo=battle&foes=...: exactly these enemies
 function makeWave(L=R.level,w=R.wave){
@@ -2306,7 +2315,7 @@ function makeWave(L=R.level,w=R.wave){
  R.enemies=list.map((d,k)=>{const isBoss=d===th.boss;
   const bk=isBoss?BAL.bossUnit.hp:1,el=els.has(k);
   // s: the wave's stat scale, kept for what this enemy spawns mid-fight (adds come in at a regular's stats)
-  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)*BAL.ehp),atk:Math.round(d.atk*s*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1)*BAL.eatk)});e.hp=e.maxHp;
+  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*tiltK(s)*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)*BAL.ehp),atk:Math.round(d.atk*s/tiltK(s)*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1)*BAL.eatk)});e.hp=e.maxHp;
   if(d.heal)e.heal=Math.round(d.heal*s*(el?BAL.elite.atk:1));
   if(!isBoss&&!el){e.eg=Math.floor(pot/regs)+(ri<pot%regs?1:0);ri++}
   e.x=isBoss?72:d.still?44+rnd(8):d.role==='ranged'||d.heal?82+rnd(10):60+rnd(14);e.y=isBoss?FH/2:9+(slots[k]+.5)*(FH-14)/list.length+rnd(5)-2;return e});
@@ -3841,13 +3850,13 @@ const opp=s=>s==='P'?'E':'P',team=s=>s==='P'?F.P:F.E,tsd=s=>F.ts[s];
 const lanch=l=>l.reduce((s,f)=>s+f.maxHp,0)*l.reduce((s,f)=>s+(f.atk+(f.heal||0)*.5)/f.cd,0);
 function assistK(q){const A=BAL.assist;if(!A||SIM.probe||R.cq||R.level>1||R.wave>=A.fade||q>=A.q)return 1;
  const t=R.wave<=A.full?1:1-(R.wave-A.full)/(A.fade-A.full);return 1-t*(1-Math.max(A.min,Math.pow(q/A.q,A.pow)))}
-// one fixed step of the fight: 1 = player won, -1 = player lost (army down or 60 s timeout), 0 = still fighting
+// one fixed step of the fight: 1 = player won, -1 = player lost (army down or BAL.fightMax timeout), 0 = still fighting
 function battleTick(dt){F.t+=dt;teamFx(dt);
  for(const f of [...F.P,...F.E])if(f.hp>0)step(f,dt);
  separate(F.P);separate(F.E);
  for(const sd of ['P','E']){const T=tsd(sd);if(T.miracle&&!T.mirUsed){const U=team(sd).filter(f=>!f.orb),up=U.filter(f=>f.hp>0);if(up.length===1&&U.length>1&&team(opp(sd)).some(f=>f.hp>0)){T.mirUsed=1;blackBox(U,T)}}}
  const pa=F.P.some(f=>f.hp>0&&!f.orb),ea=F.E.some(f=>f.hp>0&&!f.orb);
- return !ea?1:!pa||F.t>60000?-1:0}
+ return !ea?1:!pa||F.t>BAL.fightMax?-1:0}
 function startBattle(){
  if(busy)return;if(R.cq&&!cqPreBattle())return;if(!army().length){toast('You have no units. Spin first!','#ff4d6d');return}
  const nc=R.army.find(u=>u.lvl>=2&&u.p[0]==null);if(nc){choosePath(nc);return} // a 2★ without a class picks one first
@@ -4068,7 +4077,7 @@ function warpIn(f){f.hid=0;const P=alive(F.P).filter(a=>!a.orb).sort((a,b)=>a.x-
  if(f.el&&!F.sim){place(f.el,f.x,f.y,null);floatTxt(f,'BLINK','#e070ff');eFx(f,'warp')}}
 // a mid-fight enemy (an add): a regular of type t at its spawner's wave scale, unless o says otherwise
 function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
- const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s*BAL.ehp*(1-(F.scan||0)))),atk:Math.round(d.atk*s*BAL.eatk),
+ const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s*tiltK(s)*BAL.ehp*(1-(F.scan||0)))),atk:Math.round(d.atk*s/tiltK(s)*BAL.eatk),
   x:Math.min(FW+20,x),y:Math.max(YMIN,Math.min(YMAX,y))},o);
  e.hp=e.maxHp;e.tm=e.cd*.3;F.E.push(e);
  if(!F.sim){mountE(e);if(!d.dev)Codex.unlock('encounter',t)}
@@ -4361,7 +4370,7 @@ function devTest(o={}){if(!R||R.phase==='battle'||busy)return false;const snap=t
  if(o.level)R.level=o.level;if(o.wave)R.wave=o.wave;if(o.foes&&o.foes.length){FOES=o.foes;makeWave();FOES=null}eFlags(R.enemies,o.flags)
  TEST_NEXT=snap;startBattle();if(R.phase!=='battle'){TEST_NEXT=null;Object.assign(R,JSON.parse(snap));render();return false}return true}
 function testEnd(won,f,fin){const snap=TEST.snap;TEST=null;
- const P=f.P.filter(p=>!p.orb),imE=f.E.filter(e=>e.immortal||e.wasImm),imP=P.filter(p=>p.immortal||p.wasImm),res={won,timeUp:f.t>60000,secs:+(f.t/1000).toFixed(1),
+ const P=f.P.filter(p=>!p.orb),imE=f.E.filter(e=>e.immortal||e.wasImm),imP=P.filter(p=>p.immortal||p.wasImm),res={won,timeUp:f.t>BAL.fightMax,secs:+(f.t/1000).toFixed(1),
   dummyE:imE.length?{n:imE.length,dmg:imE.reduce((a,e)=>a+(e.dmgIn||0),0)}:null,dummyP:imP.length?{n:imP.length,dmg:imP.reduce((a,p)=>a+(p.dmgIn||0),0)}:null,alive:P.filter(p=>p.hp>0).length,all:P.length,foes:f.E.length,left:f.E.filter(e=>e.hp>0).length,
   hp:Math.round(100*P.reduce((a,p)=>a+Math.max(0,p.hp),0)/Math.max(1,P.reduce((a,p)=>a+p.maxHp,0)))};
  sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
@@ -4450,10 +4459,11 @@ function simBlast(s){R.blasts--;const hit=R.grid.filter(t=>t===s).length;
  const paid=simEval('blast',new Set(res.fall.map((f,j)=>f?j:-1).filter(j=>j>=0)));
  if(paid&&hasCore('chain')&&R.chainTurn!==R.turn){R.chainTurn=R.turn;R.blasts++}}
 // the sim keeps its old habit, pairing two units of a type at the same star, now through absorption (stars come from Absorb LV)
-function simMerge(){if(SIM.rookie&&!R.rkMerge)return;for(let again=1;again;){again=0;
+function simMerge(){if(SIM.rookie&&!R.rkMerge||SIM.owner)return;for(let again=1;again;){again=0;
  for(const u of R.army){const s=R.army.find(x=>x!==u&&!x.lock&&x.type===u.type&&x.lvl===u.lvl&&u.lvl<3);if(!s)continue;
   absorbState(s,u);simPick(u);again=1;break}}}
-const simPick=u=>{if(u.lvl>=2&&u.p[0]==null)u.p[0]=SIM.novice?rnd(2):SIMP.path[u.type]}; // the 2★ class
+const simPick=u=>{if(u.lvl>=2&&u.p[0]==null)u.p[0]=SIM.owner?(OWNP[u.type]??rnd(2)):SIM.novice?rnd(2):SIMP.path[u.type]}; // the 2★ class
+const OWNP={lancer:0,sniper:0,soldier:1}; // the owner's picks in their log: Bulwark, Marksman, Grenadier
 const simVal=u=>(UNITS[u.type].hp*UNITS[u.type].atk)*LV[u.lvl]*LV[u.lvl]*gk(u)*gk(u)*Math.pow(1+BAL.absorb.lv*abBonus(u),2);
 // over the allowance with a spin to make: absorb the weakest unit into the one that gains most until the army fits (the novice
 // feeds its strongest). Overflow left at the end of the turn fights. The rookie only absorbs on turns it remembers to merge.
@@ -4466,6 +4476,7 @@ function simRoom(first){const ex=used()-cap();if(SIM.ap===3&&first===0)return fa
 // nudges and blasts lock over the allowance too: make room the same way (by SIM.ap), or skip them
 const simFree=()=>{if(overCap()&&simRoom(1))simAbsorbDown();return !overCap()};
 function simAbsorbDown(){if(SIM.rookie&&!R.rkMerge)return;
+ if(SIM.owner)return ownAbsorbDown();
  while(overCap()&&R.army.length>1){const d=R.army.reduce((a,b)=>simVal(b)<simVal(a)?b:a),g=absorbGain(d);
   const r=SIM.novice?R.army.filter(x=>x!==d).reduce((a,b)=>simVal(b)>simVal(a)?b:a)
    :R.army.filter(x=>x!==d).reduce((a,b)=>{const v=x=>simVal(x)*(Math.pow((1+BAL.absorb.lv*abLvOf((x.ax||0)+g))/(1+BAL.absorb.lv*abLv(x)),2)-1);return v(b)>v(a)?b:a});
@@ -4474,7 +4485,8 @@ function simBuy(k){const o=R.offers[k];R.credits-=offerPrice(o);o.sold=1;o.lock=
  if(o.k==='core'){const d=freeCoreSlot();coreList(d.w).splice(d.k,0,o.id);if(o.id==='nudgemotor'&&d.w==='s')R.nudges++;return}
  const it=ITEM[o.id];if(it.id==='charge')R.blasts++;else if(it.id==='recruit')simSummon(TYPES[rnd(TYPES.length)]);else if(it.id==='battery')R.energy=Math.min(bankCap(),R.energy+20);
  else if(it.id==='heart')R.lives=Math.min(BAL.lives,R.lives+1);else gainItem(it.id,offerPrice(o))}
-function simShop(){if(SIM.novice){const ok=R.offers.map((o,k)=>[o,k]).filter(([o])=>offerState(o)==='ok'&&o.k==='item');if(ok.length&&Math.random()<.5)simBuy(ok[rnd(ok.length)][1]);return}
+function simShop(){if(SIM.owner)return; // the owner's log: no item bought in 2 runs
+ if(SIM.novice){const ok=R.offers.map((o,k)=>[o,k]).filter(([o])=>offerState(o)==='ok'&&o.k==='item');if(ok.length&&Math.random()<.5)simBuy(ok[rnd(ok.length)][1]);return}
  for(let rr=0;rr<3;rr++){
  for(;;){let best=-1,bv=0;R.offers.forEach((o,k)=>{if(offerState(o)!=='ok')return;
    let v=o.k==='core'?(R.cores.length<coreOpen()?SIMP.core[o.id]:0):SIMP.item[o.id];
@@ -4482,9 +4494,26 @@ function simShop(){if(SIM.novice){const ok=R.offers.map((o,k)=>[o,k]).filter(([o
    if(v>bv){bv=v;best=k}});
   if(best<0)break;simBuy(best)}
  if(R.credits>=rerollCost()+12){R.credits-=rerollCost();R.rerolls=(R.rerolls||0)+1;rollShop(false,true)}else break}}
-function simCache(tier){const ids=rollCache(tier).sort((a,b)=>SIMP.core[b]-SIMP.core[a]);const id=SIM.novice?ids[rnd(ids.length)]:ids[0];if(!id)return;
+function simCache(tier){const ids=rollCache(tier).sort((a,b)=>SIMP.core[b]-SIMP.core[a]);const id=SIM.novice||SIM.owner?ids[rnd(ids.length)]:ids[0];if(!id)return;
  const d=freeCoreSlot();if(d){coreList(d.w).splice(d.k,0,id);return}
  const worst=R.cores.reduce((a,b)=>SIMP.core[b]<SIMP.core[a]?b:a);if(SIMP.core[id]>SIMP.core[worst])R.cores[R.cores.indexOf(worst)]=id}
+// SIM.owner (skill:'owner'): the owner's habits in their first battle log (2026-12-04, 2 runs, base upgrades worth 10 levels):
+// they fight with 8-9 troops, keep most of them 1★, and feed what they cut into a few carriers: the first Lancers (Bulwark,
+// then Iron Wall), a Longshot (Marksman) and now and then a Grunt (Grenadier). No shop, rare nudges and blasts, a formation.
+function ownCarrier(d){const A=R.army.filter(x=>x!==d&&!x.lock),by=t=>A.filter(u=>u.type===t).sort((a,b)=>(b.ax||0)-(a.ax||0));
+ const L=by('lancer'),S=by('sniper'),G=by('soldier'),x=Math.random();
+ const tank=L.find(u=>(u.ax||0)<14)||L[0];
+ if(x<.62&&tank)return tank;if(x<.86&&S[0])return S[0];if(G[0]&&x<.96)return G[0];
+ return tank||S[0]||A.reduce((a,b)=>simVal(b)>simVal(a)?b:a)}
+// besides cutting overflow to spin, from wave 6 on they feed 0-2 troops a turn into the carriers (the log shows ~1.8 absorbs a
+// turn, overflow cuts included; feeding more leaves the profile at 6 troops, narrower than the owner's 8-9)
+function ownFeed(){if(R.wave<6)return;for(let k=rnd(3);k>0&&R.army.length>4;k--)ownCut()}
+function ownCut(){const keep=new Set();
+ for(const t of ['lancer','sniper','soldier']){const l=R.army.filter(u=>u.type===t&&(u.ax||0)>0).sort((a,b)=>(b.ax||0)-(a.ax||0));l.slice(0,t==='lancer'?2:1).forEach(u=>keep.add(u))}
+ const pool=R.army.filter(u=>!u.lock&&!keep.has(u)),d=(pool.length?pool:R.army).reduce((a,b)=>simVal(b)<simVal(a)?b:a),r=ownCarrier(d);
+ if(!r||r===d)return false;absorbState(d,r);simPick(r);return true}
+function ownAbsorbDown(){
+ while(overCap()&&R.army.length>1){if(!ownCut())break}}
 // formation: Lancers front and centre, Deployers right behind them, Commander mid, Outriders on the flanks, shooters back
 function simPlace(){const A=R.army,col={lancer:40,outrider:40,commander:34,soldier:30,hacker:30,drone:22,sniper:10},spread=(l,x)=>l.forEach((u,i)=>{u.x=x;u.y=Math.max(YMIN+2,Math.min(YMAX-3,30+(i-(l.length-1)/2)*9))});
  const by=t=>A.filter(u=>u.type===t);const L=by('lancer');spread(L,40);
@@ -4492,15 +4521,15 @@ function simPlace(){const A=R.army,col={lancer:40,outrider:40,commander:34,soldi
  by('hacker').forEach((u,i)=>{const l=L[i%Math.max(1,L.length)];u.x=30;u.y=l?l.y:30+i*6})}
 function simManage(){
  if(SIM.rookie)R.rkMerge=Math.random()<SIM.mergeP; // a rookie remembers to merge on some turns only
- simShop();simMerge();
+ simShop();simMerge();if(SIM.owner)ownFeed();
  for(let guard=0;guard<40;guard++){
   if(overCap()&&R.spinsUsed<spinCap()&&R.energy>=spinCost()&&simRoom(guard))simAbsorbDown(); // make room only when a spin follows: overflow fights
   if(!canSpin())break;
   simSpin();simMerge();
-  const n=!SIM.rookie&&R.nudges>0&&simBestNudge();if(n&&(n.sure||!SIM.novice&&n.v>=.3)&&simFree()){simNudge(n.col,n.dir);simMerge()}
-  if(!SIM.novice&&R.blasts>0){const b=simBestBlast();if(b.v>=.6&&simFree()){simBlast(b.s);simMerge()}}
+  const n=!SIM.rookie&&R.nudges>0&&simBestNudge();if(n&&(n.sure&&(!SIM.owner||Math.random()<.15)||!SIM.novice&&!SIM.owner&&n.v>=.3)&&simFree()){simNudge(n.col,n.dir);simMerge()}
+  if(!SIM.novice&&!SIM.owner&&R.blasts>0){const b=simBestBlast();if(b.v>=.6&&simFree()){simBlast(b.s);simMerge()}}
  }
- if(SIM.novice){if(!SIM.rookie&&R.blasts>0&&Math.random()<.5&&simFree()){const c={};R.grid.forEach(t=>c[t]=(c[t]||0)+1);simBlast(Object.keys(c).sort((a,b)=>c[b]-c[a])[0]);simMerge()}}
+ if(SIM.novice||SIM.owner){if(!SIM.rookie&&R.blasts>0&&Math.random()<(SIM.owner?.05:.5)&&simFree()){const c={};R.grid.forEach(t=>c[t]=(c[t]||0)+1);simBlast(Object.keys(c).sort((a,b)=>c[b]-c[a])[0]);simMerge()}}
  else{while(R.nudges>0&&simFree()){const n=simBestNudge();simNudge(n.col,n.dir);simMerge()}
  while(R.blasts>0&&simFree()){const b=simBestBlast();simBlast(b.s);simMerge()}}
  if(!R.army.length)simSummon('soldier'); // Machine Bailout
@@ -4515,11 +4544,11 @@ function simBattle(real=true){
 // at the end of the turn on the most common symbol, random merge paths, random shop picks, no formation (units stay where they land).
 // SIM.rookie (skill:'rookie', a first-time player; owner 2026-11-27: "stuck on wave 3-4 even with several troops"): the novice
 // without nudges or blasts, who merges only on some turns (mergeP, default .35) and never scraps a unit to keep spinning.
-const SIM={dt:40,lines:0,novice:false,rookie:false,mergeP:.35,ap:2,sponsor:null};
+const SIM={dt:40,lines:0,novice:false,rookie:false,owner:false,cont:false,mergeP:.35,ap:2,sponsor:null}; // cont: a lost wave counts but the run goes on (per-wave odds for every wave)
 function simRun(level,depth){
  R=freshRun(level,depth,SIM.sponsor);makeWave();rollShop();const log=[];
  for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,stars:R.army.reduce((s,u)=>s+u.lvl,0)/Math.max(1,R.army.length),q:b.q,k:b.k,t:b.t});
-  if(!b.won){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
+  if(!b.won&&!SIM.cont){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
   R.credits+=waveCredits(R.wave);if(R.wave>=R.depth)return {died:0,log};
   const tier=dropTier(R.wave);if(tier)simCache(tier);
   turnAdvance();makeWave();restock()}}
@@ -4528,22 +4557,22 @@ function simRun(level,depth){
 function simFoes(foes){if(!foes)return ()=>{};const keep={},mrg=(o,v)=>{for(const k in v)if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))mrg(o[k]=Object.assign({},o[k]),v[k]);else o[k]=v[k]};
  for(const t in foes){keep[t]=JSON.parse(JSON.stringify(ENEMY[t]));mrg(ENEMY[t],foes[t])}
  return ()=>{for(const t in keep){for(const k in ENEMY[t])delete ENEMY[t][k];Object.assign(ENEMY[t],keep[t])}}}
-if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1,sponsor=null}={}){
- SIM.dt=dt;SIM.ap=ap;SIM.sponsor=sponsor;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
+if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1,sponsor=null,cont=false}={}){
+ SIM.dt=dt;SIM.cont=cont;SIM.ap=ap;SIM.sponsor=sponsor;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.owner=skill==='owner';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
  const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),au=Array(depth+1).fill(0),as=Array(depth+1).fill(0),death={};let clear=0;
  try{for(let k=0;k<n;k++){const r=simRun(level,depth);if(!r.died)clear++;else death[r.died]=(death[r.died]||0)+1;
-  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>60000)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
- finally{meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
+  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>BAL.fightMax)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
+ finally{SIM.cont=false;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
  return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),units:au.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),stars:as.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),ms:Math.round(performance.now()-t0)}},
  BAL:()=>BAL,
  // fight: a FIXED army (e.g. what a player really has at wave 4) against fresh rolls of one wave, n times.
  // army: [{type,lvl,p}] (p: the 2★ class index), form: 'land' (where summons land, as a novice leaves them) or 'line' (simPlace)
  // mult: fight the wave at this enemy multiplier instead of waveMul (in old-count terms, like dwSim.probe)
- fight({level=1,wave=4,army=[],n=200,up={},form='land',assist=true,mult=0,bal=null,foes=null,dt=40}={}){
+ fight({level=1,wave=4,army=[],n=200,up={},form='land',assist=true,mult=0,bal=null,foes=null,dt=40,sponsor=null}={}){
   SIM.dt=dt;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];
   const keep=meta;meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
   const A0=BAL.assist;if(!assist)BAL.assist=null;let win=0,hp=0,t=0;const mix={};
-  try{for(let k=0;k<n;k++){R=freshRun(level,30);R.wave=wave;R.army=[];for(const a of army){const p=freeSpot(UNITS[a.type].row);R.army.push({id:uid++,type:a.type,lvl:a.lvl||1,p:a.p!=null?[a.p]:[],x:p.x,y:p.y,ax:BAL.absorb.star[a.lvl||1]||0})}
+  try{for(let k=0;k<n;k++){R=freshRun(level,30,sponsor);R.wave=wave;R.army=[];for(const a of army){const p=freeSpot(UNITS[a.type].row);R.army.push({id:uid++,type:a.type,lvl:a.lvl||1,p:a.p!=null?[a.p]:[],x:a.x??p.x,y:a.y??p.y,ax:a.ax??(BAL.absorb.star[a.lvl||1]||0),g:a.g||0,...(a.tr?{tr:a.tr.filter(id=>TRAIT[id]).map(id=>({id,r:2}))}:{})})} // ax, g, x, y, tr (trait ids): optional (a battle-log army)
    if(form==='line')simPlace();SIM.probe=mult;makeWave();SIM.probe=0;R.enemies.forEach(e=>mix[e.t]=(mix[e.t]||0)+1);
    const b=simBattle(false);if(b.won){win++;hp+=b.hp}t+=b.t}}
   finally{SIM.probe=0;BAL.assist=A0;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
