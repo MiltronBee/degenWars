@@ -14,6 +14,8 @@ Phase 2: the same match between two people through a small server (the rules are
 - Sponsors and base upgrades don't count; everyone starts equal.
 
 ## How a match plays
+- **Getting in:** Base's DEPLOY asks which game: Campaign (the level, depth and Sponsor picked on Base, with base upgrades)
+  or Multiplayer (Conquest: Start a match, or Resume / New match when one is in progress). Owner's request, 2026-12-04.
 - **Board:** the War Table generator (radius 6, 127 hexes) grouped into ~40 territories joined by roads. Each player
   starts on their faction's HQ near the centre. In 1v1 the third faction's HQ is neutral ground (elite wave 15, 2 pts).
   The Exchange in the centre is a boss-20 territory worth 3 points. Lairs (boss 20) and landmarks (elite 5 or 15) are

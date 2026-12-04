@@ -4772,7 +4772,7 @@ function cqSetup(){const sv=cqSaved();let o={fi:0,bot:'rookie',minutes:60};
   <div class="mrow"><button class="btn" id="cqX">Cancel</button><button class="btn gold" id="cqGo">Start the match</button></div>`;
   m.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{o.fi=+b.dataset.fi;draw(m)});m.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>{o.bot=b.dataset.bot;draw(m)});
   m.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{o.minutes=+b.dataset.min;draw(m)});
-  m.querySelector('#cqX').onclick=closeModal;m.querySelector('#cqGo').onclick=()=>{closeModal();try{localStorage.removeItem(CQ_KEY)}catch(e){}newConquest(o)}};
+  m.querySelector('#cqX').onclick=()=>{closeModal();if(view==='home')modeChooser()};m.querySelector('#cqGo').onclick=()=>{closeModal();try{localStorage.removeItem(CQ_KEY)}catch(e){}newConquest(o)}};
  modal('',m=>{m.classList.add('cq-setup');draw(m)})}
 // ---- the map view ----
 function cqView(){const S=CQ.S;return {own:S.own,fac:S.players.map(p=>p.fi),me:CQ.me,sel:cqSel,targets:CQ.done?[]:CQM.targets(cqB(),S,CQ.me),gar:S.gar.map(g=>g?g.army.length:0),flash:CQ.flash??-1,flashT:CQ.flashT}}
@@ -4966,6 +4966,24 @@ function trackHTML(battle){if(R.cq)return cqTrack(battle);const N=R.depth,w=R.wa
  const nb=Math.ceil(w/10)*10,next=isBoss(w)?'Boss wave!':isElite(w)?'Elite wave':`Boss in ${nb-w}`;
  const hearts=`<span class="hearts" title="Hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.">${Array.from({length:BAL.lives},(_,k)=>`<i class="${k<R.lives?'':'off'}">♥</i>`).join('')}</span>`;
  return `<div class="track"><div class="tlab"><span>Incursion ${hearts}</span><b>${w}<small>/${N}</small></b></div><div class="rail"><div class="fill" style="width:${((w-1)/N*100).toFixed(2)}%"></div>${o}</div><div class="tnext ${isBoss(w)?'hot':''}">${battle?'Engaged · ':''}${next}</div></div>`}
+// DEPLOY asks which game (owner 2026-12-04: "que sean modos distintos… darle a deploy y que te salgan las dos opciones").
+// Campaign runs the picks on this screen (level, depth, Sponsor, tutorial) with your base upgrades; Multiplayer is Conquest,
+// where none of those count.
+function modeChooser(){const sv=cqSaved(),th=theme(pickLevel);
+ modal(`<h2>Choose your war</h2><div class="modes">
+  <section class="mode"><div class="mode-ic">${IC.swords}</div><h3>Campaign</h3><p>Hold the line against ${pickDepth} waves of the ${th.n}. Your base upgrades and Sponsor count.</p>
+   <small>Level ${pickLevel} · ${pickDepth} waves · ${CLANS[pickSponsor]?CLANS[pickSponsor].n:'no Sponsor'}${Tut.pending?' · tutorial on':''}</small>
+   <div class="mode-btns"><button class="btn gold" id="mCamp">Deploy</button></div></section>
+  <section class="mode mp"><div class="mode-ic">${CQ_MAPIC}</div><h3>Multiplayer</h3><p>Conquest 1v1: take the War Table territory by territory and beat the army holding what your rival took. Everyone starts equal.</p>
+   ${sv?`<small>In progress: ${sv.cq.S.players.map(p=>p.name).join(' vs ')} · ${cqClock(Math.max(0,sv.cq.S.ends-Date.now()))} left</small><div class="mode-btns"><button class="btn red" id="mRes">Resume</button><button class="btn" id="mNew">New match</button></div>`
+     :`<small>Against a bot for now · 30 to 90 minutes</small><div class="mode-btns"><button class="btn red" id="mNew">Start a match</button></div>`}</section>
+ </div><div class="mrow"><button class="btn" id="mX">Back</button></div>`,m=>{
+  m.classList.add('modepick');
+  m.querySelector('#mX').onclick=closeModal;
+  m.querySelector('#mCamp').onclick=()=>{closeModal();newRun(pickLevel,pickDepth)};
+  m.querySelector('#mNew').onclick=()=>{closeModal();cqSetup()};
+  const r=m.querySelector('#mRes');if(r)r.onclick=()=>{closeModal();cqResume()};
+  m.querySelector('#mCamp').focus()})}
 function renderHome(){
  $('#app').classList.remove('ingame');
  const lv=Array.from({length:meta.maxLevel},(_,k)=>k+1);
@@ -4977,8 +4995,7 @@ function renderHome(){
   <h3 style="font-size:16px">Sponsor</h3><div class="levels spons">${Object.keys(SPONSOR).map(k=>`<button class="lvl spn ${k===pickSponsor?'on':''}" data-s="${k}" style="--cc:${CLANS[k].c}"><b>${CLANS[k].n}</b><small>${sponsorTxt(k)}</small></button>`).join('')}</div>
   <label class="tog" style="margin:0 2px 12px"><input type="checkbox" id="homeTut" ${Tut.pending?'checked':''}><span>Tutorial: General Kessel walks you through the run</span></label>
   <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
-  <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY</button>
-  ${(()=>{const sv=cqSaved();return `<div class="cq-home">${sv?`<button class="btn red" id="cqResume">RESUME CONQUEST<small>${sv.cq.S.players.map(p=>p.name).join(' vs ')} · ${cqClock(Math.max(0,sv.cq.S.ends-Date.now()))} left</small></button>`:''}<button class="btn ${sv?'':'red'}" id="cqNew">${sv?'NEW CONQUEST':'CONQUEST · 1v1'}<small>Take the War Table, territory by territory</small></button></div>`})()}
+  <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY${cqSaved()?'<small class="go-sub">Campaign · Multiplayer (match in progress)</small>':'<small class="go-sub">Campaign · Multiplayer</small>'}</button>
   <button class="btn cx-open" id="homeCodex" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">CODEX <small id="cxPct" style="font-family:var(--f-ui);font-size:13px;color:var(--mute)"></small><span data-codex-badge hidden></span></button>
   <button class="btn" id="homeSet" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">SETTINGS</button>
   <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 50% more. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Absorb</b> one unit into another to gain stars. At 2★ it picks a class, and the class sets its <b>clan</b>: different classes of one clan switch on its bonus. Your <b>Sponsor</b> counts as one.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
@@ -4990,8 +5007,7 @@ function renderHome(){
  document.querySelectorAll('.lvl[data-s]').forEach(b=>b.onclick=()=>{pickSponsor=b.dataset.s;renderHome()});
  $('#homeTut').onchange=e=>Tut.set(e.target.checked);
  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPS.find(x=>x.id===b.dataset.u);const n=meta.up[u.id];if(meta.chips<u.costs[n])return;meta.chips-=u.costs[n];meta.up[u.id]++;saveMeta();renderHome()});
- $('#go').onclick=()=>newRun(pickLevel,pickDepth);
- $('#cqNew').onclick=()=>cqSetup();if($('#cqResume'))$('#cqResume').onclick=()=>cqResume();
+ $('#go').onclick=modeChooser;
  $('#homeCodex').onclick=()=>Codex.open();Codex.ready.then(()=>{const p=Codex.progress(),c=$('#cxPct');if(c)c.textContent=p.total?`${p.pct}% declassified`:'';Codex.badge()});
 }
 Codex.setHold(()=>!!F);

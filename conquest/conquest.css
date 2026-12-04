@@ -44,10 +44,19 @@
 .cq-n b{font-weight:700;color:#fff1c8}
 .cq-n:nth-child(n+4){opacity:.7}
 .cqmap .toasts{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
-/* home and setup */
-.cq-home{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.cq-home .btn{width:100%;font-family:var(--f-disp,Impact);font-size:18px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.cq-home .btn small{font-family:var(--f-ui,system-ui);font-size:12px;font-weight:500;opacity:.85}
+/* home: DEPLOY opens the mode chooser (Campaign / Multiplayer) */
+#go{display:flex;flex-direction:column;align-items:center;gap:2px}
+#go .go-sub{font-family:var(--f-ui,system-ui);font-size:12px;font-weight:600;letter-spacing:.08em;color:#ffe3c4!important;opacity:.85;text-transform:uppercase;text-shadow:0 1px 0 #0008}
+.modepick{max-width:720px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 4px}
+.mode{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #4d3c29;border-radius:6px;background:linear-gradient(#2a2119,#1a140f)}
+.mode.mp{border-color:#6a3a2c;background:linear-gradient(#2d1d17,#1a120e)}
+.mode-ic{width:40px;height:40px;color:#e6c47e}.mode-ic svg{width:100%;height:100%}
+.mode h3{margin:0;font-family:var(--f-disp,Impact);font-size:24px;letter-spacing:.06em;text-transform:uppercase;color:#fff1c8}
+.mode p{margin:0;font-size:14px;line-height:1.35;flex:1}
+.mode small{color:var(--mute,#a6a79f);font-size:12px}
+.mode-btns{display:flex;gap:8px;margin-top:6px}.mode-btns .btn{flex:1;padding:10px}
+@media (max-width:620px){.modes{grid-template-columns:1fr}}
 .cq-setup{max-width:640px}
 .cq-setup .cq-h{font-size:15px;margin:12px 0 6px}
 .cq-setup .levels{display:flex;flex-wrap:wrap;gap:8px}
