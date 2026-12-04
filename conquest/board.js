@@ -139,16 +139,15 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/', inset
     // roads
     const tg = new Set(view.targets), mine = (id) => view.own[id] === view.me;
     // only the roads that matter now (owner 2026-12-04: "muchas líneas… no deberían verse todas, solo las disponibles para
-    // atacar"): gold from your ground to what you can attack, light between your own territories, and a thin dashed line for
-    // the roads of the territory you tapped (where it leads). Every other road stays hidden.
+    // atacar"; then "caminos que conectan de un conquistado a otro no deberían salir"): gold from your ground to what you can
+    // attack, and a thin dashed line for the roads of the territory you tapped (where it leads). Every other road stays hidden.
     const sel = view.sel;
     for (const rd of roads) {
-      const hot = (mine(rd.a) && tg.has(rd.b)) || (mine(rd.b) && tg.has(rd.a)), own = mine(rd.a) || mine(rd.b), ofSel = sel >= 0 && (rd.a === sel || rd.b === sel), [p0, p1, p2] = rd.pts;
-      if (!hot && !own && !ofSel) continue;
+      const hot = (mine(rd.a) && tg.has(rd.b)) || (mine(rd.b) && tg.has(rd.a)), ofSel = sel >= 0 && (rd.a === sel || rd.b === sel), [p0, p1, p2] = rd.pts;
+      if (!hot && !ofSel) continue;
       const path = () => { c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); };
       c.lineCap = 'round';
       if (hot) { path(); stroke(c, '#140d08', 0.24, 0.6); path(); stroke(c, '#ffd166', 0.12, 1); c.setLineDash([0.14, 0.22]); c.lineDashOffset = -((now / 50) % 36) / 10; path(); stroke(c, '#fff8e2', 0.055, 0.95); c.setLineDash([]); }
-      else if (own) { path(); stroke(c, '#140d08', 0.17, 0.55); path(); stroke(c, '#efe6d2', 0.075, 0.85); }
       else { c.setLineDash([0.16, 0.14]); path(); stroke(c, '#140d08', 0.13, 0.5); path(); stroke(c, '#efe6d2', 0.05, 0.8); c.setLineDash([]); }
       c.lineCap = 'butt';
     }
