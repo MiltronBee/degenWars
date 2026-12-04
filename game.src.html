@@ -1661,8 +1661,11 @@ function randSym(rng=Math.random){let r=rng()*wSum();for(const t of TYPES){r-=wO
 // ---- hidden luck: bad-luck protection (owner 2026-11-26, after Slotbound). Never shown in the UI. ----
 // R.dry = spins in a row that paid nothing (any paying spin, nudge or blast resets it).
 // Opening (the run's first 3 spins, while nothing has paid yet): spin 2 gets a second roll, spin 3 always pays.
-// Rest of the run: after 2 dry spins the next spin gets a second roll; after 3, the next one always pays.
-const luck=()=>{const d=R.dry||0;return !R.runPaid&&R.spinRun<=3?(d>=2?2:d>=1?1:0):(d>=3?2:d>=2?1:0)}; // 0 none · 1 second roll · 2 sure line
+// Rest of the run: the sure spin is the 3rd, 4th or 5th dry spin in a row, at random (R.dryAt 2-4 dry spins before it, rolled
+// again after every paying line; owner 2026-12-04: "not always the 3rd; random which one, and the player must not know").
+// Dry spins before it get a second roll from the 3rd on. Nothing on screen tells a lucky or sure spin apart.
+const dryAt=()=>R.dryAt||(R.dryAt=2+rnd(3));
+const luck=()=>{const d=R.dry||0;return !R.runPaid&&R.spinRun<=3?(d>=2?2:d>=1?1:0):(d>=dryAt()?2:d>=2?1:0)}; // 0 none · 1 second roll · 2 sure line
 // roll a grid at luck level lk. When luck steps in, it prefers lines of the type the army has fewest of (a rescue brings something new).
 function pickGrid(roll,lk){let g=roll();if(!lk||linesOf(g).length)return g;
  const pay=[];for(let k=0;k<(lk===2?5000:1)&&pay.length<(lk===2?3:1);k++){const x=roll();if(linesOf(x).length)pay.push(x)}
@@ -2651,7 +2654,7 @@ async function evaluate(src,moved,depth=0){ // depth: Gravity Hopper cascade ste
  const mv=moved?(moved instanceof Set?moved:new Set(moved)):null;
  const pay=(src==='nudge'||src==='blast'||src==='cascade')&&mv?hits.filter(l=>l.some(i=>mv.has(i))):hits; // a cascade pays like a blast
  if(!pay.length){if(R.chain)bus.emit('chain_break',{chain:R.chain});R.chain=0;renderHeat();return false}
- R.chain++;R.dry=0;R.runPaid=1;if(src==='nudge'||src==='blast')R.lucky=(R.lucky||0)+1;await celebrate(pay,src);R.gildNow=0;
+ R.chain++;R.dry=0;R.dryAt=0;R.runPaid=1;if(src==='nudge'||src==='blast')R.lucky=(R.lucky||0)+1;await celebrate(pay,src);R.gildNow=0;
  if(hasCore('flywheel')&&R.flyTurn!==R.turn){R.flyTurn=R.turn;R.flyFree=true;coreFire('flywheel','free spin ready',true);bus.emit('flywheel')}
  if(hasCore('hopper')&&depth<2)await cascade(pay,depth);
  return true;
@@ -3937,7 +3940,7 @@ function simEval(src,moved){let gild=0;
   if(t){R.grid[R.grid.findIndex(x=>x!==t)]=t;R.gildedUsed=1;gild=1}}
  const hits=linesOf(R.grid),pay=moved?hits.filter(l=>l.some(i=>moved.has(i))):hits;
  if(!pay.length)return false;
- R.dry=0;R.runPaid=1;if(src!=='spin')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');const proto=pay.length>=8?pay.length-1:-1;pay.forEach((l,k)=>simSummon(R.grid[l[0]],k===proto?{rally,gild,g:4}:{rally,gild}));SIM.lines+=pay.length;return true}
+ R.dry=0;R.dryAt=0;R.runPaid=1;if(src!=='spin')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');const proto=pay.length>=8?pay.length-1:-1;pay.forEach((l,k)=>simSummon(R.grid[l[0]],k===proto?{rally,gild,g:4}:{rally,gild}));SIM.lines+=pay.length;return true}
 function simSpin(){
  const cost=spinCost(),first=R.spinsUsed===0,free=first&&cost===0;
  R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=air;
