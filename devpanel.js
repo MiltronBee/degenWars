@@ -102,8 +102,9 @@
     start(F, test) {
       cur = null; const R = D.R; if (!LOG.on || !R) return;
       const st = new Map(); for (const f of [...F.P, ...F.E]) st.set(f, { ai: 0, sw: 0, hi: 0, hd: 0, ho: 0, dd: 0, k: 0, die: null, first: null });
-      cur = { F, st, test: test || !!R.sandbox, at: Date.now(), run: runId(R), lvl: R.level, depth: R.depth, wave: R.wave, turn: R.turn, sponsor: R.sponsor || null,
-        kind: D.isBoss(R.wave) ? 'boss' : D.isElite(R.wave) ? 'elite' : 'normal', lives: R.lives, assist: +(+F.assist || 1).toFixed(2),
+      const mode = R.cq ? (F.pvp ? 'pvp' : 'conquest') : 'story', w = R.cq && R.cq.tw || R.wave; // Conquest: the territory's wave (R.wave counts turns there)
+      cur = { F, st, mode, test: test || !!R.sandbox, at: Date.now(), run: runId(R), lvl: R.level, depth: R.depth, wave: w, turn: R.turn, sponsor: R.sponsor || null,
+        kind: D.isBoss(w) ? 'boss' : D.isElite(w) ? 'elite' : 'normal', lives: R.lives, assist: +(+F.assist || 1).toFixed(2),
         energy: R.energy, credits: R.credits, items: (R.items || []).map(id => id + (R.ilv && R.ilv[id] > 1 ? ':' + R.ilv[id] : '')), cores: (R.cores || []).slice(),
         did: turn, eh: {}, ph: {}, bh: {}, kh: [], ke: [], ka: [], eAim: 0, eHit: 0, pAim: 0, pHit: 0, lost: 0, oneShotP: 0 };
       turn = {};
@@ -120,7 +121,7 @@
       if (blow) { s.hi++; if (s.first == null) s.first = pct(dmg, a.maxHp); if (ss) ss.ho++ }
       if (a.side === 'E') {
         if (blow) { cur.pHit++; tally(cur.ph, pct(dmg, a.maxHp)) }
-        if (kill) { s.die = Math.round(D.F.t); (a.boss ? null : a.add || s.add ? cur.ka : a.elite ? cur.ke : cur.kh)?.push(s.hi) }
+        if (kill) { s.die = Math.round(D.F.t); (a.boss || a.orb ? null : a.add || s.add ? cur.ka : a.elite ? cur.ke : cur.kh)?.push(s.hi) }
       } else if (!a.orb) {
         if (blow) { cur.eHit++; tally(cur.eh, pct(dmg, a.maxHp)); if (src.boss) tally(cur.bh, pct(dmg, a.maxHp)); if (kill && was >= a.maxHp) cur.oneShotP++ }
         if (kill) { s.die = Math.round(D.F.t); cur.lost++ }
@@ -133,8 +134,8 @@
         return { t: f.k, n: u.type ? D.uname(u) : f.k, s: u.lvl || 1, g: u.g || 0, ax: Math.floor(u.ax || 0), tr: u.type ? D.traits(u).map(x => x.id) : [],
           imp: Object.values(u.imp || {}).reduce((a, b) => a + b, 0), hp: f.maxHp, atk: f.atk, cd: Math.round(f.cd), x: Math.round(u.x ?? f.x), y: Math.round(u.y ?? f.y),
           left: r1(Math.max(0, f.hp) / f.maxHp), aimedAt: s.ai, swings: s.sw, hitsIn: s.hi, dmgIn: s.hd, hitsOut: s.ho, dmgOut: s.dd, kills: s.k, died: s.die } });
-      const foes = {}; for (const e of F.E) { const s = c.st.get(e) || {}, add = !!(e.add || s.add), key = e.t + (e.boss ? '!' : e.elite ? '*' : add ? '+' : '');
-        const g = foes[key] || (foes[key] = { t: e.t, boss: !!e.boss, elite: !!e.elite, add, n: 0, hp: e.maxHp, atk: e.atk, cd: Math.round(e.cd), killed: 0, hitsToDie: 0, swings: 0, landed: 0, dmgDone: 0, firstHit: [] });
+      const foes = {}; for (const e of F.E) { const s = c.st.get(e) || {}, add = !!(e.add || s.add), key = (e.t || e.k) + (e.boss ? '!' : e.elite ? '*' : add ? '+' : '');
+        const g = foes[key] || (foes[key] = { t: e.t || e.k, boss: !!e.boss, elite: !!e.elite, add, n: 0, hp: e.maxHp, atk: e.atk, cd: Math.round(e.cd), killed: 0, hitsToDie: 0, swings: 0, landed: 0, dmgDone: 0, firstHit: [] });
         g.n++; g.swings += s.sw || 0; g.landed += s.ho || 0; g.dmgDone += s.dd || 0; if (s.die != null) { g.killed++; g.hitsToDie += s.hi } if (s.first != null && g.firstHit.length < 12) g.firstHit.push(s.first) }
       for (const g of Object.values(foes)) g.hitsToDie = g.killed ? r1(g.hitsToDie / g.killed) : null;
       const boss = F.E.find(e => e.boss), bs = boss && (c.st.get(boss) || {});
@@ -143,7 +144,7 @@
       Object.assign(c, { won: !!won, secs: r1(F.t / 1000), timeout: !won && F.t > 60000, army, foes: Object.values(foes),
         boss: boss ? { t: boss.t, hp: boss.maxHp, atk: boss.atk, hitsIn: bs.hi, died: bs.die, left: r1(Math.max(0, boss.hp) / boss.maxHp), swings: bs.sw, landed: bs.ho } : null,
         armyHpLeft: r1(sum(P.map(f => Math.max(0, f.hp))) / Math.max(1, sum(P.map(f => f.maxHp)))),
-        runOver: R ? (won ? R.wave >= R.depth : !(R.lives > 1 && c.kind === 'normal')) : null });
+        runOver: R && c.mode === 'story' ? (won ? R.wave >= R.depth : !(R.lives > 1 && c.kind === 'normal')) : null });
       LOG.fights.push(c); if (LOG.fights.length > LOG_MAX) LOG.fights.splice(0, LOG.fights.length - LOG_MAX); lsave();
       if (!el.hidden && tab === 'log') draw();
     } };
@@ -156,9 +157,9 @@
   const hadd = (to, hs) => { for (const k in hs) to[k] = (to[k] || 0) + hs[k]; return to };
   const lmed = l => { if (!l.length) return null; const s = l.slice().sort((a, b) => a - b); return s[s.length >> 1] };
   function logHTML() {
-    const all = LOG.fights, real = all.filter(f => !f.test), runs = new Set(real.map(f => f.run)).size, fmt = (x, d = 1) => x == null ? '–' : (+x).toFixed(d);
+    const all = LOG.fights, cq = all.filter(f => !f.test && f.mode && f.mode !== 'story').length, real = all.filter(f => !f.test && (!f.mode || f.mode === 'story')), runs = new Set(real.map(f => f.run)).size, fmt = (x, d = 1) => x == null ? '–' : (+x).toFixed(d);
     let h = `<div class="row"><label class="df"><input type="checkbox" id="lgOn" ${LOG.on ? 'checked' : ''} style="width:auto"> Record every fight</label>
-      <span class="mute">${real.length} fight${real.length === 1 ? '' : 's'} from ${runs} run${runs === 1 ? '' : 's'}${all.length > real.length ? ` · ${all.length - real.length} test` : ''} · keeps the last ${LOG_MAX}</span></div>
+      <span class="mute">${real.length} fight${real.length === 1 ? '' : 's'} from ${runs} run${runs === 1 ? '' : 's'}${all.length - real.length - cq ? ` · ${all.length - real.length - cq} test` : ''}${cq ? ` · ${cq} Conquest` : ''} · keeps the last ${LOG_MAX}</span></div>
       <div class="row"><button id="lgDown" class="go" ${all.length ? '' : 'disabled'}>Download log</button><button id="lgCopy" ${all.length ? '' : 'disabled'}>Copy</button><button id="lgClr" class="red" ${all.length ? '' : 'disabled'}>Clear</button></div>`;
     if (!real.length) return h + `<div class="mute" style="margin-top:8px">Play a run: every fight lands here. Test fights from this panel are kept apart.</div>`;
     const bands = [['Waves 1-4', f => f.wave <= 4 && f.kind === 'normal'], ['Waves 5-9', f => f.wave >= 5 && f.wave <= 9 && f.kind === 'normal'], ['Waves 11-19', f => f.wave > 10 && f.wave < 20 && f.kind === 'normal'],
@@ -173,7 +174,7 @@
     h += `</table>`;
     const bf = real.filter(f => f.boss);
     if (bf.length) h += `<h4>Bosses</h4>` + bf.slice(-8).reverse().map(f => `<div class="res ${f.won ? 'w' : 'l'}">L${f.lvl} W${f.wave} ${esc(enemyName(f.boss.t))} · ${f.won ? 'WON' : 'LOST'} · took ${f.boss.hitsIn} hits${f.boss.died != null ? ` in ${fmt(f.boss.died / 1000)}s` : `, ${Math.round(f.boss.left * 100)}% left`} · its hit ${hmed(f.bh) == null ? '–' : hmed(f.bh) + '%'} of a troop · you lost ${f.lost}/${f.army.length}</div>`).join('');
-    h += `<h4>Last fights</h4>` + all.slice(-15).reverse().map(f => `<div class="res ${f.won ? 'w' : 'l'}">${f.test ? '<b>TEST</b> ' : ''}L${f.lvl} W${f.wave}${f.kind !== 'normal' ? ' ' + f.kind : ''} · ${f.won ? 'WON' : f.timeout ? 'TIME UP' : 'LOST'} ${fmt(f.secs)}s · ${f.foes.reduce((s, g) => s + g.n, 0)} enemies · lost ${f.lost}/${f.army.length} · enemy dies in ${fmt(lmed([...f.kh, ...f.ke]), 0)} · its hit ${hmed(f.eh) == null ? '–' : hmed(f.eh) + '%'}</div>`).join('');
+    h += `<h4>Last fights</h4>` + all.slice(-15).reverse().map(f => `<div class="res ${f.won ? 'w' : 'l'}">${f.test ? '<b>TEST</b> ' : ''}${f.mode && f.mode !== 'story' ? `<b>${f.mode === 'pvp' ? 'PVP' : 'CONQUEST'}</b> ` : ''}L${f.lvl} W${f.wave}${f.kind !== 'normal' ? ' ' + f.kind : ''} · ${f.won ? 'WON' : f.timeout ? 'TIME UP' : 'LOST'} ${fmt(f.secs)}s · ${f.foes.reduce((s, g) => s + g.n, 0)} enemies · lost ${f.lost}/${f.army.length} · enemy dies in ${fmt(lmed([...f.kh, ...f.ke]), 0)} · its hit ${hmed(f.eh) == null ? '–' : hmed(f.eh) + '%'}</div>`).join('');
     return h;
   }
   const logJSON = () => JSON.stringify({ v: 1, game: 'degenWars battle log', exported: new Date().toISOString(), devChanges: ov, fights: LOG.fights });
