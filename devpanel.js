@@ -82,6 +82,102 @@
     return `<label class="df ${chg ? 'chg' : ''}" title="${esc((help ? help + ' · ' : '') + 'default ' + show(def))}"><span>${esc(label)}</span><input data-t="${tbl}" data-i="${id || ''}" data-p="${p}" value="${esc(show(cur))}" ${Array.isArray(def) ? '' : 'inputmode="decimal"'}>${chg ? `<button class="dx" data-rt="${tbl}" data-ri="${id || ''}" data-rp="${p}" title="back to ${esc(show(def))}">↺</button>` : ''}</label>`;
   }
 
+  // ---- battle log (owner 2026-12-04, before the balance pass: "lo del registro antes de hacer los cambios") ----
+  // Records every fight played in this browser (on by default; the Log tab turns it off): the army and the wave at the start,
+  // then each blow: hits to kill an enemy, the size of every landed hit as a % of its target's max HP (both ways), blows each
+  // enemy swung, troops lost, fight length, plus what the player did in the turn before (cues counted from the bus). Dev-panel
+  // test fights are kept but flagged. The last LOG_MAX fights stay in localStorage; Download hands them over as one JSON file.
+  // The game calls BLOG.aim/hit from hurt(), BLOG.start from startBattle and BLOG.end from endWave (game.src.html).
+  const LKEY = 'degenWars.battlelog.v1', LOG_MAX = 300;
+  let LOG = (() => { try { return JSON.parse(localStorage.getItem(LKEY)) } catch (e) { return null } })() || { on: true, fights: [] };
+  const lsave = () => { for (let k = 0; k < 4; k++) { try { localStorage.setItem(LKEY, JSON.stringify(LOG)); return } catch (e) { LOG.fights.splice(0, 40) } } };
+  const TURN_CUES = new Set(['spin_start', 'nudge', 'blast', 'absorb', 'hold_absorb', 'hold_merged', 'star_up', 'summon', 'class_pick', 'shop_buy', 'shop_reroll',
+    'shop_sell', 'shop_lock', 'core_pick', 'core_buy', 'core_socket', 'core_scrap', 'merc_hire', 'unit_drop', 'unit_lock', 'line_win', 'jackpot', 'dud',
+    'gilded_mint', 'bailout', 'army_full', 'army_over', 'cascade', 'flywheel', 'luck', 'sure_win']);
+  let cur = null, turn = {}; // the fight being recorded; the cues since the last fight
+  const pct = (d, hp) => Math.min(101, Math.round(100 * d / Math.max(1, hp))); // a hit as a whole % of its target's max HP (101 = more than all of it)
+  const tally = (o, k) => { o[k] = (o[k] || 0) + 1 };
+  const runId = R => R.logId || (R.logId = Date.now().toString(36));
+  const BLOG = {
+    start(F, test) {
+      cur = null; const R = D.R; if (!LOG.on || !R) return;
+      const st = new Map(); for (const f of [...F.P, ...F.E]) st.set(f, { ai: 0, sw: 0, hi: 0, hd: 0, ho: 0, dd: 0, k: 0, die: null, first: null });
+      cur = { F, st, test: test || !!R.sandbox, at: Date.now(), run: runId(R), lvl: R.level, depth: R.depth, wave: R.wave, turn: R.turn, sponsor: R.sponsor || null,
+        kind: D.isBoss(R.wave) ? 'boss' : D.isElite(R.wave) ? 'elite' : 'normal', lives: R.lives, assist: +(+F.assist || 1).toFixed(2),
+        energy: R.energy, credits: R.credits, items: (R.items || []).map(id => id + (R.ilv && R.ilv[id] > 1 ? ':' + R.ilv[id] : '')), cores: (R.cores || []).slice(),
+        did: turn, eh: {}, ph: {}, bh: {}, kh: [], ke: [], ka: [], eAim: 0, eHit: 0, pAim: 0, pHit: 0, lost: 0, oneShotP: 0 };
+      turn = {};
+    },
+    aim(a, src, o) {
+      if (!cur || cur.F !== D.F || o.dot || !src || src.side === a.side || a.orb || src.orb) return;
+      const s = cur.st.get(a), ss = cur.st.get(src); if (s) s.ai++; if (ss) ss.sw++; if (a.side === 'P') cur.eAim++; else cur.pAim++;
+    },
+    hit(a, dmg, was, src, o, kill) {
+      if (!cur || cur.F !== D.F || !(was > 0)) return;
+      let s = cur.st.get(a); if (!s) { s = { ai: 0, sw: 0, hi: 0, hd: 0, ho: 0, dd: 0, k: 0, die: null, first: null, add: 1 }; cur.st.set(a, s) } // spawned mid-fight
+      const real = Math.min(dmg, was), blow = !o.dot && src && src.side !== a.side && !a.orb && !src.orb, ss = src && cur.st.get(src);
+      s.hd += real; if (ss) { ss.dd += real; if (kill) ss.k++ }
+      if (blow) { s.hi++; if (s.first == null) s.first = pct(dmg, a.maxHp); if (ss) ss.ho++ }
+      if (a.side === 'E') {
+        if (blow) { cur.pHit++; tally(cur.ph, pct(dmg, a.maxHp)) }
+        if (kill) { s.die = Math.round(D.F.t); (a.boss ? null : a.add || s.add ? cur.ka : a.elite ? cur.ke : cur.kh)?.push(s.hi) }
+      } else if (!a.orb) {
+        if (blow) { cur.eHit++; tally(cur.eh, pct(dmg, a.maxHp)); if (src.boss) tally(cur.bh, pct(dmg, a.maxHp)); if (kill && was >= a.maxHp) cur.oneShotP++ }
+        if (kill) { s.die = Math.round(D.F.t); cur.lost++ }
+      }
+    },
+    end(F, won) {
+      if (!cur || cur.F !== F) return; const c = cur, R = D.R; cur = null;
+      const P = F.P.filter(f => !f.orb), r1 = x => Math.round(x * 10) / 10;
+      const army = P.map(f => { const u = f.u || {}, s = c.st.get(f) || {};
+        return { t: f.k, n: u.type ? D.uname(u) : f.k, s: u.lvl || 1, g: u.g || 0, ax: Math.floor(u.ax || 0), tr: u.type ? D.traits(u).map(x => x.id) : [],
+          imp: Object.values(u.imp || {}).reduce((a, b) => a + b, 0), hp: f.maxHp, atk: f.atk, cd: Math.round(f.cd), x: Math.round(u.x ?? f.x), y: Math.round(u.y ?? f.y),
+          left: r1(Math.max(0, f.hp) / f.maxHp), aimedAt: s.ai, swings: s.sw, hitsIn: s.hi, dmgIn: s.hd, hitsOut: s.ho, dmgOut: s.dd, kills: s.k, died: s.die } });
+      const foes = {}; for (const e of F.E) { const s = c.st.get(e) || {}, add = !!(e.add || s.add), key = e.t + (e.boss ? '!' : e.elite ? '*' : add ? '+' : '');
+        const g = foes[key] || (foes[key] = { t: e.t, boss: !!e.boss, elite: !!e.elite, add, n: 0, hp: e.maxHp, atk: e.atk, cd: Math.round(e.cd), killed: 0, hitsToDie: 0, swings: 0, landed: 0, dmgDone: 0, firstHit: [] });
+        g.n++; g.swings += s.sw || 0; g.landed += s.ho || 0; g.dmgDone += s.dd || 0; if (s.die != null) { g.killed++; g.hitsToDie += s.hi } if (s.first != null && g.firstHit.length < 12) g.firstHit.push(s.first) }
+      for (const g of Object.values(foes)) g.hitsToDie = g.killed ? r1(g.hitsToDie / g.killed) : null;
+      const boss = F.E.find(e => e.boss), bs = boss && (c.st.get(boss) || {});
+      const sum = l => l.reduce((a, f) => a + f, 0);
+      delete c.F; delete c.st;
+      Object.assign(c, { won: !!won, secs: r1(F.t / 1000), timeout: !won && F.t > 60000, army, foes: Object.values(foes),
+        boss: boss ? { t: boss.t, hp: boss.maxHp, atk: boss.atk, hitsIn: bs.hi, died: bs.die, left: r1(Math.max(0, boss.hp) / boss.maxHp), swings: bs.sw, landed: bs.ho } : null,
+        armyHpLeft: r1(sum(P.map(f => Math.max(0, f.hp))) / Math.max(1, sum(P.map(f => f.maxHp)))),
+        runOver: R ? (won ? R.wave >= R.depth : !(R.lives > 1 && c.kind === 'normal')) : null });
+      LOG.fights.push(c); if (LOG.fights.length > LOG_MAX) LOG.fights.splice(0, LOG.fights.length - LOG_MAX); lsave();
+      if (!el.hidden && tab === 'log') draw();
+    } };
+  D.blog = BLOG;
+  bus && bus.on('*', e => { if (LOG.on && TURN_CUES.has(e) && D.R && D.R.phase !== 'battle') tally(turn, e) });
+
+  // the Log tab: the recorded fights summed up by wave band, as hits (median of the pooled hits, so a fight with more blows counts more)
+  const hmed = hs => { const ks = Object.keys(hs).map(Number).sort((a, b) => a - b), n = ks.reduce((a, k) => a + hs[k], 0); if (!n) return null; let c = 0;
+    for (const k of ks) { c += hs[k]; if (c >= n / 2) return k } };
+  const hadd = (to, hs) => { for (const k in hs) to[k] = (to[k] || 0) + hs[k]; return to };
+  const lmed = l => { if (!l.length) return null; const s = l.slice().sort((a, b) => a - b); return s[s.length >> 1] };
+  function logHTML() {
+    const all = LOG.fights, real = all.filter(f => !f.test), runs = new Set(real.map(f => f.run)).size, fmt = (x, d = 1) => x == null ? '–' : (+x).toFixed(d);
+    let h = `<div class="row"><label class="df"><input type="checkbox" id="lgOn" ${LOG.on ? 'checked' : ''} style="width:auto"> Record every fight</label>
+      <span class="mute">${real.length} fight${real.length === 1 ? '' : 's'} from ${runs} run${runs === 1 ? '' : 's'}${all.length > real.length ? ` · ${all.length - real.length} test` : ''} · keeps the last ${LOG_MAX}</span></div>
+      <div class="row"><button id="lgDown" class="go" ${all.length ? '' : 'disabled'}>Download log</button><button id="lgCopy" ${all.length ? '' : 'disabled'}>Copy</button><button id="lgClr" class="red" ${all.length ? '' : 'disabled'}>Clear</button></div>`;
+    if (!real.length) return h + `<div class="mute" style="margin-top:8px">Play a run: every fight lands here. Test fights from this panel are kept apart.</div>`;
+    const bands = [['Waves 1-4', f => f.wave <= 4 && f.kind === 'normal'], ['Waves 5-9', f => f.wave >= 5 && f.wave <= 9 && f.kind === 'normal'], ['Waves 11-19', f => f.wave > 10 && f.wave < 20 && f.kind === 'normal'],
+      ['Waves 21-30', f => f.wave > 20 && f.kind === 'normal'], ['Elite waves', f => f.kind === 'elite'], ['Boss waves', f => f.kind === 'boss']];
+    h += `<h4>By wave (real fights)</h4><div class="mute">Hits: blows that landed. Enemy dies in: your hits to drop one regular enemy. Its hit: how much of a troop's max HP one enemy blow takes. Swings: blows each enemy threw.</div>
+      <table class="lg"><tr><th></th><th>fights</th><th>won</th><th>enemy dies in</th><th>1-hit kills</th><th>its hit</th><th>swings</th><th>troops lost</th><th>secs</th></tr>`;
+    for (const [n, ok] of bands) { const fs = real.filter(ok); if (!fs.length) continue;
+      const kh = fs.flatMap(f => [...f.kh, ...f.ke]), eh = fs.reduce((a, f) => hadd(a, f.eh), {}), en = fs.reduce((a, f) => a + f.foes.reduce((s, g) => s + g.n, 0), 0);
+      h += `<tr><td>${n}</td><td>${fs.length}</td><td>${Math.round(100 * fs.filter(f => f.won).length / fs.length)}%</td><td>${fmt(lmed(kh), 0)} hits</td><td>${kh.length ? Math.round(100 * kh.filter(x => x === 1).length / kh.length) + '%' : '–'}</td>
+        <td>${hmed(eh) == null ? '–' : hmed(eh) + '%'}</td><td>${fmt(fs.reduce((a, f) => a + f.eAim, 0) / Math.max(1, en))}</td><td>${fmt(fs.reduce((a, f) => a + f.lost, 0) / fs.length)} of ${fmt(fs.reduce((a, f) => a + f.army.length, 0) / fs.length)}</td>
+        <td>${fmt(fs.reduce((a, f) => a + f.secs, 0) / fs.length)}</td></tr>` }
+    h += `</table>`;
+    const bf = real.filter(f => f.boss);
+    if (bf.length) h += `<h4>Bosses</h4>` + bf.slice(-8).reverse().map(f => `<div class="res ${f.won ? 'w' : 'l'}">L${f.lvl} W${f.wave} ${esc(enemyName(f.boss.t))} · ${f.won ? 'WON' : 'LOST'} · took ${f.boss.hitsIn} hits${f.boss.died != null ? ` in ${fmt(f.boss.died / 1000)}s` : `, ${Math.round(f.boss.left * 100)}% left`} · its hit ${hmed(f.bh) == null ? '–' : hmed(f.bh) + '%'} of a troop · you lost ${f.lost}/${f.army.length}</div>`).join('');
+    h += `<h4>Last fights</h4>` + all.slice(-15).reverse().map(f => `<div class="res ${f.won ? 'w' : 'l'}">${f.test ? '<b>TEST</b> ' : ''}L${f.lvl} W${f.wave}${f.kind !== 'normal' ? ' ' + f.kind : ''} · ${f.won ? 'WON' : f.timeout ? 'TIME UP' : 'LOST'} ${fmt(f.secs)}s · ${f.foes.reduce((s, g) => s + g.n, 0)} enemies · lost ${f.lost}/${f.army.length} · enemy dies in ${fmt(lmed([...f.kh, ...f.ke]), 0)} · its hit ${hmed(f.eh) == null ? '–' : hmed(f.eh) + '%'}</div>`).join('');
+    return h;
+  }
+  const logJSON = () => JSON.stringify({ v: 1, game: 'degenWars battle log', exported: new Date().toISOString(), devChanges: ov, fights: LOG.fights });
+
   // ---- the panel ----
   const css = `#devp{position:fixed;top:8px;right:8px;bottom:8px;width:min(440px,calc(100vw - 16px));z-index:100000;display:flex;flex-direction:column;background:rgba(18,15,12,.97);
   border:1px solid #6b5a3a;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);color:#e8dcc0;font:13px/1.35 'Chakra Petch',system-ui,sans-serif}
@@ -109,7 +205,9 @@
   #devp textarea{width:100%;height:110px;font:11px monospace;color:#f3ead2;background:#0f0d0a;border:1px solid #4a3e2c;border-radius:5px}
   #devp footer{display:flex;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid #3a3126;flex-wrap:wrap}
   #devp footer .mute{margin-right:auto}
-  #devp .res{font-size:12px;padding:2px 0}#devp .res.w{color:#9be07a}#devp .res.l{color:#ff8a7a}`;
+  #devp .res{font-size:12px;padding:2px 0}#devp .res.w{color:#9be07a}#devp .res.l{color:#ff8a7a}
+  #devp table.lg{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}#devp .lg th{color:#c9b27a;font-weight:400;text-align:right;padding:2px 3px;vertical-align:bottom}
+  #devp .lg td{text-align:right;padding:2px 3px;border-top:1px dashed #2e271e}#devp .lg td:first-child,#devp .lg th:first-child{text-align:left;color:#f3ead2}`;
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   const el = document.createElement('div'); el.id = 'devp'; el.hidden = true; document.body.appendChild(el);
   let tab = 'test', picks = {}, foeFilter = 'theme', results = [], io = null;
@@ -173,8 +271,8 @@
     if (el.hidden) return;
     const keep = el.querySelector('.body')?.scrollTop || 0;
     el.innerHTML = `<header><b>DEV PANEL</b><span class="mute">F1</span><button id="dvX">×</button></header>
-    <div class="tabs">${[['test', 'Test'], ['troops', 'Troops'], ['enemies', 'Enemies'], ['bal', 'Balance']].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="body">${tab === 'test' ? testHTML() : tab === 'troops' ? troopsHTML() : tab === 'enemies' ? enemiesHTML() : balanceHTML()}
+    <div class="tabs">${[['test', 'Test'], ['troops', 'Troops'], ['enemies', 'Enemies'], ['bal', 'Balance'], ['log', 'Log']].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="body">${tab === 'test' ? testHTML() : tab === 'troops' ? troopsHTML() : tab === 'enemies' ? enemiesHTML() : tab === 'log' ? logHTML() : balanceHTML()}
     ${io ? `<h4>${io === 'out' ? 'Export (copied if the browser allowed it)' : 'Import: paste, then Apply'}</h4><textarea id="dvIO">${io === 'out' ? esc(JSON.stringify(ov, null, 1)) : ''}</textarea>${io === 'in' ? '<div class="row"><button id="dvApply" class="go">Apply</button></div>' : ''}` : ''}</div>
     <footer><span class="mute">${count()} change${count() === 1 ? '' : 's'} saved in this browser</span><button id="dvOut">Export</button><button id="dvIn">Import</button><button id="dvReset" class="red">Reset all</button></footer>`;
     el.querySelector('.body').scrollTop = keep;
@@ -196,6 +294,14 @@
     on('#dvOut', () => { io = io === 'out' ? null : 'out'; draw(); try { navigator.clipboard.writeText(JSON.stringify(ov, null, 1)) } catch (e) { } });
     on('#dvIn', () => { io = io === 'in' ? null : 'in'; draw() });
     on('#dvApply', () => { try { const o = JSON.parse(q('#dvIO').value); resetAll(); ov = Object.assign({ u: {}, um: {}, e: {}, em: {}, bal: {} }, o); applyAll(); save(); afterEdit('bal'); io = null; draw() } catch (e) { q('#dvIO').style.borderColor = '#ff6b6b' } });
+    // log tab
+    if (q('#lgOn')) q('#lgOn').onchange = () => { LOG.on = q('#lgOn').checked; lsave() };
+    on('#lgDown', () => { const a = document.createElement('a'), d = new Date(), z = n => String(n).padStart(2, '0');
+      a.href = URL.createObjectURL(new Blob([logJSON()], { type: 'application/json' }));
+      a.download = `degenwars-battles-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) });
+    on('#lgCopy', () => { try { navigator.clipboard.writeText(logJSON()).then(() => { q('#lgCopy').textContent = 'Copied' }) } catch (e) { } });
+    on('#lgClr', () => { if (confirm('Delete every recorded fight in this browser?')) { LOG.fights = []; lsave(); draw() } });
     on('#dvReset', () => { if (confirm('Put every number back to the game\'s own values?')) { resetAll(); draw() } });
     // test tab
     on('#dvSand', () => { D.sandbox(Math.max(1, +q('#dvL').value || 1), Math.max(1, +q('#dvW').value || 1)); picks = {}; draw() });

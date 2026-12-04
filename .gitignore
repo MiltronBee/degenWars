@@ -20,3 +20,6 @@ docs/ref/
 tools/.src/
 # original music masters (heavy WAV/MP3): only the game copies in audio/music/ are committed
 audio/src/music/
+
+# battle logs the owner sends from the F1 panel (balance pass)
+logs/

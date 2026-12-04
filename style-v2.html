@@ -3843,7 +3843,7 @@ function startBattle(){
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
  R.sel=null;INSP=null;giveCard(null); // the unit panel gives the Summoner back for the fight
- F=battleSetup();const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev)Codex.unlock('encounter',e.t)});
+ F=battleSetup();if(BLOG)BLOG.start(F,!!TEST);const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev)Codex.unlock('encounter',e.t)});
  for(const f of P){const t=f.u&&f.u.type;
   if(t==='commander'){play(sheetOf(f),'rally',{once:1});setTimeout(()=>floatTxt(f,'RALLY!','#b78cff'),250)}
   if(t==='hacker')play(sheetOf(f),'deploy',{once:1})}
@@ -3981,6 +3981,7 @@ function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return
 // feedback unless it kills. o.col: its number's colour
 function hurt(a,raw,side,src,big,o={}){
  if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
+ if(BLOG)BLOG.aim(a,src,o); // battle log (F1): every blow aimed, before dodges and shields
  if(a.invT>F.t)return; // Failsafe: 1 s at 1 HP, untouchable
  if(!o.dot&&a.dodge&&Math.random()<a.dodge){if(a.sg==='Phantom')a.sureCrit=1;floatTxt(a,'MISS','#53d1ff');return} // Phantom: its next shot crits
  if(a.markT>F.t)raw*=1.3;
@@ -4009,6 +4010,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.sig&&was>0&&a.hp<=0&&!F.sigDown){F.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
+ if(BLOG)BLOG.hit(a,dmg,was,src,o,kill); // battle log (F1): what landed
  if(kill&&!a.orb)F.falls=(F.falls||0)+1; // Reclaimers count every fall
  if(kill&&src&&src.side==='P'&&a.side==='E')traitKill(src);
  if(kill&&src&&src.side==='P'&&a.side==='E'){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
@@ -4311,7 +4313,7 @@ function shot(a,b,kind){if(F&&F.sim)return;kind=kind||shotKind(a);
   FX.flash(p.x,p.y,ang,m*.38,col,{life:.06});FX.tracer(p.x,p.y,q.x,q.y,col,w,bul?m*1.2:m*.7,t);if(bul)gunSmoke(p,ang,m,1);
   FX.glow(q.x,q.y,col,m*(a.role==='splash'?2:1.1),.12,{delay:t});if(a.role==='splash')FX.ringC(q.x,q.y,col,m*.3,m*2,3,.3,{delay:t})}}
 function endWave(won){
- const f=F,fin=SLO.on;F=null;
+ const f=F,fin=SLO.on;F=null;if(BLOG)BLOG.end(f,won);
  if(TEST)return testEnd(won,f,fin);
  // the fight is over: back to the prep music, where it left off, and the survivors cheer (after the final kill's slow motion, if any)
  sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
@@ -4333,6 +4335,9 @@ function endWave(won){
 // ---- DEV PANEL hooks (devpanel.js, F1): test fights, spawning, killing. A test fight changes nothing in the run: the army,
 // energy, credits, hearts, wave and the waiting enemies are put back when it ends. A sandbox run (R.sandbox) makes every fight a test.
 let TEST=null,TEST_NEXT=null;
+// battle log (owner 2026-12-04, for the balance pass): devpanel.js records every real fight in this browser (hits to kill both
+// ways, damage per hit, troops lost, the army and the wave) and exports it from F1. BLOG is its recorder; null in the sim.
+let BLOG=null;
 const testSnap=()=>JSON.stringify({army:R.army,energy:R.energy,credits:R.credits,lives:R.lives,wave:R.wave,level:R.level,enemies:R.enemies});
 // o.foes: enemy ids to fight (else the waiting wave), at o.level / o.wave's scale (else the run's)
 const eFlags=(list,fl)=>{if(fl)for(const e of list){if(fl.immortal)e.immortal=1;if(fl.harmless)e.harmless=1}};
@@ -4849,7 +4854,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
  mtab='field';render();if(demo==='battle')setTimeout(()=>{startBattle();const bh=+q.get('bosshp');if(bh&&F)F.E.forEach(e=>{if(e.boss)e.hp=Math.round(e.maxHp*bh)})},600)});
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
-window.dwDev={get R(){return R},get F(){return F},gframe,gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
+window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
  UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
  theme,isBoss,isElite,waveMul,waveScale,waveN,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
