@@ -1908,7 +1908,7 @@ const LV=[0,1,1.7,2.8];
 // wave. Abilities (enemy step/hurt, "ENEMY ABILITIES"): pc projectile colour, burst (on death: burst × atk
 // to your units within BURST_R), warp (ms after the start it appears beside your rearmost unit), spawn {t,n,every,first,max}
 // (hatches t; max alive at once), heal (repairs the most damaged ally, no attack), notaunt, still (never moves);
-// boss phases: split {at,t,n,hp,atk} (bursts into n parts at `at` HP; parts share the boss bar), guard {at,t,n} (n orbiters
+// boss phases: split {at,t,n,hp,atk} (n parts burst out of it at `at` HP and it fights on; once it falls the boss bar follows the parts), guard {at,t,n} (n orbiters
 // take the hits meant for it), armor + plate {at,spd,cd} (armour until `at` HP, then faster). Boss tuning: hpk (× its HP) and
 // minus (escorts it comes without), a number or one per boss wave [10, 20, 30]; escort ({id: count}, or one per boss wave): exactly
 // these instead of the roster. Mid-fight spawns are adds:
@@ -2417,8 +2417,8 @@ const Tut=(()=>{
    if(R.army.length===n&&R.nudges>0&&!overCap()&&nudgePreview(2,1).sure.length){
     await ask(`No line. But look at the third reel: that <b>Lancer</b> sits one cell too high. A <b>NUDGE</b> drops a reel by one cell, and every nudge button says what it would do. Press the one that says <b>1 sure line</b>.`,ev('summon'),{at:'#nudges button[data-c="2"][data-d="1"]'});await calm();chk(t);
     if(R.army.length>n){const u=lastU();await say(`A <b>${UNITS[u.type].n}</b>. ${BLURB[u.type]||''} You get ${nudgesPerTurn()} nudge${nudgesPerTurn()>1?'s':''} a turn.`,{at:uAt(u)})}}}
-  if(canSpin()){const last=lastPull();
-   await ask(last?`One more, and the button says <b>sure win</b>: the last spin you can afford in a turn always pays. Take it.`:`Spin again while you can pay for it.`,ev('spin_start'),{at:'#spin'});await calm();chk(t)}
+  if(canSpin()){
+   await ask(`Spin again while you can pay for it. No line is ever sure: a dry spin makes the next ones luckier.`,ev('spin_start'),{at:'#spin'});await calm();chk(t)}
   if(R.army.length){tab('field');let moved=false;const drop=ev('unit_drop').then(()=>{moved=true});
    await ask(`Now put them where you want them. <b>Tap a unit</b> (or just drag it).`,Promise.race([drop,until(()=>R.sel!=null)]),{at:uAt(R.army[0])});
    if(!moved)await ask(`Now tap the ground on <b>your side</b> of the line. Shields in front, shooters behind.`,drop,{at:'#field .zone',pos:'bottom'});
@@ -2650,10 +2650,11 @@ const overCap=()=>!!R&&used()>cap();
 function spinState(){if(!R)return 'none';if(R.phase==='battle')return 'battle';if(busy)return 'busy';
  if(R.spinsUsed>=spinCap()&&!R.flyFree)return 'nospins';if(R.energy<spinCost())return 'energy';if(overCap()&&spinCost()>0)return 'over';return 'ready'}
 const canSpin=()=>spinState()==='ready';
-// The last spin you can afford this turn always pays at least one line (owner rule). Shown on the SPIN button before you pull.
+// The last spin you could afford in a turn: until 2026-12-04 it always paid a line and the button said LAST SPIN · sure win;
+// the owner dropped that rule ("the third spin always says sure hit and always gives a troop: not realistic"). Dry spins still
+// raise the odds of the next ones (luck()), and only the Airdrop core's 6th spin is a sure line now.
 const nextSpinCost=()=>costAt(R.spinsUsed+(R.flyFree?0:1)); // Hot Streak can only grow, so this is the honest upper bound
 const airNext=()=>hasCore('airdrop')&&((R.spinRun||0)+1)%6===0;
-const lastPull=()=>!!R&&(R.spinsUsed+1>=spinCap()||R.energy-spinCost()<nextSpinCost());
 const MERGE_ENERGY=[0,0,10,20]; // energy refunded by a merge into Lv2 / Lv3
 // ---- market-seeded RNG ----
 const SL={rng:Math.random,seed:'--------',nonce:0,skip:false,force:'',mk:{ok:false,price:null,t:0,chg1m:0,chg5m:0,chg15m:0,vol:0,weather:'crab',tick:0}};
@@ -2952,7 +2953,7 @@ async function spin(power=.3){
  if(!canSpin())return;
  const fly=!!R.flyFree,cost=spinCost(),prev=R.grid.slice(),first=R.spinsUsed===0; // fly: the Flywheel's free spin (no spin used, no price step)
  const free=!fly&&first&&cost===0,penny=!fly&&first&&!free&&hasCore('penny'),hot=!fly&&hasCore('hotstreak')&&R.streak>0?R.streak:0;
- R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=(!fly&&lastPull())||air; // a free spin is never the 'last pull' sure line
+ R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=air; // only the Airdrop core's spin is sure (the last pull no longer is)
  // Hold Lever (a whole reel) and Sticky Center (the centre cell) keep their cells through this spin
  const held=new Set();let heldCol=-1;
  if(hasCore('holdlever')&&R.holdReel!=null&&R.holdUsed!==R.turn){heldCol=R.holdReel;[0,3,6].forEach(o=>held.add(o+heldCol));R.holdUsed=R.turn}
@@ -3322,7 +3323,7 @@ function freeSpot(row){
  return {x:xs[0]+rnd(6)-3,y:9+rnd(44)};
 }
 // ---- unit handling: drag a unit across the ground; drop it on another unit to swap, or in Absorb mode to absorb it.
-// Taps still work: tap a unit to select (info panel), tap ground to walk it there, tap another unit to swap (absorb in Absorb mode).
+// Taps: tap a unit to select it (info panel), tap ground to walk it there, tap another unit to select that one instead.
 const unitEl=id=>document.querySelector(`#field .fu[data-id="${id}"]`);
 const clampDeploy=(x,y)=>[Math.max(2,Math.min(DEPLOY-1,x)),Math.max(YMIN,Math.min(YMAX,y))];
 function glideTo(u,x,y,ms=380){const el=unitEl(u.id);const [cx,cy]=clampDeploy(x,y);
@@ -3505,13 +3506,12 @@ function holdEnd(){if(!HA.u)return;clearTimeout(HA.t);HA.u=null;bus.emit('hold_a
 ['pointerup','pointercancel','blur'].forEach(ev=>addEventListener(ev,holdEnd));addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')holdEnd()});
 function toggleLock(id){const u=R&&R.army.find(x=>x.id===id);if(!u||R.phase==='battle')return;u.lock=!u.lock;bus.emit('unit_lock',{unit:u.type,lock:u.lock});buzz(8);renderField()}
 function toggleAbsorb(){if(!R||R.phase==='battle')return;R.absorb=!R.absorb;R.sel=null;INSP=null;bus.emit('absorb_mode',{on:R.absorb});renderField()}
+// A tap only selects (owner 2026-12-04: tapping a second unit to see its stats swapped the two, and in Absorb mode it absorbed
+// one by accident). Tapping another unit shows that one; the same one again lets go. Swapping and absorbing are drags only.
 function tapUnit(id){
  if(R.phase==='battle'||busy)return;INSP=null;
- const u=R.army.find(x=>x.id===id),s=R.army.find(x=>x.id===R.sel);
- if(!u)return;
- if(!s||s===u){R.sel=s===u?null:id;renderField();return}
- if(R.absorb)return absorbInto(s,u);
- swapUnits(s,u);
+ if(!R.army.some(x=>x.id===id))return;
+ R.sel=R.sel===id?null:id;renderField();
 }
 function tapGround(x,y){
  if(R.phase==='battle'||busy)return;if(R.sel===null){if(INSP!=null){INSP=null;renderField()}return}
@@ -4018,7 +4018,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.u&&!a.orb&&was>0&&a.hp<=0){ // Prototype imprints: Aegis Protocol (each unit once), then Backup Core (the first to fall)
   if(aT.aegis&&!a.agUsed){a.agUsed=1;a.hp=1;a.invT=F.t+aT.aegis*1000;floatTxt(a,'AEGIS',GLIT[4])}
   else if(aT.backup&&!aT.bkUsed){aT.bkUsed=1;reboot(a,aT.backup,'BACKUP CORE',GLIT[4])}}
- if(a.enemy&&was>0)ePhase(a); // boss phases (Mother Rot's burst ends her here)
+ if(a.enemy&&was>0)ePhase(a); // boss phases (Mother Rot's brood bursts out here)
  if(a.sig&&was>0&&a.hp<=0&&!aT.sigDown){aT.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
@@ -4072,11 +4072,11 @@ function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
  return e}
 // its element goes last in #field, matching its place at the end of F.E (render maps .fu elements to [...F.P,...F.E] by order)
 function mountE(e){const fl=$('#field');if(!fl)return;e.k=eKey(e.t);fl.insertAdjacentHTML('beforeend',fu({enemy:1,k:e.k,spr:e.k?'':esprite(e.t),x:e.x,y:e.y,pct:100}));e.el=fl.lastElementChild;place(e.el,e.x,e.y,null)}
-// boss phases, checked on every hit: Mother Rot bursts into Rotlings (even when the blow kills her outright), the Overlord raises
+// boss phases, checked on every hit: Rotlings burst out of Mother Rot at half HP and she fights on (they come even when the blow kills her outright), the Overlord raises
 // its Saucer shield, the Juggernaut sheds its plate
 function ePhase(a){const P=a.split||a.guard||a.plate;if(!P||a.p2||a.hp>a.maxHp*P.at||a.hp<=0&&!a.split)return;a.p2=1;
  if(a.split){const S=a.split;for(let i=0;i<S.n;i++){const g=(i/S.n+.08)*Math.PI*2;spawnE(a,S.t,a.x+Math.cos(g)*5,a.y+Math.sin(g)*7,{maxHp:Math.max(1,Math.round(a.maxHp*S.hp)),atk:Math.round(a.atk*S.atk),part:1})}
-  eFx(a,'splat');a.hp=0;callout(`${a.n} bursts`,'#9be04a')}
+  eFx(a,'splat');callout(`${a.n} births her brood`,'#9be04a')} // and fights on (owner 2026-12-04: she used to die here, at half HP)
  else if(a.guard){const S=a.guard;a.guards=Array.from({length:S.n},(_,i)=>spawnE(a,S.t,a.x,a.y,{orbit:{c:a,a:i/S.n*Math.PI*2}}));eFx(a,'warp');callout('Saucer shield','#ff6bd6')}
  else{a.armor=0;a.spd*=a.plate.spd;a.cd*=a.plate.cd;if(a.el)a.el.classList.add('plateoff');eFx(a,'plate');callout('Plate off','#ffb347')}}
 // Bloater: bursts on death for burst × its attack, less toward the edge of the blast
@@ -4254,7 +4254,7 @@ function drawFighters(){const G=gframe();for(const f of [...F.P,...F.E]){const e
   else if(!a||a.loop&&a.clip!==sh._base||f.moving&&!a.loop&&!NOCUT.has(a.clip))play(sh,sh._base)
   // face the target (owner: in a crowd they hit it from behind without turning). Sheets face right (units) or left (enemies)
   if(f.face)e.classList.toggle('flip',f.face!==(f.enemy?-1:1))}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
- // the boss bar; once Mother Rot has burst it follows her Rotlings
+ // the boss bar; once Mother Rot has fallen it follows the Rotlings that burst out of her
  const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
  const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}
 // restarted on the next frame rather than by reading offsetWidth, which would lay the page out again (see snapRects)
@@ -4421,7 +4421,7 @@ function simEval(src,moved){let gild=0;
  R.dry=0;R.runPaid=1;if(src!=='spin')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');const proto=pay.length>=8?pay.length-1:-1;pay.forEach((l,k)=>simSummon(R.grid[l[0]],k===proto?{rally,gild,g:4}:{rally,gild}));SIM.lines+=pay.length;return true}
 function simSpin(){
  const cost=spinCost(),first=R.spinsUsed===0,free=first&&cost===0;
- R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=lastPull()||air;
+ R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=air;
  R.spinsUsed++;R.energy-=cost;if(free)R.freeSpin=false;
  const roll=()=>Array.from({length:9},()=>randSym());let g=pickGrid(roll,sure?2:luck());
  R.grid=g;R.peek=null;
@@ -4890,9 +4890,9 @@ function renderControls(){
  R.hintNudge=0;
  $('#nudges').querySelectorAll('button').forEach(b=>{const col=+b.dataset.c,dir=+b.dataset.d;b.onclick=()=>nudge(col,dir);
   b.onpointerenter=b.onfocus=()=>{if(!b.disabled&&!busy)previewLines(col,dir)};b.onpointerleave=b.onblur=()=>clearSvg('.prev')});
- const nextCost=nextSpinCost(),air=airNext()&&!lastPull();
- const over=!battle&&left>0&&R.energy>=c&&c>0&&overCap(),sure=!battle&&!over&&left>0&&R.energy>=c&&(lastPull()||airNext());
- const title=battle?'SPIN':over?'OVER CAP':left<=0?'NO SPINS':R.energy<c?'LOW ENERGY':sure?(air?'AIRDROP':'LAST SPIN'):'SPIN';
+ const nextCost=nextSpinCost();
+ const over=!battle&&left>0&&R.energy>=c&&c>0&&overCap(),sure=!battle&&!over&&left>0&&R.energy>=c&&airNext();
+ const title=battle?'SPIN':over?'OVER CAP':left<=0?'NO SPINS':R.energy<c?'LOW ENERGY':sure?'AIRDROP':'SPIN';
  const ce=c?`${c} energy`:'FREE';
  const sub=battle?'in battle':over?`absorb or scrap ${used()-cap()}`:left>0?(sure?`${ce} · sure win`:`${ce}${left>1?` · next ${nextCost}`:''}`):'no spins left';
  $('#ctrl').innerHTML=`<div class="controls"><button class="btn gold spinbtn${over?' over':''}" id="spin" ${ok||busy?'':'disabled'}>${title}<small>${sub}</small><span class="lamps">${Array.from({length:spinCap()},(_,k)=>`<i class="${k<left?'f':''}"></i>`).join('')}</span></button>
@@ -4936,9 +4936,9 @@ function renderField(){
  else{s=R.army.find(u=>u.id===R.sel);
   units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
-  if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Tap the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
+  if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Drag it onto the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
   // a selected unit: its panel replaces the Summoner (renderInspect); down here only the quick actions stay
-  else if(s){info=`<div class="grow"><b>${uname(s)}</b> <span class="stars">${'★'.repeat(s.lvl)}</span><div class="mute">Tap your side of the field to move it, or another unit to swap.</div></div><div class="ubtns"><button class="btn speed lockb ${s.lock?'on':''}" id="lockU" aria-pressed="${!!s.lock}" title="A locked unit is never absorbed or scrapped">${s.lock?LOCK:UNLOCK}<span>${s.lock?'Locked':'Lock'}</span></button><button class="btn speed" id="scrap" ${s.lock?'disabled':''}>Scrap +2c</button>${impN(s)>=impSlots(s)&&holdDonors(s).length?`<button class="btn speed holdb ${HA.u===s?'on':''}" id="holdAbs" data-hold="${s.id}" title="Hold: takes in unlocked units one by one (commonest first) as Absorb LV">Hold to absorb<small>${holdDonors(s).filter(x=>x.lvl<2).length} unlocked${holdDonors(s).some(x=>x.lvl>1)?` · ${holdDonors(s).filter(x=>x.lvl>1).length} at 2★+`:''}</small></button>`:''}${absBtn}</div>`}
+  else if(s){info=`<div class="grow"><b>${uname(s)}</b> <span class="stars">${'★'.repeat(s.lvl)}</span><div class="mute">Tap your side of the field to move it there, or drag it onto another unit to swap them.</div></div><div class="ubtns"><button class="btn speed lockb ${s.lock?'on':''}" id="lockU" aria-pressed="${!!s.lock}" title="A locked unit is never absorbed or scrapped">${s.lock?LOCK:UNLOCK}<span>${s.lock?'Locked':'Lock'}</span></button><button class="btn speed" id="scrap" ${s.lock?'disabled':''}>Scrap +2c</button>${impN(s)>=impSlots(s)&&holdDonors(s).length?`<button class="btn speed holdb ${HA.u===s?'on':''}" id="holdAbs" data-hold="${s.id}" title="Hold: takes in unlocked units one by one (commonest first) as Absorb LV">Hold to absorb<small>${holdDonors(s).filter(x=>x.lvl<2).length} unlocked${holdDonors(s).some(x=>x.lvl>1)?` · ${holdDonors(s).filter(x=>x.lvl>1).length} at 2★+`:''}</small></button>`:''}${absBtn}</div>`}
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
    info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its traits go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">

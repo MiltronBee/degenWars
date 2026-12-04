@@ -2578,7 +2578,7 @@
    },
    "text": [
     "The first thing Sanitation teams found when they went back into the commuter belt was the Wellness Centre, where Grindset was handed out free with the coffee. What grew there had absorbed the staff, the nap pods and, the report notes carefully, “most of the clientele”. The teams named it Mother Rot, because it was still producing, and recommended the building be burned. It walked out before they could.",
-    "Mother Rot is slow and tall, wrapped in what used to be the Centre's curtains, and every six seconds two more Walkers drop out of her. Wound her past half and she bursts into three Rotlings of a hundred and fifty hit points each, and the fight is not over until all of them are down.",
+    "Mother Rot is slow and tall, wrapped in what used to be the Centre's curtains, and every six seconds two more Walkers drop out of her. Wound her past half and three Rotlings tear out of her brood sac, and she keeps coming; the fight is not over until she and all of them are down.",
     "Directive 1 ends: “Do not let her reach the line. Do not let anything she drops reach the line.”"
    ],
    "stats": {
@@ -2588,7 +2588,7 @@
     "Wave": 10,
     "Body": "Organic",
     "Biome": "Rotlands (zombies)",
-    "Phases": "P1: spawns 2 Walkers every 6 s · P2 (<50%): bursts into 3 Rotlings (150 HP each) that must all die"
+    "Phases": "P1: Walkers drop out of her · P2 (<50%): 3 Rotlings burst out and she fights on; she and all of them must die"
    },
    "fieldNotes": "Phase 1 spawns 2 Walkers every 6 s, so focus Mother Rot and let splash handle the adds. In Phase 2 all three Rotlings must die: spread damage with Mortars, Pyres or a Ravager Goliath.",
    "plate": {
