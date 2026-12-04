@@ -4699,7 +4699,7 @@ function syncMusic(){SFX.playlist(F&&R?(isBoss(fw())?'boss':'battle'):'prep')}
 // The camp is the usual game screen (spin, absorb, arrange the army); the map picks the target, which must touch one of
 // your territories along a road. Neutral ground fights the story mode's enemies (harder far from the bases); a rival's
 // ground fights the army that took it (its garrison: a copy of that army, frozen at the moment of victory). Win: the
-// territory is yours and your army's copy guards it. Lose: one of your units falls for good, at random (owner). Each attack is
+// territory is yours and your army's copy guards it. Lose: nothing but the turn (CQ_LOSS_UNIT, see there). Each attack is
 // one turn; holding ground adds energy and army allowance every turn (Risk's reinforcements). Most points when the clock
 // runs out wins. Base upgrades and Sponsors don't count here (UP()). For now the rival is a bot that plays the same machine
 // with the balance sim's player (simManage) on its own clock: CQ_BOTS.
@@ -4737,7 +4737,10 @@ function cqPrev(t){const T=cqB().T[t];R.cq.prev=R.cq.prev||{};if(!R.cq.prev[t]){
 function cqAim(t){const B=cqB(),S=CQ.S,T=B.T[t],g=S.own[t]>=0?S.gar[t]:null;R.cq.tgt=t;R.level=T.level;
  if(g){R.cq.gar=g;R.enemies=[];const w=Math.max(1,Math.min(29,g.wave||g.turn||1));R.cq.tw=w%5?w:w+1}
  else{R.cq.gar=null;R.cq.tw=T.wave;R.enemies=cqPrev(t)}}
-function cqLoseUnit(){if(!R.army.length)return null;const i=rnd(R.army.length),u=R.army.splice(i,1)[0];if(INSP===u.id)INSP=null;if(R.sel===u.id)R.sel=null;return u}
+// A failed attack cost one random unit (owner's rule on 2026-12-04, "para que sienta el castigo"); the owner switched it off
+// the same day ("si no se hace imposible, no hemos revisado el balance ahí"). Back on = true, for the player and the bot alike.
+const CQ_LOSS_UNIT=false;
+function cqLoseUnit(){if(!CQ_LOSS_UNIT||!R.army.length)return null;const i=rnd(R.army.length),u=R.army.splice(i,1)[0];if(INSP===u.id)INSP=null;if(R.sel===u.id)R.sel=null;return u}
 // the end of one side's turn: income from held ground, the next turn's energy, shop restock
 function cqTurn(pi){const inc=CQM.income(CQ.S,pi);R.cq.inc=inc.energy;R.capBonus=inc.cap;R.cq.tgt=null;R.cq.tw=0;R.cq.gar=null;R.cq.prev={};R.enemies=[];
  const mt=mtab,se=shownEnergy;turnAdvance();restock();if(pi!==CQ.me){mtab=mt;shownEnergy=se}}
@@ -4831,7 +4834,7 @@ function cqBar(){const el=$('#cqbar');if(!el)return;const B=cqB(),S=CQ.S,sc=CQM.
 function cqUnits(g){return `<div class="cq-units">${g.army.map(u=>`<span class="cq-u" title="${uname(u)} ${'★'.repeat(u.lvl)}" style="--gc:${GLIT[u.g||0]||'#888'}">${sprite(u.type)}<i>${'★'.repeat(u.lvl)}</i></span>`).join('')}</div>`}
 function cqFoes(list){const c={};for(const e of list)c[e.boss?e.n+' (boss)':e.elite?e.n:e.n]=(c[e.boss?e.n+' (boss)':e.elite?e.n:e.n]||0)+1;return Object.entries(c).map(([n,k])=>`${k>1?k+' × ':''}${n}`).join(' · ')}
 function cqCard(){const el=$('#cqcard');if(!el)return;const B=cqB(),S=CQ.S,t=cqSel;
- if(t<0){el.innerHTML=`<div class="cq-tip"><b>Your move</b><p>Gold borders pulse on what you can attack: territories next to yours along a road. Tap one to see what holds it, then attack from here or prepare in the camp.</p><p>Win and it's yours: a copy of your army stays to guard it. Lose and one of your units falls for good.</p><p class="mute">Each attack is a turn. Every 4 territories held add +1 army allowance; each one adds +1 energy a turn.</p></div>`;return}
+ if(t<0){el.innerHTML=`<div class="cq-tip"><b>Your move</b><p>Gold borders pulse on what you can attack: territories next to yours along a road. Tap one to see what holds it, then attack from here or prepare in the camp.</p><p>Win and it's yours: a copy of your army stays to guard it. Lose and your army falls back${CQ_LOSS_UNIT?', one unit short':''}: try again next turn.</p><p class="mute">Each attack is a turn. Every 4 territories held add +1 army allowance; each one adds +1 energy a turn.</p></div>`;return}
  const T=B.T[t],o=S.own[t],ok=CQ.done?{ok:false,why:'The match is over.'}:CQM.canAttack(B,S,CQ.me,t),kind={hq:'Faction HQ',exchange:'The centre',lair:'Lair',lmk:'Landmark',pass:'Mountain pass',land:'Territory'}[T.kind],biome=['Rotlands','Crash Site','Foundry'][T.biome||0];
  let body='';
  if(o<0){const L=cqPrev(t),th=theme(T.level);body=`<div class="cq-own neutral">Held by the <b>${th.n}</b> · ${isBoss(T.wave)?'BOSS':isElite(T.wave)?'ELITE':'wave'} ${T.wave}</div><div class="cq-foes">${L.length} enemies: ${cqFoes(L)}</div>`}
@@ -4865,7 +4868,7 @@ function cqEnd(won,f,fin){
   const tier=won&&was<0?dropTier(tw):null;cqTurn(CQ.me);cqSel=t;cqSave();
   const go=()=>{closeModal();view='map';render();if(won)toast(`${T.name} is yours · +${CQM.income(S,CQ.me).energy} energy a turn from your ground`,'#ffd23f');if(CQM.over(S,Date.now()))cqFinish()};
   if(lost)modal(`<h2 style="color:var(--red)">Attack failed</h2><div class="cq-fell" style="--gc:${GLIT[lost.g||0]||'#888'}">${sprite(lost.type)}<b>${uname(lost)} ${'★'.repeat(lost.lvl)}</b></div><p>It fell at ${T.name} and is gone for good. Spin to fill the ranks.</p><div class="mrow"><button class="btn gold" id="cqOk">Back to the map</button></div>`,m=>m.querySelector('#cqOk').onclick=go);
-  else if(!won)modal(`<h2 style="color:var(--red)">Attack failed</h2><p>Your army fell at ${T.name}.</p><div class="mrow"><button class="btn gold" id="cqOk">Back to the map</button></div>`,m=>m.querySelector('#cqOk').onclick=go);
+  else if(!won)modal(`<h2 style="color:var(--red)">Attack failed</h2><p>${T.name} held. Your army falls back whole: build it up in the camp and try again.</p><div class="mrow"><button class="btn gold" id="cqOk">Back to the map</button></div>`,m=>m.querySelector('#cqOk').onclick=go);
   else if(tier)openCache(tier,go);else go();
  },fin?650:900))}
 function render(keepModal){

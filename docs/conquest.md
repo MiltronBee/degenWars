@@ -11,6 +11,8 @@ Phase 2: the same match between two people through a small server (the rules are
 - One army for the whole match.
 - Winner: most territory points when the clock runs out (still under review).
 - Losing an attack costs one unit, picked at random, "so the player feels it and has to spin again".
+  Switched off the same day ("si no se hace imposible, no hemos revisado el balance ahí"): `CQ_LOSS_UNIT=false` in
+  game.src.html until Conquest balance is reviewed.
 - Sponsors and base upgrades don't count; everyone starts equal.
 
 ## How a match plays
@@ -29,7 +31,7 @@ Phase 2: the same match between two people through a small server (the rules are
   camp" or "Attack!". The camp's rail has a Map button and the clock.
 - **Win an attack:** the territory is yours and a copy of your army as it stood guards it (its garrison: units, stars,
   items, cores, formation). Credits as for that wave; neutral elite and boss territories also drop their cache.
-- **Lose an attack:** one random unit of your army is gone for good.
+- **Lose an attack:** only the turn is lost; your army falls back whole (with `CQ_LOSS_UNIT` on, one random unit falls).
 - **Rival ground:** you fight its garrison, mirrored onto the enemy side (it walks in from the right in the formation it
   was given, with its own items, cores, clan bonuses, Black Box and Blitz).
 - **Turns:** each attack is one turn (energy, shop restock, grade and shop odds advance as in a run). Holding ground adds
@@ -40,7 +42,7 @@ Phase 2: the same match between two people through a small server (the rules are
 ## The bot (Phase 1 rival)
 It plays its own run of the same machine with the balance sim's player (`simManage`). On its turn it scouts the
 likeliest targets with trial fights on a copy of its purse, attacks the best bet, and follows the same rules
-(garrison on a win, a random unit lost on a defeat).
+(garrison on a win, the same `CQ_LOSS_UNIT` rule on a defeat).
 - **Rookie:** a turn every 140 s; scouts 2 targets once each; 30% of turns it attacks a random reachable target blind.
 - **Veteran:** a turn every 100 s; scouts 4 targets twice each.
 
