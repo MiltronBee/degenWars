@@ -6,7 +6,7 @@
 //
 //   A  press / grab and drop a unit     B  back (close, put the unit back, cancel blast)
 //   X  spin (slam stop while the reels run)                    Y  blast (holding a unit: scrap it)
-//   LB battle   LT shop   RT battle speed   RB kit   Menu settings   View codex   right stick scrolls
+//   LB battle   LT shop   RT battle speed   X in a fight: pause (then A reads a unit, B closes its panel)   RB kit   Menu settings   View codex   right stick scrolls
 //
 // Loaded after the game script. The game's code lives in a block, so it hands this file window.dwGame: live R, view
 // and busy plus the actions it drives (autoPull, startBattle, absorbInto, place, renderField...). Every action takes
@@ -56,7 +56,7 @@ const ICON = {
 const glyph = g => `<i class="gp-g gp-${g} on">${ICON[g] || g}</i>`;
 // which on-screen button each shortcut belongs to (shown only when that button is in the active layer)
 const GLYPHS = [
-  ['#spin', 'X'], ['#blast', 'Y', () => !grab], ['#scrap', 'Y', () => !!grab], ['#fight2', 'LB'], ['#shop', 'LT'], ['#spd', 'RT'],
+  ['#spin', 'X', () => !fighting()], ['#pause', 'X'], ['#inspBack', 'B', () => fighting()], ['#blast', 'Y', () => !grab], ['#scrap', 'Y', () => !!grab], ['#fight2', 'LB'], ['#shop', 'LT'], ['#spd', 'RT'],
   ['#parts', 'RB'], ['#hudSet', 'MENU'], ['#hudCodex', 'VIEW'], ['#homeSet', 'MENU'], ['#homeCodex', 'VIEW'],
   ['#bmDone', 'B'], ['#close', 'B'], ['#setOk', 'B'], ['#cx-close', 'B']
 ].map(([sel, g, when]) => { const e = document.createElement('i'); e.className = `gp-g gp-${g}`; e.innerHTML = ICON[g] || g; document.body.appendChild(e); return { sel, when, e }; });
@@ -76,6 +76,8 @@ const codexOpen = () => document.querySelector('#codex.show');
 const scope = () => codexOpen() || ovl() || document.getElementById('app') || document.body;
 const inGame = () => G.view === 'game' && !!G.R;
 const free = () => inGame() && !ovl() && !codexOpen(); // the game screen with nothing on top
+const fighting = () => inGame() && G.R.phase === 'battle';
+const FSEL = '#field .fu[data-f]:not(.dead):not(.stow)'; // a fighter, either side: the highlight reaches them while the fight is paused
 
 // ---------- what the highlight can land on ----------
 const SEL = 'button,[role=button]:not([data-cores]),a[href],input[type=range],label.tog,[tabindex]:not([tabindex="-1"]):not([data-cores]),[data-core]';
@@ -90,6 +92,7 @@ function cands(root) {
   if (root.id === 'app' && inGame()) {
     if (G.R.blast) document.querySelectorAll('#reels .sym[data-i]').forEach(e => set.add(e));
     if (G.R.phase !== 'battle') document.querySelectorAll('#field .fu[data-id]').forEach(e => set.add(e));
+    else if (G.paused) document.querySelectorAll(FSEL).forEach(e => set.add(e));
   }
   set.delete(root);
   return [...set].filter(ok);
@@ -99,6 +102,7 @@ function holdable(el) {
   if (!el || !el.isConnected || !scope().contains(el)) return false;
   if (el.matches('#reels .sym') && !(G.R && G.R.blast)) return false;
   if (el.matches('#field .fu[data-id]') && !(G.R && G.R.phase !== 'battle')) return false;
+  if (el.matches('#field .fu[data-f]') && !(fighting() && G.paused && el.matches(FSEL))) return false;
   return vis(el);
 }
 // a stable name for an element, so the highlight finds it again after the game re-renders (id, else tag + data-*)
@@ -234,6 +238,7 @@ function pressA() {
   if (el.id === 'lever' || el.id === 'spin' && el.disabled) return spinPad(); // a locked spin still gets the game's "why not" feedback
   if (el.disabled) return;
   if (el.matches('#field .fu[data-id]')) return grabUnit(+el.dataset.id);
+  if (el.matches('#field .fu[data-f]')) return G.inspectEl(el); // paused fight: read this unit
   if (el.matches('[data-hold]')) { holdBtn = true; return G.holdStart(+el.dataset.hold); } // Hold to absorb: runs while A is held
   if (el.matches('input[type=range]')) return;
   if (el.matches('.machine .controls .btn,.nudges button')) { el.classList.add('pressed'); bus.emit('button_press', { id: el.id || 'nudge' }); setTimeout(() => el.classList.remove('pressed'), 140); }
@@ -245,11 +250,13 @@ function back() {
   if (codexOpen()) { const b = [...document.querySelectorAll('#codex [data-back]')].find(ok); return b ? b.click() : Codex.close(); }
   const o = ovl(); if (o) { const c = ['#bmDone', '#close', '#setOk'].map(s => o.querySelector(s)).find(ok); if (c) c.click(); return; } // a choice (class, cache, run end) has no back
   if (!inGame() || G.busy) return;
+  if (fighting() && G.battleInsp) return G.closeInsp(); // the battle panel
   if (G.R.blast) { document.getElementById('blast')?.click(); return focusEl(document.getElementById('blast')); }
   if (G.R.sel != null && G.R.phase !== 'battle') { G.R.sel = null; renderField(); }
 }
-function spinPad() { // the same as Space: pull the lever, or slam-stop a spin that is running
+function spinPad() { // the same as Space: pull the lever, or slam-stop a spin that is running; in a fight, pause and resume it
   if (!free()) return;
+  if (fighting()) { G.togglePause(); if (G.paused) { const f = document.querySelector('#field .fu[data-f]:not(.enemy):not(.dead):not(.stow)') || document.querySelector(FSEL); if (f) focusEl(f); } return; }
   if (grab) dropGrab(false);
   const lb = document.getElementById('leverbay');
   if (!lb || !lb.offsetParent) { const m = document.getElementById('mode'); if (m && !m.disabled && m.dataset.m === 'slot') m.click(); return; } // phone layout on the Field tab
@@ -397,7 +404,8 @@ function paint(t) {
 
   let txt = '';
   if (showRing && t - focusT > 380) {
-    if (cur.matches('#field .fu[data-id]') && G.R) { const u = G.R.army.find(x => x.id === +cur.dataset.id); if (u) { let n = ''; try { n = uname(u); } catch (e) {} txt = n ? `${n} · Lv${u.lvl}` : `Lv${u.lvl} · pick its class`; } }
+    if (cur.matches('#field .fu[data-f]')) txt = 'Inspect';
+    else if (cur.matches('#field .fu[data-id]') && G.R) { const u = G.R.army.find(x => x.id === +cur.dataset.id); if (u) { let n = ''; try { n = uname(u); } catch (e) {} txt = n ? `${n} · Lv${u.lvl}` : `Lv${u.lvl} · pick its class`; } }
     else txt = cur.getAttribute('title') || '';
   }
   if (txt) {
@@ -421,6 +429,7 @@ function paint(t) {
     const u = G.R.army.find(x => x.id === grab.id), act = grab.hot ? (G.R.absorb ? 'Absorb' : 'Swap') : 'Drop';
     L = `<span>${glyph('L')}Move</span><span>${glyph('A')}${act}</span><span>${glyph('B')}Put back</span><span>${glyph('Y')}Scrap</span>`;
   } else if (root.id === 'app' && inGame() && G.R.blast) L = `<span>${glyph('A')}Blast this symbol</span><span>${glyph('B')}Cancel</span>`;
+  else if (root.id === 'app' && cur && cur.matches('#field .fu[data-f]')) L = `<span>${glyph('L')}Pick a unit</span><span>${glyph('A')}Read it</span><span>${glyph('B')}Close</span><span>${glyph('X')}Resume</span>`;
   else if (root.id === 'app' && cur && cur.matches('#field .fu[data-id]')) L = `<span>${glyph('A')}Grab</span><span>${glyph('L')}Carry it onto a unit to swap (Absorb mode: absorb)</span>`;
   if (L !== legendHTML) { legendHTML = L; legend.innerHTML = L; }
   legend.classList.toggle('on', !!L);

@@ -18,7 +18,7 @@ Plays with a gamepad (ROG Ally, Xbox, Steam Deck, DualSense) in Chrome or Edge o
 |---|---|
 | A | press / grab and drop a unit |
 | B | back: close, put the unit back, cancel Blast |
-| X | spin (slam stop while the reels run) |
+| X | spin (slam stop while the reels run); in a fight, pause and resume (while paused, A reads the highlighted unit, B closes its panel) |
 | Y | Blast (holding a unit: scrap it) |
 | LB | Battle! |
 | LT | Black Market |
@@ -27,7 +27,7 @@ Plays with a gamepad (ROG Ally, Xbox, Steam Deck, DualSense) in Chrome or Edge o
 | Menu / View | Settings / Codex |
 | Right stick | scroll |
 
-Glyphs on the buttons show these while the pad is the last input; touching the screen or moving a mouse hides them. On a ROG Ally, set the controller to Gamepad mode in Armoury Crate (desktop mode turns the sticks into a mouse). Code: `gamepad.js`.
+On a keyboard, Space or P pauses a fight. Glyphs on the buttons show these while the pad is the last input; touching the screen or moving a mouse hides them. On a ROG Ally, set the controller to Gamepad mode in Armoury Crate (desktop mode turns the sticks into a mouse). Code: `gamepad.js`.
 
 ## Live build
 

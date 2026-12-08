@@ -301,6 +301,24 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 @keyframes gpulse{50%{opacity:.85}} /* opacity only: runs on the GPU (a filter pulse here cost a style pass a frame per graded unit) */
 @keyframes grise{to{transform:translateY(-15px)}}
 @media(prefers-reduced-motion:reduce){.fu .gaura,.fu .gcol,.fu .gcol .gsp::after{animation:none}}
+/* grade emblem (gbadge, owner 2026-12-08) beside the health bar, and the bar's rim in the grade's colour. Static: nothing here
+   animates, so it costs nothing per frame on the unit's GPU layer */
+.fu .gbadge{position:absolute;z-index:2;width:15px;height:15px;left:calc(14% - 18px);top:calc(-4% - 5px);pointer-events:none;overflow:visible}
+.fu.sp .gbadge{left:calc(var(--fx) * 100% - 15% - 18px);top:calc(var(--hy) * 100% - 14px)}
+.fu .gbadge path{fill:var(--gc);stroke:#140d07;stroke-width:1.4;stroke-linejoin:round;paint-order:stroke}
+.fu.gr4 .gbadge path{fill:url(#gprism)}.fu .gbadge path.fc{fill:none;stroke:rgba(20,13,7,.6);stroke-width:.8}
+.fu.gr .hp{box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 0 2px color-mix(in srgb,var(--gc) 85%,transparent)}
+.fu.gr1 .hp{box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 0 2px color-mix(in srgb,var(--gc) 60%,transparent)}
+/* the unit the battle panel shows: a static ring at its feet (cyan yours, red theirs) */
+.fu .biring{position:absolute;left:12%;right:12%;bottom:0;height:14%;border:2px solid #7fe0ff;border-radius:50%;pointer-events:none;box-shadow:0 0 8px rgba(127,224,255,.55)}
+.fu.sp .biring{left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);right:auto;bottom:auto;width:calc(var(--sw) * 1.3);height:auto;aspect-ratio:3.2;transform:translate(-50%,-50%)}
+.fu.enemy .biring{border-color:#ff6b85;box-shadow:0 0 8px rgba(255,107,133,.55)}
+.game.fighting .field .fu:not(.dead){cursor:pointer}
+/* tactical pause: a label over the field (it never takes a tap) */
+.field .pzlab{display:none;position:absolute;left:50%;top:clamp(96px,22%,130px);transform:translateX(-50%);z-index:1002;pointer-events:none;padding:6px 14px 7px;border-radius:10px;
+ background:rgba(14,10,7,.82);border:1px solid #8a6630;color:#ffd23f;font:400 17px/1 'Russo One',sans-serif;letter-spacing:.12em;text-align:center;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.field .pzlab small{display:block;margin-top:4px;font:600 11px/1.2 'Chakra Petch',sans-serif;letter-spacing:.04em;color:#d8c6a2}
+.field.paused .pzlab{display:block}
 .fu.sp .hp{left:calc(var(--fx) * 100% - 15%);right:auto;width:30%;top:calc(var(--hy) * 100% - 9px)}
 .fu.sp.orb .hp{width:60%;left:calc(var(--fx) * 100% - 30%);height:4px}
 .fu.sp .lv{top:calc(var(--hy) * 100% - 24px)}
@@ -374,9 +392,9 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 @keyframes bring{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}100%{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
 .fu.beamin .body{transform-origin:calc(var(--fx,.5) * 100%) calc(var(--fy,.92) * 100%);animation:beambody .62s cubic-bezier(.2,.8,.3,1) calc(var(--bd,0ms) + 120ms) both}
 @keyframes beambody{0%{opacity:0;transform:scale(.06,1.9);filter:brightness(5) saturate(0)}30%{opacity:1;transform:scale(.3,1.45);filter:brightness(3.5) saturate(.3)}55%{transform:scale(1.18,.84);filter:brightness(1.8)}75%{transform:scale(.96,1.05);filter:brightness(1.15)}100%{opacity:1;transform:none;filter:none}}
-.fu.beamin .hp,.fu.beamin .lv{animation:fadein .3s calc(var(--bd,0ms) + 520ms) both}
+.fu.beamin .hp,.fu.beamin .lv,.fu.beamin .gbadge{animation:fadein .3s calc(var(--bd,0ms) + 520ms) both}
 @keyframes fadein{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.fu .beam,.fu .bring{display:none}.fu.beamin .body,.fu.beamin .hp,.fu.beamin .lv{animation:none}}
+@media(prefers-reduced-motion:reduce){.fu .beam,.fu .bring{display:none}.fu.beamin .body,.fu.beamin .hp,.fu.beamin .lv,.fu.beamin .gbadge{animation:none}}
 @keyframes dust{from{transform:scale(.4);opacity:.9}to{transform:scale(1.6) translateY(-20%);opacity:0}}
 .fu.dead{opacity:0;transform:translate(-50%,-82%) scale(.5) rotate(25deg);transition:opacity .5s,transform .5s;pointer-events:none}
 .fu.walk .body{animation:bob .32s ease-in-out infinite alternate}
@@ -607,6 +625,8 @@ html:has(.wrap.ingame),body:has(.wrap.ingame){overflow:hidden;overscroll-behavio
 .rb:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(212,201,173,.16),0 1px 0 #0e0c0a}
 .rb.cx-open [data-codex-badge]{top:4px;right:4px}
 .rb-mode{display:none}
+.actrail .rb.gone{display:none!important}
+.rb.pzb.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.35),inset 0 0 0 1px rgba(255,210,63,.35)}
 .rspacer{flex:1}
 .battlebtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;padding:10px 2px;border-radius:14px;font:400 14px/1 'Russo One',sans-serif;letter-spacing:0;white-space:nowrap;
  box-shadow:inset 0 2px 0 rgba(255,210,200,.45),0 6px 0 #4a0d12,0 10px 24px rgba(0,0,0,.6)}
@@ -660,6 +680,10 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
  .wrap.ingame .game.inspecting .slotcol{display:flex}
  .insp{max-height:40svh;padding:8px 9px 10px;border-radius:14px;gap:6px;border-width:2px}
  .wrap.ingame .game.inspecting .itemtray{display:none}
+ /* in a fight the battle panel floats over the field's foot instead of opening the row under it: the field keeps its size */
+ .wrap.ingame .game.fighting.inspecting{position:relative}
+ .wrap.ingame .game.fighting.inspecting .slotcol{position:absolute;left:4px;right:4px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:1200;max-height:44svh}
+ .wrap.ingame .game.fighting.inspecting .insp{max-height:44svh;box-shadow:0 -6px 24px rgba(0,0,0,.65)}
  .insp-name b{font-size:18px}.insp-head{padding:6px 8px}.itile{min-height:70px}.islot{min-height:40px}
  .wrap.ingame .hud{margin:0 -5px 5px;padding:5px;gap:4px;border-radius:12px 12px 0 0;justify-content:space-between}
  .hg{gap:4px}.hg+.hg{padding-left:0;border-left:0}
@@ -1084,7 +1108,7 @@ body:has(#ovl .cc) .cx-stamp,body:has(#ovl .bm) .cx-stamp{visibility:hidden}
 .fu.dragging{pointer-events:none}
 .fu.dragging .body{transform:translateY(-9%) scale(1.07);filter:drop-shadow(0 14px 10px rgba(0,0,0,.55)) brightness(1.1);transition:transform .12s}
 .fu.dragging::before{transform:translate(-50%,-50%) scale(.8);opacity:.7}
-.fu.dragging .hp,.fu.dragging .lv{opacity:.4}
+.fu.dragging .hp,.fu.dragging .lv,.fu.dragging .gbadge{opacity:.4}
 #field.dragout .gplane .gd{stroke:#ff5a40;stroke-width:3}
 .fu.target .body{filter:drop-shadow(0 0 4px #b8e070) drop-shadow(0 0 2px #b8e070)}
 .fu.target::after{content:"";position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);width:calc(var(--sw) * 1.2);aspect-ratio:3.2;transform:translate(-50%,-50%);border:2px dashed rgba(184,224,112,.7);border-radius:50%;pointer-events:none;animation:tgt 1s linear infinite}
@@ -1148,6 +1172,29 @@ b.imp .ii{margin-right:3px}
 .islot.lock .lk{width:16px;height:16px}
 .insp-own{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .islot b em{font-style:normal;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-left:4px}.insp-sub .grd{letter-spacing:.04em}
+/* where an absorbed imprint came from (srcTag): a tag in the donor type's colour; its levels I-V open in the row (impSlotHTML) */
+.isrc{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;border:1px solid color-mix(in srgb,var(--sc) 70%,transparent);background:color-mix(in srgb,var(--sc) 14%,transparent);
+ color:var(--sc);font:700 10px/15px 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:1px;white-space:nowrap}
+.opt .isrc{font-size:10.5px}
+.islot.imp{cursor:pointer}.islot.imp:hover,.islot.imp:focus-visible{border-color:color-mix(in srgb,var(--ic) 55%,#4d3c29)}
+.islot .ladder{display:none;margin:5px 0 1px;padding:0;list-style:none;font-size:11.5px;line-height:1.3;color:#9c8a6e}
+.islot.open .ladder{display:grid;gap:2px}
+.islot .ladder li{display:grid;grid-template-columns:22px 1fr;gap:4px;padding:1px 4px;border-radius:4px}
+.islot .ladder li b{display:inline;font-size:11px;color:inherit}.islot .ladder li.past{color:#c9b48e}
+.islot .ladder li.on{color:#f6e7c4;background:color-mix(in srgb,var(--ic) 18%,transparent)}.islot .ladder li.on b{color:var(--ic)}
+.islot.open{align-items:flex-start}.islot.open>.ii{margin-top:4px}.islot.open .pips{margin-top:6px}
+/* the battle panel (fighterHTML): live HP, its states as chips, its target */
+.insp-pz{font:700 11px/1 'Chakra Petch',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9c8a6e}.insp-pz.on{color:#ffd23f}
+.insp-head.foe{background:linear-gradient(90deg,rgba(208,70,74,.2),transparent 70%);border-color:#5a2f2a}
+.insp-sub b.foe{color:#ff8a8a;letter-spacing:.06em}
+.bilive{display:flex;flex-direction:column;gap:6px}
+.bihp{position:relative;height:20px;border-radius:7px;background:#120e0a;border:1px solid #4d3c29;overflow:hidden}
+.bihp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3f9a3a,#7fd35a)}.bihp.foe i{background:linear-gradient(90deg,#9a2f33,#d0464a)}
+.bihp b{position:relative;display:block;text-align:center;font:700 12.5px/18px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.bsts{display:flex;flex-wrap:wrap;gap:4px}
+.bst{padding:2px 7px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bc) 65%,transparent);background:color-mix(in srgb,var(--bc) 15%,transparent);color:var(--bc);font:600 11.5px/1.35 'Chakra Petch',sans-serif;white-space:nowrap}
+.bnone{font-size:12px;color:#7d6c55}
+.btgt{font-size:12px;color:#9c8a6e}.btgt b{color:#e9dcc0}
 .tgem{display:inline-block;width:11px;height:11px;flex:none;margin:0 4px;transform:rotate(45deg);border-radius:2px;background:var(--ic);box-shadow:0 0 7px var(--ic)}
 .owntag .tgem{width:8px;height:8px;margin:0 6px 0 2px;vertical-align:0}
 .islot.own{min-height:38px;padding:4px 10px;border-color:color-mix(in srgb,var(--ic) 40%,#4d3c29)}.islot.own .ii{width:20px;height:20px}.islot.own.lock{min-height:30px;border-color:#3a2d20}
@@ -1240,6 +1287,7 @@ b.imp .ii{margin-right:3px}
 <div class="wrap" id="app"></div>
 <div id="ovl"></div>
 <div class="flash" id="flash"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gprism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".3" stop-color="#ffd86b"/><stop offset=".55" stop-color="#7dffb0"/><stop offset=".8" stop-color="#6bd0ff"/><stop offset="1" stop-color="#b78cff"/></linearGradient></defs></svg>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="live" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" aria-live="polite"></div>
 <link rel="stylesheet" href="codex.css">
@@ -1369,17 +1417,22 @@ const IMP_IDS=Object.keys(IMPRINT);
 const TYPE_IMP={soldier:['grit','doubletap','scuttle','barrage','suppress'],lancer:['plating','shieldbash','reactive','unbreakable','aegis'],sniper:['deadeye','piercing','executioner','stasis','scan'],
  outrider:['overdrive','relentless','frenzy','drillstorm','blitz'],drone:['evasion','toxin','chainspark','staticfield','corrode'],hacker:['nanites','jamrounds','regrowth','shielddome','backup'],commander:['valor','cleave','inspire','dread','command']};
 const giveOf=s=>TYPE_IMP[s.type][s.g||0];
+// and back: the type an imprint comes from (each imprint belongs to one type), for the "from Grunt" tag in the unit panel
+const IMP_SRC={};for(const t in TYPE_IMP)for(const k of TYPE_IMP[t])IMP_SRC[k]=t;
+const srcTag=k=>{const t=IMP_SRC[k],U=t&&UNITS[t];return U?` <span class="isrc" style="--sc:${U.c}" title="Absorbed from a ${U.n}">${U.n}</span>`:''};
 // ---- Traits (docs/design.md "Traits", owner 2026-12-02; Slotbound's traits): what a unit is born with, a list apart from the
 // imprints. One at summon, one more at 2★ and at 3★, never a repeat; u.tr = [{id, r}], r the value roll (0-4). The tier comes
 // first (BAL.trait.odds by step: summon, to 2★, to 3★), then a trait of that tier the unit may have (src 's': summon only, 'p':
 // star-up only; ok(u): type and grade limits), then its value from v (BAL.trait.roll: 40/25/18/12/5%, lowest first). They stay
 // with the unit when it is absorbed (Spare Parts pays once, then). s(v,u,v2): what it does in stats(): {hp, atk, cd} multipliers,
 // dr, and battle fields f read by step() and hurt().
+// old: 1 = retired (owner 2026-12-08: flat boosts with no decision in them). Never rolled; kept only so a unit saved with one
+// loads, and traits() swaps it for a fresh roll of the same step the first time it is read.
 const TCOL=[GLIT[0],GLIT[1],GLIT[3]],TNAME=['Common','Rare','Legendary'];
 const TRAIT={
- firmware:{n:'Targeting Firmware',t:0,src:'s',v:[.06,.07,.08,.09,.1],d:v=>`+${pc(v)} damage`,s:v=>({atk:1+v})},
- frame:{n:'Reinforced Frame',t:0,src:'s',v:[.08,.09,.1,.11,.12],d:v=>`+${pc(v)} HP`,s:v=>({hp:1+v})},
- servo:{n:'Servo Tuning',t:0,src:'s',v:[.04,.05,.06,.07,.08],d:v=>`attacks ${pc(v)} faster`,s:v=>({cd:1/(1+v)})},
+ firmware:{n:'Targeting Firmware',t:0,src:'s',old:1,v:[.06,.07,.08,.09,.1],d:v=>`+${pc(v)} damage`,s:v=>({atk:1+v})},
+ frame:{n:'Reinforced Frame',t:0,src:'s',old:1,v:[.08,.09,.1,.11,.12],d:v=>`+${pc(v)} HP`,s:v=>({hp:1+v})},
+ servo:{n:'Servo Tuning',t:0,src:'s',old:1,v:[.04,.05,.06,.07,.08],d:v=>`attacks ${pc(v)} faster`,s:v=>({cd:1/(1+v)})},
  opening:{n:'Opening Salvo',t:0,v:[.6,.75,.9,1.05,1.2],d:v=>`its first attack each battle deals +${pc(v)} damage`,s:v=>({f:{tOpen:v}})},
  cleanup:{n:'Cleanup Protocol',t:0,v:[.12,.15,.18,.21,.24],d:v=>`+${pc(v)} damage to the last enemy standing`,s:v=>({f:{tClean:v}})},
  failsafe:{n:'Failsafe',t:0,d:()=>'the first time it falls, it holds at 1 HP for 1 s, taking no damage',s:()=>({f:{tFail:1}})},
@@ -1409,12 +1462,16 @@ const tv=(x,k='v')=>{const T=TRAIT[x.id];return T[k]?T[k][x.r]:0},tdesc=(x,u)=>T
 const pickW=W=>{let q=Math.random()*W.reduce((a,b)=>a+b,0),k=0;while(k<W.length-1&&(q-=W[k])>=0)k++;return k};
 // one new trait for u at step (0 summon, 1 to 2★, 2 to 3★); if its tier has nothing left the unit may take, another tier
 function rollTrait(u,step){const have=(u.tr||[]).map(x=>x.id),t=pickW(BAL.trait.odds[step]);
- const can=id=>{const T=TRAIT[id];return !have.includes(id)&&(T.src!=='s'||step===0)&&(T.src!=='p'||step>0)&&(!T.ok||T.ok(u))};
+ const can=id=>{const T=TRAIT[id];return !T.old&&!have.includes(id)&&(T.src!=='s'||step===0)&&(T.src!=='p'||step>0)&&(!T.ok||T.ok(u))};
  for(const tt of [t,0,1,2]){const ids=TRAIT_IDS.filter(id=>TRAIT[id].t===tt&&can(id));if(!ids.length)continue;
   const id=ids[rnd(ids.length)];if(id==='lucky')u.luck0=R&&R.lucky||0;return {id,r:TRAIT[id].v?pickW(BAL.trait.roll):0}}
  return null}
 // a unit's traits, one per star: tops the list up when it gains a star (or was made without them, e.g. by a test hook)
 function traits(u){if(UNITS[u.type].dev)return [];if(!Array.isArray(u.tr))u.tr=[];const n=Math.min(3,u.lvl||1);
+ // a retired trait (old), or one this build doesn't know (a Conquest save, a battle log): that slot rolls again at its own step,
+ // once; the kept ones stay where they are and count as taken, so the new roll never repeats one
+ const bad=u.tr.map((x,i)=>x&&TRAIT[x.id]&&!TRAIT[x.id].old?-1:i).filter(i=>i>=0);
+ if(bad.length){const all=u.tr.slice();u.tr=all.filter((x,i)=>!bad.includes(i));for(const i of bad){const y=rollTrait(u,i);all[i]=y;if(y)u.tr.push(y)}u.tr=all.filter(Boolean)}
  while(u.tr.length<n){const x=rollTrait(u,u.tr.length);if(!x)break;u.tr.push(x)}return u.tr.slice(0,n)}
 const hasTrait=(u,id)=>traits(u).some(x=>x.id===id);
 const impIcon=k=>`<svg class="ii" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IMPRINT[k].ico}</svg>`;
@@ -1601,7 +1658,7 @@ function play(el,clip,o={}){
 function tick(now){
  if(F&&!F.sim&&R&&R.phase==='battle')snapRects();else RCS=null; // read before this frame writes anything (see snapRects)
  const d=now-sprLast;sprLast=now;
- if(now<HS.until){requestAnimationFrame(tick);return} // hitstop: hold every sprite frame (the clock stands still)
+ if(now<HS.until||pzOn()){requestAnimationFrame(tick);return} // hitstop or the tactical pause: hold every sprite frame (the clock stands still)
  sprT+=d*TS;const k=F?speed:1;
  for(const el of anims){if(!el.isConnected){anims.delete(el);continue}const a=el._a,c=a.c,S=SHEETS[el.dataset.k];
   let i=Math.floor((sprT-a.t0)/1000*c.fps*k);
@@ -1633,7 +1690,7 @@ if(meta.coreSockets&&!meta.up.cores)meta.up.cores=Math.min(2,meta.coreSockets);d
 const NOUP={cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},UP=()=>R&&R.cq?NOUP:meta.up;
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(meta))}catch(e){}};
 let INSP=null; // a unit shown in the inspection panel without being selected (right-click in Absorb mode)
-let mtab='slot', R=null, view='home', pickLevel=meta.maxLevel, pickDepth=meta.lastDepth||10, pickSponsor=SPONSOR[meta.lastSponsor]?meta.lastSponsor:'bastion', busy=false, speed=1, uid=1;
+let mtab='slot', R=null, view='home', pickLevel=meta.maxLevel, pickDepth=meta.lastDepth||10, pickSponsor=SPONSOR[meta.lastSponsor]?meta.lastSponsor:'bastion', busy=false, speed=1, uid=1, PAUSE=false;
 const $=s=>document.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n);
 const has=id=>!R||!R.items.includes(id)?0:(R.ilv&&R.ilv[id])||1; // an owned item's level (0 = not owned)
@@ -2240,7 +2297,8 @@ const FX=(()=>{
  const P=[];let raf=0,lastT=0;
  // p.delay (s): the particle waits that long before it starts (a burst's later rounds, an impact when its shot arrives)
  function add(p){if(RM())return;if(P.length>380)P.shift();P.push(Object.assign({age:-(p.delay||0),rot:0,vr:0,g:0,drag:1,vx:0,vy:0},p));if(!raf){lastT=performance.now();raf=requestAnimationFrame(step)}}
- function step(t){const dt=Math.max(0,Math.min(.033,(t-lastT)/1000))*TS;lastT=t; /* a frame stamp can predate add()'s now(): never step back */ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,VW,VH);
+ function step(t){if(pzOn()){lastT=t;raf=requestAnimationFrame(step);return} // the tactical pause: every particle and shot stays where it is
+  const dt=Math.max(0,Math.min(.033,(t-lastT)/1000))*TS;lastT=t; /* a frame stamp can predate add()'s now(): never step back */ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,VW,VH);
   const due=[]; // a lobbed shot's landing runs after the loop, so the particles it adds can't shift the list mid-loop
   for(let i=P.length-1;i>=0;i--){const p=P[i];p.age+=dt;if(p.age<0)continue;if(p.age>=p.life||p.y>VH+60){P.splice(i,1);continue}
    p.vx*=p.drag;p.vy=p.vy*p.drag+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;const k=p.age/p.life;
@@ -2340,7 +2398,7 @@ function camTick(t){const dt=(t-camLast)/1000*TS;camLast=t;camT=Math.max(0,camT-
 const HS={until:0};
 function hitstop(ms){if(RM())return;const now=performance.now();if(now<HS.until)return;HS.until=now+ms;
  const fl=$('#field'),an=fl?fl.getAnimations({subtree:true}):[];an.forEach(a=>{try{a.pause()}catch(e){}});
- setTimeout(()=>an.forEach(a=>{try{if(a.playState==='paused')a.play()}catch(e){}}),ms)}
+ setTimeout(()=>{if(pzOn())return;an.forEach(a=>{try{if(a.playState==='paused')a.play()}catch(e){}})},ms)}
 const skipWaiters=new Set();let activeAnims=[];
 function wait(ms){if(SL.skip)ms=Math.min(ms,30);return new Promise(r=>{const done=()=>{clearTimeout(id);skipWaiters.delete(done);r()};const id=setTimeout(done,ms);skipWaiters.add(done)})}
 function skipNow(){if(!busy||SL.skip)return;SL.skip=true;bus.emit('slam_stop');activeAnims.forEach(a=>{try{a.playbackRate=6}catch(e){}});[...skipWaiters].forEach(f=>f())}
@@ -2794,6 +2852,10 @@ function stopAttract(){if(!attract)return;attract=false;clearInterval(demoT);$('
 document.addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea,select,#devp'))return;
  if(e.key==='Escape'&&view==='game'&&R&&R.phase!=='battle'&&!$('#ovl').innerHTML&&(R.sel!=null||INSP!=null)){R.sel=null;INSP=null;renderField();return}
+ // in a fight: Space or P pauses and resumes it, Esc closes the battle panel
+ if(view==='game'&&R&&R.phase==='battle'&&F&&!$('#ovl').innerHTML){
+  if((e.code==='Space'||e.code==='KeyP')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!e.repeat)setPause(!PAUSE);return}
+  if(e.key==='Escape'&&BI){inspectFighter(null);return}}
  if(e.code==='Space'&&view==='game'&&R&&!$('#ovl').innerHTML&&$('#leverbay')&&$('#leverbay').offsetParent){e.preventDefault();if(busy)skipNow();else autoPull('space')}
  stopAttract();armIdle();
 });
@@ -2922,6 +2984,13 @@ const SIG={Sharpshooter:'Every 3rd shot fires twice.',Demolisher:'Its blasts mar
  Drillhead:'A kill recharges its drill charge.',Reaver:'Enemies it hits attack 15% slower for 2 s.',Stinger:'Shoots 2 enemies at once (the second at half damage).',
  Payload:'When it falls it drops a bomb on its target: 3× its damage in an area.',Hivemind:'Its patch orbs heal twice as much.',Architect:'At the start of a battle it shields the 2 nearest allies for 15% of their HP.',
  Warmaster:'Its aura also cuts the damage allies take by 10%.',Champion:'A kill heals it for 10% of its max HP.'};
+// an absorbed imprint's row: where it came from (srcTag), what it does at its level, and every level I-V with this one lit
+// (the native tooltip on hover; a tap or A opens it in the row, and IOPEN keeps it open across re-renders)
+const IOPEN=new Set(),attr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function impSlotHTML(k,l){const I=IMPRINT[k],t=IMP_SRC[k],L=[1,2,3,4,5],o=IOPEN.has(k);
+ const tip=`${I.n}${t?` · from a ${UNITS[t].n}${I.g?` (${GRADE[I.g]})`:''}`:''}\n${L.map(j=>`${j===l?'▶':'   '} ${ROMAN[j]}: ${I.d(j)}`).join('\n')}`;
+ return `<div class="islot imp${o?' open':''}" data-imp="${k}" role="button" tabindex="0" aria-expanded="${o}" style="--ic:${I.c}" title="${attr(tip)}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}${I.g?` <em>${GRADE[I.g]}</em>`:''}${srcTag(k)}</b><small>${I.d(l)}</small>
+  <ol class="ladder">${L.map(j=>`<li class="${j===l?'on':j<l?'past':''}"><b>${ROMAN[j]}</b><span>${I.d(j)}</span></li>`).join('')}</ol></div><span class="pips">${L.map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`}
 function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].dev,P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,C=P&&CLANS[clanOf(u)];
  const nx=u.lvl<3?S[u.lvl+1]:0,lo=u.lvl>1?S[u.lvl]:0,pct=nx?Math.max(0,Math.min(100,100*((u.ax||0)-lo)/(nx-lo))):100,ab=abBonus(u);
  const xs=[st.crit?`${Math.round(st.crit*100)}% crit`:'',st.dodge?`${Math.round(st.dodge*100)}% dodge`:'',st.dr?`${Math.round(st.dr*100)}% less damage taken`:'',st.leech?`heals ${Math.round(st.leech*100)}% of damage dealt`:'',st.heal?`heals ${st.heal}`:''].filter(Boolean);
@@ -2933,14 +3002,16 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
   <div class="insp-stats"><div><b>${st.maxHp}</b><small>HP</small></div><div><b>${st.atk}</b><small>Damage</small></div><div><b>${(st.cd/1000).toFixed(1)} s</b><small>Attacks every</small></div><div><b>${UMOVE[u.type].rng>12?'Long':'Melee'}</b><small>Range</small></div></div>
   ${xs.length?`<div class="insp-xs">${xs.join(' · ')}</div>`:''}`;
  if(dev)return head+`<div class="plabel"><span>Its own</span></div><div class="insp-own"><button class="itile wide"><b>${BASEAB.tdummy.n}</b><small>${BASEAB.tdummy.d}</small></button></div>`;
- const n=impSlots(u),ks=Object.keys(u.imp||{});
+ return head+inspBody(u)}
+// the unit panel below its header: absorption slots, traits, abilities (the battle panel, fighterHTML, shows them too)
+function inspBody(u){const P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,n=impSlots(u),ks=Object.keys(u.imp||{});
  const pr=(u.g||0)>=4?1:0,slot=i=>{if(i>=n)return `<div class="islot lock">${LOCK}<span>Locked · opens at ${'★'.repeat(i+1-pr)}</span></div>`;
   const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
-  const l=u.imp[k],I=IMPRINT[k];return `<div class="islot" style="--ic:${I.c}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}${I.g?` <em>${GRADE[I.g]}</em>`:''}</b><small>${I.d(l)}</small></div><span class="pips">${[1,2,3,4,5].map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`};
+  return impSlotHTML(k,u.imp[k])};
  const ts=traits(u),own=i=>{const x=ts[i];if(!x)return `<div class="islot own lock">${LOCK}<span>Locked · a new trait at ${'★'.repeat(i+1)}</span></div>`;
   const T=TRAIT[x.id];return `<div class="islot own" style="--ic:${TCOL[T.t]}"><i class="tgem"></i><div class="grow"><b>${T.n}${T.t?` <em>${TNAME[T.t]}</em>`:''}</b><small>${tdesc(x,u)}</small></div>${T.v?`<span class="pips" title="value roll ${x.r+1} of 5">${[0,1,2,3,4].map(j=>`<i class="${j<=x.r?'on':''}"></i>`).join('')}</span>`:''}</div>`};
  const B=BASEAB[u.type],t3=P?P.t3:null;
- return head+`<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use</span></div><div class="insp-slots">${slot(0)}${slot(1)}${slot(2)}${pr?slot(3):''}</div>
+ return `<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use</span></div><div class="insp-slots">${slot(0)}${slot(1)}${slot(2)}${pr?slot(3):''}</div>
   <div class="plabel"><span>Traits</span><span>${ts.length}/3</span></div><div class="insp-slots">${own(0)}${own(1)}${own(2)}</div>
   <div class="plabel"><span>Abilities</span></div><div class="insp-own">
   <button class="itile" style="--ic:${UNITS[u.type].c}"><i class="dot"></i><b>${B.n}</b><small>Base ability</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>
@@ -2950,7 +3021,12 @@ function renderInspect(u){const sc=$('.slotcol'),box=$('#insp');if(!sc||!box)ret
  if(!on){box.innerHTML='';return}
  const keep=box.scrollTop;box.innerHTML=inspectHTML(u);box.scrollTop=keep;
  $('#inspBack').onclick=()=>{R.sel=null;INSP=null;renderField()};
- box.querySelectorAll('.itile').forEach(t=>t.onclick=()=>{const o=t.classList.contains('open');box.querySelectorAll('.itile.open').forEach(x=>x.classList.remove('open'));if(!o)t.classList.add('open')})}
+ bindInspBits(box)}
+// ability tiles open one at a time; an imprint row opens its levels I-V (and stays open while the panel re-renders)
+function bindInspBits(box){
+ box.querySelectorAll('.itile').forEach(t=>t.onclick=()=>{const o=t.classList.contains('open');box.querySelectorAll('.itile.open').forEach(x=>x.classList.remove('open'));if(!o)t.classList.add('open')});
+ box.querySelectorAll('.islot.imp').forEach(r=>{const k=r.dataset.imp,tg=()=>{const o=!IOPEN.has(k);if(o)IOPEN.add(k);else IOPEN.delete(k);r.classList.toggle('open',o);r.setAttribute('aria-expanded',o)};
+  r.onclick=tg;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tg()}}})}
 // Absorb mode: hovering a unit (long-press on touch) shows what it gives; with a donor picked, what absorbing it there would do.
 // The same card shows over the receiver while dragging a unit onto it.
 function giveHTML(u){if(UNITS[u.type].dev)return '<small>Takes no part in absorbing</small>';const k=giveOf(u),I=IMPRINT[k];
@@ -3014,7 +3090,7 @@ function absorbWarn(s,u,choice){const st=stats(s),g=absorbGain(s),l0=abLv(u),l1=
 // the receiver's imprint slots are full: replace one of its imprints, or convert the new one into Absorb LV
 function absorbChoice(s,u){const I=IMPRINT[giveOf(s)],L=s.lvl,g=absorbGain(s);Tut.flag('slots');
  modal(`<h2>Imprint slots full</h2><p>${uname(u)} holds ${impSlots(u)} absorbed imprint${impSlots(u)>1?'s':''}. ${s.g?GRADE[s.g]+' ':''}${uname(s)} brings <b style="color:${I.c}">${I.n} ${ROMAN[L]}</b> (${I.d(L)}) and +${g} Absorb LV.</p>
-  <div class="opts">${Object.entries(u.imp).map(([k,l])=>`<button class="opt" data-rep="${k}"><span class="grow"><b>Replace ${IMPRINT[k].n} ${ROMAN[l]}</b><small>${IMPRINT[k].d(l)} → ${I.d(L)}. Its ${l} level${l>1?'s become':' becomes'} Absorb LV (+${g+l*convOf(k)} in all).</small></span></button>`).join('')}
+  <div class="opts">${Object.entries(u.imp).map(([k,l])=>`<button class="opt" data-rep="${k}"><span class="grow"><b>Replace ${IMPRINT[k].n} ${ROMAN[l]}${srcTag(k)}</b><small>${IMPRINT[k].d(l)} → ${I.d(L)}. Its ${l} level${l>1?'s become':' becomes'} Absorb LV (+${g+l*convOf(k)} in all).</small></span></button>`).join('')}
   <button class="opt" data-conv="1"><span class="grow"><b>Convert ${I.n}</b><small>Keep the imprints. ${I.n} becomes Absorb LV: +${g+L*convOf(giveOf(s))} in all.</small></span></button></div>
   <div class="mrow"><button class="btn" id="close">Cancel</button></div>`,
   m=>{m.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{closeModal();absorbInto(s,u,{replace:b.dataset.rep},{okMerged:1})});
@@ -3055,8 +3131,8 @@ function tapGround(x,y){
 // body of the one behind it (owner, 2026-11-27). pickUnit() goes by the drawn body instead: head to feet, a bit wider than
 // the unit's shadow. A point inside a body picks the body whose centre is nearest; outside all of them, the nearest body
 // within 24 px. Clicks on the field's HUD (ribbon, counters, buttons) pick nothing.
-function pickUnit(e){if(e.target.closest('.fhead,.ucount,.bossbar,button,.lbx,.mk'))return null;const x=e.clientX,y=e.clientY;let best=null,bd=1e9;
- for(const el of document.querySelectorAll('#field .fu[data-id]')){const r=el.getBoundingClientRect();if(!r.width)continue;const st=el.style,
+function pickUnit(e,sel='#field .fu[data-id]'){if(e.target.closest('.fhead,.ucount,.bossbar,button,.lbx,.mk'))return null;const x=e.clientX,y=e.clientY;let best=null,bd=1e9;
+ for(const el of document.querySelectorAll(sel)){const r=el.getBoundingClientRect();if(!r.width)continue;const st=el.style,
    fx=parseFloat(st.getPropertyValue('--fx'))||.5,fy=parseFloat(st.getPropertyValue('--fy'))||.85,hy=parseFloat(st.getPropertyValue('--hy'))||.1,sw=parseFloat(st.getPropertyValue('--sw'))||45;
   const cx=r.left+fx*r.width,top=r.top+hy*r.height,bot=r.top+fy*r.height,hw=Math.max(14,sw/100*r.width*.7),cy=(top+bot)/2,hh=Math.max(14,(bot-top)/2+6);
   const ox=Math.max(0,Math.abs(x-cx)-hw),oy=Math.max(0,Math.abs(y-cy)-hh),out=Math.hypot(ox,oy); // px outside the body box (0 inside)
@@ -3382,15 +3458,16 @@ function startBattle(){
  if(TEST_NEXT||R.sandbox){TEST={snap:TEST_NEXT||testSnap()};TEST_NEXT=null} // a test fight (dev panel): the run is put back afterwards
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
- R.sel=null;INSP=null;giveCard(null); // the unit panel gives the Summoner back for the fight
+ R.sel=null;INSP=null;giveCard(null);PAUSE=false;BI=null; // the unit panel gives the Summoner back for the fight
  F=battleSetup();if(BLOG)BLOG.start(F,!!TEST);const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev&&e.enemy)Codex.unlock('encounter',e.t)});
  for(const f of P){const t=f.u&&f.u.type;
   if(t==='commander'){play(sheetOf(f),'rally',{once:1});setTimeout(()=>floatTxt(f,'RALLY!','#b78cff'),250)}
   if(t==='hacker')play(sheetOf(f),'deploy',{once:1})}
  let last=performance.now();crShown=R.credits;shownEnergy=R.energy; // the HUD counters count up from here as coins and cells land
- const loop=now=>{if(!F)return;if(now<HS.until){last=now;return requestAnimationFrame(loop)} // hitstop: the fight holds
+ const loop=now=>{if(!F)return;if(now<HS.until||PAUSE){last=now;return requestAnimationFrame(loop)} // hitstop or the tactical pause: the fight holds
   const dt=Math.min(50,now-last)*speed;last=now;
   if(!RCS)snapRects();let res;try{res=battleTick(dt);drawFighters()}finally{RCS=null} // positions read once, up front (tick)
+  if(BI&&now-BIt>250){BIt=now;biLive()} // the battle panel's live block, 4 times a second (it writes outside the field)
   if(res>0)return endWave(true);if(res<0)return endWave(false);
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
@@ -3602,7 +3679,7 @@ function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
  if(!F.sim){mountE(e);if(!d.dev)Codex.unlock('encounter',t)}
  return e}
 // its element goes last in #field, matching its place at the end of F.E (render maps .fu elements to [...F.P,...F.E] by order)
-function mountE(e){const fl=$('#field');if(!fl)return;e.k=eKey(e.t);fl.insertAdjacentHTML('beforeend',fu({enemy:1,k:e.k,spr:e.k?'':esprite(e.t),x:e.x,y:e.y,pct:100}));e.el=fl.lastElementChild;place(e.el,e.x,e.y,null)}
+function mountE(e){const fl=$('#field');if(!fl)return;e.k=eKey(e.t);fl.insertAdjacentHTML('beforeend',fu({enemy:1,k:e.k,spr:e.k?'':esprite(e.t),x:e.x,y:e.y,pct:100}));e.el=fl.lastElementChild;tagF(e);place(e.el,e.x,e.y,null)}
 // boss phases, checked on every hit: Rotlings burst out of Mother Rot at half HP and she fights on (they come even when the blow kills her outright), the Overlord raises
 // its Saucer shield, the Juggernaut sheds its plate
 function ePhase(a){const P=a.split||a.guard||a.plate;if(!P||a.p2||a.hp>a.maxHp*P.at||a.hp<=0&&!a.split)return;a.p2=1;
@@ -3727,6 +3804,95 @@ function sloEnd(){const S=SLO;TS=1;setRate(1);S.on=false;S.raf=0;
  const cb=S.cb;S.cb=[];cb.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 const sloAfter=f=>SLO.on?SLO.cb.push(f):f(); // run f once the slow motion is over (now if there is none)
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(SLO.on)sloRelease()},{capture:true,passive:true})); // any input skips it
+// ---------- TACTICAL PAUSE AND THE BATTLE PANEL (owner 2026-12-08) ----------
+// PAUSE holds the fight the way a hitstop does, until it is lifted: battleTick, the sprite clock (tick), the field's CSS
+// animations and the FX canvas stand still, and nothing in #field is written. Units on both sides can still be tapped (in a
+// fight, paused or not): the panel that takes the slot column's place (fighterHTML) shows the fighter's live HP and states,
+// and for your units their imprints and traits. No pause during the final kill's slow motion; a pause ends with the fight.
+// Space or P, the rail's Pause button, or X on a pad. In Conquest the match clock keeps running.
+const pzOn=()=>PAUSE&&!!F&&!!R&&R.phase==='battle';
+function setPause(on){on=!!on;if(on===PAUSE)return;if(on&&(!F||F.sim||SLO.on||!R||R.phase!=='battle'))return;PAUSE=on;
+ const fl=$('#field');if(fl){fl.classList.toggle('paused',on);for(const a of fl.getAnimations({subtree:true}))try{if(on)a.pause();else if(a.playState==='paused')a.play()}catch(e){}}
+ SFX.muffle(on);renderPauseBtn();if(BI)renderBattleInsp()}
+const pauseBtnHTML=()=>`${PAUSE?IC.play:IC.pause}<span>${PAUSE?'Resume':'Pause'}</span>`;
+function renderPauseBtn(){const b=$('#pause');if(!b)return;b.classList.toggle('on',PAUSE);b.setAttribute('aria-pressed',PAUSE);b.innerHTML=pauseBtnHTML()}
+// BI: the fighter the battle panel shows. Each fighter's element carries data-f (its fid) for the pad's highlight.
+let BI=null,BIt=0,FID=0;
+const tagF=f=>{if(f&&f.el){f.fid=f.fid||++FID;f.el.dataset.f=f.fid}};
+const fighters=()=>F?[...F.P,...F.E]:[];
+const fname=f=>f.u&&!f.orb?uname(f.u):f.orb?ORBS[f.orb].n:f.n||(ENEMY[f.t]&&ENEMY[f.t].n)||'Enemy';
+function pickFighter(e){const el=pickUnit(e,'#field .fu[data-f]:not(.dead):not(.stow)');return el?fighters().find(f=>f.el===el&&f.hp>0&&!f.hid)||null:null}
+function inspectFighter(f){if(!F)f=null;BI=f||null;BIt=0;
+ for(const x of document.querySelectorAll('#field .biring'))x.remove();
+ if(BI&&BI.el)BI.el.insertAdjacentHTML('beforeend','<i class="biring" aria-hidden="true"></i>'); // a static ring at its feet: one repaint of its layer
+ renderBattleInsp()}
+function renderBattleInsp(){const f=BI&&fighters().includes(BI)?BI:null;if(!f)BI=null;
+ const sc=$('.slotcol'),box=$('#insp');if(!sc||!box)return;
+ sc.classList.toggle('inspecting',!!f);$('.game')?.classList.toggle('inspecting',!!f);
+ if(!f){box.innerHTML='';return}
+ const keep=box.scrollTop;box.innerHTML=fighterHTML(f);box.scrollTop=keep;f._live=null;biLive();
+ $('#inspBack').onclick=()=>inspectFighter(null);bindInspBits(box)}
+// the live block only: rewritten when it changed
+function biLive(){const f=BI,el=f&&$('#biLive');if(!el||!F)return;const h=liveHTML(f);if(h!==f._live){f._live=h;el.innerHTML=h}}
+const tleft=t=>((t-F.t)/1000).toFixed(1)+' s';
+function liveHTML(f){const up=f.hp>0,T=tsd(f.side),O=tsd(opp(f.side)),st=[],add=(t,c,tip)=>st.push(`<span class="bst" style="--bc:${c}"${tip?` title="${attr(tip)}"`:''}>${t}</span>`);
+ if(!up)add('Down','#9c8a6e');
+ else{
+  if(f.hid)add('Out of sight · it blinks in soon','#e070ff');
+  if(f.cast)add('Hatching','#c4a0b8','It stands still while its brood comes out');
+  if(f.stunT>F.t)add(`Stunned · ${tleft(f.stunT)}`,'#9fe8ff','It can neither move nor attack');
+  if(f.psn&&F.t<=f.psn.until)add(`Poisoned · ${Math.round(f.psn.dps)}/s · ${tleft(f.psn.until)}`,'#9be04a');
+  if(f.slowT>F.t)add(`Slowed −${pc(f.slowK)} · ${tleft(f.slowT)}`,GLIT[1],'Attacks and moves slower');
+  if(f.markT>F.t)add(`Marked · takes +30% · ${tleft(f.markT)}`,'#ff5a5a');
+  if(f.dmT>F.t)add(`Demolisher mark · takes +15% · ${tleft(f.dmT)}`,'#ff8a4c');
+  if(f.invT>F.t)add(`Untouchable · ${tleft(f.invT)}`,GLIT[4]);
+  if(f.shd>0)add(`Shield ${Math.round(f.shd)}`,'#9fd8ff','Soaks this much damage before its HP');
+  if(f.khT>F.t)add(`Kill Haste +${pc(f.tKH)} · ${tleft(f.khT)}`,TCOL[1]);
+  if(f.frzT>F.t)add(`Frenzy +${pc(f.frenzy)} · ${tleft(f.frzT)}`,GLIT[2]);
+  if(f.relent&&f.relN)add(`Relentless ×${f.relN}`,GLIT[1]);
+  if(f.u&&!f.orb&&T&&T.inspT>F.t)add(`Inspired +${pc(T.inspV)} · ${tleft(T.inspT)}`,GLIT[2]);
+  if(f.u&&!f.orb&&T&&T.blitz&&F.t<BLITZ_MS)add(`Blitz +${pc(T.blitz)} · ${tleft(BLITZ_MS)}`,GLIT[4]);
+  if(O&&O.supp)add(`Suppressed −${pc(O.supp)} attack speed`,GLIT[4]);
+  if(f.side==='E'&&O&&O.dread)add(`Dread · deals ${pc(O.dread)} less`,GLIT[3]);
+  if(f.charge&&!f.charged)add('Drill charge ready','#ff8a4c');
+  if(f.tOpen&&!f.opened)add('Opening Salvo ready',TCOL[0]);
+  if(f.tFail&&!f.fsUsed)add('Failsafe ready',TCOL[0]);
+  if(f.revive&&!f.rev)add('Reboot ready',GLIT[3]);
+  if(f.sureCrit)add('Next shot crits','#53d1ff');
+  if(f.p2&&(f.split||f.guard||f.plate))add('Phase 2','#ff6b85')}
+ const pct=Math.max(0,Math.min(100,100*f.hp/f.maxHp)),tg=up&&!f.hid&&f.tgt&&f.tgt.hp>0?fname(f.tgt):'';
+ return `<div class="bihp ${f.side==='E'?'foe':''}"><i style="width:${pct.toFixed(1)}%"></i><b>${Math.ceil(f.hp)} / ${f.maxHp} HP</b></div>
+  <div class="bsts">${st.length?st.join(''):'<span class="bnone">No effects on it right now</span>'}</div>${tg?`<div class="btgt">Target: <b>${tg}</b></div>`:''}`}
+// what an enemy does, read from its roster flags (THEMES / ENEMY)
+function foeAbilities(f){const o=[],n=t=>ENEMY[t]?ENEMY[t].n:t,cnt=(k,t)=>`${k>1?k+' ':'a '}${n(t)}${k>1?'s':''}`;
+ if(f.boss)o.push(['Boss','The wave leader: its bar is the one at the top of the field.']);
+ if(f.elite)o.push(['Elite','Tougher and harder-hitting than the rest of its kind.']);
+ if(f.burst)o.push(['Burst',`When it falls it bursts: ${f.burst}× its damage to your units within ${BURST_R} m.`]);
+ if(f.warp)o.push(['Blink','Hides at the start, then blinks in beside your rearmost unit.']);
+ if(f.spawn&&f.spawn.n)o.push(['Brood',`Every ${Math.round(f.spawn.every/1000)} s it stops to hatch ${cnt(f.spawn.n,f.spawn.t)} (up to ${f.spawn.max} alive).`]);
+ if(f.split)o.push(['Split',`At ${pc(f.split.at)} HP, ${f.split.n} ${n(f.split.t)}s burst out of it and it fights on.`]);
+ if(f.guard)o.push(['Guard',`At ${pc(f.guard.at)} HP, ${f.guard.n} ${n(f.guard.t)}s orbit it and take its hits.`]);
+ if(f.armor||f.plate)o.push(['Plate',`${f.armor?`Takes ${pc(f.armor)} less damage`:'Its plate is off'}${f.plate?`; at ${pc(f.plate.at)} HP the plate falls off and it speeds up`:''}.`]);
+ if(f.role==='heal')o.push(['Repair',`Repairs its most damaged ally for ${f.heal}.`]);
+ if(f.role==='splash')o.push(['Splash','Its shots hit an area.']);
+ if(f.still)o.push(['Rooted','Never moves.']);
+ if(f.notaunt)o.push(['Single-minded','Ignores units that draw fire.']);
+ if(f.add)o.push(['Spawned','Came out mid-fight: it drops no energy.']);
+ return o}
+function fighterHTML(f){const u=f.u&&!f.orb?f.u:null,E=f.side==='E',col=u?UNITS[u.type].c:f.orb?ORBS[f.orb].c:'#ff6b85';
+ const P=u&&u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,C=P&&CLANS[clanOf(u)],ROLE={melee:'Melee',ranged:'Ranged',snipe:'Ranged',splash:'Ranged · splash',heal:'Support'};
+ const sub=u?`${E?'<b class="foe">GARRISON</b> · ':''}${u.g?`<b class="grd" style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()}</b> · `:''}${UNITS[u.type].n}${P?` · ${P.n} class`:''}`
+  :f.orb?`${f.owner&&f.owner.u?uname(f.owner.u)+"'s orb · ":''}${ORBS[f.orb].tip}`
+  :`${f.boss?'<b class="foe">BOSS</b> · ':f.elite?'<b class="foe">ELITE</b> · ':''}Enemy · ${ROLE[f.role]||f.role}`;
+ const heal=f.heal&&!f.atk,rng=f.rng>12?Math.round(f.rng)+' m':'Melee',mv=f.still||f.tSiege||!f.spd?'Still':(+f.spd).toFixed(0)+' m/s';
+ const xs=[f.crit?`${pc(f.crit)} crit`:'',f.dodge?`${pc(f.dodge)} dodge`:'',f.dr?`${pc(f.dr)} less damage taken`:'',f.vuln?`takes ${pc(f.vuln)} more damage`:'',f.leech?`heals ${pc(f.leech)} of damage dealt`:''].filter(Boolean);
+ const ab=u?'':f.orb?'':foeAbilities(f);
+ return `<div class="insp-top"><button class="btn speed" id="inspBack" title="Close (Esc)">✕ Close</button><span class="insp-pz ${PAUSE?'on':''}">${PAUSE?'❚❚ Paused':'● Live'}</span></div>
+  <div class="insp-head ${E?'foe':''}" style="--uc:${col}"><div class="insp-name"><b>${fname(f)}</b>${u?` <span class="stars">${'★'.repeat(u.lvl)}</span>`:''}</div>${C?`<i class="clan" style="--cc:${C.c}">${C.n}</i>`:''}<div class="insp-sub">${sub}</div></div>
+  <div class="bilive" id="biLive"></div>
+  <div class="insp-stats"><div><b>${heal?'+'+f.heal:Math.round(f.atk||0)}</b><small>${heal?'Repair':'Damage'}</small></div><div><b>${f.cd>=1e8?'—':(f.cd/1000).toFixed(1)+' s'}</b><small>Attacks every</small></div><div><b>${rng}</b><small>Range</small></div><div><b>${mv}</b><small>Moves</small></div></div>
+  ${xs.length?`<div class="insp-xs">${xs.join(' · ')}</div>`:''}
+  ${u&&!UNITS[u.type].dev?inspBody(u):ab?`<div class="plabel"><span>Abilities</span></div><div class="insp-slots">${ab.length?ab.map(([a,b])=>`<div class="islot own" style="--ic:#ff8a6b"><div class="grow"><b>${a}</b><small>${b}</small></div></div>`).join(''):'<div class="islot empty"><span>No special abilities</span></div>'}</div>`:''}`}
 function dropCredits(x,y,v){if(!v)return;
  const tgt=['#hudCredits svg','#hudCredits','#shop small','#shop2c'].map(q=>$(q)).filter(Boolean).map(el=>el.getBoundingClientRect())
   .find(r=>r.width>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth);
@@ -3856,6 +4022,7 @@ function shot(a,b,kind){if(F&&F.sim)return;kind=kind||shotKind(a);
   FX.flash(p.x,p.y,ang,m*.38,col,{life:.06});FX.tracer(p.x,p.y,q.x,q.y,col,w,bul?m*1.2:m*.7,t);if(bul)gunSmoke(p,ang,m,1);
   FX.glow(q.x,q.y,col,m*(a.role==='splash'?2:1.1),.12,{delay:t});if(a.role==='splash')FX.ringC(q.x,q.y,col,m*.3,m*2,3,.3,{delay:t})}}
 function endWave(won){
+ if(PAUSE)setPause(false);inspectFighter(null);
  const f=F,fin=SLO.on;F=null;if(BLOG)BLOG.end(f,won);
  if(TEST)return testEnd(won,f,fin);
  // the fight is over: back to the prep music, where it left off, and the survivors cheer (after the final kill's slow motion, if any)
@@ -4125,6 +4292,8 @@ const IC=(()=>{const v=(p,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill=
   shop:v('<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>'),
   parts:v('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>'),
   speed:v('<path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/>',1),
+  pause:v('<rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/>',1),
+  play:v('<path d="M7.5 5.2v13.6L19 12z"/>',1),
   gear:v((()=>{const P=(r,t)=>`${(12+r*Math.cos(t)).toFixed(2)} ${(12+r*Math.sin(t)).toFixed(2)}`;let d='';for(let i=0;i<8;i++){const t=i*Math.PI/4;d+=`${i?'L':'M'}${P(7,t-.33)}L${P(9.8,t-.2)}L${P(9.8,t+.2)}L${P(7,t+.33)}`}return `<path d="${d}Z"/><circle cx="12" cy="12" r="3"/>`})()),
   field:v('<path d="M2.5 19.5 9 9l4 6 3-4 5.5 8.5z"/><circle cx="17" cy="6" r="2"/>'),
   slot:v('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M3 12h18"/>'),
@@ -4467,18 +4636,26 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
   <button class="rb" id="shop" ${b||busy?'disabled':''} title="Black Market: spend credits on items">${IC.shop}<span>Shop</span><small>${R.credits}c</small></button>
   <button class="rb" id="parts" title="Kit: items, slot cores and installed parts">${IC.parts}<span>Kit</span><small>${R.items.length}/${slotsMax()}</small></button>
   <button class="rb" id="spd" title="Battle speed">${IC.speed}<span>Speed</span><small>${speed}x</small></button>
-  <button class="rb rb-mode" id="mode" data-m="${toField?'field':'slot'}" ${b?'disabled':''} aria-label="${toField?'Show the battlefield':'Show the Summoner'}">${toField?IC.field:IC.slot}<span>${toField?'Field':'Summon'}</span><small>${toField?army().length+'/'+cap():(spinCap()-R.spinsUsed)+' spins'}</small></button>
+  ${b?`<button class="rb pzb${PAUSE?' on':''}" id="pause" aria-pressed="${PAUSE}" title="Pause the fight and tap units to read them (Space or P)">${pauseBtnHTML()}</button>`:''}
+  <button class="rb rb-mode${b?' gone':''}" id="mode" data-m="${toField?'field':'slot'}" ${b?'disabled':''} aria-label="${toField?'Show the battlefield':'Show the Summoner'}">${toField?IC.field:IC.slot}<span>${toField?'Field':'Summon'}</span><small>${toField?army().length+'/'+cap():(spinCap()-R.spinsUsed)+' spins'}</small></button>
   <span class="rspacer"></span>
   <button class="btn red battlebtn" id="fight2" ${!b&&(army().length||noTgt)&&!busy?'':'disabled'}>${IC.swords}<span>${b?'ENGAGED':cq?(noTgt?'TARGET':'ATTACK!'):'BATTLE!'}</span></button>`;
  if(cq&&!b)$('#cqMap').onclick=()=>{view='map';cqSel=R.cq.tgt??-1;render()};
  $('#hudCodex').onclick=()=>Codex.open();Codex.badge();
  $('#shop').onclick=openShop;$('#parts').onclick=openParts;$('#fight2').onclick=startBattle;
  $('#spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('#spd small').textContent=speed+'x'};
+ if($('#pause'))$('#pause').onclick=()=>setPause(!PAUSE);
  $('#mode').onclick=()=>{mtab=$('#mode').dataset.m;const g=$('.game');g.classList.remove('tab-slot','tab-field');g.classList.add('tab-'+mtab);renderTabs()};
 }
 function renderToasts(){const t=$('#toasts');if(t)t.innerHTML=R.toasts.map(x=>`<span class="toast" style="color:${x.col}">${x.t}</span>`).join('')}
+// grade emblem beside the health bar (owner 2026-12-08: the ground aura alone got lost in a crowd). A shape per grade, not only a
+// colour (Rare and Epic are close in tone): Rare one chevron, Epic two, Legendary a star, Prototype a prism gem (#gprism). Static
+// SVG inside the unit's element: in a fight it rides the unit's own GPU layer, moves and scales with it and never repaints.
+const GBADGE=['','<path d="M1.5 7.6 6 4l4.5 3.6v2.6L6 6.6 1.5 10.2z"/>','<path d="M1.5 5.4 6 1.8l4.5 3.6V8L6 4.4 1.5 8z"/><path d="M1.5 9.4 6 5.8l4.5 3.6V12L6 8.4 1.5 12z"/>',
+ '<path d="M6 .8l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.9l-3.3 1.9.8-3.7L.7 4.6l3.7-.4z"/>','<path d="M6 .6l4.8 2.7v5.4L6 11.4 1.2 8.7V3.3z"/><path class="fc" d="M1.2 3.3 6 6l4.8-2.7M6 6v5.4"/>'];
+const gbadge=g=>GBADGE[g]?`<svg class="gbadge" viewBox="0 0 12 12" aria-hidden="true">${GBADGE[g]}</svg>`:'';
 function fu(o){const b=o.k&&sheetBox(o.k),ring=b&&o.aura?`<i class="ring" style="width:calc(${(2*AURA_R/SHEETS[o.k].w*100).toFixed(0)}% / var(--uz,1))"></i>`:'';
- return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"><i class="gsp"></i></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
+ return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.g?'gr gr'+o.g:''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"><i class="gsp"></i></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}${o.g?gbadge(o.g):''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
 // the army's clans: different classes per clan (the Sponsor counts as one) and the bonus they switch on, by the clan's own tiers
 function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n[k]);if(!ks.length)return '';
  return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k],k);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}${R.sponsor===k?' · your Sponsor counts as one class':''}"><b>${R.sponsor===k?'★ ':''}${C.n} ${n[k]}/${C.at[Math.min(t,C.at.length-1)]}</b>${t?` ${C.all?'army: ':''}${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
@@ -4486,7 +4663,7 @@ function renderField(){
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
  if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,ab:f.u?abBonus(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
-  info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed is on the rail.</div></div>`}
+  info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed and Pause are on the rail; tap any unit, yours or theirs, to read it.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
@@ -4496,17 +4673,20 @@ function renderField(){
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
    info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its traits go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">
-  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"></div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle
+  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"></div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
       ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}</b><small>ENEMIES</small></div></div>`
       :`<div class="ucount"><div class="${army().length>=cap()?'full':''}"><b>${army().length}/${cap()}</b><small>UNITS</small></div></div>`}
   ${units}</div></div><div class="underfield"><div class="info ${!battle&&s?'sel':''}">${info}</div>
   <div class="tray itemtray"><div class="itemhead"><div class="plabel"><span>Items · bend the army</span><span id="sockN"></span></div></div><div class="itemrow"><div class="sockets" id="sockets"></div><button class="btn shopbtn" id="shop2">${IC.shop}<span>Shop</span><small id="shop2c"></small></button></div><div class="plates" title="Installed parts (buy at base; full list in Kit)">${platesHTML()}</div></div></div></div>`;
  fillItems();
- if(battle){const els=[...document.querySelectorAll('#field .fu')];[...F.P,...F.E].forEach((f,k)=>{f.el=els[k];f.sh=null})}
+ if(battle){const els=[...document.querySelectorAll('#field .fu')];[...F.P,...F.E].forEach((f,k)=>{f.el=els[k];f.sh=null;tagF(f)});
+  $('#field').onclick=e=>inspectFighter(pickFighter(e)); // in a fight a tap reads a unit, either side (empty ground closes the panel)
+  if(PAUSE)for(const a of $('#field').getAnimations({subtree:true}))try{a.pause()}catch(e){}}
  else{document.querySelectorAll('#field .sheet').forEach(s=>play(s,'idle',{off:Math.random()*1500}));
  bindDrag($('#field'));
  $('#field').onclick=e=>{if(e.currentTarget._noclick||e.target.closest('#fight2'))return;const u=pickUnit(e);if(u&&u.dataset.id){tapUnit(+u.dataset.id);return}const r=e.currentTarget.getBoundingClientRect();const G=gframe();if(!G)return;const [ga,gb]=G.toGround((e.clientX-r.left)*G.W/r.width,(e.clientY-r.top)*G.H/r.height);if(!(gb>-.03&&gb<1.03)){if(R.sel!==null)toast('Units stand on the ground','#ff8a6b');return}tapGround(ga*FW,YMIN+Math.max(0,Math.min(1,gb))*(YMAX-YMIN))};}
- const iu=battle?null:R.army.find(u=>u.id===INSP)||s||null;if(!iu)INSP=null;renderInspect(iu);
+ const iu=battle?null:R.army.find(u=>u.id===INSP)||s||null;if(!iu)INSP=null;
+ if(battle){if(BI&&BI.el&&!BI.el.querySelector('.biring'))BI.el.insertAdjacentHTML('beforeend','<i class="biring" aria-hidden="true"></i>');renderBattleInsp()}else renderInspect(iu);
  $('#scrap')&&($('#scrap').onclick=scrap);$('#pickCls')&&($('#pickCls').onclick=()=>choosePath(iu));
  if(!battle){$('#absorbBtn')&&($('#absorbBtn').onclick=toggleAbsorb);$('#lockU')&&($('#lockU').onclick=()=>toggleLock(s.id));
   const hb=$('#holdAbs');if(hb){hb.onpointerdown=e=>{e.preventDefault();holdStart(+hb.dataset.hold)};hb.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();holdStart(+hb.dataset.hold)}};hb.onclick=e=>e.preventDefault()}}
@@ -4626,7 +4806,9 @@ window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gab
  addUnit(type,lvl=1,p=null,dev=null,own=null,g=0){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
   R.army.push(Object.assign({id:uid++,type,lvl,p:lvl>=2&&p!=null?[p]:[],x:q.x,y:q.y,ax:BAL.absorb.star[lvl]||0,g:Math.max(0,Math.min(GRADE.length-1,+g||0)),tr:TRAIT[own]?[{id:own,r:2}]:[]},UNITS[type].dev?{lock:true}:{},dev&&(dev.immortal||dev.harmless)?{dev:{immortal:!!dev.immortal,harmless:!!dev.harmless}}:{}));render()},
  setWave(foes,fl){if(!R||R.phase==='battle')return;if(foes&&foes.length){FOES=foes;makeWave();FOES=null}else makeWave();eFlags(R.enemies,fl);render()}};
-window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
+window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,
+ get paused(){return PAUSE},togglePause:()=>setPause(!PAUSE),get battleInsp(){return !!BI},closeInsp:()=>inspectFighter(null),
+ inspectEl:el=>inspectFighter(fighters().find(f=>f.el===el&&f.hp>0)||null),fname,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
  bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
 }
 </script>
