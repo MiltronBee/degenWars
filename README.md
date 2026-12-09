@@ -46,6 +46,7 @@ https://sol-pkmn.fun/degenwars/ (public, noindex). To update it, build, commit, 
 | `gamepad.js` | Controller support (see Controller above). Loaded after the game script; the game's code lives in a block, so it hands this file `window.dwGame` (live state and the actions the pad drives). |
 | `assets/units/<id>/sheet-v2.*` | Baked unit sprite sheets. |
 | `art/` | Painted art: slot symbols, cores, UI and backgrounds. |
+| `art/walk/` | The walking battlefield: field.webp painted on to the right (13600 px, 8 tiles); the army marches a quarter screen each wave, so boss landmarks show on waves 10, 20 and 30. Made by `tools/gen-walk-bg.py`; preview in `share/walk/`. Desktop only (phones keep field-tall.webp). |
 | `lab/` | Test benches: roster, battle, slot feel, ground calibration, map. |
 | `audio/` | Game sounds the page loads (`<name>.mp3`) and music (`audio/music/<slug>.mp3`). Originals go in `audio/src/` (music masters in `audio/src/music/`, git-ignored); `python3 tools/prep-audio.py` trims and levels them into `audio/`. |
 | `tools/` | Art generation, the 3D bake pipeline (Meshy → Blender → sprite sheets) and the balance sim (`tools/sim-run.mjs`, `?sim=1`). |

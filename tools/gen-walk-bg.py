@@ -5,6 +5,7 @@ A walkable battlefield: art/field.webp extended to the right, one piece at a tim
     python3 tools/gen-walk-bg.py --steps 20         # grow the strip to 20 pieces = wave 30 (resumes where it stopped)
     python3 tools/gen-walk-bg.py --redo 3           # throw away piece 3 and everything after it, then grow again
     python3 tools/gen-walk-bg.py --stitch           # only rebuild the strip from the saved pieces
+    python3 tools/gen-walk-bg.py --tiles            # cut the strip into the game's tiles, art/walk/NN.webp (8 x 1700 px)
 
 Each step hands the model two pictures:
   1. a 16:9 canvas: the left 1000 px are the actual last 1000 px of the strip, the right 600 px are solid chroma green
@@ -23,6 +24,8 @@ from piece 3 on each piece repeated the one before.
 
 Canvas sent -> tools/.src/walk-v2/NN-in.png ; raw model output -> NN.png ; the strip -> share/walk/strip.webp
 (+ strip.json: piece sizes and checks), shown by share/walk/index.html (https://sol-pkmn.fun/degenwars/share/walk/)
+The game (game.src.html, WALK) loads the strip as tiles: art/walk/NN.webp, TILE px wide plus 2 px of the next tile so no
+hairline shows between them; cut from the stitched pieces, not from the lossy strip.webp.
 Key: OPENROUTER_GEMINI4 in ~/.openclaw/.env, read at runtime, never printed.
 """
 import base64, io, json, pathlib, sys, time
@@ -45,6 +48,7 @@ DETAIL_MAX = 9.0          # ground detail limit (field.webp: 7.1 overall, 8.3 it
 REPEAT_MAX = 0.35         # repetition limit (v1: 0.8-0.94 from piece 3 on; unrelated ground scores ~0.0-0.2)
 SEAM_MAX = 1.7            # seam limit: the step across the green edge / a typical step elsewhere (v1 0.7-1.3; a cut scene 2.2)
 GY0, GY1 = .56, .97       # the ground band units stand on, as fractions of the height
+TILE = 1700               # game tile width (13600 = 8 tiles); keep in step with WALK in game.src.html
 
 STYLE = ('Expressive, gestural oil painting. Retrofuturistic military, analog science fiction, dystopian war illustration. '
          'Muted earth tones, oxidized metals, heavy painterly texture, visible loaded brushstrokes, calligraphic marks, '
@@ -231,7 +235,7 @@ def piece(raw, ctx):
     return g, dict(dx=dx, dy=dy, err=round(err, 1))
 
 
-def stitch(pieces):
+def stitch(pieces, save=True):
     strip = np.asarray(Image.open(FIELD).convert('RGB').resize((W, H)), np.float32)
     for p in pieces:
         g = np.asarray(Image.open(p).convert('RGB'), np.float32)
@@ -243,6 +247,8 @@ def stitch(pieces):
         new[:, x0 + CTX:] = g[:, CTX:]
         strip = new
     im = Image.fromarray(strip.round().astype(np.uint8))
+    if not save:
+        return im
     im.save(OUT, 'WEBP', quality=86, method=6)
     log = json.loads((SRC / 'checks.json').read_text()) if (SRC / 'checks.json').exists() else {}
     OUT.with_suffix('.json').write_text(json.dumps({'version': 2, 'stamp': int(time.time()), 'screen': [W, H], 'add': ADD, 'ctx': CTX, 'width': im.width, 'pieces': len(pieces),
@@ -262,6 +268,14 @@ def main():
     assert [p.name[:2] for p in pieces] == [f'{i:02d}' for i in range(1, len(pieces) + 1)], 'pieces are not 01..N in order'
     if '--stitch' in a:
         stitch(pieces); return
+    if '--tiles' in a:
+        im = stitch(pieces, save=False); d = ROOT / 'art' / 'walk'; d.mkdir(exist_ok=True)
+        for f in d.glob('*.webp'): f.unlink()
+        n = -(-im.width // TILE)
+        for i in range(n):
+            x0 = i * TILE
+            im.crop((x0, 0, min(im.width, x0 + TILE + 2), H)).save(d / f'{i:02d}.webp', 'WEBP', quality=86, method=6)
+        print(f'{n} tiles of {TILE} px (+2 overlap) from a {im.width}x{H} strip -> art/walk/', flush=True); return
     key = env('~/.openclaw/.env', 'OPENROUTER_GEMINI4')
     ref = Image.open(FIELD).convert('RGB').resize((W, H))
     log_path = SRC / 'checks.json'

@@ -353,6 +353,9 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .terrain{position:absolute;inset:0;width:100%;height:100%}
 .paint{position:absolute;inset:0;background:url(art/field.webp) center 60%/cover no-repeat}
 .paint::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(8,6,4,.55) 100%)}
+/* the walk (WALK): the painting goes on to the right as tiles on a track that pans by transform; field.webp stays under it as the fallback */
+.wtrack{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.wtrack img{position:absolute;top:0;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
 .zone{position:absolute;left:0;top:0;bottom:0;width:45%;background:linear-gradient(90deg,rgba(217,164,65,.12),rgba(217,164,65,.02));border-right:2px dashed rgba(230,180,90,.55);transition:background .2s}
 .field.placing .zone{background:rgba(217,164,65,.2);cursor:crosshair}
 .zlabel{position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:700;color:rgba(240,215,160,.85);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 2px #000}
@@ -697,6 +700,7 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
  .field{--uz:1.9}
  .wrap.ingame .field{border-radius:8px}
  .wrap.ingame .paint{background-image:url(art/field-tall.webp);background-position:center 40%}
+ .wtrack{display:none}
  .fu{width:clamp(40px,11vw,58px)}
  .ribbon.fhead{left:5px;right:5px;width:auto;transform:none;top:5px;padding:2px 8px 0}
  .ribbon .tlab b{font-size:17px}
@@ -3355,6 +3359,38 @@ const MQ_TALL=matchMedia('(max-width:979px)');
 function gframe(){const fl=$('#field');if(!fl)return null;const W=RCS?RCS.fw:fl.clientWidth,H=RCS?RCS.fh:fl.clientHeight;if(!W)return null;const key=MQ_TALL.matches?'tall':'field';
  if(!GF||GF.W!==W||GF.H!==H||GF.key!==key)GF=Ground.frame(key,W,H);return GF}
 const gab=(x,y)=>[x/FW,(y-YMIN)/(YMAX-YMIN)];
+// ---- the walk (owner 2026-12-08): on the desktop field the painting goes on to the right, 13600 px painted by Nano Banana 3 from
+// field.webp (tools/gen-walk-bg.py, preview share/walk), loaded as tiles art/walk/NN.webp. Wave w shows it from strip x 400(w-1):
+// wave 1 is field.webp exactly, and the boss landmarks are on screen on waves 10, 20 and 30 (gate, wreck, citadel). Each new wave the
+// army marches a quarter screen to the right (walkMarch, from nextTurn). The track is framed like the .paint background (cover,
+// 60% down, ground.js 'field'), so the ground calibration holds all along, and it pans by transform only (battle-lag rules).
+// Phones (MQ_TALL) keep field-tall.webp, which does not walk; Conquest does not walk either.
+const WALK={W:13600,H:893,SW:1600,PER:400,TW:1700,N:8,MS:2200};
+let WALKX=0,WALKA=null; // the strip x on screen now (strip px); the march running {x0,x1,t0}
+const walkOn=()=>!!R&&!R.cq,walkHere=()=>walkOn()&&!MQ_TALL.matches; // phones get no track (its tiles would load for nothing)
+const walkX=w=>Math.max(0,Math.min((w-1)*WALK.PER,WALK.W-WALK.SW));
+// the tiles the view needs now and after the next march (so they are loaded before it starts); the rest stay out of the page
+function walkTiles(){const x=WALKA?Math.min(WALKA.x0,WALKA.x1):WALKX,lo=x,hi=Math.max(WALKX,walkX(R.wave+1))+WALK.SW;let o='';
+ for(let i=0;i<WALK.N;i++){const a=i*WALK.TW,w=i<WALK.N-1?WALK.TW+2:WALK.W-a;if(a+w<lo||a>hi)continue;
+  o+=`<img src="art/walk/${String(i).padStart(2,'0')}.webp" alt="" draggable="false" style="left:${(a/WALK.W*100).toFixed(4)}%;width:${(w/WALK.W*100).toFixed(4)}%">`}
+ return `<div class="wtrack" aria-hidden="true">${o}</div>`}
+// every render: a battle (or another run) ends a march at once; otherwise the strip shows R.wave (new run, saved run, dev jumps)
+function walkSync(){if(WALKA&&(R.phase==='battle'||WALKA.R!==R))WALKA=null;if(!WALKA)WALKX=walkOn()?walkX(R.wave):0}
+function walkPlace(G=GF||gframe()){const tr=document.querySelector('#field .wtrack');if(!tr||!G||G.key!=='field')return;
+ const s=Math.max(G.W/WALK.SW,G.H/WALK.H);
+ if(tr._s!==s){tr._s=s;tr.style.width=(WALK.W*s).toFixed(1)+'px';tr.style.height=(WALK.H*s).toFixed(1)+'px';tr.style.left=((G.W-WALK.SW*s)/2).toFixed(1)+'px';tr.style.top=((G.H-WALK.H*s)*.6).toFixed(1)+'px'}
+ const v=`translate3d(${(-WALKX*s).toFixed(1)}px,0,0)`;if(tr._v!==v){tr._v=v;tr.style.transform=v}}
+// crossing the phone breakpoint adds or drops just the track (no re-render: a spin or a fight may be running)
+MQ_TALL.addEventListener('change',()=>{const p=document.querySelector('#field .paint');if(!p)return;p.querySelector('.wtrack')?.remove();
+ if(walkHere()){p.insertAdjacentHTML('afterbegin',walkTiles());GF=null;walkPlace()}});
+const walkClip=s=>{const S=SHEETS[s.dataset.k];return S&&S.clips.walk?'walk':S&&S.clips.fly?'fly':'idle'};
+// a new wave: march from where the strip is to R.wave's spot; called before the render, which then plays the walk clips
+function walkMarch(){if(!walkOn())return;const x1=walkX(R.wave);if(x1===WALKX)return;
+ WALKA={x0:WALKX,x1,t0:performance.now(),ms:RM()?0:WALK.MS,R};requestAnimationFrame(walkTick)}
+function walkTick(now){const A=WALKA;if(!A)return;const t=A.ms?Math.min(1,(now-A.t0)/A.ms):1,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ WALKX=A.x0+(A.x1-A.x0)*e;walkPlace();
+ if(t<1){requestAnimationFrame(walkTick);return}
+ WALKA=null;WALKX=A.x1;if(R&&R.phase!=='battle')document.querySelectorAll('#field .sheet').forEach(s=>play(s,'idle',{off:Math.random()*1500}))}
 const ENEMY_M=2.7;
 // put a .fu element on the ground at world (x,y): position, perspective size, depth order, aura ellipse
 // In a fight a sprite fighter keeps the left/top/width it began with (el._b0, in % of the field) and moves and resizes by
@@ -3369,7 +3405,7 @@ function place(el,x,y,k,G=gframe()){if(!el||!G)return;const [a,b]=gab(x,y),bb=Ma
  else{el.style.left=(sx/G.W*100)+'%';el.style.top=(sy/G.H*100)+'%';el.style.width=(wpx/G.W*100)+'%';el.style.zIndex=10+Math.round(bb*900);el._lw={l:sx/G.W*100,t:sy/G.H*100,w:wpx/G.W*100}}
  const ring=el.querySelector('.ring');if(ring){const da=AURA_R/FW,db=AURA_R/(YMAX-YMIN),p0=G.toScreen(a-da,bb),p1=G.toScreen(a+da,bb),p2=G.toScreen(a,bb-db),p3=G.toScreen(a,bb+db);
   const rw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),rh=Math.max(4,Math.abs(p3[1]-p2[1]));ring.style.width=(rw/wpx*100)+'%';ring.style.aspectRatio=(rw/rh).toFixed(3)}}
-function placeAll(){if(!R||view!=='game')return;const G=gframe();if(!G)return;
+function placeAll(){if(!R||view!=='game')return;const G=gframe();if(!G)return;walkPlace(G);
  if(R.phase==='battle'&&F){for(const f of [...F.P,...F.E])place(f.el,f.x,f.y,f.k,G)}
  else document.querySelectorAll('#field .fu[data-id]').forEach(el=>{const u=R.army.find(x=>x.id===+el.dataset.id);if(u)place(el,u.x,u.y,u.type,G)});
  drawPlane()}
@@ -4564,7 +4600,7 @@ function turnAdvance(){
 function nextTurn(){
  const {dead,fuse}=turnAdvance();
  bus.emit('turn_start',{turn:R.turn,energy:R.energy});
- makeWave();restock();render();
+ makeWave();restock();walkMarch();render();
  if(dead)coreFire('deadcat','no summons last turn · first spin free');
  if(fuse)coreFire('fuse','+1 blast this turn');
  if(hasCore('nudgemotor'))coreFire('nudgemotor','+1 nudge this turn');
@@ -5141,6 +5177,7 @@ function fu(o){const b=o.k&&sheetBox(o.k),ring=b&&o.aura?`<i class="ring" style=
 function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n[k]);if(!ks.length)return '';
  return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k],k);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}${R.sponsor===k?' · your Sponsor counts as one class':''}"><b>${R.sponsor===k?'★ ':''}${C.n} ${n[k]}/${C.at[Math.min(t,C.at.length-1)]}</b>${t?` ${C.all?'army: ':''}${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
 function renderField(){
+ walkSync();
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
  if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,ab:f.u?abBonus(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
@@ -5154,7 +5191,7 @@ function renderField(){
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
    info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its traits go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">
-  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"></div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
+  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint">${walkHere()?walkTiles():''}</div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
       ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}</b><small>ENEMIES</small></div></div>`
       :`<div class="ucount"><div class="${army().length>=cap()?'full':''}"><b>${army().length}/${cap()}</b><small>UNITS</small></div></div>`}
   ${units}</div></div><div class="underfield"><div class="info ${!battle&&s?'sel':''}">${info}</div>
@@ -5163,7 +5200,7 @@ function renderField(){
  if(battle){const els=[...document.querySelectorAll('#field .fu')];[...F.P,...F.E].forEach((f,k)=>{f.el=els[k];f.sh=null;tagF(f)});
   $('#field').onclick=e=>inspectFighter(pickFighter(e)); // in a fight a tap reads a unit, either side (empty ground closes the panel)
   if(PAUSE)for(const a of $('#field').getAnimations({subtree:true}))try{a.pause()}catch(e){}}
- else{document.querySelectorAll('#field .sheet').forEach(s=>play(s,'idle',{off:Math.random()*1500}));
+ else{document.querySelectorAll('#field .sheet').forEach(s=>play(s,WALKA?walkClip(s):'idle',{off:Math.random()*1500}));
  bindDrag($('#field'));
  $('#field').onclick=e=>{if(e.currentTarget._noclick||e.target.closest('#fight2'))return;const u=pickUnit(e);if(u&&u.dataset.id){tapUnit(+u.dataset.id);return}const r=e.currentTarget.getBoundingClientRect();const G=gframe();if(!G)return;const [ga,gb]=G.toGround((e.clientX-r.left)*G.W/r.width,(e.clientY-r.top)*G.H/r.height);if(!(gb>-.03&&gb<1.03)){if(R.sel!==null)toast('Units stand on the ground','#ff8a6b');return}tapGround(ga*FW,YMIN+Math.max(0,Math.min(1,gb))*(YMAX-YMIN))};}
  const iu=battle?null:R.army.find(u=>u.id===INSP)||s||null;if(!iu)INSP=null;
