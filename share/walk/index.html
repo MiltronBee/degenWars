@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>degenWars: the walkable battlefield</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14110d;--panel:#211a13;--line:#4d3c29;--ink:#ecdfc6;--mute:#a8977a;--brass:#d9a441;--red:#c4553a;
+ --display:'Russo One','Arial Narrow',sans-serif;--body:'Chakra Petch','Segoe UI',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding:24px 18px 40px}
+main{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.02em;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--mute);max-width:72ch}
+.stage{position:relative;width:100%;aspect-ratio:1600/893;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#1e1610;touch-action:manipulation}
+.track{position:absolute;left:0;top:0;height:100%;will-change:transform}
+.track img{display:block;height:100%;width:auto;max-width:none;user-select:none;-webkit-user-drag:none}
+.join{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed rgba(255,80,200,.8);display:none}
+.joins .join{display:block}
+.join b{position:absolute;top:6px;left:4px;font:600 12px var(--body);color:#ffd0f0;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.u{position:absolute;left:0;top:0;background-repeat:no-repeat;will-change:transform,background-position;pointer-events:none}
+.u::after{content:"";position:absolute;left:var(--fx);top:var(--fy);width:60%;height:12%;translate:-50% -50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:-1}
+#plane{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.ground #plane{display:block}
+#plane line{stroke:rgba(255,230,160,.35);stroke-width:1}
+#plane .far{stroke:#ffd36a;stroke-width:2}
+#plane .hz{stroke:#7fd3ff;stroke-width:1.5;stroke-dasharray:6 6}
+.hud{position:absolute;left:14px;top:12px;display:flex;gap:10px;align-items:center;z-index:2000;pointer-events:none}
+.hud .w{font-family:var(--display);font-size:clamp(18px,2.6vw,30px);text-shadow:0 2px 6px #000;letter-spacing:.03em}
+.hud .boss{font-family:var(--display);font-size:clamp(12px,1.5vw,16px);letter-spacing:.14em;background:var(--red);color:#fff;padding:2px 10px;border-radius:4px;display:none}
+.hud.isboss .boss{display:inline-block}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 16px;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--brass)}
+button.go{background:#5b4218;border-color:var(--brass);font-family:var(--display);font-weight:400;letter-spacing:.06em}
+button[aria-pressed="true"]{background:#3a2e1c;border-color:var(--brass);color:var(--brass)}
+button:disabled{opacity:.45;cursor:default}
+.controls .sp{flex:1}
+.mini{position:relative;width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;background:#000}
+.mini img{display:block;width:100%;height:auto;opacity:.85}
+.mini .vp{position:absolute;top:0;bottom:0;border:2px solid var(--brass);background:rgba(217,164,65,.12);transition:left .25s}
+.mini .tk{position:absolute;bottom:0;width:1px;height:7px;background:rgba(255,255,255,.55)}
+.mini .tk.b{height:100%;background:rgba(196,85,58,.85);width:2px}
+.mini .tk.b span{position:absolute;top:2px;left:4px;font:600 11px var(--body);color:#ffd9cf;text-shadow:0 1px 3px #000;white-space:nowrap}
+.notes{color:var(--mute);font-size:15px;max-width:80ch;margin:0;padding-left:20px}
+.notes li{margin:3px 0}
+.notes b{color:var(--ink);font-weight:600}
+kbd{font:600 12px var(--body);border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>The walkable battlefield</h1>
+ <p>Wave 1 is the battlefield as it is today. Each wave the army marches a quarter screen to the right into new ground, painted by Nano Banana 3 one piece at a time from the last pixels of the one before. Boss walls come into view on waves 10, 20 and 30.</p>
+</header>
+
+<div class="stage" id="stage">
+ <div class="track" id="track"><img id="strip" alt="The extended battlefield painting" draggable="false"></div>
+ <svg id="plane" aria-hidden="true"></svg>
+ <div class="hud" id="hud"><span class="w" id="wl">Wave 1</span><span class="boss">BOSS</span></div>
+</div>
+
+<div class="controls">
+ <button id="back" aria-label="Back one wave">◀ Back</button>
+ <button id="go" class="go">March ▶</button>
+ <button id="auto" aria-pressed="false">Auto march</button>
+ <button id="reset">Wave 1</button>
+ <span class="sp"></span>
+ <button id="tg" aria-pressed="false">Ground grid</button>
+ <button id="tj" aria-pressed="false">Show joins</button>
+</div>
+
+<div class="mini" id="mini" title="Click to march to that wave"><img id="mimg" alt=""><div class="vp" id="vp"></div></div>
+
+<ul class="notes">
+ <li><b>March</b> (or <kbd>→</kbd> / <kbd>Space</kbd>) walks to the next wave; <kbd>←</kbd> walks back. Click the strip below to go to any wave.</li>
+ <li><b>Ground grid</b> draws the game's ground calibration (<code>ground.js</code>, the desktop field) on top: the gold line is the far edge of the ground, the blue one the horizon. It should sit on the painting all the way along.</li>
+ <li><b>Show joins</b> marks where each new piece starts, to hunt for seams.</li>
+</ul>
+</main>
+
+<script src="../../ground.js"></script>
+<script>
+(() => {
+const SCREEN_W = 1600, SCREEN_H = 893;          // one screen of art/field.webp; the strip has the same height
+const PER_WAVE = 400, MAX_WAVES = 30, BOSS = [10, 20, 30];
+const FW = 100, YMIN = 9, YMAX = 58;            // the game's world (game.src.html BOARD)
+const ARMY = [                                   // a typical mid-run army in the deploy zone (x 2..45)
+ {k: 'commander', x: 13, y: 33}, {k: 'soldier', x: 27, y: 19}, {k: 'soldier', x: 29, y: 45}, {k: 'lancer', x: 39, y: 27},
+ {k: 'lancer', x: 41, y: 51}, {k: 'sniper', x: 7, y: 15}, {k: 'outrider', x: 36, y: 12}, {k: 'hacker', x: 17, y: 53}, {k: 'drone', x: 22, y: 28}];
+const $ = id => document.getElementById(id);
+const stage = $('stage'), track = $('track'), img = $('strip'), plane = $('plane');
+let stripW = SCREEN_W, maxWave = 1, wave = 1, viewX = 0, s = 1, G = null, anim = null, auto = false, autoT = 0, meta = null;
+const sheets = {};
+const units = ARMY.map((u, i) => ({...u, el: null, ph: i * 0.37}));
+
+const sheetUrl = k => `../../assets/units/${k}/sheet-v2`;
+const loadSheets = Promise.all([...new Set(ARMY.map(u => u.k))].map(k => fetch(sheetUrl(k) + '.json').then(r => r.json()).then(j => {
+ j.rows = 1 + Math.max(...Object.values(j.clips).map(c => c.row)); j.url = sheetUrl(k) + '.webp'; sheets[k] = j;
+}).catch(() => {})));
+
+const waveX = w => Math.min((w - 1) * PER_WAVE, stripW - SCREEN_W);
+
+function layout() {
+ const W = stage.clientWidth, H = stage.clientHeight; if (!W) return;
+ s = H / SCREEN_H;
+ G = Ground.frame('field', W, H);
+ for (const u of units) {
+  const S = sheets[u.k]; if (!S) continue;
+  if (!u.el) { u.el = document.createElement('div'); u.el.className = 'u'; stage.appendChild(u.el);
+   u.el.style.backgroundImage = `url(${S.url})`; u.el.style.backgroundSize = `${S.cols * 100}% ${S.rows * 100}%`;
+   u.el.style.setProperty('--fx', (S.foot[0] * 100) + '%'); u.el.style.setProperty('--fy', (S.foot[1] * 100) + '%'); }
+  const b = Math.max(0, Math.min(1, (u.y - YMIN) / (YMAX - YMIN))), [sx, sy] = G.toScreen(u.x / FW, b);
+  const w = S.frameWidth / S.ppm * G.pxPerM(b), h = w * S.frameHeight / S.frameWidth;
+  u.el.style.width = w + 'px'; u.el.style.height = h + 'px'; u.el.style.zIndex = 10 + Math.round(b * 900);
+  u.bx = sx - S.foot[0] * w; u.by = sy - S.foot[1] * h;
+ }
+ drawPlane(); placeJoins(); setView(viewX);
+}
+
+function drawPlane() {
+ if (!G) return;
+ const P = (a, b) => G.toScreen(a, b).map(v => v.toFixed(1));
+ let o = '';
+ for (let i = 0; i <= 10; i++) { const [x1, y1] = P(i / 10, 0), [x2, y2] = P(i / 10, 1); o += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+ for (let j = 1; j <= 8; j++) { const [x1, y1] = P(0, j / 8), [x2, y2] = P(1, j / 8); o += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+ const [fx1, fy1] = P(0, 0), [fx2, fy2] = P(1, 0);
+ o += `<line class="far" x1="${fx1}" y1="${fy1}" x2="${fx2}" y2="${fy2}"/>`;
+ o += `<line class="hz" x1="0" y1="${G.horizon.toFixed(1)}" x2="${G.W}" y2="${G.horizon.toFixed(1)}"/>`;
+ plane.setAttribute('viewBox', `0 0 ${G.W} ${G.H}`); plane.innerHTML = o;
+}
+
+function placeJoins() {
+ track.querySelectorAll('.join').forEach(e => e.remove());
+ if (!meta) return;
+ for (let n = 1; n <= meta.pieces; n++) {
+  const x = SCREEN_W + meta.add * (n - 1), d = document.createElement('div');
+  d.className = 'join'; d.style.left = (x * s) + 'px'; d.innerHTML = `<b>piece ${n}</b>`; track.appendChild(d);
+ }
+}
+
+function setView(x) {
+ viewX = x;
+ track.style.transform = `translate3d(${(-x * s).toFixed(2)}px,0,0)`;
+ const vp = $('vp'); vp.style.left = (x / stripW * 100) + '%'; vp.style.width = (SCREEN_W / stripW * 100) + '%';
+}
+
+function showWave() {
+ $('wl').textContent = `Wave ${wave} / ${maxWave}`;
+ $('hud').classList.toggle('isboss', BOSS.includes(wave));
+ $('back').disabled = wave <= 1; $('go').disabled = wave >= maxWave;
+}
+
+function march(to) {
+ to = Math.max(1, Math.min(maxWave, to)); if (to === wave && !anim) return;
+ const from = viewX, dest = waveX(to), dist = Math.abs(dest - from);
+ const dur = Math.min(5200, 600 + dist / PER_WAVE * 1700);     // about 2.3 s a wave, capped for long jumps
+ wave = to; showWave();
+ anim = {t0: performance.now(), from, dest, dur, dir: Math.sign(dest - from) || 1};
+}
+
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function frame(now) {
+ let moving = false;
+ if (anim) {
+  const t = Math.min(1, (now - anim.t0) / anim.dur);
+  setView(anim.from + (anim.dest - anim.from) * ease(t));
+  moving = t < .97;
+  if (t >= 1) { anim = null; autoT = now; }
+ }
+ if (auto && !anim && now - autoT > 900) { if (wave < maxWave) march(wave + 1); else { auto = false; $('auto').setAttribute('aria-pressed', 'false'); } }
+ const back = anim && anim.dir < 0;
+ for (const u of units) {
+  const S = sheets[u.k]; if (!S || !u.el) continue;
+  const c = moving ? (S.clips.walk || S.clips.fly || S.clips.idle) : S.clips.idle;
+  const f = Math.floor((now / 1000 + u.ph) * c.fps) % c.n;
+  const bp = `${(f / (S.cols - 1) * 100).toFixed(3)}% ${(c.row / (S.rows - 1) * 100).toFixed(3)}%`;
+  if (u._bp !== bp) { u._bp = bp; u.el.style.backgroundPosition = bp; }
+  const tr = `translate3d(${u.bx.toFixed(1)}px,${u.by.toFixed(1)}px,0)${back ? ' scaleX(-1)' : ''}`;
+  if (u._tr !== tr) { u._tr = tr; u.el.style.transform = tr; u.el.style.transformOrigin = back ? `${S.foot[0] * 100}% 0` : ''; }
+ }
+ requestAnimationFrame(frame);
+}
+
+function buildMini() {
+ const m = $('mini'); m.querySelectorAll('.tk').forEach(e => e.remove());
+ for (let w = 1; w <= maxWave; w++) {
+  const d = document.createElement('div'), boss = BOSS.includes(w);
+  d.className = 'tk' + (boss ? ' b' : ''); d.style.left = ((waveX(w) + SCREEN_W) / stripW * 100) + '%';   // the right edge of that wave's view
+  if (boss) d.innerHTML = `<span>W${w}</span>`;
+  m.appendChild(d);
+ }
+}
+
+$('go').onclick = () => march(wave + 1);
+$('back').onclick = () => march(wave - 1);
+$('reset').onclick = () => march(1);
+$('auto').onclick = e => { auto = !auto; e.currentTarget.setAttribute('aria-pressed', auto); autoT = 0; };
+$('tg').onclick = e => { const on = stage.classList.toggle('ground'); e.currentTarget.setAttribute('aria-pressed', on); };
+$('tj').onclick = e => { const on = stage.classList.toggle('joins'); e.currentTarget.setAttribute('aria-pressed', on); };
+$('mini').onclick = e => {
+ const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * stripW - SCREEN_W / 2;
+ march(Math.round(x / PER_WAVE) + 1);
+};
+addEventListener('keydown', e => {
+ if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); march(wave + 1); }
+ if (e.key === 'ArrowLeft') { e.preventDefault(); march(wave - 1); }
+});
+addEventListener('resize', layout);
+
+const stripLoaded = new Promise(res => { img.onload = res; img.src = 'strip.webp'; $('mimg').src = 'strip.webp'; });
+const metaLoaded = fetch('strip.json', {cache: 'no-cache'}).then(r => r.json()).then(j => { meta = j; }).catch(() => {});
+Promise.all([stripLoaded, metaLoaded, loadSheets, Ground.ready]).then(() => {
+ stripW = img.naturalWidth;
+ maxWave = Math.min(MAX_WAVES, Math.floor((stripW - SCREEN_W) / PER_WAVE) + 1);
+ const q = new URLSearchParams(location.search), w0 = +q.get('w');    // ?w=10 opens on wave 10; ?g=1 ground grid, ?j=1 joins
+ if (w0 > 1) { wave = Math.min(maxWave, Math.round(w0)); viewX = waveX(wave); }
+ if (q.get('g') === '1') $('tg').click();
+ if (q.get('j') === '1') $('tj').click();
+ buildMini(); showWave(); layout();
+ requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>
