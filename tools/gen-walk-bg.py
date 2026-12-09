@@ -2,110 +2,123 @@
 """
 A walkable battlefield: art/field.webp extended to the right, one piece at a time, by Nano Banana 3 (through OpenRouter).
 
-    python3 tools/gen-walk-bg.py --steps 8          # grow the strip to 8 extensions (resumes where it stopped)
-    python3 tools/gen-walk-bg.py --redo 3           # throw away extension 3 and everything after it, then grow again
-    python3 tools/gen-walk-bg.py --stitch           # only rebuild art/field-walk.webp from the saved pieces
+    python3 tools/gen-walk-bg.py --steps 20         # grow the strip to 20 pieces = wave 30 (resumes where it stopped)
+    python3 tools/gen-walk-bg.py --redo 3           # throw away piece 3 and everything after it, then grow again
+    python3 tools/gen-walk-bg.py --stitch           # only rebuild the strip from the saved pieces
 
-Each step hands the model a 16:9 canvas: the left 1000 px are the actual last 1000 px of the strip, the right 600 px
-are solid chroma green (#00FF00), and the prompt describes what the green area should become (GREEN_BITS). The model
-returns the whole canvas; a result with green left in it is asked again. Its painted part is matched back onto the strip
-(shift found by phase correlation, colour drift corrected) and its new part is appended, cross-faded over a seam band.
-The next step starts from the last pixels of that result. The horizon and the ground band stay at the heights of
-field.webp, so ground.js's 'field' calibration holds anywhere along the strip.
+Each step hands the model two pictures:
+  1. a 16:9 canvas: the left 1000 px are the actual last 1000 px of the strip, the right 600 px are solid chroma green
+     (#00FF00), and the prompt describes what the green area should become (horizon landmark, sky, a ground variation);
+  2. field.webp itself, the painting the strip began from, as the fixed reference for the ground and the brushwork,
+     so each step goes back to the original instead of copying (and sharpening) the step before.
+Every result is checked: chroma green left over, ground detail (brushstroke-scale energy in the band units stand on,
+field.webp's is ~7), repetition (best correlation of the new ground with the piece before it) and a seam (the step
+across the green edge against the steps elsewhere: a model that starts a fresh scene at the edge scores ~2). A result over the
+limits is asked again, up to TRIES times, and the best one is kept. It is then matched back onto the strip (shift by
+phase correlation, colour drift corrected) and its new part appended, cross-faded over a seam band. The horizon and the
+ground band stay at the heights of field.webp, so ground.js's 'field' calibration holds anywhere along the strip.
 
-Canvas sent -> tools/.src/walk/NN-in.png ; raw model output -> NN.png ; the strip -> share/walk/strip.webp
-(+ strip.json: piece sizes), shown by share/walk/index.html (https://sol-pkmn.fun/degenwars/share/walk/)
+v1 (commit 30ee6ce, share/walk/strip-v1.webp) had no reference picture and no checks: its ground doubled in detail and
+from piece 3 on each piece repeated the one before.
+
+Canvas sent -> tools/.src/walk-v2/NN-in.png ; raw model output -> NN.png ; the strip -> share/walk/strip.webp
+(+ strip.json: piece sizes and checks), shown by share/walk/index.html (https://sol-pkmn.fun/degenwars/share/walk/)
 Key: OPENROUTER_GEMINI4 in ~/.openclaw/.env, read at runtime, never printed.
 """
 import base64, io, json, pathlib, sys, time
 import numpy as np
 import requests
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / 'tools' / '.src' / 'walk'; SRC.mkdir(parents=True, exist_ok=True)
+SRC = ROOT / 'tools' / '.src' / 'walk-v2'; SRC.mkdir(parents=True, exist_ok=True)
 OUT = ROOT / 'share' / 'walk' / 'strip.webp'   # the preview page reads it; the game will copy it to art/ when it walks
+FIELD = ROOT / 'art' / 'field.webp'
 MODEL = 'google/gemini-nano-banana-3'
 W, H = 1600, 893          # one screen of field.webp
 CTX = 1000                # real pixels of the strip's end on the left of each canvas (5/8 of it)
 ADD = W - CTX             # the green area on the right = what each step adds (600 px)
 SEAM = 120                # cross-fade width at the seam
 GREEN = (0, 255, 0)
+TRIES = 4                 # asks per piece at most; the best is kept
+DETAIL_MAX = 9.0          # ground detail limit (field.webp: 7.1 overall, 8.3 its busier left half; v1 climbed to 14)
+REPEAT_MAX = 0.35         # repetition limit (v1: 0.8-0.94 from piece 3 on; unrelated ground scores ~0.0-0.2)
+SEAM_MAX = 1.7            # seam limit: the step across the green edge / a typical step elsewhere (v1 0.7-1.3; a cut scene 2.2)
+GY0, GY1 = .56, .97       # the ground band units stand on, as fractions of the height
 
 STYLE = ('Expressive, gestural oil painting. Retrofuturistic military, analog science fiction, dystopian war illustration. '
          'Muted earth tones, oxidized metals, heavy painterly texture, visible loaded brushstrokes, calligraphic marks, '
          'selective detail, cinematic chiaroscuro, figurative neo-expressionism, tactile, melancholic. ')
 
-# What each green area should become, one per step, as the army marches right. Every one keeps the open ground in the
-# lower half (units stand on it) and puts the new landmark small on the horizon. At a quarter screen (400 px) per wave, the
-# view on wave w spans strip x 400(w-1) .. 400(w-1)+1600 and piece n spans 1600+600(n-1) .. 1600+600n, so pieces 6, 13 and
-# 20 are fully in view, at the right of the screen, on the boss waves 10, 20 and 30. 21 pieces reach wave 30's right edge.
-# (No word "green" in these: it is the chroma key.)
-GROUND = ('The same broad, flat, open expanse of churned mud, ash and shallow puddles continues across the whole lower half at the same '
-          'level and perspective, calm and low in detail so small figures can stand on it')
-FAR = '. On the horizon, small and far away: '
-GREEN_BITS = [
-    # 1-5: the march out
-    GROUND + ', with a few shell craters and tufts of dead grass along the very bottom edge' + FAR + 'more broken factory chimneys and '
-    'smoke columns behind a low ridge of rubble. Sky: the same overcast teal-grey smoke as where it meets the painting.',
-    GROUND + ', with a few broken planks and a half-buried helmet along the very bottom edge' + FAR + 'the shattered steel skeleton of a '
-    'collapsed bridge and a burnt-out tank half sunk in the mud. Sky: grey-teal smoke drifting to the right.',
-    GROUND + ', with faint tyre ruts and a coil of barbed wire along the very bottom edge' + FAR + 'a line of ruined concrete bunkers and '
-    'leaning telegraph poles, low drifting smoke. Sky: overcast, slightly lighter grey.',
-    GROUND + ', ash-grey, with puddles reflecting the sky' + FAR + 'the outskirts of a dead town, gutted apartment blocks and a broken '
-    'water tower. Sky: overcast grey.',
-    GROUND + ', with a few scattered sandbags along the very bottom edge' + FAR + 'more gutted buildings of the dead town and a broken church '
-    'steeple. Sky: toward the right edge the haze slowly warms to dusty ochre with the glow of distant fires.',
-    # 6: boss wave 10
-    GROUND + ', with a toppled sandbag barricade along the very bottom edge' + FAR + 'a huge dark fortified gate in a long wall of rusted '
-    'scrap and sandbags, with searchlight towers on it. Sky: an ominous red-orange glow behind the wall under dark smoke.',
-    # 7-12
-    GROUND + ', with oily rainbow sheens on the puddles' + FAR + 'the far end of the scrap wall, then a graveyard of rusted, wrecked giant '
-    'war walkers and toppled cranes in oily fog. Sky: the red glow fades back to cold grey-teal smoke.',
-    GROUND + ', scorched black near the bottom edge with a few glowing embers' + FAR + 'the crashed hull of a giant cargo airship with its '
-    'ribs exposed, embers and smoke rising from it. Sky: dark smoke with warm undersides.',
-    GROUND + ', with dead grass tufts along the very bottom edge' + FAR + 'the cooling towers and twisted pipelines of a ruined power plant. '
-    'Sky: a sickly olive-grey murk.',
-    GROUND + ', with a bent rail track running into the mud at the very bottom edge' + FAR + 'a ruined rail yard with overturned armoured '
-    'train cars and signal gantries. Sky: drifting ash, cold grey.',
-    GROUND + ', with a line of barbed-wire stakes along the very bottom edge' + FAR + 'a dead forest of charred tree trunks. '
-    'Sky: cold dawn-grey light.',
-    GROUND + ', cratered along the very bottom edge' + FAR + 'the land beyond dips toward a giant crater, thick smoke columns rising out of it. '
-    'Sky: darkening toward the right to bruised purple-grey clouds.',
-    # 13: boss wave 20
-    GROUND + ', cratered along the very bottom edge' + FAR + 'the vast smouldering wreck of a colossal war machine slumped at the rim of '
-    'a giant crater. Sky: bruised purple-grey clouds above the wreck.',
-    # 14-19
-    GROUND + ', with warm orange light reflecting in the puddles' + FAR + 'a burning refinery with tall flare stacks pouring black smoke. '
-    'Sky: black smoke lit orange from below, fading back to grey toward the right.',
-    GROUND + ', frosted with pale ash' + FAR + 'shattered radio masts and a toppled array of satellite dishes. Sky: cold teal fog.',
-    GROUND + ', with collapsed trench lines and timber revetments only along the very bottom edge' + FAR + 'a row of bent electricity pylons '
-    'with sagging cables. Sky: cold teal fog lifting to overcast grey.',
-    GROUND + ', with debris along the very bottom edge' + FAR + 'the jagged skyline of a ruined megacity. Sky: dark, smoky night-grey.',
-    GROUND + ', with broken concrete slabs along the very bottom edge' + FAR + 'more broken skyscrapers of the ruined megacity, pale '
-    'searchlight beams sweeping through the smoke. Sky: dark, smoky night-grey.',
-    GROUND + ', lit faintly red' + FAR + 'the ruins thin out; a red fire glow rises behind the horizon. '
-    'Sky: heavy storm smoke gathering toward the right.',
-    # 20: boss wave 30
-    GROUND + ', lit red by distant fires' + FAR + 'a towering dark enemy citadel of black steel spires, lit from below by fires. '
-    'Sky: heavy storm smoke with lightning flickering inside it.',
-    # 21: past wave 30's right edge
-    GROUND + ', lit red by distant fires' + FAR + 'the far flank of the black steel citadel, its walls and lower spires, fires along its base. '
-    'Sky: heavy storm smoke with lightning flickering inside it.',
+# One per piece, as the army marches right: (on the horizon, sky, light on the ground). At a quarter screen (400 px) per
+# wave, the view on wave w spans strip x 400(w-1) .. 400(w-1)+1600 and piece n spans 1600+600(n-1) .. 1600+600n, so piece n
+# is wholly on screen from wave 1.5n+1 to 1.5n+3.5: the boss pieces 6, 12 and 19 are in view, right of centre, on waves
+# 10, 20 and 30, and 20 pieces reach wave 30's right edge. (No word "green" in these: it is the chroma key.)
+BOSS = ', large and imposing, the biggest thing on the horizon, though still far away at the horizon line'
+BITS = [
+    ('more broken factory chimneys and smoke columns behind a low ridge of rubble', 'the same overcast teal-grey smoke as where it meets the painting', ''),
+    ('the shattered steel skeleton of a collapsed bridge and a burnt-out tank half sunk in the mud', 'grey-teal smoke drifting to the right', ''),
+    ('a line of ruined concrete bunkers and leaning telegraph poles, low drifting smoke', 'overcast, slightly lighter grey', ''),
+    ('the outskirts of a dead town, gutted apartment blocks and a broken water tower', 'overcast grey', ''),
+    ('more gutted buildings of the dead town and a broken church steeple', 'toward the right edge the haze slowly warms to dusty ochre with the glow of distant fires', 'faintly warm'),
+    ('a huge dark fortified gate in a long wall of rusted scrap and sandbags, with searchlight towers on it' + BOSS, 'an ominous red-orange glow behind the wall under dark smoke', 'catching a faint red-orange glow'),
+    ('the far end of the scrap wall, then a graveyard of rusted, wrecked giant war walkers and toppled cranes in oily fog', 'the red glow fades back to cold grey-teal smoke', ''),
+    ('the crashed hull of a giant cargo airship with its ribs exposed, embers and smoke rising from it', 'dark smoke with warm undersides', ''),
+    ('the cooling towers and twisted pipelines of a ruined power plant', 'a sickly olive-grey murk', ''),
+    ('a ruined rail yard with overturned armoured train cars and signal gantries', 'drifting ash, cold grey', ''),
+    ('a dead forest of charred tree trunks', 'cold dawn-grey light', ''),
+    ('the vast smouldering wreck of a colossal war machine slumped at the rim of a giant crater, thick smoke columns rising out of it' + BOSS,
+     'bruised purple-grey clouds gathering above the wreck', 'faintly purple-grey'),
+    ('a burning refinery with tall flare stacks pouring black smoke', 'black smoke lit orange from below, fading back to grey toward the right', 'with faint warm orange reflections'),
+    ('shattered radio masts and a toppled array of satellite dishes', 'cold teal fog', ''),
+    ('a row of bent electricity pylons with sagging cables', 'cold teal fog lifting to overcast grey', ''),
+    ('the jagged skyline of a ruined megacity', 'dark, smoky night-grey', 'darker, night-toned'),
+    ('more broken skyscrapers of the ruined megacity, pale searchlight beams sweeping through the smoke', 'dark, smoky night-grey', 'darker, night-toned'),
+    ('the ruins thin out; a red fire glow rises behind the horizon', 'heavy storm smoke gathering toward the right', 'faintly lit red'),
+    ('a towering dark enemy citadel of black steel spires, lit from below by fires' + BOSS, 'heavy storm smoke with lightning flickering inside it', 'lit red by distant fires'),
+    ('the far flank of the black steel citadel, its walls and lower spires, fires along its base', 'heavy storm smoke with lightning flickering inside it', 'lit red by distant fires'),
+]
+# one quiet, large-scale variation of the ground per piece (cycled), so no two neighbours share a layout
+GROUND_VAR = [
+    'a wide, shallow sheet of standing water in the middle distance, softly reflecting the sky',
+    'the faint, half-erased ruts of an old vehicle track curving gently through the mud',
+    'long soft drifts of pale ash lying across the mud',
+    'a low, gentle swell of mud running across the near ground, softly lit on its top',
+    'one lone, small, shallow shell hole, softly painted',
+    'a few soft clumps of dead brown grass near the bottom edge',
+    'a thin low mist lying over the mud in the middle distance',
 ]
 
-PROMPT = ('The LEFT PART of this 16:9 picture (about five eighths of its width) is a finished oil painting: a side-scrolling game backdrop '
-          'of a ruined no-man\'s-land battlefield, seen side-on from ground level. The RIGHT PART is solid pure chroma green (#00FF00): '
-          'a blank area for you to paint. Replace ALL of the green with the continuation of the painting, exactly as if the camera had '
-          'panned to the right along the same battlefield: one continuous landscape, no seam, no border, no frame, no change of light where '
-          'the painting meets the new part. Do not change the painted left part. Keep the horizon and the far edge of the ground at exactly '
-          'the same height as in the painted part, with the same eye level and perspective. '
-          'What the green area should become: {bit} '
-          'Use the same palette and light as the painted part where they meet. Match its brushwork exactly: the same loose, thick, rough '
-          'strokes and the same low level of detail and softness; the new part must not look sharper, cleaner, more detailed or more '
-          'realistic than the painted part. ' + STYLE +
-          'No people, no soldiers, no robots or creatures in the foreground. No trace of the chroma green may remain. '
+PROMPT = ('You are given two pictures. '
+          'PICTURE 1 is a 16:9 canvas to complete. Its LEFT PART (about five eighths of its width) is a finished oil painting: a '
+          'side-scrolling game backdrop of a ruined no-man\'s-land battlefield, seen side-on from ground level. Its RIGHT PART is solid '
+          'pure chroma green (#00FF00): a blank area for you to paint. '
+          'PICTURE 2 is the original painting this backdrop began from: the reference for the style and, above all, for the ground. '
+          'Return PICTURE 1 completed. Replace ALL of the green with the continuation of the painting, exactly as if the camera had panned '
+          'to the right along the same battlefield: one continuous landscape, no seam, no border, no frame, no change of light where the '
+          'painting meets the new part. Do not change the painted left part. Keep the horizon and the far edge of the ground at exactly the '
+          'same height, with the same eye level and perspective. '
+          'THE GROUND, the lower half where small figures will stand, matters most. Paint it like the ground of PICTURE 2: a broad, flat, '
+          'wet plain of churned mud and ash, laid in with long, loose, horizontal brushstrokes, with a pale misty sheen and large calm, '
+          'nearly empty areas; simple and quiet, big soft shapes, few marks{light}. '
+          'AT THE EDGE OF THE GREEN, the painting must carry straight on: whatever the painted part shows at its right edge (wreckage, '
+          'smoke, shadow, darkness, puddles, light) continues across the edge into the new part and then ends or fades out naturally a '
+          'little further right. The colours, light and darkness just right of the edge match those just left of it: no vertical line, '
+          'no cut, no sudden change. '
+          'Further right, the ground has {ground}, and its own new layout: do not copy or repeat the craters, puddles or marks of the '
+          'painted part. Apart from what carries on across the edge, nothing lies on the new ground: no rows of craters, no scattered '
+          'planks, no fences, no stakes, no sandbags, no rubble, no debris; only a few soft dead-grass tufts may touch the very bottom '
+          'edge. It must stay as soft and loosely painted as the ground of PICTURE 2, never sharper, busier or more detailed. '
+          'ON THE HORIZON, small and far away: {landmark}. SKY: {sky}. '
+          'Match the brushwork of PICTURE 2 everywhere: the same loose, thick, rough strokes and the same low level of detail; the new part '
+          'must not look sharper, cleaner or more realistic than PICTURE 2. ' + STYLE +
+          'No people, no soldiers, no creatures, no figures in the foreground. No trace of the chroma green may remain. '
           'No text, no letters, no numbers, no logos, no watermark, no signature.')
+
+
+def prompt_for(n):
+    landmark, sky, light = BITS[(n - 1) % len(BITS)]
+    return PROMPT.format(landmark=landmark, sky=sky, light=(', ' + light) if light else '', ground=GROUND_VAR[(n - 1) % len(GROUND_VAR)])
 
 
 def env(path, key):
@@ -119,18 +132,17 @@ def png_b64(im):
     b = io.BytesIO(); im.save(b, 'PNG'); return base64.b64encode(b.getvalue()).decode()
 
 
-def ask(canvas, prompt, key):
+def ask(images, prompt, key):
+    content = [{'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + png_b64(im)}} for im in images]
     body = {'model': MODEL, 'modalities': ['image', 'text'], 'image_config': {'aspect_ratio': '16:9'},
-            'messages': [{'role': 'user', 'content': [
-                {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + png_b64(canvas)}},
-                {'type': 'text', 'text': prompt}]}]}
+            'messages': [{'role': 'user', 'content': content + [{'type': 'text', 'text': prompt}]}]}
     for attempt in range(4):
         try:
             r = requests.post('https://openrouter.ai/api/v1/chat/completions', headers={'Authorization': f'Bearer {key}'}, json=body, timeout=300)
             j = r.json()
             imgs = ((j.get('choices') or [{}])[0].get('message') or {}).get('images') or []
             if imgs:
-                cost = (j.get('usage') or {}).get('cost')
+                cost = (j.get('usage') or {}).get('cost') or 0
                 return Image.open(io.BytesIO(base64.b64decode(imgs[0]['image_url']['url'].split(',', 1)[1]))).convert('RGB'), cost
             print('  no image in response:', str((j.get('error') or {}).get('message', ''))[:200], flush=True)
         except Exception as e:
@@ -163,6 +175,38 @@ def chroma_left(raw):
     return float(((g > 160) & (g > r + 90) & (g > b + 90)).mean())
 
 
+def highpass(a):
+    """Brushstroke-scale detail of an RGB array: grey minus its 4 px Gaussian blur."""
+    L = Image.fromarray(np.clip(gray(a), 0, 255).astype(np.uint8))
+    return np.asarray(L, np.float32) - np.asarray(L.filter(ImageFilter.GaussianBlur(4)), np.float32)
+
+
+def seam_of(raw):
+    """How much stronger the left/right step is at the green edge than at other columns (1 = no different)."""
+    a = np.asarray(raw.resize((W, H), Image.LANCZOS).convert('L').filter(ImageFilter.GaussianBlur(2)), np.float32)
+    bands = [a[i:i + 40] for i in range(0, H - 40, 40)]
+    step = lambda x: np.mean([abs(b[:, x - 16:x].mean() - b[:, x:x + 16].mean()) for b in bands])
+    at = max(step(x) for x in range(CTX - 6, CTX + 7, 3))
+    typical = np.median([step(x) for x in list(range(200, CTX - 60, 37)) + list(range(CTX + 60, W - 40, 37))])
+    return round(float(at / (typical + 1e-6)), 2)
+
+
+def checks(g, c):
+    """(ground detail of the new part, its best correlation with the piece before) for an aligned canvas g and context c."""
+    y0, y1 = int(GY0 * H), int(GY1 * H)
+    hg, hc = highpass(g), highpass(c)
+    detail = float(np.abs(hg[y0:y1, CTX:W]).mean())
+    A = hg[y0:y1, CTX:W]; A = A - A.mean(); best = 0.0
+    for dy in range(-12, 13, 4):
+        for dx in range(-80, 81, 8):
+            a, b = CTX - ADD + dx, CTX + dx                      # the previous piece = the last ADD px of the context
+            if a < 0 or b > CTX: continue
+            B = hc[y0 + dy:y1 + dy, a:b]; n = min(A.shape[0], B.shape[0])
+            x, y = A[:n], B[:n] - B[:n].mean()
+            best = max(best, float((x * y).sum() / (np.sqrt((x * x).sum() * (y * y).sum()) + 1e-6)))
+    return round(detail, 2), round(best, 2)
+
+
 def piece(raw, ctx):
     """The model's canvas -> (aligned full canvas W x H, report). ctx is the context we sent."""
     g = np.asarray(raw.resize((W, H), Image.LANCZOS), np.float32)
@@ -188,7 +232,7 @@ def piece(raw, ctx):
 
 
 def stitch(pieces):
-    strip = np.asarray(Image.open(ROOT / 'art' / 'field.webp').convert('RGB').resize((W, H)), np.float32)
+    strip = np.asarray(Image.open(FIELD).convert('RGB').resize((W, H)), np.float32)
     for p in pieces:
         g = np.asarray(Image.open(p).convert('RGB'), np.float32)
         x0 = strip.shape[1] - CTX                # where this canvas's left edge sits on the strip
@@ -200,7 +244,9 @@ def stitch(pieces):
         strip = new
     im = Image.fromarray(strip.round().astype(np.uint8))
     im.save(OUT, 'WEBP', quality=86, method=6)
-    OUT.with_suffix('.json').write_text(json.dumps({'screen': [W, H], 'add': ADD, 'ctx': CTX, 'width': im.width, 'pieces': len(pieces)}) + '\n')
+    log = json.loads((SRC / 'checks.json').read_text()) if (SRC / 'checks.json').exists() else {}
+    OUT.with_suffix('.json').write_text(json.dumps({'version': 2, 'stamp': int(time.time()), 'screen': [W, H], 'add': ADD, 'ctx': CTX, 'width': im.width, 'pieces': len(pieces),
+                                                    'checks': [log.get(p.name[:2]) for p in pieces]}) + '\n')
     print(f'strip {im.width}x{im.height} -> {OUT.relative_to(ROOT)}', flush=True)
     return im
 
@@ -213,27 +259,40 @@ def main():
         for p in sorted(SRC.glob('[0-9][0-9]-fit.png')):
             if int(p.name[:2]) >= k: p.unlink()
     pieces = sorted(SRC.glob('[0-9][0-9]-fit.png'))
+    assert [p.name[:2] for p in pieces] == [f'{i:02d}' for i in range(1, len(pieces) + 1)], 'pieces are not 01..N in order'
     if '--stitch' in a:
         stitch(pieces); return
     key = env('~/.openclaw/.env', 'OPENROUTER_GEMINI4')
-    strip = stitch(pieces)
+    ref = Image.open(FIELD).convert('RGB').resize((W, H))
+    log_path = SRC / 'checks.json'
+    log = json.loads(log_path.read_text()) if log_path.exists() else {}
+    strip = stitch(pieces); spent = 0.0
     for n in range(len(pieces) + 1, steps + 1):
         ctx = strip.crop((strip.width - CTX, 0, strip.width, H))
         canvas = Image.new('RGB', (W, H), GREEN); canvas.paste(ctx, (0, 0))
-        canvas.save(SRC / f'{n:02d}-in.png')       # exactly what the model is given
-        bit = GREEN_BITS[(n - 1) % len(GREEN_BITS)]
-        print(f'step {n}: {bit[len(GROUND):].split(FAR)[-1][:90]}...', flush=True)
-        for tries in range(3):
-            raw, cost = ask(canvas, PROMPT.format(bit=bit), key)
+        canvas.save(SRC / f'{n:02d}-in.png')       # exactly what the model is given (with field.webp as picture 2)
+        print(f'step {n}: {BITS[(n - 1) % len(BITS)][0][:70]} | ground: {GROUND_VAR[(n - 1) % len(GROUND_VAR)][:50]}', flush=True)
+        best = None
+        for t in range(1, TRIES + 1):
+            raw, cost = ask([canvas, ref], prompt_for(n), key); spent += cost
             left = chroma_left(raw)
-            if left < 0.001: break
-            print(f'  {left:.2%} of the new half is still chroma green; asking again', flush=True)
-        else:
-            raise SystemExit('green left after 3 tries')
+            if left >= 0.001:
+                print(f'  try {t}: {left:.2%} of the new part is still chroma green', flush=True); continue
+            g, rep = piece(raw, ctx)
+            detail, repeat = checks(g, np.asarray(ctx, np.float32)); seam = seam_of(raw)
+            score = max(0, detail - DETAIL_MAX + 1) + 4 * max(0, repeat - REPEAT_MAX + .1) + 3 * max(0, seam - SEAM_MAX + .3)
+            ok = detail <= DETAIL_MAX and repeat <= REPEAT_MAX and seam <= SEAM_MAX
+            print(f'  try {t}: detail {detail} repeat {repeat} seam {seam} shift {rep["dx"]},{rep["dy"]} ctx-err {rep["err"]} {"OK" if ok else "over"}', flush=True)
+            if best is None or score < best[0]:
+                best = (score, raw, g, dict(detail=detail, repeat=repeat, seam=seam, tries=t, ok=ok))
+            if ok: break
+        if best is None:
+            raise SystemExit('green left on every try')
+        _, raw, g, info = best
         raw.save(SRC / f'{n:02d}.png')
-        g, rep = piece(raw, ctx)
         Image.fromarray(g.round().astype(np.uint8)).save(SRC / f'{n:02d}-fit.png')
-        print(f'  model {raw.size[0]}x{raw.size[1]}, shift {rep["dx"]},{rep["dy"]}, context error {rep["err"]} (0-255), cost {cost}', flush=True)
+        log[f'{n:02d}'] = info; log_path.write_text(json.dumps(log, indent=1))
+        print(f'  kept: detail {info["detail"]} repeat {info["repeat"]} seam {info["seam"]} ({"within limits" if info["ok"] else "best of " + str(TRIES)}); spent ${spent:.2f}', flush=True)
         pieces.append(SRC / f'{n:02d}-fit.png')
         strip = stitch(pieces)
 
