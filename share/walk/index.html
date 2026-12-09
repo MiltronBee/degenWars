@@ -57,7 +57,7 @@ kbd{font:600 12px var(--body);border:1px solid var(--line);border-radius:4px;pad
 <main>
 <header>
  <h1>The walkable battlefield</h1>
- <p>Wave 1 is the battlefield as it is today. Each wave the army marches a quarter screen to the right into new ground, painted by Nano Banana 3 one piece at a time from the last pixels of the one before. Boss walls come into view on waves 10, 20 and 30.</p>
+ <p id="lede">Wave 1 is the battlefield as it is today. Each wave the army marches a quarter screen to the right into new ground, painted by Nano Banana 3 one piece at a time from the last pixels of the one before. Boss walls come into view on waves 10, 20 and 30.</p>
  <p id="vtext"></p>
 </header>
 
@@ -75,8 +75,9 @@ kbd{font:600 12px var(--body);border:1px solid var(--line);border-radius:4px;pad
  <span class="sp"></span>
  <button id="tg" aria-pressed="false">Ground grid</button>
  <button id="tj" aria-pressed="false">Show joins</button>
- <button id="v2b" aria-pressed="true">v2</button>
- <button id="v1b" aria-pressed="false">v1</button>
+ <button id="v2b" aria-pressed="true">Field v2</button>
+ <button id="v1b" aria-pressed="false">Field v1</button>
+ <button id="vdb" aria-pressed="false">Docks</button>
 </div>
 
 <div class="mini" id="mini" title="Click to march to that wave"><img id="mimg" alt=""><div class="vp" id="vp"></div></div>
@@ -217,15 +218,22 @@ addEventListener('keydown', e => {
 });
 addEventListener('resize', layout);
 
-// ?v=1 shows the first version (strip-v1.*); the buttons reload the page on the same wave
-const VER = new URLSearchParams(location.search).get('v') === '1' ? 1 : 2, STRIP = VER === 1 ? 'strip-v1' : 'strip';
+// ?v=1 shows the first version (strip-v1.*), ?v=docks the docks scene (docks.*); the buttons reload the page on the same wave
+const QV = new URLSearchParams(location.search).get('v'), VER = QV === '1' ? 1 : QV === 'docks' ? 'docks' : 2;
+const STRIP = {1: 'strip-v1', 2: 'strip', docks: 'docks'}[VER];
+if (VER === 'docks') {
+ $('lede').textContent = 'A second scene, an industrial harbour: wave 1 is a new opening screen painted by Nano Banana 3 in the style of the battlefield, and each wave the army marches a quarter screen along the quay. A battleship, a crane fallen on a burning tanker and the harbour fortress come into view on waves 10, 20 and 30.';
+ img.alt = 'The docks painting, extended along the quay'; document.title = 'degenWars: the walkable docks';
+}
 $('vtext').innerHTML = VER === 2
- ? '<b>v2</b>: every piece is painted with the original as its reference for the ground, then checked for busy ground, repeats and seams. v1 had neither.'
- : '<b>v1</b>, the first try: no reference picture and no checks, so the ground gets busier and repeats itself as you go. v2 is the fix.'; $('v1b').setAttribute('aria-pressed', VER === 1); $('v2b').setAttribute('aria-pressed', VER === 2);
+ ? '<b>Field v2</b>: every piece is painted with the original as its reference for the ground, then checked for busy ground, repeats and seams. v1 had neither.'
+ : VER === 1 ? '<b>Field v1</b>, the first try: no reference picture and no checks, so the ground gets busier and repeats itself as you go. v2 is the fix.'
+ : '<b>Docks</b>: made the v2 way, with its own opening as the reference. The quay\'s far edge sits on the same line as the battlefield\'s, so the game\'s ground fits it unchanged.';
+$('v1b').setAttribute('aria-pressed', VER === 1); $('v2b').setAttribute('aria-pressed', VER === 2); $('vdb').setAttribute('aria-pressed', VER === 'docks');
 const goVer = v => { const q = new URLSearchParams(location.search); q.set('v', v); q.set('w', wave);
  if (stage.classList.contains('ground')) q.set('g', 1); else q.delete('g'); if (stage.classList.contains('joins')) q.set('j', 1); else q.delete('j');
  location.search = q.toString(); };
-$('v1b').onclick = () => VER !== 1 && goVer(1); $('v2b').onclick = () => VER !== 2 && goVer(2);
+$('v1b').onclick = () => VER !== 1 && goVer(1); $('v2b').onclick = () => VER !== 2 && goVer(2); $('vdb').onclick = () => VER !== 'docks' && goVer('docks');
 // strip.json is always fetched fresh; its stamp (or width) is put on the image URL so a regenerated strip is never served from cache
 const metaLoaded = fetch(STRIP + '.json', {cache: 'no-cache'}).then(r => r.json()).then(j => { meta = j; }).catch(() => {});
 const stripLoaded = metaLoaded.then(() => new Promise(res => { const u = STRIP + '.webp?' + (meta ? meta.stamp || meta.width : Date.now());
