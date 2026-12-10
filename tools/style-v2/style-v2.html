@@ -360,10 +360,18 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .field.camon :is(.terrain,.paint,.gplane){will-change:transform}
 .field.campan{touch-action:pan-y pinch-zoom}.field.panning,.field.panning *{cursor:grabbing!important}
 /* the whole painting (.pext sits on its rect, placed by pextPlace; .paint's own background is clipped to the field box, so a pan
-   would show nothing past it), plus past its edges: its left edge mirrored, its sky carried up and darkening */
+   would show nothing past it), plus past its edges: its left edge mirrored (.pmir) and, on a desktop, its sky carried up and
+   darkening. On a narrow field (.camnarrow: phones, where a fight sits centred, owner 2026-12-10) its top and bottom instead run on
+   mirrored and fading out (::after, ::before; masks in their own unflipped box) over .bgfill: the painting blurred and darkened,
+   fixed to the field. Not on a desktop: the walk tiles there show other skies than field.webp's. */
+.bgfill{display:none;position:absolute;inset:-30px;pointer-events:none;background:url(art/field.webp) center 60%/cover no-repeat;filter:blur(16px) brightness(.42) saturate(.8);will-change:transform}
+.field.camnarrow .bgfill{display:block}
 .pext{position:absolute;z-index:-1;pointer-events:none;background:url(art/field.webp) 0 0/100% 100% no-repeat}
-.pext::before{content:"";position:absolute;top:0;right:100%;width:40%;height:100%;background:url(art/field.webp) left top/auto 100% no-repeat;transform:scaleX(-1)}
+.pext .pmir{position:absolute;top:0;right:100%;width:40%;height:100%;background:url(art/field.webp) left top/auto 100% no-repeat;transform:scaleX(-1)}
 .pext::after{content:"";position:absolute;left:-40%;right:-10%;bottom:100%;height:150%;background:linear-gradient(to top,#5f5b47,#3b392d 30%,#1f1d17 75%)}
+.field.camnarrow .pext::before,.field.camnarrow .pext::after{content:"";position:absolute;left:0;right:0;transform:scaleY(-1);background:url(art/field.webp) no-repeat;background-size:100% auto}
+.field.camnarrow .pext::before{top:100%;height:45%;background-position:left bottom;-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+.field.camnarrow .pext::after{bottom:100%;height:40%;background-position:left top;-webkit-mask-image:linear-gradient(to bottom,#000 10%,transparent);mask-image:linear-gradient(to bottom,#000 10%,transparent)}
 /* the walk (WALK): the painting goes on to the right as tiles on a track that pans by transform; field.webp stays under it as the fallback */
 .wtrack{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .wtrack img{position:absolute;top:0;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
@@ -2957,10 +2965,11 @@ function shakeTick(t){const dt=(t-shakeLast)/1000;shakeLast=t;trauma=Math.max(0,
 // the ground frame), so a fighter still moves by its own translate and scale on the GPU, and pointer -> ground (toWorld, taps)
 // inverts it. It only moves when the box is too narrow to show the whole arena (phones, narrow windows; a wide field never moves):
 // deploying, it frames your side from x 0 (with a margin) to past the deploy line, and a drag on empty ground pans right to peek
-// at the enemy side and eases back on release; BATTLE! eases over 0.5 s to the whole fight, your rearmost unit to the right edge,
-// zooming out if it must (the painting keeps its bottom on the field's bottom edge; .pext fills past its edges).
+// at the enemy side and eases back on release; BATTLE! eases over 0.5 s to the whole fight, zooming out as far as it must, and
+// holds still (owner 2026-12-10: the camera kept settling); on a narrow field the fight's band sits in the middle, the painting
+// running on above and below it over a blurred copy (.pext, .bgfill).
 let camT=0,camRaf=0,camLast=0,CAMX=0,CAMY=0,PAN=null;const CAM_M=14,CAM_SEL=':is(.zone,.elabel,.fu,.dmg)',CAM_BG=':is(.terrain,.paint,.gplane,.fogz)';
-const CAM={z:1,x:0,y:0,tw:null,goal:null,v:0,init:false};
+const CAM={z:1,x:0,y:0,tw:null,goal:null,v:0,init:false,hold:null,holdF:null}; // hold: the fight's span so far (holdF: of which fight)
 // what is on screen: CAM, then the finale's lean-in (SLO: zoom zCur about its pivot px,py), so both move units and ground as one
 const camEff=()=>{if(!SLO.on||SLO.zCur===1)return CAM;const m=SLO.zCur;return {z:CAM.z*m,x:SLO.px*(1-m)+m*CAM.x,y:SLO.py*(1-m)+m*CAM.y}};
 function camWrite(fl=$('#field')){if(!fl)return;const C=camEff(),v=CAMX||CAMY?CAMX.toFixed(1)+'px '+CAMY.toFixed(1)+'px':'',bx=C.x+CAMX,by=C.y+CAMY,
@@ -2982,18 +2991,23 @@ function camTick(t){const dt=(t-camLast)/1000*TS;camLast=t;camRaf=0;camT=Math.ma
 // where the camera should be now. A field that shows the whole arena: identity (it never moves). One that does not:
 // Fighting (owner 2026-12-10: no unit may leave the screen in a fight): every living fighter in view, bodies included (enemies
 // once they reach the field's edge, FW+3; a Lurker out of sight does not count), as close as that allows: zoom .4..1, so the
-// camera pulls in as the lines close and back out when one runs wide (camFollow, every frame). Deploying: x 0 kept off the left
+// camera holds that framing and only pulls out when one would leave the screen (camFollow, every frame). Deploying: x 0 kept off the left
 // edge by a margin (pad: the widest body's half at the front row, ~0.9 m, minus the 2 world units deploying keeps from the edge);
 // narrow fields (the brief: aspect < 1.1 or a window under 768 px; phones) show x 0 .. DEPLOY+5 at a zoom of .85-1.15, wider ones
 // (a desktop that crops the painting) keep zoom 1 and only pan. pan: how far a drag can move it right from there. The painting's
-// right edge never comes inside the field's right edge; its bottom stays on the field's bottom edge.
+// right edge never comes inside the field's right edge. Its bottom stays on the field's bottom edge, but for a narrow field's fight
+// (camFit): there the band the fighters use is centred in the field (owner 2026-12-10: "en vez de centralizada").
 // the whole arena already fits the field (a wide desktop): the camera stays at rest
+const camNarrow=g=>g.W/g.H<1.1||innerWidth<768; // the brief's narrow field: phones, narrow windows
 const camRest=g=>{const sx=(a,b)=>g.toScreen(a,b)[0];return Math.min(sx(0,0),sx(0,1))>=-.02*g.W&&Math.max(sx(1,0),sx(1,1))<=g.W*1.02};
 function camGoal(){const g=gframe0();if(!g||!g.img||!R)return null;const {W,H}=g,[ix,iy,iw,ih]=g.img,sx=(a,b)=>g.toScreen(a,b)[0],
   lo=a=>Math.min(sx(a,0),sx(a,1)),hi=a=>Math.max(sx(a,0),sx(a,1)),L=lo(0),bot=iy+ih;
  if(camRest(g))return {z:1,x:0,y:0,xmin:0,pan:0,W,H,bot};
- if(R.phase==='battle'&&F){const sp=fightSpan(g);if(sp)return camFit(g,sp)}
- const narrow=W/H<1.1||innerWidth<768,pad=z=>Math.max(16,z*(.9*g.pxPerM(1)-(lo(.02)-L))),pr=.02*W,
+ if(R.phase==='battle'&&F){let sp=fightSpan(g);if(!sp)sp=CAM.holdF===F?CAM.hold:null;if(sp){
+   if(CAM.holdF===F&&CAM.hold)sp=[Math.min(sp[0],CAM.hold[0]),Math.max(sp[1],CAM.hold[1])]; // a re-render in a fight never pulls in
+   CAM.hold=sp;CAM.holdF=F;return camFit(g,sp)}}
+ CAM.hold=CAM.holdF=null;
+ const narrow=camNarrow(g),pad=z=>Math.max(16,z*(.9*g.pxPerM(1)-(lo(.02)-L))),pr=.02*W,
   fit=k=>Math.max(.85,Math.min(1.15,k/(hi((DEPLOY+5)/FW)-L)));let z=1;
  if(narrow){z=fit(W-pad(1)-pr);z=fit(W-pad(z)-pr)}
  const xmin=W-z*(ix+iw),x=Math.max(xmin,pad(z)-z*L);return {z,x,y:H-z*bot,xmin,pan:x-xmin,W,H,bot}}
@@ -3003,25 +3017,35 @@ function fightSpan(g){let a=1e9,b=-1e9;
   S=f.k&&SHEETS[f.k],hw=.38*(S?S.w/100*M_FIELD*m:ENEMY_M*m),p=g.toScreen(u,bb)[0];if(p-hw<a)a=p-hw;if(p+hw>b)b=p+hw}
  return a<b?[a,b]:null}
 // the camera that holds span [a,b] (raw px) at zoom z: in a margin of 3% a side, centred when it has room, the painting kept over
-// the field's right edge (its left edge may show the .pext mirror). Without z: as close as the span allows, .4..1.
-function camFit(g,sp,z){const {W,H}=g,[ix,iy,iw,ih]=g.img,m=.03*W,w=sp[1]-sp[0];
- if(z==null)z=Math.max(.4,Math.min(1,(W-2*m)/w));
+// the field's right edge (its left edge may show the .pext mirror). Without z: as close as the span allows, down to a floor.
+// Vertically: the painting's bottom on the field's bottom, but on a narrow field the band the fighters use (the far edge less a
+// tall body, ~3 m, to the near edge) is centred; where the painting no longer fills the height, .pext runs it on past its top and
+// bottom edges over .bgfill.
+function camFit(g,sp,z){const {W,H}=g,[ix,iy,iw,ih]=g.img,m=.03*W,w=sp[1]-sp[0],bot=iy+ih;
+ // the floor: .4; on a narrow field the zoom at which the painting just spans the field's width (~.38 on a portrait phone: the
+ // whole arena, its ranged units at both ends in view; any further out and the mirrored edge would show beside it)
+ if(z==null)z=Math.max(camNarrow(g)?W/iw:.4,Math.min(1,(W-2*m)/w));
  const xmin=W-z*(ix+iw),x=Math.max(xmin,m-z*sp[0],(W-z*(sp[0]+sp[1]))/2); // centred if it fits, else your side first
- return {z,x,y:H-z*(iy+ih),xmin,pan:0,W,H,bot:iy+ih,span:sp}}
-// in a fight, every frame (battle loop, before the fighters are drawn): ease toward camGoal. Pulling in is slow (~0.9 s); pulling
-// out, or catching a fighter about to leave the screen, is fast (~0.1 s), so no one is cut. Not during the BATTLE! ease, a finale
-// (its lean-in pivots on this camera) or the sim.
-function camFollow(now){const t0=CAM.ft||now;CAM.ft=now;if(!F||F.sim||CAM.tw||SLO.on||!R||view!=='game')return;
- const g=gframe0();if(!g||!g.img||camRest(g))return;const sp=fightSpan(g);if(!sp)return;const goal=camFit(g,sp);CAM.goal=goal;
+ let y=H-z*bot;
+ if(camNarrow(g)){const t=(a,b)=>g.toScreen(a,b)[1],fy=Math.min(t(0,0),t(1,0))-3*g.pxPerM(0),ny=Math.max(t(0,1),t(1,1)),yc=H/2-z*(fy+ny)/2;
+  y=z*ih>=H?Math.max(H-z*bot,Math.min(-z*iy,yc)):yc} // a painting that still fills the height keeps doing so
+ return {z,x,y,xmin,pan:0,W,H,bot,span:sp}}
+// in a fight, every frame (battle loop, before the fighters are drawn): the camera holds still (owner 2026-12-10: pulling in as
+// the lines closed looked like it kept settling). It moves only when a fighter would leave the screen: a quick 0.25 s pull out
+// to the span held so far plus that fighter, and it never pulls back in until the fight ends. Not during the BATTLE! ease, a
+// finale (its lean-in pivots on this camera) or the sim.
+function camFollow(now){if(!F||F.sim||CAM.tw||SLO.on||!R||view!=='game')return;
+ const g=gframe0();if(!g||!g.img||camRest(g))return;const sp=fightSpan(g);if(!sp)return;
+ if(CAM.x+CAM.z*sp[0]>=-1&&CAM.x+CAM.z*sp[1]<=g.W+1)return; // everyone in view: stay
+ const h=CAM.holdF===F&&CAM.hold?CAM.hold:sp,u=[Math.min(h[0],sp[0]),Math.max(h[1],sp[1])],goal=camFit(g,u);
+ if(Math.abs(goal.z-CAM.z)<1e-3&&Math.abs(goal.x-CAM.x)<.5&&Math.abs(goal.y-CAM.y)<.5)return; // as far out as it goes (the floor)
+ CAM.hold=u;CAM.holdF=F;CAM.goal=goal;
  if(RM()){camAt(goal.z,goal.x,goal.y);camWrite();return}
- const dt=Math.min(.1,(now-t0)/1000),W=g.W,cut=CAM.x+CAM.z*sp[0]<-1||CAM.x+CAM.z*sp[1]>W+1;
- const z=CAM.z+(goal.z-CAM.z)*(1-Math.exp(-dt/(goal.z<CAM.z||cut?.1:.9))),c=camFit(g,sp,z);
- const x=CAM.x+(c.x-CAM.x)*(1-Math.exp(-dt/(cut?.06:.3)));
- if(Math.abs(z-CAM.z)<1e-4&&Math.abs(x-CAM.x)<.05)return;camAt(z,x,c.y);camWrite()}
+ CAM.tw={a:{z:CAM.z,x:CAM.x,y:CAM.y},b:goal,t0:now,ms:250};camRun()}
 // aim at the goal: eased (a phase change, a re-render) or at once (snap: a resize, the first frame, reduced motion; a snap during
 // an ease only moves where the ease ends)
 function camAim(snap){const fl=$('#field');if(!fl||!R||view!=='game')return;const g=camGoal();if(!g)return;CAM.goal=g;
- fl.classList.toggle('campan',g.pan>2&&R.phase!=='battle');
+ fl.classList.toggle('campan',g.pan>2&&R.phase!=='battle');fl.classList.toggle('camnarrow',camNarrow(g));
  if(PAN&&PAN.on){camWrite(fl);return} // a finger is panning: it keeps the camera until it lets go
  const to=CAM.tw?CAM.tw.b:CAM;
  if(snap&&CAM.tw&&!RM()){CAM.tw.b=g;return}
@@ -3567,7 +3591,7 @@ function placeUnits(G=gframe()){if(!R||view!=='game'||!G)return;
  if(R.phase==='battle'&&F){for(const f of [...F.P,...F.E])place(f.el,f.x,f.y,f.k,G)}
  else document.querySelectorAll('#field .fu[data-id]').forEach(el=>{if(DR&&DR.on&&DR.el===el)return;const u=R.army.find(x=>x.id===+el.dataset.id);if(u)place(el,u.x,u.y,u.type,G)})}
 function placeAll(){if(!R||view!=='game')return;const G=gframe();if(!G)return;walkPlace();pextPlace();placeUnits(G);drawPlane()}
-// .pext: a box on the painting's own rect (gframe0().img) whose ::before mirrors its left edge and ::after carries its sky up, for
+// .pext: a box on the painting's own rect (gframe0().img) whose .pmir mirrors its left edge and ::before/::after its bottom and top, for
 // what shows past the painting when the camera keeps x 0 off the field's edge or zooms out for a fight
 function pextPlace(G=gframe0()){const p=document.querySelector('#field .pext');if(!p||!G||!G.img)return;const v=G.img.map(n=>n.toFixed(1)+'px').join(' ');
  if(p._v!==v){p._v=v;const [x,y,w,h]=G.img;Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})}}
@@ -5446,7 +5470,7 @@ function renderField(){
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
    info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its traits go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">
-  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"><i class="pext" aria-hidden="true"></i>${walkHere()?walkTiles():''}</div><i class="vign" aria-hidden="true"></i><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
+  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><i class="bgfill" aria-hidden="true"></i><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"><i class="pext" aria-hidden="true"><i class="pmir"></i></i>${walkHere()?walkTiles():''}</div><i class="vign" aria-hidden="true"></i><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
       ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}</b><small>ENEMIES</small></div></div>`
       :`<div class="ucount"><div class="${army().length>=cap()?'full':''}"><b>${army().length}/${cap()}</b><small>UNITS</small></div></div>`}
   ${units}</div><div class="toasts" id="toasts" role="status" aria-live="polite"></div></div><div class="underfield"><div class="info ${!battle&&s?'sel':''}">${info}</div>
