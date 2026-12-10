@@ -352,7 +352,18 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .field{position:relative;aspect-ratio:100/60;border-radius:14px;overflow:hidden;border:3px solid #6a4e2a;background:#2a241c;touch-action:manipulation;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #2a1c0c}
 .terrain{position:absolute;inset:0;width:100%;height:100%}
 .paint{position:absolute;inset:0;background:url(art/field.webp) center 60%/cover no-repeat}
-.paint::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(8,6,4,.55) 100%)}
+/* the lens vignette: on the field, not the painting (.vign is no camera layer), so a pan or a zoom does not carry its dark edge in */
+.vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(8,6,4,.55) 100%)}
+/* the camera (CAM, owner 2026-12-10): the background layers pan and zoom about the field's corner, as one GPU layer each while it is off
+   its rest; a narrow field pans with a horizontal drag on empty ground (vertical drags still scroll the page) */
+.field :is(.terrain,.paint,.gplane,.zone,.fogz){transform-origin:0 0}
+.field.camon :is(.terrain,.paint,.gplane){will-change:transform}
+.field.campan{touch-action:pan-y pinch-zoom}.field.panning,.field.panning *{cursor:grabbing!important}
+/* the whole painting (.pext sits on its rect, placed by pextPlace; .paint's own background is clipped to the field box, so a pan
+   would show nothing past it), plus past its edges: its left edge mirrored, its sky carried up and darkening */
+.pext{position:absolute;z-index:-1;pointer-events:none;background:url(art/field.webp) 0 0/100% 100% no-repeat}
+.pext::before{content:"";position:absolute;top:0;right:100%;width:40%;height:100%;background:url(art/field.webp) left top/auto 100% no-repeat;transform:scaleX(-1)}
+.pext::after{content:"";position:absolute;left:-40%;right:-10%;bottom:100%;height:150%;background:linear-gradient(to top,#5f5b47,#3b392d 30%,#1f1d17 75%)}
 /* the walk (WALK): the painting goes on to the right as tiles on a track that pans by transform; field.webp stays under it as the fallback */
 .wtrack{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .wtrack img{position:absolute;top:0;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
@@ -469,7 +480,7 @@ h1,h2,h3,.disp{font-family:'Russo One','Chakra Petch',sans-serif;font-weight:400
 .lbx i:first-child{top:0;transform:translateY(-102%);box-shadow:0 2px 0 rgba(201,162,58,.22),0 6px 18px rgba(0,0,0,.6)}
 .lbx i:nth-child(2){bottom:0;transform:translateY(102%);box-shadow:0 -2px 0 rgba(201,162,58,.22),0 -6px 18px rgba(0,0,0,.6)}
 .lbx b{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 72% 68% at 50% 50%,transparent 52%,rgba(12,8,5,.6))}
-#field.finale>:is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg){scale:var(--zm,1)}
+/* the finale's lean-in is a camera move (camEff): the background layers and every fighter zoom about SLO's pivot together */
 .info{margin-top:10px;background:linear-gradient(#2a2119,#1e1712);border:1px solid #4d3c29;border-radius:14px;padding:10px 12px;min-height:60px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .info b{font-family:'Russo One';font-weight:400;color:#e8d3a8}
 .info .mute{color:var(--mute)}
@@ -705,7 +716,6 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
  .hud .ebar{width:28px;height:6px}
  .field{--uz:1.9}
  .wrap.ingame .field{border-radius:8px}
- .wrap.ingame .paint{background-image:url(art/field-tall.webp);background-position:center 40%}
  .wtrack{display:none}
  .fu{width:clamp(40px,11vw,58px)}
  .ribbon.fhead{left:5px;right:5px;width:auto;transform:none;top:5px;padding:2px 8px 0}
@@ -2424,16 +2434,87 @@ function shake(a){if(RM())return;trauma=Math.min(1,trauma+a);if(!shakeRaf){shake
 function shakeTick(t){const dt=(t-shakeLast)/1000;shakeLast=t;trauma=Math.max(0,trauma-dt*1.6);const s=trauma*trauma,M=14,cab=$('.machine');
  if(s<=.0005||!cab){if(cab)cab.style.transform='';shakeRaf=0;return}
  cab.style.transform=`translate3d(${(Math.random()*2-1)*M*s}px,${(Math.random()*2-1)*M*s}px,0) rotate(${(Math.random()*2-1)*1.6*s}deg)`;shakeRaf=requestAnimationFrame(shakeTick)}
-// battlefield camera shake: same trauma model, written as translate on each world layer of #field (CAM_SEL; the HUD stays put).
-// Not a CSS variable on #field: an inherited variable that changes restyles every element in the field, every frame of a shake.
-// A fighter in a fight (el._b0, see place) already moves by translate: its shake is added to its own offset (CAMX, CAMY).
-let camT=0,camRaf=0,camLast=0,CAMX=0,CAMY=0;const CAM_M=14,CAM_SEL=':is(.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg)';
-const camSet=(fl,x,y)=>{CAMX=x;CAMY=y;const v=x||y?x.toFixed(1)+'px '+y.toFixed(1)+'px':'';
- for(const el of fl.children){if(el._b0){if(el._mv)fightMove(el);continue}if(el.matches(CAM_SEL)&&el.style.translate!==v)el.style.translate=v}};
-function camShake(a){if(RM())return;camT=Math.min(1,camT+a);if(!camRaf){camLast=performance.now();camRaf=requestAnimationFrame(camTick)}}
-function camTick(t){const dt=(t-camLast)/1000*TS;camLast=t;camT=Math.max(0,camT-dt*2.2);const s=camT*camT,M=CAM_M,fl=$('#field');
- if(s<=.0005||!fl){if(fl)camSet(fl,0,0);else CAMX=CAMY=0;camRaf=0;return}
- camSet(fl,(Math.random()*2-1)*M*s,(Math.random()*2-1)*M*s);camRaf=requestAnimationFrame(camTick)}
+// battlefield camera: shake (same trauma model as the cabinet's) plus, since 2026-12-10, a pan and a zoom. Written as translate on
+// each world layer of #field (the HUD stays put). Not a CSS variable on #field: an inherited variable that changes restyles every
+// element in the field, every frame of a shake. A fighter in a fight (el._b0, see place) already moves by translate: its shake is
+// added to its own offset (CAMX, CAMY).
+// Pan and zoom (owner 2026-12-10: on a phone the arena was cut at both sides, rear units like a Longshot off screen and out of
+// reach): screen = (CAM.x, CAM.y) + CAM.z × the field as laid out (gframe0: the painting cover-fitted in the box). The background
+// layers (CAM_BG) take it as translate + scale about the field's corner; units are placed through it (gframe() composes it into
+// the ground frame), so a fighter still moves by its own translate and scale on the GPU, and pointer -> ground (toWorld, taps)
+// inverts it. It only moves when the box is too narrow to show the whole arena (phones, narrow windows; a wide field never moves):
+// deploying, it frames your side from x 0 (with a margin) to past the deploy line, and a drag on empty ground pans right to peek
+// at the enemy side and eases back on release; BATTLE! eases over 0.5 s to the whole fight, your rearmost unit to the right edge,
+// zooming out if it must (the painting keeps its bottom on the field's bottom edge; .pext fills past its edges).
+let camT=0,camRaf=0,camLast=0,CAMX=0,CAMY=0,PAN=null;const CAM_M=14,CAM_SEL=':is(.zone,.elabel,.fu,.dmg)',CAM_BG=':is(.terrain,.paint,.gplane,.fogz)';
+const CAM={z:1,x:0,y:0,tw:null,goal:null,v:0,init:false};
+// what is on screen: CAM, then the finale's lean-in (SLO: zoom zCur about its pivot px,py), so both move units and ground as one
+const camEff=()=>{if(!SLO.on||SLO.zCur===1)return CAM;const m=SLO.zCur;return {z:CAM.z*m,x:SLO.px*(1-m)+m*CAM.x,y:SLO.py*(1-m)+m*CAM.y}};
+function camWrite(fl=$('#field')){if(!fl)return;const C=camEff(),v=CAMX||CAMY?CAMX.toFixed(1)+'px '+CAMY.toFixed(1)+'px':'',bx=C.x+CAMX,by=C.y+CAMY,
+  bv=bx||by?bx.toFixed(2)+'px '+by.toFixed(2)+'px':'',bs=C.z!==1?C.z.toFixed(4):'';
+ fl.classList.toggle('camon',C.z!==1||!!C.x||!!C.y);
+ for(const el of fl.children){if(el._b0){if(el._mv)fightMove(el);continue}
+  if(el.matches(CAM_BG)){if(el._ct!==bv){el._ct=bv;el.style.translate=bv}if(el._cs!==bs){el._cs=bs;el.style.scale=bs}}
+  else if(el.matches(CAM_SEL)&&el._ct!==v){el._ct=v;el.style.translate=v}}}
+const camSet=(fl,x,y)=>{CAMX=x;CAMY=y;camWrite(fl)};
+// the camera moved: units out of a fight are placed again here; fighters follow in the battle loop (drawFighters sees a new frame)
+function camAt(z,x,y){if(z===CAM.z&&x===CAM.x&&y===CAM.y)return;CAM.z=z;CAM.x=x;CAM.y=y;CAM.v++;if(R&&R.phase!=='battle')placeUnits()}
+function camRun(){if(!camRaf){camLast=performance.now();camRaf=requestAnimationFrame(camTick)}}
+function camShake(a){if(RM())return;camT=Math.min(1,camT+a);camRun()}
+function camTick(t){const dt=(t-camLast)/1000*TS;camLast=t;camRaf=0;camT=Math.max(0,camT-dt*2.2);const s=camT*camT,M=CAM_M,fl=$('#field'),sh=s>.0005&&!!fl;
+ CAMX=sh?(Math.random()*2-1)*M*s:0;CAMY=sh?(Math.random()*2-1)*M*s:0;
+ const w=CAM.tw;if(w){const k=Math.min(1,(t-w.t0)/w.ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,a=w.a,b=w.b; // the 0.5 s ease (real time, not battle speed)
+  if(k>=1)CAM.tw=null;camAt(a.z+(b.z-a.z)*e,a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e)}
+ if(fl)camWrite(fl);if(sh||CAM.tw)camRaf=requestAnimationFrame(camTick)}
+// where the camera should be now. A field that shows the whole arena: identity (it never moves). One that does not:
+// Fighting (owner 2026-12-10: no unit may leave the screen in a fight): every living fighter in view, bodies included (enemies
+// once they reach the field's edge, FW+3; a Lurker out of sight does not count), as close as that allows: zoom .4..1, so the
+// camera pulls in as the lines close and back out when one runs wide (camFollow, every frame). Deploying: x 0 kept off the left
+// edge by a margin (pad: the widest body's half at the front row, ~0.9 m, minus the 2 world units deploying keeps from the edge);
+// narrow fields (the brief: aspect < 1.1 or a window under 768 px; phones) show x 0 .. DEPLOY+5 at a zoom of .85-1.15, wider ones
+// (a desktop that crops the painting) keep zoom 1 and only pan. pan: how far a drag can move it right from there. The painting's
+// right edge never comes inside the field's right edge; its bottom stays on the field's bottom edge.
+// the whole arena already fits the field (a wide desktop): the camera stays at rest
+const camRest=g=>{const sx=(a,b)=>g.toScreen(a,b)[0];return Math.min(sx(0,0),sx(0,1))>=-.02*g.W&&Math.max(sx(1,0),sx(1,1))<=g.W*1.02};
+function camGoal(){const g=gframe0();if(!g||!g.img||!R)return null;const {W,H}=g,[ix,iy,iw,ih]=g.img,sx=(a,b)=>g.toScreen(a,b)[0],
+  lo=a=>Math.min(sx(a,0),sx(a,1)),hi=a=>Math.max(sx(a,0),sx(a,1)),L=lo(0),bot=iy+ih;
+ if(camRest(g))return {z:1,x:0,y:0,xmin:0,pan:0,W,H,bot};
+ if(R.phase==='battle'&&F){const sp=fightSpan(g);if(sp)return camFit(g,sp)}
+ const narrow=W/H<1.1||innerWidth<768,pad=z=>Math.max(16,z*(.9*g.pxPerM(1)-(lo(.02)-L))),pr=.02*W,
+  fit=k=>Math.max(.85,Math.min(1.15,k/(hi((DEPLOY+5)/FW)-L)));let z=1;
+ if(narrow){z=fit(W-pad(1)-pr);z=fit(W-pad(z)-pr)}
+ const xmin=W-z*(ix+iw),x=Math.max(xmin,pad(z)-z*L);return {z,x,y:H-z*bot,xmin,pan:x-xmin,W,H,bot}}
+// the raw px (gframe0) the living fighters cover, each from its foot ± ~0.38 of its sprite width (about half its drawn body)
+function fightSpan(g){let a=1e9,b=-1e9;
+ for(const f of [...F.P,...F.E]){if(f.hp<=0||f.hid||f.x>=FW+3)continue;const [u,v]=gab(Math.min(f.x,FW),f.y),bb=Math.max(0,Math.min(1,v)),m=g.pxPerM(bb),
+  S=f.k&&SHEETS[f.k],hw=.38*(S?S.w/100*M_FIELD*m:ENEMY_M*m),p=g.toScreen(u,bb)[0];if(p-hw<a)a=p-hw;if(p+hw>b)b=p+hw}
+ return a<b?[a,b]:null}
+// the camera that holds span [a,b] (raw px) at zoom z: in a margin of 3% a side, centred when it has room, the painting kept over
+// the field's right edge (its left edge may show the .pext mirror). Without z: as close as the span allows, .4..1.
+function camFit(g,sp,z){const {W,H}=g,[ix,iy,iw,ih]=g.img,m=.03*W,w=sp[1]-sp[0];
+ if(z==null)z=Math.max(.4,Math.min(1,(W-2*m)/w));
+ const xmin=W-z*(ix+iw),x=Math.max(xmin,m-z*sp[0],(W-z*(sp[0]+sp[1]))/2); // centred if it fits, else your side first
+ return {z,x,y:H-z*(iy+ih),xmin,pan:0,W,H,bot:iy+ih,span:sp}}
+// in a fight, every frame (battle loop, before the fighters are drawn): ease toward camGoal. Pulling in is slow (~0.9 s); pulling
+// out, or catching a fighter about to leave the screen, is fast (~0.1 s), so no one is cut. Not during the BATTLE! ease, a finale
+// (its lean-in pivots on this camera) or the sim.
+function camFollow(now){const t0=CAM.ft||now;CAM.ft=now;if(!F||F.sim||CAM.tw||SLO.on||!R||view!=='game')return;
+ const g=gframe0();if(!g||!g.img||camRest(g))return;const sp=fightSpan(g);if(!sp)return;const goal=camFit(g,sp);CAM.goal=goal;
+ if(RM()){camAt(goal.z,goal.x,goal.y);camWrite();return}
+ const dt=Math.min(.1,(now-t0)/1000),W=g.W,cut=CAM.x+CAM.z*sp[0]<-1||CAM.x+CAM.z*sp[1]>W+1;
+ const z=CAM.z+(goal.z-CAM.z)*(1-Math.exp(-dt/(goal.z<CAM.z||cut?.1:.9))),c=camFit(g,sp,z);
+ const x=CAM.x+(c.x-CAM.x)*(1-Math.exp(-dt/(cut?.06:.3)));
+ if(Math.abs(z-CAM.z)<1e-4&&Math.abs(x-CAM.x)<.05)return;camAt(z,x,c.y);camWrite()}
+// aim at the goal: eased (a phase change, a re-render) or at once (snap: a resize, the first frame, reduced motion; a snap during
+// an ease only moves where the ease ends)
+function camAim(snap){const fl=$('#field');if(!fl||!R||view!=='game')return;const g=camGoal();if(!g)return;CAM.goal=g;
+ fl.classList.toggle('campan',g.pan>2&&R.phase!=='battle');
+ if(PAN&&PAN.on){camWrite(fl);return} // a finger is panning: it keeps the camera until it lets go
+ const to=CAM.tw?CAM.tw.b:CAM;
+ if(snap&&CAM.tw&&!RM()){CAM.tw.b=g;return}
+ if(snap||!CAM.init||RM()){CAM.tw=null;CAM.init=true;camAt(g.z,g.x,g.y);camWrite(fl);return}
+ if(Math.abs(to.z-g.z)>1e-3||Math.abs(to.x-g.x)>.5||Math.abs(to.y-g.y)>.5){CAM.tw={a:{z:CAM.z,x:CAM.x,y:CAM.y},b:g,t0:performance.now(),ms:500};camRun()}
+ camWrite(fl)}
 // hitstop: freeze the fight for ms (battle steps, sprite clips, every animation on the field); effects started after the call still run
 const HS={until:0};
 function hitstop(ms){if(RM())return;const now=performance.now();if(now<HS.until)return;HS.until=now+ms;
@@ -2910,29 +2991,37 @@ poll();setInterval(poll,4000);
 const FW=100,FH=60,DEPLOY=45,YMIN=9,YMAX=FH-2;
 // ---- 2.5D ground (ground.js, calibrated in lab/ground.html): the world is a flat plane x 0..FW (left->right),
 // y YMIN..YMAX (far->near); it is drawn through the painting's perspective, so near units are bigger and nothing stands in the sky.
-let GF=null;
+// gframe0: the ground as the painting lies in the field box (what the background layers draw in, before the camera); gframe: the
+// same seen through the camera (CAM), for units, taps and effects: screen = (CAM.x, CAM.y) + CAM.z × gframe0. Phones use the wide
+// painting too (owner 2026-12-10): field-tall.webp is exactly as wide as the box, so a camera had nothing to pan over, and its
+// ground ran 2.2× wider than the screen at the front row (rear units stood off screen).
+let GF=null,GC=null;
 const MQ_TALL=matchMedia('(max-width:979px)');
-function gframe(){const fl=$('#field');if(!fl)return null;const W=RCS?RCS.fw:fl.clientWidth,H=RCS?RCS.fh:fl.clientHeight;if(!W)return null;const key=MQ_TALL.matches?'tall':'field';
- if(!GF||GF.W!==W||GF.H!==H||GF.key!==key)GF=Ground.frame(key,W,H);return GF}
+function gframe0(){const fl=$('#field');if(!fl)return null;const W=RCS?RCS.fw:fl.clientWidth,H=RCS?RCS.fh:fl.clientHeight;if(!W)return null;
+ if(!GF||GF.W!==W||GF.H!==H)GF=Ground.frame('field',W,H);return GF}
+function gframe(){const g=gframe0();if(!g)return null;const {z,x,y}=camEff();if(z===1&&!x&&!y)return g;
+ if(!GC||GC.g!==g||GC.z!==z||GC.x!==x||GC.y!==y)GC={g,z,x,y,W:g.W,H:g.H,key:g.key,
+  toScreen:(a,b)=>{const p=g.toScreen(a,b);return [x+z*p[0],y+z*p[1]]},toGround:(u,v)=>g.toGround((u-x)/z,(v-y)/z),pxPerM:b=>z*g.pxPerM(b),scale:b=>z*g.scale(b)};
+ return GC}
 const gab=(x,y)=>[x/FW,(y-YMIN)/(YMAX-YMIN)];
 // ---- the walk (owner 2026-12-08): on the desktop field the painting goes on to the right, 13600 px painted by Nano Banana 3 from
 // field.webp (tools/gen-walk-bg.py, preview share/walk), loaded as tiles art/walk/NN.webp. Wave w shows it from strip x 400(w-1):
 // wave 1 is field.webp exactly, and the boss landmarks are on screen on waves 10, 20 and 30 (gate, wreck, citadel). Each new wave the
 // army marches a quarter screen to the right (walkMarch, from nextTurn). The track is framed like the .paint background (cover,
 // 60% down, ground.js 'field'), so the ground calibration holds all along, and it pans by transform only (battle-lag rules).
-// Phones (MQ_TALL) keep field-tall.webp, which does not walk; Conquest does not walk either.
+// Phones (MQ_TALL) keep field.webp, which does not walk (they get no tiles); Conquest does not walk either.
 const WALK={W:13600,H:893,SW:1600,PER:400,TW:1700,N:8,MS:2200};
 let WALKX=0,WALKA=null; // the strip x on screen now (strip px); the march running {x0,x1,t0}
 const walkOn=()=>!!R&&!R.cq,walkHere=()=>walkOn()&&!MQ_TALL.matches; // phones get no track (its tiles would load for nothing)
 const walkX=w=>Math.max(0,Math.min((w-1)*WALK.PER,WALK.W-WALK.SW));
 // the tiles the view needs now and after the next march (so they are loaded before it starts); the rest stay out of the page
-function walkTiles(){const x=WALKA?Math.min(WALKA.x0,WALKA.x1):WALKX,lo=x,hi=Math.max(WALKX,walkX(R.wave+1))+WALK.SW;let o='';
+function walkTiles(){const x=WALKA?Math.min(WALKA.x0,WALKA.x1):WALKX,lo=x-300,hi=Math.max(WALKX,walkX(R.wave+1))+WALK.SW;let o='';
  for(let i=0;i<WALK.N;i++){const a=i*WALK.TW,w=i<WALK.N-1?WALK.TW+2:WALK.W-a;if(a+w<lo||a>hi)continue;
   o+=`<img src="art/walk/${String(i).padStart(2,'0')}.webp" alt="" draggable="false" style="left:${(a/WALK.W*100).toFixed(4)}%;width:${(w/WALK.W*100).toFixed(4)}%">`}
  return `<div class="wtrack" aria-hidden="true">${o}</div>`}
 // every render: a battle (or another run) ends a march at once; otherwise the strip shows R.wave (new run, saved run, dev jumps)
 function walkSync(){if(WALKA&&(R.phase==='battle'||WALKA.R!==R))WALKA=null;if(!WALKA)WALKX=walkOn()?walkX(R.wave):0}
-function walkPlace(G=GF||gframe()){const tr=document.querySelector('#field .wtrack');if(!tr||!G||G.key!=='field')return;
+function walkPlace(G=gframe0()){const tr=document.querySelector('#field .wtrack');if(!tr||!G||G.key!=='field')return;
  const s=Math.max(G.W/WALK.SW,G.H/WALK.H);
  if(tr._s!==s){tr._s=s;tr.style.width=(WALK.W*s).toFixed(1)+'px';tr.style.height=(WALK.H*s).toFixed(1)+'px';tr.style.left=((G.W-WALK.SW*s)/2).toFixed(1)+'px';tr.style.top=((G.H-WALK.H*s)*.6).toFixed(1)+'px'}
  const v=`translate3d(${(-WALKX*s).toFixed(1)}px,0,0)`;if(tr._v!==v){tr._v=v;tr.style.transform=v}}
@@ -2961,18 +3050,30 @@ function place(el,x,y,k,G=gframe()){if(!el||!G)return;const [a,b]=gab(x,y),bb=Ma
  else{el.style.left=(sx/G.W*100)+'%';el.style.top=(sy/G.H*100)+'%';el.style.width=(wpx/G.W*100)+'%';el.style.zIndex=10+Math.round(bb*900);el._lw={l:sx/G.W*100,t:sy/G.H*100,w:wpx/G.W*100}}
  const ring=el.querySelector('.ring');if(ring){const da=AURA_R/FW,db=AURA_R/(YMAX-YMIN),p0=G.toScreen(a-da,bb),p1=G.toScreen(a+da,bb),p2=G.toScreen(a,bb-db),p3=G.toScreen(a,bb+db);
   const rw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),rh=Math.max(4,Math.abs(p3[1]-p2[1]));ring.style.width=(rw/wpx*100)+'%';ring.style.aspectRatio=(rw/rh).toFixed(3)}}
-function placeAll(){if(!R||view!=='game')return;const G=gframe();if(!G)return;walkPlace(G);
+function placeUnits(G=gframe()){if(!R||view!=='game'||!G)return;
  if(R.phase==='battle'&&F){for(const f of [...F.P,...F.E])place(f.el,f.x,f.y,f.k,G)}
- else document.querySelectorAll('#field .fu[data-id]').forEach(el=>{const u=R.army.find(x=>x.id===+el.dataset.id);if(u)place(el,u.x,u.y,u.type,G)});
- drawPlane()}
+ else document.querySelectorAll('#field .fu[data-id]').forEach(el=>{if(DR&&DR.on&&DR.el===el)return;const u=R.army.find(x=>x.id===+el.dataset.id);if(u)place(el,u.x,u.y,u.type,G)})}
+function placeAll(){if(!R||view!=='game')return;const G=gframe();if(!G)return;walkPlace();pextPlace();placeUnits(G);drawPlane()}
+// .pext: a box on the painting's own rect (gframe0().img) whose ::before mirrors its left edge and ::after carries its sky up, for
+// what shows past the painting when the camera keeps x 0 off the field's edge or zooms out for a fight
+function pextPlace(G=gframe0()){const p=document.querySelector('#field .pext');if(!p||!G||!G.img)return;const v=G.img.map(n=>n.toFixed(1)+'px').join(' ');
+ if(p._v!==v){p._v=v;const [x,y,w,h]=G.img;Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})}}
 // the deploy zone, deploy line and (while placing) a floor grid, drawn in perspective
-function drawPlane(){const G=gframe(),sv=$('#gplane');if(!G||!sv)return;const P=(a,b)=>G.toScreen(a,b).map(v=>v.toFixed(1)).join(','),dz=DEPLOY/FW;
+function drawPlane(){const G=gframe0(),sv=$('#gplane');if(!G||!sv)return;const P=(a,b)=>G.toScreen(a,b).map(v=>v.toFixed(1)).join(','),dz=DEPLOY/FW;
  let o=`<polygon class="gz" points="${P(0,0)} ${P(dz,0)} ${P(dz,1)} ${P(0,1)}"/>`;
  for(let i=1;i<10;i++){const a=i/10;o+=`<line class="gg" x1="${G.toScreen(a,0)[0]}" y1="${G.toScreen(a,0)[1]}" x2="${G.toScreen(a,1)[0]}" y2="${G.toScreen(a,1)[1]}"/>`}
  for(let j=0;j<=8;j++){const b=j/8,p=G.toScreen(0,b),q=G.toScreen(1,b);o+=`<line class="gg" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`}
  const d0=G.toScreen(dz,0),d1=G.toScreen(dz,1);o+=`<line class="gd" x1="${d0[0]}" y1="${d0[1]}" x2="${d1[0]}" y2="${d1[1]}"/>`;
  sv.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);sv.innerHTML=o}
-addEventListener('resize',()=>{GF=null;if(!(R&&R.phase==='battle'))placeAll()});
+// a resize (window, phone rotation, the phone breakpoint): the frame is laid out again and the camera aims at once, without easing;
+// units out of a fight are kept on the ground (x 2..FW-2, YMIN..YMAX: world coordinates, the same on every screen)
+function fieldResized(){GF=null;const fight=R&&R.phase==='battle';
+ if(R&&!fight)for(const u of R.army){u.x=Math.max(2,Math.min(FW-2,u.x));u.y=Math.max(YMIN,Math.min(YMAX,u.y))}
+ camAim(true);if(R&&!fight)placeAll();else{pextPlace();walkPlace()}}
+addEventListener('resize',fieldResized);
+// the field box also changes size with no window resize (the panel under it grows or shrinks with its text): watched per render
+const FRO=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{const fl=$('#field');if(!fl||!R||view!=='game'||RCS)return;
+ const g=CAM.goal;if(g&&g.W===fl.clientWidth&&g.H===fl.clientHeight)return;fieldResized()}):null; // (GF may be fresh already: placeAll reads it)
 const UMOVE={tdummy:{rng:0,spd:0},soldier:{rng:24,spd:9},lancer:{rng:8,spd:6},sniper:{rng:75,spd:4},outrider:{rng:7,spd:17},drone:{rng:26,spd:12},hacker:{rng:38,spd:6},commander:{rng:9,spd:8}};
 const EMOVE={walker:{rng:6,spd:6},runner:{rng:6,spd:13},brute:{rng:9,spd:5},drone:{rng:35,spd:9},grey:{rng:6,spd:9},overlord:{rng:40,spd:4},scrap:{rng:6,spd:7},gunner:{rng:40,spd:5},jugg:{rng:10,spd:4},
  spitter:{rng:22,spd:5},dummy:{rng:0,spd:0},bloater:{rng:6,spd:4},rotling:{rng:6,spd:12},lurker:{rng:6,spd:10},spore:{rng:0,spd:0},saw:{rng:6,spd:15},repair:{rng:24,spd:6}};
@@ -3251,6 +3352,16 @@ function bindDrag(fl){
   if(d.out)toast('Deploy on your side of the line','#ff8a6b');
   d.el.classList.add('landed');setTimeout(()=>R&&renderField(),220)};
  fl.addEventListener('pointerup',end);fl.addEventListener('pointercancel',end);
+ // a narrow field (CAM.goal.pan): a horizontal drag on empty ground pans the camera right to peek at the enemy side, up to the
+ // painting's right edge; it eases back to your side on release. A short touch stays a tap (move the selected unit, deselect).
+ fl.addEventListener('pointerdown',e=>{if(!R||R.phase==='battle'||busy||e.button>0||PAN||DR||!CAM.goal||CAM.goal.pan<=2)return;
+  if(e.target.closest('.fhead,.ucount,.bossbar,button,.lbx,.mk,.givecard')||pickUnit(e))return;PAN={id:e.pointerId,sx:e.clientX,x0:CAM.x,on:false}});
+ fl.addEventListener('pointermove',e=>{if(!PAN||e.pointerId!==PAN.id)return;const dx=(e.clientX-PAN.sx)*fl.clientWidth/(fl.getBoundingClientRect().width||1);
+  if(!PAN.on){if(Math.abs(dx)<8)return;PAN.on=true;CAM.tw=null;try{fl.setPointerCapture(e.pointerId)}catch{}fl.classList.add('panning');giveCard(null)}
+  e.preventDefault();const g=CAM.goal;camAt(CAM.z,Math.max(g.xmin,Math.min(g.x,PAN.x0+dx)),CAM.y);camWrite(fl)});
+ const panEnd=e=>{if(!PAN||e.pointerId!==PAN.id)return;const p=PAN;PAN=null;if(!p.on)return;
+  fl.classList.remove('panning');fl._noclick=true;setTimeout(()=>fl._noclick=false,0);camAim()}; // the click after a pan is not a tap
+ fl.addEventListener('pointerup',panEnd);fl.addEventListener('pointercancel',panEnd);
  // mouse in Absorb mode: hovering a unit shows what it gives; right-click opens any unit's panel without selecting it
  HC=null;
  fl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||DR&&DR.on)return;if(!R||R.phase==='battle'||!R.absorb||busy){if(HC)giveCard(null);return}
@@ -3536,9 +3647,9 @@ function startBattle(){
   if(t==='commander'){play(sheetOf(f),'rally',{once:1});setTimeout(()=>floatTxt(f,'RALLY!','#b78cff'),250)}
   if(t==='hacker')play(sheetOf(f),'deploy',{once:1})}
  let last=performance.now();crShown=R.credits;shownEnergy=R.energy; // the HUD counters count up from here as coins and cells land
- const loop=now=>{if(!F)return;if(now<HS.until||PAUSE){last=now;return requestAnimationFrame(loop)} // hitstop or the tactical pause: the fight holds
+ const loop=now=>{if(!F)return;if(now<HS.until||PAUSE){last=now;if(F._cv!==CAM.v){F._cv=CAM.v;drawFighters()}return requestAnimationFrame(loop)} // hitstop or the tactical pause: the fight holds (the camera may still ease or snap: fighters follow it)
   const dt=Math.min(50,now-last)*speed;last=now;
-  if(!RCS)snapRects();let res;try{res=battleTick(dt);drawFighters()}finally{RCS=null} // positions read once, up front (tick)
+  if(!RCS)snapRects();let res;try{res=battleTick(dt);camFollow(now);drawFighters()}finally{RCS=null} // positions read once, up front (tick); the camera keeps every fighter in view
   if(BI&&now-BIt>250){BIt=now;biLive()} // the battle panel's live block, 4 times a second (it writes outside the field)
   if(res>0)return endWave(true);if(res<0)return endWave(false);
   requestAnimationFrame(loop)};
@@ -3782,7 +3893,7 @@ function wallBreak(a){a.wall=0;if(a.el)a.el.classList.remove('wallup');eFx(a,'pl
 // the cloud on screen (live only): a green haze from x0 on, and smoke puffs over it every tick. No rects read: the field's is the
 // frame's snapshot (RCS), and world -> screen goes through the ground frame
 function fogShow(on){if(F.sim)return;const fl=$('#field');if(!fl)return;let z=fl.querySelector('.fogz');
- if(on){const G=gframe(),x0=F.fog.x0;if(!z){fl.insertAdjacentHTML('afterbegin','<div class="fogz" aria-hidden="true"></div>');z=fl.firstElementChild}
+ if(on){const G=gframe0(),x0=F.fog.x0;if(!z){fl.insertAdjacentHTML('afterbegin','<div class="fogz" aria-hidden="true"></div>');z=fl.firstElementChild;camWrite(fl)} // a world layer: the camera moves it
   if(G)z.style.setProperty('--fx0',(G.toScreen(x0/FW,.5)[0]/G.W*100).toFixed(1)+'%');requestAnimationFrame(()=>z.classList.add('on'))}
  else if(z){z.classList.remove('on');setTimeout(()=>z.remove(),700)}}
 function fogPuff(G){if(F.sim||RM())return;const fl=$('#field'),g=gframe();if(!fl||!g)return;const r=brect(fl);
@@ -3873,15 +3984,13 @@ function multiKill(n){const fl=$('#field');if(!fl)return;const t=Math.min(6,n),[
 // playbackRate, re-applied each frame so effects born meanwhile slow down too; animations with id 'rt' keep real time.
 // The last enemy's blast releases it (or a tap / key / pad button, or the hold running out): time snaps back over outMs while the
 // camera pulls back. endWave waits for it (sloAfter). Battle speed 2x/3x shortens the hold by √speed.
-const SLO={on:false,raf:0,t0:0,rel:0,rate:.22,inMs:90,hold:1100,outMs:260,z:1.1,zr:1,zCur:1,px:0,py:0,cb:[],els:[],lb:null,fl:null};
+const SLO={on:false,raf:0,t0:0,rel:0,rate:.22,inMs:90,hold:1100,outMs:260,z:1.1,zr:1,zCur:1,px:0,py:0,cb:[],lb:null,fl:null};
 function setRate(r){for(const a of document.getAnimations())if(a.id!=='rt'&&a.playbackRate!==r)try{a.playbackRate=r}catch(e){}}
 function finaleStart(b,boss){const fl=$('#field');if(!fl||RM()||SLO.on)return false;
  const sp=Math.sqrt(speed),fr=fl.getBoundingClientRect(),c=rc(b),W=fl.clientWidth,H=fl.clientHeight,sx=fr.width/W||1;
  Object.assign(SLO,{on:true,t0:performance.now(),rel:0,rate:boss?.16:.22,hold:(boss?1700:1100)/sp,z:boss?1.16:1.1,zr:1,zCur:1,cb:[],fl});
  // pivot 60% of the way from the field centre to the kill: the camera leans in without losing the field
  SLO.px=W/2+((c.x-fr.left)/sx-W/2)*.6;SLO.py=H/2+((c.y-fr.top)/sx-H/2)*.6;
- SLO.els=[...fl.children].filter(e=>e.matches('.terrain,.paint,.gplane,.zone,.elabel,.fu,.dmg'));
- for(const e of SLO.els)e.style.transformOrigin=`${(SLO.px-e.offsetLeft).toFixed(1)}px ${(SLO.py-e.offsetTop).toFixed(1)}px`; // one shared pivot for every world layer
  fl.classList.add('finale');
  const lb=SLO.lb=document.createElement('div');lb.className='lbx';lb.innerHTML='<i></i><i></i><b></b>';fl.appendChild(lb);
  const [t,bo,vg]=lb.children,o={duration:230,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards',id:'rt'};
@@ -3895,11 +4004,11 @@ function sloTick(now){const S=SLO,e=now-S.t0;let r,z;
  if(!S.rel&&e>=S.hold)sloRelease();
  if(S.rel){const k=Math.min(1,(now-S.rel)/S.outMs);r=S.rate+(1-S.rate)*k*k;z=1+(S.zr-1)*Math.pow(1-k,3)}
  else{const k=Math.min(1,e/S.inMs);r=1-(1-S.rate)*(1-(1-k)*(1-k));z=1+(S.z-1)*(1-Math.pow(1-Math.min(1,e/S.hold),3))}
- TS=r;S.zCur=z;setRate(r);if(S.fl)S.fl.style.setProperty('--zm',z.toFixed(4));
+ TS=r;S.zCur=z;setRate(r);CAM.v++;if(S.fl)camWrite(S.fl); // the lean-in goes through the camera (camEff): fighters follow in the battle loop
  if(S.rel&&now-S.rel>=S.outMs)return sloEnd();
  S.raf=requestAnimationFrame(sloTick)}
 function sloEnd(){const S=SLO;TS=1;setRate(1);S.on=false;S.raf=0;
- if(S.fl){S.fl.classList.remove('finale');S.fl.style.removeProperty('--zm')}S.els.forEach(e=>e.style.transformOrigin='');S.els=[];S.fl=null;
+ S.zCur=1;CAM.v++;if(S.fl){S.fl.classList.remove('finale');camWrite(S.fl)}S.fl=null;
  const lb=S.lb;S.lb=null;if(lb)setTimeout(()=>lb.remove(),80);
  const cb=S.cb;S.cb=[];cb.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 const sloAfter=f=>SLO.on?SLO.cb.push(f):f(); // run f once the slow motion is over (now if there is none)
@@ -4814,7 +4923,7 @@ function renderField(){
   else{const intel=R.army.some(u=>u.type==='hacker')?Object.entries(R.enemies.reduce((m,e)=>(m[e.n]=(m[e.n]||0)+1,m),{})).map(([n,c])=>`${c} ${n}`).join(' · '):'';
    info=`<div class="grow"><b>Army ${used()}/${cap()}</b>${overCap()?`<div class="intel" style="color:#ff8a6b">Over capacity by ${used()-cap()}: all of them fight, but paid spins, nudges and blasts are locked until you absorb or scrap ${used()-cap()}.</div>`:''}${R.absorb?`<div class="intel absi">Absorb mode: drag a unit onto any other. It is gone for good and leaves Absorb LV (stars), its type's imprint and 1 credit (its traits go with it). Hover a unit (long-press on a phone) to see what it gives. Locked units are safe.</div>`:''}${isBoss(R.wave)||isElite(R.wave)?`<div class="intel" style="color:#ff8a6b">${isBoss(R.wave)?'Boss':'Elite'} wave: losing it ends the run, hearts or not.</div>`:''}${clanHTML()}<div class="mute">${army().length?`Tap a unit, then tap the field to move it. In Absorb mode, drop any unit onto another to absorb it: 2★ at Absorb LV ${BAL.absorb.star[2]} (pick a class and its clan), 3★ at LV ${BAL.absorb.star[3]}.`:'Spin the Summoner. Three in a row deploys a unit here.'}</div>${intel?`<div class="intel">Scout orb intel: ${intel}</div>`:''}</div>${absBtn?`<div class="ubtns">${absBtn}</div>`:''}`}}
  $('.fieldcol').innerHTML=`<div class="fwrap">
-  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint">${walkHere()?walkTiles():''}</div><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
+  <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"><i class="pext" aria-hidden="true"></i>${walkHere()?walkTiles():''}</div><i class="vign" aria-hidden="true"></i><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
       ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}</b><small>ENEMIES</small></div></div>`
       :`<div class="ucount"><div class="${army().length>=cap()?'full':''}"><b>${army().length}/${cap()}</b><small>UNITS</small></div></div>`}
   ${units}</div></div><div class="underfield"><div class="info ${!battle&&s?'sel':''}">${info}</div>
@@ -4831,7 +4940,8 @@ function renderField(){
  $('#scrap')&&($('#scrap').onclick=scrap);$('#pickCls')&&($('#pickCls').onclick=()=>choosePath(iu));
  if(!battle){$('#absorbBtn')&&($('#absorbBtn').onclick=toggleAbsorb);$('#lockU')&&($('#lockU').onclick=()=>toggleLock(s.id));
   const hb=$('#holdAbs');if(hb){hb.onpointerdown=e=>{e.preventDefault();holdStart(+hb.dataset.hold)};hb.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();holdStart(+hb.dataset.hold)}};hb.onclick=e=>e.preventDefault()}}
- placeAll();requestAnimationFrame(placeAll);
+ placeAll();camAim();requestAnimationFrame(placeAll); // camAim after the units are in: a new phase eases there, a first frame snaps
+ if(FRO){FRO.disconnect();FRO.observe($('#field'))}
  if(!battle){applyBeams();applyOwnTags()} // a summon beam (and its imprint tag) still running survives the re-render
 }
 // Incursion progress line: one notch per wave, elite (5/15/25) and boss (10/20/30) markers, the current wave lit.
@@ -4939,7 +5049,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
  mtab='field';render();if(demo==='battle')setTimeout(()=>{startBattle();const bh=+q.get('bosshp');if(bh&&F)F.E.forEach(e=>{if(e.boss)e.hp=Math.round(e.maxHp*bh)})},600)});
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
-window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
+window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gframe0,get cam(){return {...CAM,tw:!!CAM.tw}},gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
  UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
  theme,isBoss,isElite,waveMul,waveScale,waveN,hardK,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test

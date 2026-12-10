@@ -60,6 +60,7 @@ window.Ground = (() => {
     const pxmNear = (c.nearH * dh) / GRUNT_M;
     return {
       W, H: Hh, quad, key, horizon: yh, farScale: 1 / r,
+      img: [ox, oy, dw, dh],  // where the painting itself sits in the box (it overflows on the cropped sides); the game's camera keeps it in view
       toScreen: (a, b) => { const y = yOf(b); return [L(y) + (Rr(y) - L(y)) * a, y]; },  // a: 0..1 across, b: 0 far .. 1 near
       toGround: (x, y) => { const z = (yn - yh) / (y - yh), b = (z - r) / (1 - r); return [(x - L(y)) / (Rr(y) - L(y)), y > yh ? b : -1]; },
       pxPerM: b => pxmNear / Z(b),
