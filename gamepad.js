@@ -90,7 +90,7 @@ const ok = el => !!el && !el.disabled && el.getAttribute('aria-disabled') !== 't
 function cands(root) {
   const set = new Set(root.querySelectorAll(SEL));
   if (root.id === 'app' && inGame()) {
-    if (G.R.blast) document.querySelectorAll('#reels .sym[data-i]').forEach(e => set.add(e));
+    if (G.R.blast || G.R.phase !== 'battle' && G.pinReady && G.pinReady()) document.querySelectorAll('#reels .sym[data-i]').forEach(e => set.add(e)); // Blast, or a cell to Pin (A on it)
     if (G.R.phase !== 'battle') document.querySelectorAll('#field .fu[data-id]').forEach(e => set.add(e));
     else if (G.paused) document.querySelectorAll(FSEL).forEach(e => set.add(e));
   }

@@ -379,6 +379,12 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .fu .weld{animation:weld .18s steps(2) infinite}
 @keyframes weld{50%{opacity:.2}}
 .fu.plateoff .plate{display:none}
+/* v8 boss phases: the toxic cloud's haze (from --fx0 on, under the fighters), the EMP's blue cast, the Juggernaut's shield wall (static; only opacity animates) */
+.fogz{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s;background:linear-gradient(90deg,transparent calc(var(--fx0,50%) - 8%),rgba(150,214,70,.26) var(--fx0,50%),rgba(120,180,60,.2))}
+.fogz.on{opacity:1}
+#field.emp::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 30% 60%,rgba(110,180,255,.18),rgba(60,110,200,.08));animation:empin .5s ease-out}
+@keyframes empin{from{opacity:0}}
+.fu.wallup .body::after{content:"";position:absolute;left:-14%;top:8%;width:26%;height:80%;border-radius:50%;border-left:5px solid rgba(255,190,90,.95);box-shadow:-6px 0 12px -4px rgba(255,170,60,.8);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fu .sawb,.fu .podglow,.fu .weld{animation:none}}
 /* an enemy coming into view kicks up dust. On ::after: ::before is a sprite's ground shadow, and the dust (which ends invisible) used
    to replace it for good, so painted enemies had no shadow. ::after is free on enemies (selection and merge rings are your units' only). */
@@ -869,7 +875,7 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
 .ctip em{display:block;margin-top:3px;font-style:normal;font-weight:700;color:var(--rl)}
 .stamp.core{color:var(--rl);background:#211E1B;border-color:var(--rc);box-shadow:0 0 14px var(--rg),0 3px 10px rgba(0,0,0,.6)}
 .stamp.core b{font-size:18px}.stamp.core small{color:var(--ivory)}
-/* reel overlay: Orderbook peeks, Hold Lever toggles, Sticky Center pin */
+/* reel overlay: Orderbook peeks, Hold Lever toggles (v8: the Pin tags its cells, .sym.pinned) */
 .rover{position:absolute;inset:0;z-index:5;pointer-events:none}
 .peek{position:absolute;top:0;left:calc(6px + (100% - 12px) * (2 * var(--c) + 1) / 6);transform:translate(-50%,-64%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
  background:radial-gradient(circle at 50% 40%,#f3ead0,#b9a77e);box-shadow:0 0 0 2px #8a5590,0 0 10px rgba(160,95,170,.9),0 2px 4px #000}
@@ -878,7 +884,7 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
 .hbtn{position:absolute;pointer-events:auto;min-width:46px;height:22px;padding:0 7px;border-radius:5px;font:700 9px/1 var(--f-ui);letter-spacing:.12em;color:#2a1806;background:var(--brassg);box-shadow:inset 0 0 0 1px #3a2610,0 2px 3px rgba(0,0,0,.6);white-space:nowrap}
 .hbtn::before{content:"";position:absolute;inset:-11px -4px}
 .hbtn.reelh{bottom:0;left:calc(6px + (100% - 12px) * (2 * var(--c) + 1) / 6);transform:translate(-50%,58%)}
-.hbtn.pin{left:50%;top:calc(50% + (100% - 12px) / 6 - 2px);transform:translate(-50%,-100%);min-width:40px;height:17px;font-size:8px;opacity:.94}
+.reels:not(.blasting) .sym{cursor:pointer}
 .hbtn.merc{left:0;top:0;transform:translate(-30%,-60%)}
 /* Mercenary Terminal: hire 1 of 3 */
 .mercs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -892,6 +898,7 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
 .hbtn:disabled{opacity:.45}
 .reel.held{box-shadow:inset 0 0 0 3px #8a5590,inset 0 0 16px rgba(160,95,170,.75)}
 .sym.pinned{outline:3px solid #3E7C78;outline-offset:-3px;border-radius:6px}
+.sym.pinned::after{content:"PIN";position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:3;padding:2px 5px;border-radius:4px;font:700 8px/1 var(--f-ui);letter-spacing:.14em;color:#e9fff9;background:#3E7C78;box-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
 .sym.gild::before{opacity:1;background:radial-gradient(circle,rgba(255,226,140,.95),rgba(201,162,58,.55) 50%,transparent 72%)}
 .sym.snap img{animation:snapin .55s cubic-bezier(.3,1.8,.5,1)}
 @keyframes snapin{0%{transform:translateY(-40%) scale(1.4);filter:brightness(2.5)}}
@@ -1974,19 +1981,26 @@ const LV=[0,1,1.7,2.8];
 // minus (escorts it comes without), a number or one per boss wave [10, 20, 30]; escort ({id: count}, or one per boss wave): exactly
 // these instead of the roster. Mid-fight spawns are adds:
 // no energy, no credits (the wave pays the same).
+// v8 (2026-12-08), on top of those phases, from the wave-20 boss on: arena {k,at,ms,v} at `at` HP, once: fog (Mother Rot: a toxic
+// cloud on the front half of the field for ms, v × max HP a second to your units in it), emp (Overlord: your army attacks v slower
+// for ms), wall (Juggernaut: a front shield, ranged hits on it do v less until it has taken hp × its max HP; melee wears it twice
+// as fast). The wave-30 boss also has call {at,t}: at `at` HP it calls one Elite of each type in t (its roster's two regulars).
 const THEMES=[
  {n:'Zombie Horde',units:[{t:'walker',n:'Walker',hp:34,atk:6,cd:1400,role:'melee',w:2},{t:'runner',n:'Runner',hp:20,atk:6,cd:800,role:'melee',w:2},
    {t:'spitter',n:'Spitter',hp:24,atk:5,cd:1700,role:'ranged',pc:'#9be04a',w:1.2,from:6,max:2},
    {t:'bloater',n:'Bloater',hp:50,atk:4,cd:1600,role:'melee',burst:1.25,w:1,from:8,max:2}],
-  boss:{t:'brute',n:'Mother Rot',hp:150,atk:12,cd:1600,role:'melee',hpk:[.5,.6,.45],minus:[1,2,2],escort:[{rotling:3},null,null],spawn:{t:'walker',n:1,every:12000,first:3000,max:2},split:{at:.5,t:'rotling',n:3,hp:.12,atk:.22}}},
+  boss:{t:'brute',n:'Mother Rot',hp:150,atk:12,cd:1600,role:'melee',hpk:[.5,.6,.45],minus:[1,2,2],escort:[{rotling:3},null,null],spawn:{t:'walker',n:1,every:12000,first:3000,max:2},split:{at:.5,t:'rotling',n:3,hp:.12,atk:.22},
+   arena:{k:'fog',at:.5,ms:8000,v:.03},call:{at:.25,t:['walker','runner']}}},
  {n:'Alien Swarm',units:[{t:'drone',n:'Saucer',hp:22,atk:6,cd:1300,role:'ranged',pc:'#7ff0c8',w:2},{t:'grey',n:'Grey',hp:44,atk:9,cd:1200,role:'melee',w:2},
    {t:'lurker',n:'Lurker',hp:28,atk:8,cd:1100,role:'melee',warp:1200,w:1.2,from:6,max:2},
    {t:'spore',n:'Spore Pod',hp:70,atk:0,cd:1e9,role:'melee',still:1,spawn:{t:'grey',n:1,every:10000,first:4000,max:1},w:.8,from:8,max:1}],
-  boss:{t:'overlord',n:'Overlord',hp:190,atk:9,cd:1500,role:'splash',pc:'#ff6bd6',guard:{at:.5,t:'drone',n:3}}},
+  boss:{t:'overlord',n:'Overlord',hp:190,atk:9,cd:1500,role:'splash',pc:'#ff6bd6',guard:{at:.5,t:'drone',n:3},
+   arena:{k:'emp',at:.5,ms:8000,v:.2},call:{at:.25,t:['grey','drone']}}},
  {n:'Rogue Machines',units:[{t:'scrap',n:'Scrapbot',hp:52,atk:7,cd:1300,role:'melee',w:2},{t:'gunner',n:'Gunner',hp:30,atk:9,cd:1500,role:'ranged',w:2},
    {t:'saw',n:'Saw Drone',hp:40,atk:8,cd:700,role:'melee',notaunt:1,w:1.4,from:6,max:2},
    {t:'repair',n:'Repair Bot',hp:40,atk:0,cd:1000,role:'heal',heal:5,w:.8,from:8,max:1}],
-  boss:{t:'jugg',n:'Juggernaut',hp:260,atk:15,cd:1700,role:'melee',hpk:[.85,.75,.75],armor:.3,plate:{at:.4,spd:1.6,cd:.75}}},
+  boss:{t:'jugg',n:'Juggernaut',hp:260,atk:15,cd:1700,role:'melee',hpk:[.85,.75,.75],armor:.3,plate:{at:.4,spd:1.6,cd:.75},
+   arena:{k:'wall',at:.5,v:.5,hp:.2},call:{at:.25,t:['scrap','gunner']}}},
 ];
 // every enemy by id (rosters, bosses and the parts and adds they spawn), for mid-fight spawns
 const ENEMY={rotling:{t:'rotling',n:'Rotling',hp:30,atk:8,cd:900,role:'melee'},
@@ -2044,7 +2058,7 @@ const CORES=[
  {id:'recycler',n:'Recycler',r:1,m:'RC',d:'Each cell cleared by a blast refunds 2 energy.'},
  {id:'hotstreak',n:'Hot Streak',r:1,m:'HS',d:'Each spin this turn that paid a line makes later spins 20% cheaper (stacks).'},
  {id:'rally',n:'Rally Banner',r:1,m:'RB',d:'Units summoned by a combo (2+ lines from one action) get +10% HP and damage.'},
- {id:'sticky',n:'Sticky Center',r:1,m:'SC',d:'Pin the centre cell so it holds through the next spin (once per turn).'},
+ {id:'sticky',n:'Sticky Center',r:1,m:'SC',d:'Your Pin holds 2 cells instead of 1: pin two of a line and the spin only needs the third.'},
  {id:'merc',n:'Mercenary Terminal',r:1,m:'MT',d:'Pay 6 credits to hire 1 of 3 Lv1 units. 2 contracts when socketed, +2 every 10 waves and +1 per boss beaten (max 4). Not while over the allowance.'},
  {id:'flywheel',n:'Flywheel Clutch',r:1,m:'FC',d:"The turn's first paying spin, nudge or blast gives a free spin. It doesn't use up a spin or raise the price."},
  {id:'chain',n:'Chain Reactor',r:2,m:'CR',d:'If a blast causes a line, you get a free blast (once per turn).'},
@@ -2251,7 +2265,7 @@ function clanBonus(list=R&&R.army||[]){const n=clanCounts(list),o={};for(const k
 
 function freshRun(level,depth,sponsor=null){
  return {level,depth,sponsor,wave:1,turn:1,energy:BAL.econ.start+10*meta.up.start,credits:5,spinsUsed:0,nudges:1+meta.up.nudge,blasts:1,items:[],
-  cores:[],coreBag:[],sockBonus:0,spinRun:0,dry:0,runPaid:0,lives:BAL.lives,streak:0,rerolls:0,summonsTurn:0,freeSpin:false,peek:null,holdReel:null,stickyHold:false,holdUsed:0,stickyUsed:0,magnetTurn:0,chainTurn:0,gildedUsed:0,
+  cores:[],coreBag:[],sockBonus:0,spinRun:0,dry:0,runPaid:0,lives:BAL.lives,streak:0,rerolls:0,summonsTurn:0,freeSpin:false,peek:null,holdReel:null,holdUsed:0,pins:[],pinUsed:0,magnetTurn:0,chainTurn:0,gildedUsed:0,
   grid:Array.from({length:9},()=>randSym()),army:[],enemies:[],offers:[],sel:null,blast:false,toasts:[],phase:'manage',chain:0,heat:0}}
 function newRun(level,depth=pickDepth,sponsor=pickSponsor){
  meta.lastDepth=depth;meta.lastSponsor=sponsor;saveMeta();
@@ -2260,6 +2274,7 @@ shownEnergy=R.energy;
  makeWave();rollShop();view='game';mtab='slot';render();Codex.unlock('start','first-run');
  if(SPONSOR[sponsor])toast(`Sponsor: ${CLANS[sponsor].n} · ${sponsorTxt(sponsor)}`,CLANS[sponsor].c);
  Tut.begin();
+ if(!Tut.pending&&!meta.pinTip){meta.pinTip=1;saveMeta();setTimeout(()=>toast('New: tap a cell on the reels to PIN it. It holds through your next spin, one pin a turn.','#3E7C78'),1800)} // v8: players past the tutorial hear of the Pin once
 }
 // Incursion: a run pushes 10, 20 or 30 waves deep into the territory. Bosses at 10/20/30, elite waves at 5/15/25.
 const isBoss=w=>w%10===0, isElite=w=>w%10===5;
@@ -2300,6 +2315,9 @@ const BAL={
                                                    // v7 (was [.95,1,1.1],[.95,1,.9],[.75,.9,.85]): Mother Rot fights on after her brood bursts out, and fewer enemies give a boss wave
                                                    // a larger scale; refit on the owner's own logged armies: the stronger one wins wave 10 with ~60% HP left (83% at .6), the novice ~90%
  eliteWave:[1,.95,.9],                             // elite-wave spike at waves 5/15/25 (v6: wave 5 1.25 → 1; it was the hardest early wave off level 1)
+ hard:{elite:1.15,boss:1.2},                       // v8 (2026-12-08): every enemy of an elite wave (5/15/25) and a boss wave (10/20/30), adds included, × these on HP
+                                                   // AND damage, applied after the tilt so both rise by exactly this much (raising boss/eliteWave instead would
+                                                   // move s, which the tilt splits into ~+21% HP / +9% damage). Normal waves 1-9 keep their curve.
  lvlStep:1.08,
  ehp:1, eatk:1,
  tilt:.4,                                         // v7 (owner 2026-12-04, option A): an enemy's HP × tiltK(s) and its attack ÷ tiltK(s), tiltK = s^tilt (s = the wave's stat
@@ -2355,6 +2373,7 @@ function waveMul(L,w){
 const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
 const tiltK=s=>Math.pow(Math.max(1,s),BAL.tilt||0); // BAL.tilt: an enemy's power moves from its attack to its HP as the waves grow
 const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/waveN(w)*BAL.crowd.k};
+const hardK=w=>SIM.probe||!BAL.hard?1:isBoss(w)?BAL.hard.boss:isElite(w)?BAL.hard.elite:1; // v8: elite and boss waves, HP and damage alike (not under dwSim.probe's fixed multipliers)
 let FOES=null; // ?demo=battle&foes=...: exactly these enemies
 function makeWave(L=R.level,w=R.wave){
  const th=theme(L),s=waveScale(L,w);
@@ -2373,10 +2392,12 @@ function makeWave(L=R.level,w=R.wave){
  const slots=list.map((_,k)=>k).sort(()=>Math.random()-.5);
  // energy from regular kills: the wave pays what it paid with the old count (BAL.drop.ref), split over however many come now
  const D=BAL.drop,regs=list.filter((d,k)=>d!==th.boss&&!els.has(k)).length,pot=D.energy*Math.min(D.ref[2],D.ref[0]+Math.ceil(w*D.ref[1]));let ri=0;
+ const hk=hardK(w);
  R.enemies=list.map((d,k)=>{const isBoss=d===th.boss;
   const bk=isBoss?BAL.bossUnit.hp:1,el=els.has(k);
-  // s: the wave's stat scale, kept for what this enemy spawns mid-fight (adds come in at a regular's stats)
-  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*tiltK(s)*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)*BAL.ehp),atk:Math.round(d.atk*s/tiltK(s)*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1)*BAL.eatk)});e.hp=e.maxHp;
+  // s: the wave's stat scale, kept for what this enemy spawns mid-fight (adds come in at a regular's stats); hk: the elite/boss
+  // wave bonus (v8), kept for its adds too; tier: which boss wave (0/1/2 = 10/20/30), for the boss's v8 phases
+  const e=Object.assign({},d,EMOVE[d.t],{enemy:1,boss:isBoss,elite:el,s,hk,tier,n:el?'Elite '+d.n:d.n,maxHp:Math.round(d.hp*s*tiltK(s)*bk*(byTier(d.hpk)||1)*(el?BAL.elite.hp:1)*BAL.ehp*hk),atk:Math.round(d.atk*s/tiltK(s)*(isBoss?BAL.bossUnit.atk:1)*(el?BAL.elite.atk:1)*BAL.eatk*hk)});e.hp=e.maxHp;
   if(d.heal)e.heal=Math.round(d.heal*s*(el?BAL.elite.atk:1));
   if(!isBoss&&!el){e.eg=Math.floor(pot/regs)+(ri<pot%regs?1:0);ri++}
   e.x=isBoss?72:d.still?44+rnd(8):d.role==='ranged'||d.heal?82+rnd(10):60+rnd(14);e.y=isBoss?FH/2:9+(slots[k]+.5)*(FH-14)/list.length+rnd(5)-2;return e});
@@ -2531,6 +2552,8 @@ const Tut=(()=>{
    await say(`See that aura? This one came out <b>${GRADE[u.g]}</b>: tougher, hits harder, and it leaves a better imprint when absorbed. Its grade also decides which clan it joins at 2★.`,{at:uAt(u)})}},
   {id:'shop',when:()=>calmNow()&&R.wave>=3&&R.credits>=10,async run(){
    await say(`You have credits. The <b>Black Market</b> sells <b>items</b> that work for the whole army; buy one you already own and it levels up. New stock every 2 waves.`,{at:'#shop'})}},
+  {id:'pin',when:()=>calmNow()&&R.wave>=2&&canSpin()&&pinReady()&&!pinsOf().length,async run(){tab('slot'); // v8: the base Pin
+   await say(`Before you spin: <b>tap a cell</b> on the reels to <b>PIN</b> it. It holds through your next spin, so the symbol you want stays put. One pin a turn.`,{at:'#reels'})}},
   {id:'blast',when:()=>calmNow()&&R.wave>=3&&R.blasts>0&&seen('absorb')&&!overCap(),async run(){tab('slot');
    await say(`One more tool: <b>BLAST</b>, once a turn. Pick a symbol on the reels and every copy of it is blown off the board and replaced. Use it to clear what stands in the way of a line.`,{at:'#blast'})}},
   {id:'elite',when:()=>calmNow()&&isElite(R.wave),async run(){
@@ -2723,6 +2746,19 @@ const overCap=()=>!!R&&used()>cap();
 function spinState(){if(!R)return 'none';if(R.phase==='battle')return 'battle';if(busy)return 'busy';
  if(R.spinsUsed>=spinCap()&&!R.flyFree)return 'nospins';if(R.energy<spinCost())return 'energy';if(overCap()&&spinCost()>0)return 'over';return 'ready'}
 const canSpin=()=>spinState()==='ready';
+// ---- Pin (v8, 2026-12-08; the owner's brief: agency in the machine). A base action from the first turn, no core needed: tap a
+// cell and it holds through the turn's next spin. One pin a turn, 1 cell (Sticky Center: 2). The spin that holds them spends the
+// turn's pin; a nudge, blast or cascade that moves a pinned cell lets go of it (the pin is not spent). Until v8 holding cells was a
+// core reward only (docs/design.md "Shop lock"). One held cell is a trade: a line through it pays p(s)² instead of Σp³, so a common
+// symbol held in the centre raises the spin's expected lines (a Grunt: ~+40%) and a rare one lowers them (a Commander: ~−30%) but
+// picks the unit; two cells of a line (Sticky Center) make that line ~4-8× likelier.
+const pinsMax=()=>hasCore('sticky')?2:1,pinsOf=()=>R.pins||(R.pins=[]);
+const pinReady=()=>!!R&&R.phase!=='battle'&&R.pinUsed!==R.turn; // this turn's pin isn't spent yet
+function togglePin(i){if(!R||busy||R.blast||R.phase==='battle')return;
+ if(!pinReady()){toast('One pin a turn: it held through your last spin.','#3E7C78');return}
+ const P=pinsOf(),k=P.indexOf(i);if(k>=0)P.splice(k,1);else{if(P.length>=pinsMax())P.shift();P.push(i)} // a new cell takes the oldest pin's place
+ bus.emit('pin',{cells:P.slice()});buzz(8);renderRover()}
+const unpinMoved=mv=>{if(R.pins&&R.pins.length)R.pins=R.pins.filter(i=>!mv.has(i))};
 // The last spin you could afford in a turn: until 2026-12-04 it always paid a line and the button said LAST SPIN · sure win;
 // the owner dropped that rule ("the third spin always says sure hit and always gives a troop: not realistic"). Dry spins still
 // raise the odds of the next ones (luck()), and only the Airdrop core's 6th spin is a sure line now.
@@ -2971,7 +3007,7 @@ function releaseLever(e){
  LEV.down=false;$('#lever')?.classList.remove('held');bezel()?.classList.remove('flare');
  const dy=e?e.clientY-LEV.y0:0,dt=e?e.timeStamp-LEV.t0:999;
  if(LEV.src==='lever'&&Math.abs(dy)<8&&dt<350){leverPose(0);return autoPull('tap')}
- if(LEV.src==='window'&&Math.abs(dy)<8)return;
+ if(LEV.src==='window'&&Math.abs(dy)<8){if(e){LEV.tapT=performance.now();const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('#reels .sym');if(c&&c.dataset.i!=null)togglePin(+c.dataset.i)}return} // a tap pins the cell under it
  if(!LEV.armed||(e&&e.type==='pointercancel')){bus.emit('lever_cancel',{p:+LEV.p.toFixed(2)});
   if(!RM())leverImg()?.animate([{transform:`perspective(420px) rotateX(${-LEV.p*72}deg)`},{transform:'perspective(420px) rotateX(5deg)'},{transform:'none'}],{duration:260,easing:'ease-out'});
   leverPose(0);setHint('PULL');return}
@@ -3028,23 +3064,24 @@ async function spin(power=.3){
  const fly=!!R.flyFree,cost=spinCost(),prev=R.grid.slice(),first=R.spinsUsed===0; // fly: the Flywheel's free spin (no spin used, no price step)
  const free=!fly&&first&&cost===0,penny=!fly&&first&&!free&&hasCore('penny'),hot=!fly&&hasCore('hotstreak')&&R.streak>0?R.streak:0;
  R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=air; // only the Airdrop core's spin is sure (the last pull no longer is)
- // Hold Lever (a whole reel) and Sticky Center (the centre cell) keep their cells through this spin
+ // Hold Lever (a whole reel) and the Pin (1 cell, 2 with Sticky Center) keep their cells through this spin
  const held=new Set();let heldCol=-1;
  if(hasCore('holdlever')&&R.holdReel!=null&&R.holdUsed!==R.turn){heldCol=R.holdReel;[0,3,6].forEach(o=>held.add(o+heldCol));R.holdUsed=R.turn}
- const pin=hasCore('sticky')&&R.stickyHold&&R.stickyUsed!==R.turn;if(pin){held.add(4);R.stickyUsed=R.turn}
- R.holdReel=null;R.stickyHold=false;
+ const pins=pinReady()?pinsOf().slice():[];if(pins.length){pins.forEach(i=>held.add(i));R.pinUsed=R.turn;bus.emit('pin_hold',{cells:pins})}
+ R.holdReel=null;R.pins=[];
  if(fly)R.flyFree=false;else R.spinsUsed++;R.blast=false;R.chain=0;SL.nonce++;if(free)R.freeSpin=false;Codex.unlock('start','first-spin');
  begin();payEnergy(cost);seedSpin();
  const forced=Tut.rig()||(SL.force&&window.dwForce?window.dwForce(SL.force):null); // the tutorial's first two spins, or a debug grid
+ if(forced&&pins.length){pins.forEach(i=>held.delete(i));R.pinUsed=0} // a rigged grid ignores pins, and doesn't spend them
  const roll=()=>{const g=Array.from({length:9},()=>randSym(SL.rng));held.forEach(i=>g[i]=prev[i]);return g};
  const lk=forced?0:sure?2:luck();let g=forced||pickGrid(roll,lk);
- if(lk===2&&!linesOf(g).length){const l=LINES[Math.floor(SL.rng()*8)],t=randSym(SL.rng);l.forEach(i=>g[i]=t)}
+ if(lk===2&&!linesOf(g).length){const ok=LINES.filter(l=>new Set(l.filter(i=>held.has(i)).map(i=>g[i])).size<=1),l=ok.length?ok[Math.floor(SL.rng()*ok.length)]:LINES[Math.floor(SL.rng()*8)],h=l.find(i=>held.has(i)),t=h!=null?g[h]:randSym(SL.rng);l.forEach(i=>g[i]=t)} // a held cell is never overwritten
  if(sure&&!forced)bus.emit('sure_win',{nonce:SL.nonce,airdrop:air});else if(lk)bus.emit('luck',{level:lk,dry:R.dry||0}); // cue log only (debug panel)
  const tz=heldCol===2?[]:teaseOf(g);
  bus.emit('spin_start',{cost,seed:SL.seed,nonce:SL.nonce,power:+power.toFixed(2),forced:SL.force||null});
  if(fly)coreFire('flywheel','free spin');else if(free)coreFire('deadcat','free spin');else if(penny)coreFire('penny','first spin costs 5');
  if(hot)coreFire('hotstreak',`${hot} paid spin${hot>1?'s':''} · ${Math.round((1-Math.pow(.8,hot))*100)}% off`);
- if(heldCol>=0)coreFire('holdlever',`reel ${heldCol+1} held`);if(pin)coreFire('sticky','centre cell held');
+ if(heldCol>=0)coreFire('holdlever',`reel ${heldCol+1} held`);if(held.size&&pins.length>1)coreFire('sticky',`${pins.length} cells pinned`);
  renderTape(false);SL.force='';seedDrop();renderControls();setChase(.9);
  await spinReels(prev,g,tz,power,held);
  R.grid=g;R.peek=null; // the reels moved: Orderbook re-reads what waits on top
@@ -3130,7 +3167,7 @@ async function nudge(col,dir){
  if(ob){R.peek[col]=randSym(SL.rng);coreFire('orderbook',`${UNITS[inc].n} came in, as shown`)}
  if(SL.rigNudge&&!ob){const p=nudgePreview(col,dir);if(p.need.length)inc=p.need[0];SL.rigNudge=false}
  bus.emit('nudge',{col,dir});
- R.grid=nudgeGrid(col,dir,inc);
+ R.grid=nudgeGrid(col,dir,inc);unpinMoved(new Set(colCells(col)));
  const reel=reelEl(col),shutRow=dir>0?0:2,shutI=shutRow*3+col;
  if(!RM()&&reel){const h=reel.offsetHeight/3,T=y=>`translateY(${y}px)`;reel.style.height=reel.offsetHeight+'px';
   const strip=document.createElement('div');strip.className='strip';
@@ -3184,7 +3221,7 @@ async function blastSym(i){
   if(hasCore('fullboard')){const cnt={};old.forEach(t=>{if(t!==s)cnt[t]=(cnt[t]||0)+1});const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
    if(top){let n=0;fresh=fresh.map((t,q)=>SL.rng()<.25?(q<hit.length&&n++,top):t);if(n)coreFire('fullboard',`${n} × ${UNITS[top].n} fall in`,true)}}}
  const res=refill(old,s,fresh);
- R.grid=res.g;renderSlot();
+ R.grid=res.g;unpinMoved(new Set(res.fall.map((f,j)=>f?j:-1).filter(j=>j>=0)));renderSlot();
  await wait(dropAnim(res.fall));
  bus.emit('blast_land');jolt();buzz(10);
  [0,1,2].forEach(c=>{const re=reelEl(c);if(re){const r_=rc(re);FX.dust(r_.x,r_.y+r_.h/2-6,2)}});
@@ -3217,7 +3254,7 @@ async function cascade(pay,depth){
  clear.forEach(j=>{const el=symEl(j);if(!el)return;const c=rc(el);FX.sparks(c.x,c.y,8,.6);el.classList.add('gone')});
  coreFire('hopper',`cascade ${depth+1} of 2`,true);bus.emit('cascade',{step:depth+1,cells:clear.size});buzz(12);
  await wait(RM()?60:240);
- const res=refillCells(R.grid,clear,Array.from({length:9},()=>randSym(SL.rng)));R.grid=res.g;renderSlot();
+ const res=refillCells(R.grid,clear,Array.from({length:9},()=>randSym(SL.rng)));R.grid=res.g;unpinMoved(new Set(res.fall.map((f,j)=>f?j:-1).filter(j=>j>=0)));renderSlot();
  await wait(dropAnim(res.fall));jolt();R.peek=null;
  await evaluate('cascade',new Set(res.fall.map((f,j)=>f?j:-1).filter(j=>j>=0)),depth+1)}
 const TIER=n=>n>=8?4:n>=3?3:n,HOLD=[0,420,650,950,1900];
@@ -3320,7 +3357,7 @@ function renderHeat(kick){const hs=$('#hseg'),ch=$('#chain');if(!hs||!R)return;c
  ch.textContent=R.chain>=2?`CHAIN ×${R.chain}`:['COLD','WARM','HOT','RED LINE'][lv];ch.classList.toggle('hot',R.chain>=2||lv>=2);
  if(kick){const h=$('#heat');h.classList.remove('kick');void h.offsetWidth;h.classList.add('kick')}}
 // ---- blast mode marquee ----
-function setMq(t){const m=$('#mqsub');if(m)m.textContent=t||(R&&R.blast?'BLAST: PICK A SYMBOL':'Summoner · 8 paylines')}
+function setMq(t){const m=$('#mqsub');if(m)m.textContent=t||(R&&R.blast?'BLAST: PICK A SYMBOL':R&&R.phase!=='battle'&&pinReady()?(pinsOf().length?`PINNED ${pinsOf().length}/${pinsMax()} · holds next spin`:`Summoner · tap a cell to pin`):'Summoner · 8 paylines')}
 // ---- idle attract mode: only invites when a spin is actually possible ----
 let idleT=0,demoT=0,attract=false;
 function armIdle(){clearTimeout(idleT);idleT=setTimeout(startAttract,9000)}
@@ -3730,7 +3767,7 @@ function coreStatus(id){if(!R)return '';
  if(id==='hotstreak'&&R.streak)return `<em>${R.streak} paid spin${R.streak>1?'s':''} this turn</em>`;
  if(id==='merc')return `<em>${mercLeft()} contract${mercLeft()===1?'':'s'} left · 6 credits each</em>`;
  if(id==='flywheel'&&R.flyFree)return '<em>Free spin ready</em>';
- const used={sticky:R.stickyUsed,holdlever:R.holdUsed,magnet:R.magnetTurn,chain:R.chainTurn,flywheel:R.flyTurn}[id];
+ const used={sticky:R.pinUsed,holdlever:R.holdUsed,magnet:R.magnetTurn,chain:R.chainTurn,flywheel:R.flyTurn}[id];
  if(used!=null)return used===R.turn?'<em>Used this turn</em>':'<em>Ready this turn</em>';
  if(id==='deadcat'&&R.freeSpin&&R.spinsUsed===0)return '<em>Free spin ready</em>';
  return ''}
@@ -3755,19 +3792,18 @@ function coreTip(el){const id=el.dataset.core;if(!id)return;$$('.ctip').forEach(
  t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=y+'px';
  bus.emit('core_tip',{id});clearTimeout(tipT);tipT=setTimeout(()=>t.remove(),3800);
  setTimeout(()=>document.addEventListener('pointerdown',()=>t.remove(),{once:true}),0)}
-// reel overlay: Orderbook peeks above each reel, Hold Lever toggles under each reel, the Sticky Center pin
+// reel overlay: Orderbook peeks above each reel, Hold Lever toggles under each reel; pinned cells get their tag (the cells themselves are tapped)
 function renderRover(){const ro=$('#rover');if(!ro||!R)return;const man=R.phase!=='battle';let h='';
  if(hasCore('orderbook'))[0,1,2].forEach(c=>{const t=peekOf(c);h+=`<span class="peek" style="--c:${c}" title="Orderbook: ${UNITS[t].n} waits on top of reel ${c+1}"><i>NEXT</i><img src="art/s-${t}.webp" alt="${UNITS[t].n}"></span>`});
- const hl=hasCore('holdlever')&&man&&R.holdUsed!==R.turn,st=hasCore('sticky')&&man&&R.stickyUsed!==R.turn;
+ const hl=hasCore('holdlever')&&man&&R.holdUsed!==R.turn,pr=man&&pinReady();
  if(hl)[0,1,2].forEach(c=>{const on=R.holdReel===c;h+=`<button class="hbtn reelh ${on?'on':''}" data-h="${c}" style="--c:${c}" ${busy?'disabled':''} aria-pressed="${on}" title="Hold Lever: hold reel ${c+1} through the next spin (once per turn)">${on?'HELD':'HOLD'}</button>`});
  if(hasCore('merc')&&man&&mercLeft()>0)h+=`<button class="hbtn merc" data-merc="1" ${busy?'disabled':''} title="Mercenary Terminal: hire 1 of 3 Lv1 units for 6 credits (${mercLeft()} contract${mercLeft()===1?'':'s'} left)">HIRE ×${mercLeft()}</button>`;
- if(st)h+=`<button class="hbtn pin ${R.stickyHold?'on':''}" data-pin="1" ${busy?'disabled':''} aria-pressed="${!!R.stickyHold}" title="Sticky Center: hold the centre cell through the next spin (once per turn)">${R.stickyHold?'PINNED':'PIN'}</button>`;
  ro.innerHTML=h;
  ro.querySelectorAll('[data-h]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busy)return;const c=+b.dataset.h;R.holdReel=R.holdReel===c?null:c;bus.emit('core_hold',{col:R.holdReel});renderRover()});
  ro.querySelectorAll('[data-merc]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!busy)openMerc()});
- ro.querySelectorAll('[data-pin]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busy)return;R.stickyHold=!R.stickyHold;bus.emit('core_pin',{on:R.stickyHold});renderRover()});
  $$('#reels .reel').forEach((r,c)=>r.classList.toggle('held',hl&&R.holdReel===c));
- $$('#reels .sym.pinned').forEach(x=>x.classList.remove('pinned'));if(st&&R.stickyHold)symEl(4)?.classList.add('pinned');
+ $$('#reels .sym.pinned').forEach(x=>x.classList.remove('pinned'));if(pr)pinsOf().forEach(i=>symEl(i)?.classList.add('pinned'));
+ if(!R.blast&&!busy)setMq(); // the marquee says what the Pin is doing
 }
 // fly a core canister (or an item) from one rect to an element; resolves when it lands
 function flyTo(html,from,tgt,cls=''){
@@ -3963,7 +3999,7 @@ const lanch=l=>l.reduce((s,f)=>s+f.maxHp,0)*l.reduce((s,f)=>s+(f.atk+(f.heal||0)
 function assistK(q){const A=BAL.assist;if(!A||SIM.probe||R.cq||R.level>1||R.wave>=A.fade||q>=A.q)return 1;
  const t=R.wave<=A.full?1:1-(R.wave-A.full)/(A.fade-A.full);return 1-t*(1-Math.max(A.min,Math.pow(q/A.q,A.pow)))}
 // one fixed step of the fight: 1 = player won, -1 = player lost (army down or BAL.fightMax timeout), 0 = still fighting
-function battleTick(dt){F.t+=dt;teamFx(dt);
+function battleTick(dt){F.t+=dt;teamFx(dt);if(F.fog||F.empT)arenaTick();
  for(const f of [...F.P,...F.E])if(f.hp>0)step(f,dt);
  separate(F.P);separate(F.E);
  for(const sd of ['P','E']){const T=tsd(sd);if(T.miracle&&!T.mirUsed){const U=team(sd).filter(f=>!f.orb),up=U.filter(f=>f.hp>0);if(up.length===1&&U.length>1&&team(opp(sd)).some(f=>f.hp>0)){T.mirUsed=1;blackBox(U,T)}}}
@@ -4048,7 +4084,7 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  const cor=tsd(f.side).corr;if(cor&&f.u&&!f.orb&&tgt.hp>0)hurt(tgt,tgt.maxHp*cor*(tgt.boss?.25:1),f.side,f,0,{dot:1,col:GLIT[4]}); // Corrosive Swarm
 }
 // team-wide attack speed (Prototype imprints, teamFx): Suppression slows every enemy, Blitz Protocol hastens the army's opening
-const teamHaste=f=>{const o=tsd(opp(f.side)),m=tsd(f.side);return (o.supp?1-o.supp:1)*(m.blitz&&F.t<BLITZ_MS?1+m.blitz:1)},BLITZ_MS=8000;
+const teamHaste=f=>{const o=tsd(opp(f.side)),m=tsd(f.side);return (o.supp?1-o.supp:1)*(m.blitz&&F.t<BLITZ_MS?1+m.blitz:1)*(m.empT>F.t?1-m.empK:1)},BLITZ_MS=8000; // + the Overlord's EMP (v8)
 // ---- graded imprints in battle (docs/design.md "Unit grades"). They run live and in the sim; the FX helpers draw only live. ----
 // on an attack: extra blows and area strikes (A: this attack's damage), then the on-hit chances on a target still standing
 function procs(f,tgt,foes,A){
@@ -4129,6 +4165,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
  if(a.dr)raw*=1-a.dr; // Plating imprint
  if(a.armor)raw*=1-a.armor; // Juggernaut's plate
+ if(a.wall>0&&!o.dot&&src&&src.side!==a.side&&(src.x-a.x)*(a.face||-1)>=-2){const m=src.rng<=12;if(!m)raw*=1-a.wallK;a.wall-=raw*(m?2:1);if(a.wall<=0)wallBreak(a)} // v8 Juggernaut shield wall: from the front only; melee wears it twice as fast
  if(a.u&&aT.dread&&src&&src.side!==a.side)raw*=1-aT.dread; // Dread Presence
  if(a.vuln)raw*=1+a.vuln; // Overclocked
  if(a.tAdapt&&a.hp<=a.maxHp/2)raw*=.8; // Adaptive Armor
@@ -4144,6 +4181,7 @@ function hurt(a,raw,side,src,big,o={}){
   if(aT.aegis&&!a.agUsed){a.agUsed=1;a.hp=1;a.invT=F.t+aT.aegis*1000;floatTxt(a,'AEGIS',GLIT[4])}
   else if(aT.backup&&!aT.bkUsed){aT.bkUsed=1;reboot(a,aT.backup,'BACKUP CORE',GLIT[4])}}
  if(a.enemy&&was>0)ePhase(a); // boss phases (Mother Rot's brood bursts out here)
+ if(a.boss&&was>0)eArena(a); // v8: the wave-20/30 boss phases
  if(a.sig&&was>0&&a.hp<=0&&!aT.sigDown){aT.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
@@ -4189,8 +4227,8 @@ function warpIn(f){f.hid=0;const P=alive(F.P).filter(a=>!a.orb).sort((a,b)=>a.x-
  const up=r.y>(YMIN+YMAX)/2?-1:1;f.x=r.x+rr(2,5);f.y=Math.max(YMIN,Math.min(YMAX,r.y+up*rr(5,7)));f.tm=f.cd*.4;
  if(f.el&&!F.sim){place(f.el,f.x,f.y,null);floatTxt(f,'BLINK','#e070ff');eFx(f,'warp')}}
 // a mid-fight enemy (an add): a regular of type t at its spawner's wave scale, unless o says otherwise
-function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1;
- const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,maxHp:Math.max(1,Math.round(d.hp*s*tiltK(s)*BAL.ehp*(1-(F.scan||0)))),atk:Math.round(d.atk*s/tiltK(s)*BAL.eatk),
+function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1,hk=src.hk||1; // hk: the elite/boss wave bonus of its spawner (v8)
+ const e=Object.assign({},d,EMOVE[t],{enemy:1,side:'E',add:1,mom:src,s,hk,maxHp:Math.max(1,Math.round(d.hp*s*tiltK(s)*BAL.ehp*hk*(1-(F.scan||0)))),atk:Math.round(d.atk*s/tiltK(s)*BAL.eatk*hk),
   x:Math.min(FW+20,x),y:Math.max(YMIN,Math.min(YMAX,y))},o);
  e.hp=e.maxHp;e.tm=e.cd*.3;F.E.push(e);
  if(!F.sim){mountE(e);if(!d.dev)Codex.unlock('encounter',t)}
@@ -4204,6 +4242,32 @@ function ePhase(a){const P=a.split||a.guard||a.plate;if(!P||a.p2||a.hp>a.maxHp*P
   eFx(a,'splat');callout(`${a.n} births her brood`,'#9be04a')} // and fights on (owner 2026-12-04: she used to die here, at half HP)
  else if(a.guard){const S=a.guard;a.guards=Array.from({length:S.n},(_,i)=>spawnE(a,S.t,a.x,a.y,{orbit:{c:a,a:i/S.n*Math.PI*2}}));eFx(a,'warp');callout('Saucer shield','#ff6bd6')}
  else{a.armor=0;a.spd*=a.plate.spd;a.cd*=a.plate.cd;if(a.el)a.el.classList.add('plateoff');eFx(a,'plate');callout('Plate off','#ffb347')}}
+// v8 boss phases (2026-12-08), checked on every hit like ePhase and on top of it: from the wave-20 boss on (tier ≥ 1) the arena
+// modifier at arena.at HP, and on the wave-30 boss (tier 2) the elite call at call.at HP. Each fires once, only while the boss stands.
+function eArena(a){if(!a.boss||a.hp<=0)return;const A=a.arena,C=a.call;
+ if(A&&a.tier>=1&&!a.p3&&a.hp<=a.maxHp*A.at){a.p3=1;
+  if(A.k==='fog'){F.fog={x0:Math.min(FW/2,a.x-15),until:F.t+A.ms,next:F.t+1000,v:A.v,src:a};fogShow(true);eFx(a,'brood');callout('Toxic cloud','#9be04a')} // the front half of the field, from just before the line she fights on
+  else if(A.k==='emp'){F.empT=F.t+A.ms;F.empK=A.v;for(const p of alive(F.P))ringAt(p,'#7fc8ff',40);if(!F.sim)$('#field')?.classList.add('emp');eFx(a,'warp');callout(`EMP · your army ${Math.round(A.v*100)}% slower`,'#7fc8ff')}
+  else if(A.k==='wall'){a.wall=Math.round(a.maxHp*A.hp);a.wallK=A.v;if(a.el)a.el.classList.add('wallup');eFx(a,'plate');callout('Shield wall · ranged fire halved','#ffb347')}}
+ if(C&&a.tier>=2&&!a.p4&&a.hp<=a.maxHp*C.at){a.p4=1;const s=a.s||1,hk=a.hk||1;
+  C.t.forEach((t,i)=>{const d=ENEMY[t];spawnE(a,t,a.x+rr(3,6),a.y+(i%2?7:-7),{elite:1,n:'Elite '+d.n,
+   maxHp:Math.max(1,Math.round(d.hp*s*tiltK(s)*BAL.elite.hp*BAL.ehp*hk*(1-(F.scan||0)))),atk:Math.round(d.atk*s/tiltK(s)*BAL.elite.atk*BAL.eatk*hk)})}); // an elite of the wave, as on waves 5/15/25
+  eFx(a,'hatch');callout(`${a.n} calls its elite guard`,'#ff6b6b')}}
+// the v8 arena modifiers' clocks, once per step: the toxic cloud's tick (dps × max HP to every unit of yours inside it) and the EMP's end
+function arenaTick(){const G=F.fog;
+ if(G){if(F.t>G.until){F.fog=null;fogShow(false)}
+  else if(F.t>=G.next){G.next+=1000;fogPuff(G);for(const p of alive(F.P))if(!p.orb&&!p.hid&&p.x>=G.x0)hurt(p,p.maxHp*G.v,'E',G.src,0,{dot:1,col:'#9be04a'})}}
+ if(F.empT&&F.t>F.empT){F.empT=0;if(!F.sim)$('#field')?.classList.remove('emp')}}
+// the Juggernaut's shield wall broke (hurt wears it down)
+function wallBreak(a){a.wall=0;if(a.el)a.el.classList.remove('wallup');eFx(a,'plate');callout('Shield wall broken','#ffb347')}
+// the cloud on screen (live only): a green haze from x0 on, and smoke puffs over it every tick. No rects read: the field's is the
+// frame's snapshot (RCS), and world -> screen goes through the ground frame
+function fogShow(on){if(F.sim)return;const fl=$('#field');if(!fl)return;let z=fl.querySelector('.fogz');
+ if(on){const G=gframe(),x0=F.fog.x0;if(!z){fl.insertAdjacentHTML('afterbegin','<div class="fogz" aria-hidden="true"></div>');z=fl.firstElementChild}
+  if(G)z.style.setProperty('--fx0',(G.toScreen(x0/FW,.5)[0]/G.W*100).toFixed(1)+'%');requestAnimationFrame(()=>z.classList.add('on'))}
+ else if(z){z.classList.remove('on');setTimeout(()=>z.remove(),700)}}
+function fogPuff(G){if(F.sim||RM())return;const fl=$('#field'),g=gframe();if(!fl||!g)return;const r=brect(fl);
+ for(let i=0;i<5;i++){const x=G.x0+Math.random()*(Math.min(FW,G.x0+50)-G.x0),y=YMIN+Math.random()*(YMAX-YMIN),[sx,sy]=g.toScreen(...gab(x,y));FX.smoke(r.left+sx,r.top+sy,1,.28)}}
 // Bloater: bursts on death for burst × its attack, less toward the edge of the blast
 function burst(a){const dmg=a.atk*a.burst;
  for(const p of alive(F.P))if((!p.orb||p.out)&&dist(p,a)<=BURST_R)hurt(p,dmg*(1-.4*dist(p,a)/BURST_R),'E',a);
@@ -4540,6 +4604,7 @@ function shot(a,b,kind){if(F&&F.sim)return;kind=kind||shotKind(a);
   FX.glow(q.x,q.y,col,m*(a.role==='splash'?2:1.1),.12,{delay:t});if(a.role==='splash')FX.ringC(q.x,q.y,col,m*.3,m*2,3,.3,{delay:t})}}
 function endWave(won){
  if(PAUSE)setPause(false);inspectFighter(null);
+ $('#field')?.classList.remove('emp');$('#field .fogz')?.remove(); // v8 arena modifiers end with the fight
  const f=F,fin=SLO.on;F=null;if(BLOG)BLOG.end(f,won);
  if(TEST)return testEnd(won,f,fin);
  // the fight is over: back to the prep music, where it left off, and the survivors cheer (after the final kill's slow motion, if any)
@@ -4592,7 +4657,7 @@ const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0)+iv('salvag
 // the state half of nextTurn (no DOM), shared with the balance sim; returns which start-of-turn cores fired
 function turnAdvance(){
  R.wave++;R.turn++;R.phase='manage';R.energy=Math.min(bankCap(),R.energy+perTurn());R.spinsUsed=0;R.nudges=nudgesPerTurn();R.blasts=1;R.toasts=[];mtab='slot';R.chain=0;R.heat=0;shownEnergy=R.energy;
- R.streak=0;R.peek=null;R.holdReel=null;R.stickyHold=false;R.flyFree=false; // an unused Flywheel spin expires
+ R.streak=0;R.peek=null;R.holdReel=null;R.pins=[];R.flyFree=false; // an unused Flywheel spin expires; unspent pins let go
  if(hasCore('merc')&&R.wave%10===1)R.merc=Math.min(4,mercLeft()+2); // Mercenary Terminal: 2 more contracts every 10 waves
  const dead=hasCore('deadcat')&&!R.summonsTurn;R.freeSpin=dead;R.summonsTurn=0;
  const fuse=hasCore('fuse')&&R.turn%3===0;if(fuse)R.blasts++;
@@ -4624,21 +4689,27 @@ function finish(won){
 const SIMP={ // the scripted player's choices
  path:{soldier:1,lancer:0,sniper:0,outrider:1,drone:1,hacker:1,commander:0}, // Grenadier, Bulwark, Marksman, Raider, Bomber, Overseer, Warlord
  item:{over:10,kevlar:9.5,optics:8,uplink:8,reactor:7.5,flak:7,cell:7,servo:6.5,nanites:6.5,gyro:6,recruit:6,heart:5.5,coil:5,fusion:5,salvage:4.5,damp:4,ticker:3,battery:3,charge:2.5,gear:1},
- core:{gilded:10,fullboard:9,chain:8,orderbook:8,airdrop:7,rally:7,hotstreak:6,whale:6,magnet:5,recycler:4,nudgemotor:5,penny:4,vault:3,fuse:4,oilcan:3,deadcat:2,loose:1,sticky:0,holdlever:0},
+ core:{gilded:10,fullboard:9,hopper:9,chain:8,orderbook:8,airdrop:7,rally:7,flywheel:7,hotstreak:6,whale:6,magnet:5,sticky:5,nudgemotor:5,merc:4,recycler:4,penny:4,vault:3,fuse:4,oilcan:3,deadcat:2,loose:1,holdlever:0},
+ // v8: hopper, flywheel and merc are modelled now (simEval cascades, simSpin's free spin, simHire), and sticky (2 pins, simPin); holdlever still isn't
 };
 function simSummon(type,mods={}){R.summonsTurn=(R.summonsTurn||0)+1;const p=freeSpot(UNITS[type].row);
  R.army.push({id:uid++,type,lvl:1,g:mods.g??rollGrade(),p:[],x:p.x,y:p.y,tr:[],rally:mods.rally?1:0,gilded:mods.gild?1:0})}
-function simEval(src,moved){let gild=0;
+function simEval(src,moved,depth=0){let gild=0; // depth: a Gravity Hopper cascade step, as in evaluate()
  if(hasCore('gilded')&&!R.gildedUsed){const cnt={};R.grid.forEach(t=>cnt[t]=(cnt[t]||0)+1);const t=Object.keys(cnt).find(k=>cnt[k]===8);
   if(t){R.grid[R.grid.findIndex(x=>x!==t)]=t;R.gildedUsed=1;gild=1}}
  const hits=linesOf(R.grid),pay=moved?hits.filter(l=>l.some(i=>moved.has(i))):hits;
  if(!pay.length)return false;
- R.dry=0;R.dryAt=0;R.runPaid=1;if(src!=='spin')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');const proto=pay.length>=8?pay.length-1:-1;pay.forEach((l,k)=>simSummon(R.grid[l[0]],k===proto?{rally,gild,g:4}:{rally,gild}));SIM.lines+=pay.length;return true}
+ R.dry=0;R.dryAt=0;R.runPaid=1;if(src==='nudge'||src==='blast')R.lucky=(R.lucky||0)+1;const rally=pay.length>=2&&hasCore('rally');const proto=pay.length>=8?pay.length-1:-1;pay.forEach((l,k)=>simSummon(R.grid[l[0]],k===proto?{rally,gild,g:4}:{rally,gild}));SIM.lines+=pay.length;
+ if(hasCore('flywheel')&&R.flyTurn!==R.turn){R.flyTurn=R.turn;R.flyFree=true} // Flywheel Clutch: the turn's first paying action banks a free spin
+ if(hasCore('hopper')&&depth<2){const res=refillCells(R.grid,new Set(pay.flat()),Array.from({length:9},()=>randSym()));R.grid=res.g; // Gravity Hopper: the paid cells clear and refill
+  simEval('cascade',new Set(res.fall.map((f,j)=>f?j:-1).filter(j=>j>=0)),depth+1)}
+ return true}
 function simSpin(){
- const cost=spinCost(),first=R.spinsUsed===0,free=first&&cost===0;
+ const fly=!!R.flyFree,cost=spinCost(),first=R.spinsUsed===0,free=!fly&&first&&cost===0; // fly: the Flywheel's free spin (no spin used)
  R.spinRun=(R.spinRun||0)+1;const air=hasCore('airdrop')&&R.spinRun%6===0,sure=air;
- R.spinsUsed++;R.energy-=cost;if(free)R.freeSpin=false;
- const roll=()=>Array.from({length:9},()=>randSym());let g=pickGrid(roll,sure?2:luck());
+ if(fly)R.flyFree=false;else R.spinsUsed++;R.energy-=cost;if(free)R.freeSpin=false;
+ const held=new Set(R.pinUsed!==R.turn?R.pins||[]:[]),prev=R.grid.slice();if(held.size)R.pinUsed=R.turn;R.pins=[]; // the Pin (simPin chose the cells)
+ const roll=()=>{const g=Array.from({length:9},()=>randSym());held.forEach(i=>g[i]=prev[i]);return g};let g=pickGrid(roll,sure?2:luck());
  R.grid=g;R.peek=null;
  if(hasCore('magnet')&&R.magnetTurn!==R.turn){const base=linesOf(R.grid).length,cand=[];
   for(const l of LINES){const v=l.map(i=>R.grid[i]);let odd=-1,t=null;
@@ -4722,19 +4793,47 @@ function simPlace(){const A=R.army,col={lancer:40,outrider:40,commander:34,soldi
  const by=t=>A.filter(u=>u.type===t);const L=by('lancer');spread(L,40);
  by('outrider').forEach((u,i)=>{u.x=40;u.y=i%2?52:12});spread(by('commander'),34);spread(by('soldier'),30);spread(by('drone'),22);spread(by('sniper'),10);
  by('hacker').forEach((u,i)=>{const l=L[i%Math.max(1,L.length)];u.x=30;u.y=l?l.y:30+i*6})}
+// Pin (v8): the cells to hold through the turn's first spin. A line pays p(s)^(3-h) when its h held cells agree on s (0 if they
+// differ) and Σ p(t)³ with none held, p = reel weight. The expert takes the cells (1, or 2 with Sticky Center) with the best sum,
+// each line weighted by how much it wants that unit (simWant: a type it lacks). The novice
+// (and the owner profile) pins half its turns without that sum: two cells of a line showing a pair when it has 2 pins, else the
+// centre. The rookie never pins (like nudges and blasts, it doesn't use the machine's tools).
+// simWant: the types the army has fewest of (as the luck rescue in pickGrid). Tried and dropped (expert, level 1, 1,000+ runs each, clear
+// depth 30 with no Pin ~68%): pairing a lone Lv1 ~61%, plain most lines ~62% (both pile up Grunts and lose the wave-30 race to the
+// time limit), this ~66%, a random cell ~66%, the rarest symbol ~66%. No policy found makes the 1-cell Pin a gain for the scripted expert
+const simWant=t=>{const n=R.army.filter(u=>u.type===t).length;return n?1/(1+n):2};
+function simPin(){if(R.pinUsed===R.turn||SIM.rookie||!SIM.pin)return;const g=R.grid,n=pinsMax();R.pins=[];
+ if(SIM.novice||SIM.owner){if(Math.random()>=.5)return;
+  if(n>=2)for(const l of LINES){const v=l.map(i=>g[i]),k=v[0]===v[1]?[0,1]:v[1]===v[2]?[1,2]:v[0]===v[2]?[0,2]:null;if(k&&!(v[0]===v[1]&&v[1]===v[2])){R.pins=k.map(j=>l[j]);return}}
+  R.pins=[4];return}
+ const W=wSum(),p={},want={};for(const t of TYPES){p[t]=wOf(t)/W;want[t]=simWant(t)}
+ const free=TYPES.reduce((a,t)=>a+Math.pow(p[t],3)*want[t],0);
+ const val=H=>LINES.reduce((a,l)=>{const h=l.filter(i=>H.includes(i));if(!h.length)return a+free;const t=g[h[0]];return h.every(i=>g[i]===t)?a+Math.pow(p[t],3-h.length)*want[t]:a},0);
+ let best=[],bv=val([]);
+ for(let i=0;i<9;i++){const v=val([i]);if(v>bv){bv=v;best=[i]}if(n>=2)for(let j=i+1;j<9;j++){const v2=val([i,j]);if(v2>bv){bv=v2;best=[i,j]}}}
+ R.pins=best}
+// Mercenary Terminal (v8): hire while there is room under the allowance, a contract and the credits. The expert takes the offer it
+// wants most (simWant: the type it has fewest of, then front to back); the novice and the rookie hire now and then, at random
+const SIM_HIRE=['lancer','sniper','soldier','commander','outrider','drone','hacker'];
+function simHire(){if(!hasCore('merc'))return;
+ while(mercLeft()>0&&R.credits>=MERC_COST&&used()<cap()){if((SIM.novice||SIM.owner)&&Math.random()>=(SIM.rookie?.35:.5))return;
+  const pool=TYPES.slice(),pick=[0,1,2].map(()=>pool.splice(rnd(pool.length),1)[0]);
+  const t=SIM.novice||SIM.owner?pick[rnd(3)]:pick.sort((a,b)=>simWant(b)-simWant(a)||SIM_HIRE.indexOf(a)-SIM_HIRE.indexOf(b))[0];
+  R.credits-=MERC_COST;R.merc--;simSummon(t);simMerge()}}
 function simManage(){
  if(SIM.rookie)R.rkMerge=Math.random()<SIM.mergeP; // a rookie remembers to merge on some turns only
  simShop();simMerge();if(SIM.owner)ownFeed();
  for(let guard=0;guard<40;guard++){
   if(overCap()&&R.spinsUsed<spinCap()&&R.energy>=spinCost()&&simRoom(guard))simAbsorbDown(); // make room only when a spin follows: overflow fights
   if(!canSpin())break;
-  simSpin();simMerge();
+  simPin();simSpin();simMerge();
   const n=!SIM.rookie&&R.nudges>0&&simBestNudge();if(n&&(n.sure&&(!SIM.owner||Math.random()<.15)||!SIM.novice&&!SIM.owner&&n.v>=.3)&&simFree()){simNudge(n.col,n.dir);simMerge()}
   if(!SIM.novice&&!SIM.owner&&R.blasts>0){const b=simBestBlast();if(b.v>=.6&&simFree()){simBlast(b.s);simMerge()}}
  }
  if(SIM.novice||SIM.owner){if(!SIM.rookie&&R.blasts>0&&Math.random()<(SIM.owner?.05:.5)&&simFree()){const c={};R.grid.forEach(t=>c[t]=(c[t]||0)+1);simBlast(Object.keys(c).sort((a,b)=>c[b]-c[a])[0]);simMerge()}}
  else{while(R.nudges>0&&simFree()){const n=simBestNudge();simNudge(n.col,n.dir);simMerge()}
  while(R.blasts>0&&simFree()){const b=simBestBlast();simBlast(b.s);simMerge()}}
+ simHire(); // Mercenary Terminal (v8)
  if(!R.army.length)simSummon('soldier'); // Machine Bailout
  simShop();simMerge();
 }
@@ -4742,17 +4841,18 @@ const simPower=()=>R.army.reduce((s,u)=>{const t=stats(u);return s+t.maxHp*t.atk
 function simBattle(real=true){
  if(real&&hasCore('oilcan')&&R.nudges>0)R.energy+=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));
  if(!SIM.novice)simPlace();F=battleSetup();F.sim=1;let r=0;while(!(r=battleTick(SIM.dt)));
- const P=F.P.filter(f=>!f.orb),hp=P.reduce((s,f)=>s+f.hp,0)/P.reduce((s,f)=>s+f.maxHp,0),q=F.q,k=F.assist,t=F.t;F=null;return {won:r>0,hp,q,k,t}}
+ const P=F.P.filter(f=>!f.orb),hp=P.reduce((s,f)=>s+f.hp,0)/P.reduce((s,f)=>s+f.maxHp,0),q=F.q,k=F.assist,t=F.t,bo=F.E.find(e=>e.boss),ph=bo?(bo.p3?1:0)+(bo.p4?2:0):0;F=null;return {won:r>0,hp,q,k,t,ph}} // ph: the v8 boss phases that fired (1 arena, 2 call)
 // SIM.novice: a new player's habits (owner: stuck at wave 3-4). Nudges only when the button shows a sure line, maybe one blast
 // at the end of the turn on the most common symbol, random merge paths, random shop picks, no formation (units stay where they land).
 // SIM.rookie (skill:'rookie', a first-time player; owner 2026-11-27: "stuck on wave 3-4 even with several troops"): the novice
 // without nudges or blasts, who merges only on some turns (mergeP, default .35) and never scraps a unit to keep spinning.
-const SIM={dt:40,lines:0,novice:false,rookie:false,owner:false,cont:false,mergeP:.35,ap:2,sponsor:null}; // cont: a lost wave counts but the run goes on (per-wave odds for every wave)
+const SIM={dt:40,lines:0,novice:false,rookie:false,owner:false,cont:false,mergeP:.35,ap:2,sponsor:null,pin:true}; // pin: false = the scripted player never pins (to measure the v8 Pin) // cont: a lost wave counts but the run goes on (per-wave odds for every wave)
 function simRun(level,depth){
  R=freshRun(level,depth,SIM.sponsor);makeWave();rollShop();const log=[];
- for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,stars:R.army.reduce((s,u)=>s+u.lvl,0)/Math.max(1,R.army.length),q:b.q,k:b.k,t:b.t});
+ for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,stars:R.army.reduce((s,u)=>s+u.lvl,0)/Math.max(1,R.army.length),q:b.q,k:b.k,t:b.t,ph:b.ph});
   if(!b.won&&!SIM.cont){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
-  R.credits+=waveCredits(R.wave);if(R.wave>=R.depth)return {died:0,log};
+  R.credits+=waveCredits(R.wave);if(b.won&&isBoss(R.wave)&&hasCore('merc'))R.merc=Math.min(4,mercLeft()+1); // Mercenary Terminal: a boss beaten is one more contract
+  if(R.wave>=R.depth)return {died:0,log};
   const tier=dropTier(R.wave);if(tier)simCache(tier);
   turnAdvance();makeWave();restock()}}
 // foes: per-job enemy overrides for tuning, e.g. {brute:{hpk:.8,spawn:{every:9000}}}, deep-merged into ENEMY (the same objects THEMES
@@ -4760,13 +4860,13 @@ function simRun(level,depth){
 function simFoes(foes){if(!foes)return ()=>{};const keep={},mrg=(o,v)=>{for(const k in v)if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))mrg(o[k]=Object.assign({},o[k]),v[k]);else o[k]=v[k]};
  for(const t in foes){keep[t]=JSON.parse(JSON.stringify(ENEMY[t]));mrg(ENEMY[t],foes[t])}
  return ()=>{for(const t in keep){for(const k in ENEMY[t])delete ENEMY[t][k];Object.assign(ENEMY[t],keep[t])}}}
-if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1,sponsor=null,cont=false}={}){
- SIM.dt=dt;SIM.cont=cont;SIM.ap=ap;SIM.sponsor=sponsor;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.owner=skill==='owner';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
- const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),au=Array(depth+1).fill(0),as=Array(depth+1).fill(0),death={};let clear=0;
+if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1,sponsor=null,cont=false,pin=true}={}){
+ SIM.dt=dt;SIM.cont=cont;SIM.ap=ap;SIM.sponsor=sponsor;SIM.pin=pin;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.owner=skill==='owner';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
+ const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),au=Array(depth+1).fill(0),as=Array(depth+1).fill(0),arn=Array(depth+1).fill(0),cll=Array(depth+1).fill(0),death={};let clear=0;
  try{for(let k=0;k<n;k++){const r=simRun(level,depth);if(!r.died)clear++;else death[r.died]=(death[r.died]||0)+1;
-  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>BAL.fightMax)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
- finally{SIM.cont=false;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
- return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),units:au.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),stars:as.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),ms:Math.round(performance.now()-t0)}},
+  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>BAL.fightMax)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;if(e.ph&1)arn[e.w]++;if(e.ph&2)cll[e.w]++;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
+ finally{SIM.cont=false;SIM.pin=true;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
+ return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),units:au.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),stars:as.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),arena:arn,call:cll,ms:Math.round(performance.now()-t0)}}, // arena, call: fights where the v8 boss phases fired
  BAL:()=>BAL,
  // fight: a FIXED army (e.g. what a player really has at wave 4) against fresh rolls of one wave, n times.
  // army: [{type,lvl,p}] (p: the 2★ class index), form: 'land' (where summons land, as a novice leaves them) or 'line' (simPlace)
@@ -4774,13 +4874,13 @@ if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n
  fight({level=1,wave=4,army=[],n=200,up={},form='land',assist=true,mult=0,bal=null,foes=null,dt=40,sponsor=null}={}){
   SIM.dt=dt;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];
   const keep=meta;meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
-  const A0=BAL.assist;if(!assist)BAL.assist=null;let win=0,hp=0,t=0;const mix={};
+  const A0=BAL.assist;if(!assist)BAL.assist=null;let win=0,hp=0,t=0,arn=0,cll=0;const mix={};
   try{for(let k=0;k<n;k++){R=freshRun(level,30,sponsor);R.wave=wave;R.army=[];for(const a of army){const p=freeSpot(UNITS[a.type].row);R.army.push({id:uid++,type:a.type,lvl:a.lvl||1,p:a.p!=null?[a.p]:[],x:a.x??p.x,y:a.y??p.y,ax:a.ax??(BAL.absorb.star[a.lvl||1]||0),g:a.g||0,...(a.tr?{tr:a.tr.filter(id=>TRAIT[id]).map(id=>({id,r:2}))}:{})})} // ax, g, x, y, tr (trait ids): optional (a battle-log army)
    if(form==='line')simPlace();SIM.probe=mult;makeWave();SIM.probe=0;R.enemies.forEach(e=>mix[e.t]=(mix[e.t]||0)+1);
-   const b=simBattle(false);if(b.won){win++;hp+=b.hp}t+=b.t}}
+   const b=simBattle(false);if(b.won){win++;hp+=b.hp}t+=b.t;if(b.ph&1)arn++;if(b.ph&2)cll++}}
   finally{SIM.probe=0;BAL.assist=A0;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
   for(const k in mix)mix[k]=+(mix[k]/n).toFixed(2);
-  return {level,wave,n,win:win/n,hpLeft:win?+(hp/win).toFixed(2):0,secs:+(t/n/1000).toFixed(1),mix}},
+  return {level,wave,n,win:win/n,hpLeft:win?+(hp/win).toFixed(2):0,secs:+(t/n/1000).toFixed(1),mix,arena:arn/n,call:cll/n}},
  // probe: play the run normally, and before every battle also fight the same army against the wave at fixed enemy multipliers
  // -> win[w][i] = wins against mults[i] at wave w (the army's strength curve, independent of the live tuning)
  probe({level=1,depth=30,up={},n=40,mults=[1,2,4,8],dt=40,bal=null}={}){
@@ -5102,6 +5202,10 @@ function renderSlotCol(){
  $('#lever').addEventListener('click',e=>{if(e.detail===0&&!busy)autoPull('key')}); // keyboard Enter/Space on the focused lever
  const re=$('#reels');
  re.addEventListener('click',e=>{if(!R.blast||busy)return;const s=e.target.closest('.sym');if(s&&s.dataset.i!=null)blastSym(+s.dataset.i)});
+ // Pin: a tap on a cell. When the window caught the press for a lever pull, releaseLever pinned it already (tapT); otherwise
+ // (no spin to pull, or a key or pad press on the cell) the click does it
+ $('#window').addEventListener('click',e=>{if(!R||R.blast||busy||e.target.closest('.hbtn')||performance.now()-(LEV.tapT||0)<450)return;
+  const c=e.detail===0?e.target.closest('.sym'):document.elementFromPoint(e.clientX,e.clientY)?.closest('#reels .sym');if(c&&c.dataset.i!=null)togglePin(+c.dataset.i)});
  re.addEventListener('pointerover',e=>{if(!R.blast)return;const s=e.target.closest('.sym');if(!s)return;
   $$('#reels .sym').forEach(x=>x.classList.toggle('target',x.dataset.t===s.dataset.t));setMq(`BLAST ${R.grid.filter(t=>t===s.dataset.t).length} × ${UNITS[s.dataset.t].n}`)});
  setMq();renderSlot();renderControls();renderHeat();renderToasts();renderTape(false);
@@ -5180,7 +5284,7 @@ function renderField(){
  walkSync();
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,ab:f.u?abBonus(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':f.plate&&f.p2?'plateoff':''})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,ab:f.u?abBonus(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':(f.plate&&f.p2?'plateoff ':'')+(f.wall>0?'wallup':'')})).join('');
   info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed and Pause are on the rail; tap any unit, yours or theirs, to read it.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
@@ -5303,7 +5407,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
    render();setTimeout(()=>openCache(tier,()=>{R.phase='manage';render()},q.get('ids')?q.get('ids').split(','):null),300)}
   else if(ct==='shop'){R.items=['cell'];rollShop(true);if(q.get('lock'))R.offers[0].lock=true;render();openShop()}
   else if(ct==='owned'){R.sockBonus=2;if(!q.get('cores'))R.cores=['orderbook','holdlever','sticky'];R.coreBag=['whale','gilded'];R.items=['gear','kevlar'];
-   const a=q.get('act');if(a==='hold')R.holdReel=1;if(a==='pin')R.stickyHold=true;
+   const a=q.get('act');if(a==='hold')R.holdReel=1;if(a==='pin')R.pins=[4,0];
    if(a==='gild'){R.cores=['gilded'];R.grid=Array(9).fill('lancer');R.grid[3]='soldier'}
    render();if(q.get('open')==='kit')openParts();
    setTimeout(()=>{if(a==='spin'||a==='hold'||a==='pin')autoPull('api');else if(a==='nudge')nudge(0,1);else if(a==='blast'||a==='gild')blastSym(a==='gild'?3:4)},700)}
@@ -5318,7 +5422,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
 window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
  UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
- theme,isBoss,isElite,waveMul,waveScale,waveN,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
+ theme,isBoss,isElite,waveMul,waveScale,waveN,hardK,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
  addUnit(type,lvl=1,p=null,dev=null,own=null,g=0){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
@@ -5327,7 +5431,7 @@ window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gab
 window.dwGame={get R(){return R},get view(){return view},get busy(){return busy},get slowmo(){return SLO.on},skipSlowmo:sloRelease,
  get paused(){return PAUSE},togglePause:()=>setPause(!PAUSE),get battleInsp(){return !!BI},closeInsp:()=>inspectFighter(null),
  inspectEl:el=>inspectFighter(fighters().find(f=>f.el===el&&f.hp>0)||null),fname,absorbInto,holdStart,holdEnd,toggleAbsorb,refresh,
- bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab};
+ bus,SFX,FX,SHEETS,canSpin,army,clampDeploy,unitEl,rc,buzz,play,place,renderField,scrap,startBattle,openSettings,autoPull,skipNow,stopAttract,armIdle,uname,leverGrab:grab,pinReady};
 }
 </script>
 <script src="gamepad.js"></script>

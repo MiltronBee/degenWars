@@ -2588,7 +2588,7 @@
     "Wave": 10,
     "Body": "Organic",
     "Biome": "Rotlands (zombies)",
-    "Phases": "P1: Walkers drop out of her · P2 (<50%): 3 Rotlings burst out and she fights on; she and all of them must die"
+    "Phases": "P1: Walkers drop out of her · P2 (<50%): 3 Rotlings burst out and she fights on; she and all of them must die · Wave 20+ (<50%): a toxic cloud on the front half of the field for 8 s, 3% of max HP a second · Wave 30 (<25%): calls an Elite Walker and an Elite Runner"
    },
    "fieldNotes": "Phase 1 spawns 2 Walkers every 6 s, so focus Mother Rot and let splash handle the adds. In Phase 2 all three Rotlings must die: spread damage with Mortars, Pyres or a Ravager Goliath.",
    "plate": {
@@ -2723,7 +2723,7 @@
     "Wave": 10,
     "Body": "Organic",
     "Biome": "Crash Site (aliens)",
-    "Phases": "Splash beam · P2 (<50%): 3 Saucers orbit it, absorbing hits until destroyed"
+    "Phases": "Splash beam · P2 (<50%): 3 Saucers orbit it, absorbing hits until destroyed · Wave 20+ (<50%): EMP pulse, your army attacks 20% slower for 8 s · Wave 30 (<25%): calls an Elite Grey and an Elite Saucer"
    },
    "fieldNotes": "The splash beam punishes clumps, so spread your formation. In Phase 2, Flak Trucks and Wasps strip the three orbiting Saucers before you commit damage to the Overlord.",
    "plate": {
@@ -2859,7 +2859,7 @@
     "Wave": 10,
     "Body": "Machine",
     "Biome": "Foundry (killbots)",
-    "Phases": "50% armour in front · P2 (<40%): armour falls off, +60% speed"
+    "Phases": "50% armour in front · P2 (<40%): armour falls off, +60% speed · Wave 20+ (<50%): a front shield wall, ranged hits do half damage until it breaks (melee breaks it twice as fast) · Wave 30 (<25%): calls an Elite Scrapbot and an Elite Gunner"
    },
    "fieldNotes": "50% frontal armour: use Laser Lance, Mantis, Hammerfall or Shaped Charges. Below 40% the armour falls off and it gains +60% speed, so keep a Tank or Ironclad ready to take the charge.",
    "plate": {
@@ -3596,13 +3596,13 @@
     "ref": "sticky-center"
    },
    "text": [
-    "Once per turn, the centre cell can be held through the next spin. A spring clip and a great deal of glue. The centre cell sits in four of the eight lines, which is the only mathematics the Workshop teaches and, frankly, the only mathematics you need. —QM"
+    "Your Pin holds two cells instead of one. A spring clip and a great deal of glue. Two cells of a line held through the spin leave the reels one symbol to find, which is the only mathematics the Workshop teaches and, frankly, the only mathematics you need. —QM"
    ],
    "stats": {
     "Rarity": "Rare",
-    "Effect": "Hold the centre cell through the next spin (1/turn)"
+    "Effect": "Pin 2 cells a turn instead of 1"
    },
-   "fieldNotes": "Hold a rare symbol in the centre to fish for its row, column and both diagonals.",
+   "fieldNotes": "Pin the two matching cells of a line that shows a pair: the spin only needs the third.",
    "plate": {
     "prompt": "Still life of a single cabinet core on a scarred workbench, a spring clip smeared with dried glue on a reel fragment, set low in the frame against a large field of dark umber negative space. Painterly military-industrial neo-expressionism: gestural oil painting with thick sculptural impasto against thin translucent washes, aggressive dry-brush, irregular palette-knife scrapes, scumbled layers, exposed canvas grain, unfinished underpainting and visible charcoal construction lines. Asymmetric composition with a monumental subject against wide atmospheric negative space; edges shift between sharp graphic contour and soft dissolution; selective detail on faces, hands, optics and joints, periphery dissolving into abstract brushwork. Diffuse overcast light broken by chiaroscuro, filtered through dust and smoke. Restrained contaminated palette of aged ivory #D4C9AD, raw umber #A58F70, burnt umber #5C4838, yellow ochre #AF9561, military olive #62644C, oxide red #864F3B, charcoal #30312F, cold ash #898F8C, dirty khaki #B6AD94, steel blue #485354, bone white #DDD9CE and carbon black #211E1B, with one rare accent of cadmium red, warning orange or faded mustard. Faded stencil markings, partially illegible, painted onto surfaces. Melancholic, tactile, like a recovered military archive of a future that has already aged. No glossy CGI, no neon, no clean vector lines, no photorealism, no generic sci-fi armour, no perfect symmetry, no readable words."
    }
