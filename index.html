@@ -380,7 +380,7 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .hp{position:absolute;left:14%;right:14%;top:-4%;height:5px;background:rgba(0,0,0,.7);border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .hp i{display:block;height:100%;background:var(--green)}
 .enemy .hp i{background:#d0464a}
-.lv{position:absolute;top:-22%;left:0;right:0;text-align:center;font-size:10px;font-weight:700;color:var(--gold);text-shadow:0 1px 2px #000;letter-spacing:-1px}
+.lv{position:absolute;top:-22%;left:50%;width:max-content;translate:-50% 0;white-space:nowrap;text-align:center;font-size:10px;font-weight:700;color:var(--gold);text-shadow:0 1px 2px #000;letter-spacing:-1px}
 .fu.emerge{animation:emerge .7s ease-out}
 /* enemy ability bits (esprite): the Saw Drone's blade spins, a Spore Pod pulses, a Repair Bot's weld flickers, the Juggernaut's plate drops off */
 .fu .sawb{transform-box:fill-box;transform-origin:50% 50%;animation:sawspin .28s linear infinite}
@@ -632,7 +632,18 @@ html:has(.wrap.ingame),body:has(.wrap.ingame){overflow:hidden;overscroll-behavio
 .bhp{height:12px;border-radius:3px;background:rgba(10,8,6,.85);box-shadow:0 0 0 1px #000,0 0 0 3px #5a2a1a;overflow:hidden}
 .bhp i{display:block;height:100%;background:linear-gradient(#d84a3a,var(--cadmium) 55%,#6a120c);transform-origin:left center;transition:transform .2s linear}
 .wrap.ingame .info{flex:none;margin:0;min-height:58px;padding:8px 12px;font-size:14px;border-radius:10px;background:linear-gradient(#2a2520,#1d1a16);border:1px solid #4d3c29}
-.centercol>.toasts{position:absolute;left:12px;right:12px;top:118px;z-index:96;margin:0;min-height:0;justify-content:center;pointer-events:none}
+.fbox{position:relative}
+/* notices (owner brief 2026-12-10): one at a time and off the fight. Desktop: the field's bottom-right corner, over the enemy's
+   half (empty while you deploy) and above its label; phone: a strip just under the field, over the top of the panel below it */
+.fbox>.toasts{position:absolute;z-index:96;margin:0;min-height:0;display:flex;pointer-events:none}
+.fbox>.toasts .toast{max-width:100%;animation:none;transition:opacity .2s,transform .2s}
+.fbox>.toasts .toast.tin{animation:tkin .18s ease-out}.fbox>.toasts .toast.again{animation:tkagain .32s}
+.fbox>.toasts .toast.gone{opacity:0;transform:translateY(5px)}
+@keyframes tkin{from{opacity:0;transform:translateY(6px)}}
+@keyframes tkagain{40%{filter:brightness(1.7)}}
+@media(min-width:980px){.fbox>.toasts{right:14px;bottom:30px;max-width:min(460px,46%);justify-content:flex-end}}
+@media(max-width:979px){.fbox>.toasts{left:4px;right:4px;top:calc(100% + 3px);justify-content:center}.fbox>.toasts .toast{font-size:12.5px;padding:4px 9px 4px 7px}}
+@media(prefers-reduced-motion:reduce){.fbox>.toasts .toast{animation:none!important;transition:none}}
 /* --- icon rail --- */
 .actrail{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:18px;background:linear-gradient(#2a2520,#181512);border:3px solid var(--frame);box-shadow:inset 0 0 0 1px #000,0 10px 30px rgba(0,0,0,.5)}
 .rb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:70px;padding:4px 2px;border-radius:12px;background:var(--plate);border:1px solid #5a4a34;color:var(--ivory);
@@ -725,7 +736,6 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
  .bossbar{top:62px;width:62%;left:auto;right:8px;transform:none}
  .bossbar b{font-size:16px}
  .zlabel,.elabel{font-size:10px}
- .centercol>.toasts{top:100px}
  .wrap.ingame .info{min-height:0;padding:7px 9px;font-size:13px}
  .info .grow{flex-basis:160px}
  .wrap.ingame .game.tab-slot .info{display:none}
@@ -765,7 +775,10 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
  .battlebtn{flex:1 1 auto;min-height:52px;flex-direction:row;gap:6px;font-size:16px;padding:4px 6px;border-radius:12px}
  .battlebtn svg{width:22px;height:22px}
  .battlebtn:disabled svg{display:none}
- body:has(.wrap.ingame) .cx-stamp{bottom:auto!important;right:max(10px,env(safe-area-inset-right))!important;top:calc(48px + env(safe-area-inset-top));transform:scale(.8);transform-origin:top right}
+ /* the Codex's "New dossier" stamp over the stats row, not the field's corner where the back row stands (owner 2026-12-10); and
+    no unit-count badge while deploying: the stats row has the same count */
+ body:has(.wrap.ingame) .cx-stamp{bottom:auto!important;right:max(6px,env(safe-area-inset-right))!important;top:calc(2px + env(safe-area-inset-top));transform-origin:top right;scale:.66}
+ .ucount:not(:has(.foe)){display:none}
 }
 @media(max-width:979px) and (max-height:700px){
  .wrap.ingame .hud .stat{height:28px}
@@ -1151,15 +1164,20 @@ body:has(#ovl .cc) .cx-stamp,body:has(#ovl .bm) .cx-stamp{visibility:hidden}
 .machine .btn.spinbtn.over:disabled,.btn.spinbtn.over:disabled{background:repeating-linear-gradient(-45deg,#6a1812 0 9px,#3c0d0a 9px 18px)!important;filter:none!important;color:#ffcbbf!important;border-color:#d8473a!important;box-shadow:0 0 14px rgba(216,71,58,.45)!important;text-shadow:0 1px 0 #000!important}
 .machine .btn.spinbtn.over:disabled small{color:#ffb09f!important}
 .hud .stat.over{border-color:#d8473a!important;box-shadow:0 0 10px rgba(216,71,58,.45)}.hud .stat.over b{color:#ff8a72!important}
-.lv em{font-style:normal;margin-left:3px;padding:0 3px;border-radius:3px;background:rgba(108,62,140,.92);color:#efe2ff;letter-spacing:0;font-size:9px;vertical-align:1px}
-/* on the field: the traits first (ringed dots in their tier colour), then the absorbed imprints, each in its imprint colour, its level inside */
-.lv .ip{display:inline-block;min-width:10px;height:10px;margin-left:2px;padding:0 1px;border-radius:3px;background:var(--ic);color:#14100a;font:800 8px/10px var(--f-ui);letter-spacing:0;text-align:center;text-shadow:none;vertical-align:1px;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.lv em{font-style:normal;margin-left:3px;padding:0 3px;border-radius:3px;background:rgba(14,11,8,.82);color:#f4e4bf;box-shadow:inset 0 0 0 1px rgba(201,162,58,.5);letter-spacing:.02em;font-size:9px;vertical-align:1px} /* the unit's Absorb LV */
+/* a nameplate's chips, hidden until the unit is hovered, selected, read in a fight or an Absorb drag's receiver (owner brief
+   2026-12-10): its imprints (icon and level, in the imprint's colour), then its traits (a gem in the rarity's colour) */
+.lv .ips{display:none;align-items:center;gap:3px;margin-left:4px;padding:1px 4px;border-radius:4px;background:rgba(14,11,8,.9);box-shadow:0 0 0 1px rgba(0,0,0,.6);vertical-align:1px;letter-spacing:0}
+.fu.hov .lv .ips,.fu.sel .lv .ips,.fu.absorbhot .lv .ips,.field.absorbmode .fu.dragging .lv .ips,.fu:has(>.biring) .lv .ips{display:inline-flex}
+.fu.hov,.fu.sel{z-index:950!important} /* over every other unit (depth puts them at 10-910), under a dragged one (999) */
+.lv .ip{display:inline-flex;align-items:center;gap:1px;color:var(--ic);font:800 8.5px/11px var(--f-ui);text-shadow:none}
+.lv .ip .ii{width:10px;height:10px;vertical-align:0}
+.lv .ip.own .tgem{width:6px;height:6px;margin:0 2px;box-shadow:0 0 4px var(--ic)}
 /* imprints v2: icons, own-imprint chip, the unit panel that takes the Summoner's place, the Absorb-mode card, the summon tag */
 .ii{display:inline-block;width:14px;height:14px;flex:none;vertical-align:-2px;color:var(--ic,currentColor)}
 .lvup.abs{width:max-content}
 .fu svg.ii{display:inline-block;width:15px;height:15px;overflow:visible}.lvup.abs .impg{text-align:center}
 b.imp .ii{margin-right:3px}
-.lv .ip.own{min-width:8px;width:8px;height:8px;margin-left:3px;border-radius:50%;padding:0;vertical-align:2px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 2.5px #f4e4bf}.lv .ip.own+.ip:not(.own){margin-left:5px}
 .impg em{display:block;font:800 10px/1.2 var(--f-ui);letter-spacing:.14em;color:#f4e4bf;font-style:normal}
 .impg .ii{width:15px;height:15px;margin-right:3px;vertical-align:-3px}
 .insp{display:none}
@@ -2276,7 +2294,7 @@ function clanBonus(list=R&&R.army||[]){const n=clanCounts(list),o={};for(const k
 function freshRun(level,depth,sponsor=null){
  return {level,depth,sponsor,wave:1,turn:1,energy:BAL.econ.start+10*meta.up.start,credits:5,spinsUsed:0,nudges:1+meta.up.nudge,blasts:1,items:[],
   cores:[],coreBag:[],sockBonus:0,spinRun:0,dry:0,runPaid:0,lives:BAL.lives,streak:0,rerolls:0,summonsTurn:0,freeSpin:false,peek:null,holdReel:null,holdUsed:0,pins:[],pinUsed:0,magnetTurn:0,chainTurn:0,gildedUsed:0,
-  grid:Array.from({length:9},()=>randSym()),army:[],enemies:[],offers:[],sel:null,blast:false,toasts:[],phase:'manage',chain:0,heat:0}}
+  grid:Array.from({length:9},()=>randSym()),army:[],enemies:[],offers:[],sel:null,blast:false,phase:'manage',chain:0,heat:0}}
 function newRun(level,depth=pickDepth,sponsor=pickSponsor){
  meta.lastDepth=depth;meta.lastSponsor=sponsor;saveMeta();
  R=freshRun(level,depth,sponsor);R.grid=Array.from({length:9},()=>randSym()); // the opening board, by the Sponsor's reel weights
@@ -2284,7 +2302,7 @@ shownEnergy=R.energy;
  makeWave();rollShop();view='game';mtab='slot';render();Codex.unlock('start','first-run');
  if(SPONSOR[sponsor])toast(`Sponsor: ${CLANS[sponsor].n} · ${sponsorTxt(sponsor)}`,CLANS[sponsor].c);
  Tut.begin();
- if(!Tut.pending&&!meta.pinTip){meta.pinTip=1;saveMeta();setTimeout(()=>toast('New: tap a cell on the reels to PIN it. It holds through your next spin, one pin a turn.','#3E7C78'),1800)} // v8: players past the tutorial hear of the Pin once
+ if(!Tut.pending&&!meta.pinTip){meta.pinTip=1;saveMeta();setTimeout(()=>toast('New: tap a cell on the reels to PIN it. It holds through your next spin, one pin a turn.','#3E7C78',{wait:1}),1800)} // v8: players past the tutorial hear of the Pin once
 }
 // Incursion: a run pushes 10, 20 or 30 waves deep into the territory. Bosses at 10/20/30, elite waves at 5/15/25.
 const isBoss=w=>w%10===0, isElite=w=>w%10===5;
@@ -2437,7 +2455,21 @@ function rollRarity(odds){let x=Math.random()*odds.reduce((a,b)=>a+b,0);for(let 
 function pickCore(r,ex,max=3){for(const q of [r,r+1,r+2,r+3,r-1,r-2,r-3]){if(q<0||q>max)continue;const p=CORES.filter(c=>c.r===q&&!ex.includes(c.id));if(p.length)return p[rnd(p.length)].id}return null}
 function rollCache(tier){const out=[];for(let k=0;k<3;k++){const id=pickCore(rollRarity(DROP[tier]),[...ownedCores(),...out]);if(id)out.push(id)}return out}
 const dropTier=w=>isElite(w)?'elite':w===10?'boss10':w===20?'boss20':w===30?'boss30':null;
-function toast(t,col){R.toasts.push({t,col});if(R.toasts.length>4)R.toasts.shift();renderToasts()}
+// ---- notices (owner brief, 2026-12-10): one on screen at a time, off the battlefield (under the field on a phone, its bottom-right
+// corner on a desktop). Each hides by itself after 1.8 s (a long one stays up to 5 s to be read). A new one replaces it once it has
+// been up TK_MIN (sooner ones wait their turn; o.wait: wait for it to end). BATTLE! clears them and a fight shows none.
+const TK={cur:null,q:[],t:0,n:0,shown:0},TK_MIN=700;
+const tkDur=t=>Math.min(5000,1800+38*Math.max(0,String(t).replace(/<[^>]*>/g,'').length-48));
+const tkArm=ms=>{clearTimeout(TK.t);TK.t=setTimeout(tkNext,Math.max(0,ms))};
+function toast(t,col,o={}){if(R&&R.phase==='battle'&&F)return; // the field stays clear in a fight; its result comes after
+ const c=TK.cur,now=performance.now();
+ if(c&&c.t===t){c.col=col;if(!TK.q.some(x=>!x.wait))tkArm(tkDur(t));const el=$('#toasts .toast');if(el){el.classList.remove('tin','again');void el.offsetWidth;el.classList.add('again')}return} // the same one again (a repeated tap): it stays and flashes
+ const m={t,col,id:++TK.n,wait:!!o.wait};TK.q=TK.q.filter(x=>x.t!==t);
+ if(c&&(m.wait||now-c.at<TK_MIN)){if(m.wait)TK.q.push(m);else{const i=TK.q.findIndex(x=>x.wait);TK.q.splice(i<0?TK.q.length:i,0,m);const k=TK.q.findIndex(x=>!x.wait);if(TK.q.filter(x=>!x.wait).length>2)TK.q.splice(k,1);tkArm(c.at+TK_MIN-now)}return}
+ tkShow(m)}
+function tkShow(m){TK.cur=m;m.at=performance.now();tkArm(TK.q.some(x=>!x.wait)?TK_MIN:tkDur(m.t));renderToasts()}
+function tkNext(){const m=TK.q.shift();if(m)return tkShow(m);TK.cur=null;renderToasts()}
+function toastClear(){clearTimeout(TK.t);TK.cur=null;TK.q=[];renderToasts()}
 
 // ---------- SLOT ----------
 // Slot feel (docs/slot-feel.md): cue bus, lever gesture, tiers, flights, tease, nudge odds, blast gravity, chain/heat, tape.
@@ -3617,7 +3649,10 @@ function mergeExtras(s,u){const A=BAL.absorb,imp=u.imp||(u.imp={});u.ax=(u.ax||0
 const impChip=(k,l,cls='')=>`<b class="imp ${cls}" style="--ic:${IMPRINT[k].c}" title="${IMPRINT[k].n} ${ROMAN[l]}: ${IMPRINT[k].d(l)}">${impIcon(k)}${IMPRINT[k].n} ${ROMAN[l]}<small>${IMPRINT[k].d(l)}</small></b>`;
 // the field chips beside the stars: its traits first (ringed dots in their tier's colour), then the absorbed imprints with their
 // level, each in its imprint's colour
-const impDots=(tr,imp)=>(tr||[]).map(x=>`<i class="ip own" style="--ic:${TCOL[TRAIT[x.id].t]}" title="Trait: ${TRAIT[x.id].n}"></i>`).join('')+Object.entries(imp||{}).map(([k,l])=>`<i class="ip" style="--ic:${IMPRINT[k].c}">${l}</i>`).join('');
+// a nameplate's imprint and trait chips (an imprint: its icon and level; a trait: a gem in its rarity's colour). Hidden until the unit
+// is hovered, selected, read in a fight or is an Absorb drag's receiver (owner brief 2026-12-10); names are in the unit panel
+const impDots=(tr,imp)=>{const a=Object.entries(imp||{}).map(([k,l])=>`<i class="ip" style="--ic:${IMPRINT[k].c}" title="${IMPRINT[k].n} ${ROMAN[l]}">${impIcon(k)}${ROMAN[l]}</i>`).join(''),
+ b=(tr||[]).map(x=>`<i class="ip own" style="--ic:${TCOL[TRAIT[x.id].t]}" title="Trait: ${TRAIT[x.id].n}"><i class="tgem"></i></i>`).join('');return a||b?`<span class="ips">${a}${b}</span>`:''};
 // ---------- INSPECTION PANEL (imprints v2, owner 2026-12-01) ----------
 // Selecting a unit swaps the slot column for its panel (the machine stays in the DOM, hidden): header with stats and the
 // Absorb LV bar, its absorption slots (open / empty / locked by stars), its traits below them (one per star, locked rows show
@@ -3690,7 +3725,9 @@ function previewHTML(s,u){if(UNITS[s.type].dev||UNITS[u.type].dev)return '<small
  const p=absorbPreview(s,u),I=IMPRINT[p.k];
  const line=p.plan==='level'?`${I.n} ${ROMAN[p.from]} → ${ROMAN[p.lv]} ▲`:p.plan==='add'?`NEW ${I.n} ${ROMAN[p.lv]}`:`Slots full: you choose`;
  return `<small>INTO ${uname(u).toUpperCase()}</small><span class="impg" style="--ic:${I.c}">${impIcon(p.k)}${line}</span>${p.plan!=='full'?`<i>${I.d(p.lv)}</i>`:''}<small>+${p.gain} Absorb LV${p.star?` · ${'★'.repeat(p.star)}! +1 trait`:''}</small>`}
-let HC=null;
+let HC=null,HV=null,HVt=0;
+// the unit under the mouse: its nameplate shows its imprint and trait chips (.hov); a touch selects instead
+function hoverEl(el){if(HV===el)return;HV?.classList.remove('hov');HV=el||null;HV?.classList.add('hov')}
 // the card lives on the field itself (above every unit, never clipped by a sprite box), over the unit's head, kept inside the field
 function giveCard(u,html){const fl=$('#field');let c=fl&&fl.querySelector(':scope>.givecard');HC=u;
  if(!u||!fl){c&&c.remove();return}const el=unitEl(u.id);if(!el){c&&c.remove();return}
@@ -3806,7 +3843,7 @@ function bindDrag(fl){
   if(e.pointerType!=='mouse'&&R.absorb)DR.lpT=setTimeout(()=>{if(DR&&DR.u===u&&!DR.on){DR.lp=1;giveCard(u);buzz(6)}},450)});
  fl.addEventListener('pointermove',e=>{if(!DR||e.pointerId!==DR.id)return;
   if(!DR.on){if(Math.hypot(e.clientX-DR.sx,e.clientY-DR.sy)<7)return;DR.on=true;try{fl.setPointerCapture(e.pointerId)}catch{}
-   clearTimeout(DR.lpT);R.sel=null;giveCard(null);fl.classList.add('placing','dragging-on');DR.el.classList.add('dragging');DR.el.classList.remove('sel');
+   clearTimeout(DR.lpT);R.sel=null;giveCard(null);hoverEl(null);fl.classList.add('placing','dragging-on');DR.el.classList.add('dragging');DR.el.classList.remove('sel');
    const sh=DR.el.querySelector('.sheet');if(sh&&SHEETS[DR.u.type]?.clips.walk)play(sh,'walk');bus.emit('unit_pick',{unit:DR.u.type});buzz(8)}
   e.preventDefault();const w=toWorld(e);if(!w)return;
   let [x,y]=clampDeploy(w.x+DR.ox,w.y+DR.oy);DR.x=x;DR.y=y;DR.out=w.x+DR.ox>DEPLOY;fl.classList.toggle('dragout',DR.out);
@@ -3845,9 +3882,10 @@ function bindDrag(fl){
  fl.addEventListener('pointerup',panEnd);fl.addEventListener('pointercancel',panEnd);
  // mouse in Absorb mode: hovering a unit shows what it gives; right-click opens any unit's panel without selecting it
  HC=null;
- fl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||DR&&DR.on)return;if(!R||R.phase==='battle'||!R.absorb||busy){if(HC)giveCard(null);return}
-  const el=pickUnit(e),u=el&&R.army.find(x=>x.id===+el.dataset.id)||null;if(u!==HC||u&&!$('#field>.givecard'))giveCard(u)});
- fl.addEventListener('pointerleave',()=>{if(HC&&!(DR&&DR.on))giveCard(null)});
+ fl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||DR&&DR.on)return;const el=R&&R.phase!=='battle'?pickUnit(e):null;hoverEl(el);
+  if(!R||R.phase==='battle'||!R.absorb||busy){if(HC)giveCard(null);return}
+  const u=el&&R.army.find(x=>x.id===+el.dataset.id)||null;if(u!==HC||u&&!$('#field>.givecard'))giveCard(u)});
+ fl.addEventListener('pointerleave',()=>{hoverEl(null);if(HC&&!(DR&&DR.on))giveCard(null)});
  fl.addEventListener('contextmenu',e=>{if(e.pointerType&&e.pointerType!=='mouse'){e.preventDefault();return}if(!R||R.phase==='battle'||busy)return;const el=pickUnit(e);if(!el||!el.dataset.id)return;e.preventDefault();INSP=+el.dataset.id;renderField()});
 }
 function choosePath(u){if(!u||u.lvl<2||u.p[0]!=null||!R.army.includes(u))return;
@@ -4122,7 +4160,7 @@ function startBattle(){
  if(TEST_NEXT||R.sandbox){TEST={snap:TEST_NEXT||testSnap()};TEST_NEXT=null} // a test fight (dev panel): the run is put back afterwards
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
- R.sel=null;INSP=null;giveCard(null);PAUSE=false;BI=null; // the unit panel gives the Summoner back for the fight
+ R.sel=null;INSP=null;giveCard(null);PAUSE=false;BI=null;toastClear(); // the unit panel gives the Summoner back for the fight; BATTLE! clears the notices
  F=battleSetup();if(BLOG)BLOG.start(F,!!TEST);const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev&&e.enemy)Codex.unlock('encounter',e.t)});
  for(const f of P){const t=f.u&&f.u.type;
   if(t==='commander'){play(sheetOf(f),'rally',{once:1});setTimeout(()=>floatTxt(f,'RALLY!','#b78cff'),250)}
@@ -4765,7 +4803,7 @@ function devSpawn(t,n=1,fl=null){if(!ENEMY[t])return;
 const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0)+iv('salvage');
 // the state half of nextTurn (no DOM), shared with the balance sim; returns which start-of-turn cores fired
 function turnAdvance(){
- R.wave++;R.turn++;R.phase='manage';R.energy=Math.min(bankCap(),R.energy+perTurn());R.spinsUsed=0;R.nudges=nudgesPerTurn();R.blasts=1;R.toasts=[];mtab='slot';R.chain=0;R.heat=0;shownEnergy=R.energy;
+ R.wave++;R.turn++;R.phase='manage';R.energy=Math.min(bankCap(),R.energy+perTurn());R.spinsUsed=0;R.nudges=nudgesPerTurn();R.blasts=1;toastClear();mtab='slot';R.chain=0;R.heat=0;shownEnergy=R.energy;
  R.streak=0;R.peek=null;R.holdReel=null;R.pins=[];R.flyFree=false; // an unused Flywheel spin expires; unspent pins let go
  if(hasCore('merc')&&R.wave%10===1)R.merc=Math.min(4,mercLeft()+2); // Mercenary Terminal: 2 more contracts every 10 waves
  const dead=hasCore('deadcat')&&!R.summonsTurn;R.freeSpin=dead;R.summonsTurn=0;
@@ -5129,7 +5167,7 @@ const cqB=()=>CQM.board(CQ.S.seed);
 const cqName=pi=>pi===CQ.me?'You':CQ.S.players[pi].name;
 const cqCol=pi=>CQ_FAC[CQ.S.players[pi].fi].c;
 const cqClock=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
-function cqSave(){if(!CQ||CQ.done)return;const r=R&&R.cq?R:CQ.meR;if(!r)return;try{localStorage.setItem(CQ_KEY,JSON.stringify({v:1,cq:Object.assign({},CQ,{meR:null}),R:Object.assign({},r,{phase:'manage',toasts:[],sel:null})}))}catch(e){}}
+function cqSave(){if(!CQ||CQ.done)return;const r=R&&R.cq?R:CQ.meR;if(!r)return;try{localStorage.setItem(CQ_KEY,JSON.stringify({v:1,cq:Object.assign({},CQ,{meR:null}),R:Object.assign({},r,{phase:'manage',sel:null})}))}catch(e){}}
 const cqSaved=()=>{try{const j=JSON.parse(localStorage.getItem(CQ_KEY));return j&&j.v===1&&j.cq&&j.R?j:null}catch(e){return null}};
 // a fresh run for the mode: no base upgrades, no Sponsor
 function cqNewRun(){const keep=R;R=freshRun(1,999,null);R.cq={tgt:null,tw:0,inc:0,gar:null,prev:{}};R.energy=BAL.econ.start;R.nudges=nudgesPerTurn();R.grid=Array.from({length:9},()=>randSym());R.enemies=[];rollShop();const r=R;R=keep;return r}
@@ -5289,7 +5327,7 @@ function render(keepModal){
  syncMusic();
  if(view==='home')return renderHome();
  if(view==='map'&&CQ)return renderMap();
- $('#app').innerHTML=`<div class="game tab-${mtab}${R&&R.phase==='battle'?' fighting':''}"><div class="slotcol"></div><div class="centercol">${hudHTML()}<div class="fieldcol"></div><div class="toasts" id="toasts"></div></div><nav class="actrail" id="tabs" aria-label="Actions"></nav></div>`;
+ $('#app').innerHTML=`<div class="game tab-${mtab}${R&&R.phase==='battle'?' fighting':''}"><div class="slotcol"></div><div class="centercol">${hudHTML()}<div class="fieldcol"></div></div><nav class="actrail" id="tabs" aria-label="Actions"></nav></div>`;
  $('#app').classList.add('ingame');renderField();renderSlotCol();renderTabs();bindHud();
 }
 // after a slot action: refresh in place (HUD, reels, controls, field) without rebuilding the cabinet
@@ -5377,7 +5415,11 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
  if($('#pause'))$('#pause').onclick=()=>setPause(!PAUSE);
  $('#mode').onclick=()=>{mtab=$('#mode').dataset.m;const g=$('.game');g.classList.remove('tab-slot','tab-field');g.classList.add('tab-'+mtab);renderTabs()};
 }
-function renderToasts(){const t=$('#toasts');if(t)t.innerHTML=R.toasts.map(x=>`<span class="toast" style="color:${x.col}">${x.t}</span>`).join('')}
+function renderToasts(){const box=$('#toasts');if(!box)return;const m=TK.cur,el=box.firstElementChild;
+ if(!m){if(el&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>{if(el.parentNode&&el.classList.contains('gone'))el.remove()},220)}return}
+ if(el&&+el.dataset.id===m.id&&!el.classList.contains('gone'))return; // already on screen
+ const fresh=m.id!==TK.shown;TK.shown=m.id; // a field re-render rebuilds the box: the same notice comes back without its entrance
+ box.innerHTML=`<span class="toast${fresh?' tin':''}" data-id="${m.id}" style="color:${m.col}">${m.t}</span>`}
 // grade emblem beside the health bar (owner 2026-12-08: the ground aura alone got lost in a crowd). A shape per grade, not only a
 // colour (Rare and Epic are close in tone): Rare one chevron, Epic two, Legendary a star, Prototype a prism gem (#gprism). Static
 // SVG inside the unit's element: in a fight it rides the unit's own GPU layer, moves and scales with it and never repaints.
@@ -5385,7 +5427,7 @@ const GBADGE=['','<path d="M1.5 7.6 6 4l4.5 3.6v2.6L6 6.6 1.5 10.2z"/>','<path d
  '<path d="M6 .8l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.9l-3.3 1.9.8-3.7L.7 4.6l3.7-.4z"/>','<path d="M6 .6l4.8 2.7v5.4L6 11.4 1.2 8.7V3.3z"/><path class="fc" d="M1.2 3.3 6 6l4.8-2.7M6 6v5.4"/>'];
 const gbadge=g=>GBADGE[g]?`<svg class="gbadge" viewBox="0 0 12 12" aria-hidden="true">${GBADGE[g]}</svg>`:'';
 function fu(o){const b=o.k&&sheetBox(o.k),ring=b&&o.aura?`<i class="ring" style="width:calc(${(2*AURA_R/SHEETS[o.k].w*100).toFixed(0)}% / var(--uz,1))"></i>`:'';
- return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.g?'gr gr'+o.g:''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"><i class="gsp"></i></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.ab?`<em>+${o.ab}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}${o.g?gbadge(o.g):''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
+ return `<div class="fu ${b?'sp':''} ${o.enemy?'enemy':''} ${o.g?'gr gr'+o.g:''} ${o.cls||''}" ${o.id!=null?`data-id="${o.id}"`:''} style="${pos(o.x,o.y)}${b?';'+b.style:''}${o.g?`;--gc:${GLIT[o.g]}`:''}">${ring}${o.g?`<i class="gaura g${o.g}"></i><i class="gcol g${o.g}"><i class="gsp"></i></i>`:''}<div class="body">${b?b.body:o.spr}</div>${o.lvl?`<span class="lv" data-next="${'★'.repeat(Math.min(3,o.lvl+1))}">${'★'.repeat(o.lvl)}${o.alv?`<em>Lv.${o.alv}</em>`:''}${impDots(o.own,o.imp)}</span>`:''}${o.lock?`<i class="ulk">${LOCK}</i>`:''}${o.g?gbadge(o.g):''}<div class="hp"><i style="width:${o.pct}%"></i></div></div>`}
 // the army's clans: different classes per clan (the Sponsor counts as one) and the bonus they switch on, by the clan's own tiers
 function clanHTML(){const n=clanCounts();const ks=Object.keys(CLANS).filter(k=>n[k]);if(!ks.length)return '';
  return `<div class="clans">${ks.map(k=>{const C=CLANS[k],t=clanTier(n[k],k);return `<span class="clan ${t?'on':''}" style="--cc:${C.c}" title="${clanTiers(C)}${R.sponsor===k?' · your Sponsor counts as one class':''}"><b>${R.sponsor===k?'★ ':''}${C.n} ${n[k]}/${C.at[Math.min(t,C.at.length-1)]}</b>${t?` ${C.all?'army: ':''}${C.d(C.v[t-1])}`:''}</span>`}).join('')}</div>`}
@@ -5393,10 +5435,10 @@ function renderField(){
  walkSync();
  const battle=R.phase==='battle'&&F,th=theme(R.level);let units='',info,s=null,bossBar='';
  if(battle){const bo=F.E.find(e=>e.boss);if(bo)bossBar=`<div class="bossbar" role="status"><b>${bo.n}</b><small>BOSS · ${th.n}</small><div class="bhp"><i id="bossHp" style="transform:scaleX(${bo.hp/bo.maxHp})"></i></div></div>`}
- if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,ab:f.u?abBonus(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':(f.plate&&f.p2?'plateoff ':'')+(f.wall>0?'wallup':'')})).join('');
+ if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,alv:f.u?abLv(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':(f.plate&&f.p2?'plateoff ':'')+(f.wall>0?'wallup':'')})).join('');
   info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed and Pause are on the rail; tap any unit, yours or theirs, to read it.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
-  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,ab:abBonus(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
+  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,alv:abLv(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Drag it onto the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
   // a selected unit: its panel replaces the Summoner (renderInspect); down here only the quick actions stay
@@ -5407,11 +5449,13 @@ function renderField(){
   <div class="fbox"><div class="field ${!battle&&R.sel!==null?'placing':''}${!battle&&R.absorb?' absorbmode':''}${battle&&PAUSE?' paused':''}" id="field"><svg class="terrain" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice">${TERRAIN}</svg><div class="paint"><i class="pext" aria-hidden="true"></i>${walkHere()?walkTiles():''}</div><i class="vign" aria-hidden="true"></i><svg class="gplane" id="gplane" preserveAspectRatio="none"></svg><div class="zone"><span class="zlabel">Your side</span></div><span class="elabel">${R.cq?(R.cq.tgt!=null?cqB().T[R.cq.tgt].name:'No target'):`${th.n} · Lv${R.level}`}</span><div class="fhead ribbon">${trackHTML(battle)}</div>${bossBar}${battle?'<div class="pzlab" aria-hidden="true">❚❚ PAUSED<small>tap a unit to read it</small></div>':''}${battle
       ?`<div class="ucount"><div><b id="ucP">${F.P.filter(f=>f.hp>0&&!f.orb).length}/${F.P.filter(f=>!f.orb).length}</b><small>YOURS</small></div><span class="sep"></span><div class="foe"><b id="ucE">${F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}</b><small>ENEMIES</small></div></div>`
       :`<div class="ucount"><div class="${army().length>=cap()?'full':''}"><b>${army().length}/${cap()}</b><small>UNITS</small></div></div>`}
-  ${units}</div></div><div class="underfield"><div class="info ${!battle&&s?'sel':''}">${info}</div>
+  ${units}</div><div class="toasts" id="toasts" role="status" aria-live="polite"></div></div><div class="underfield"><div class="info ${!battle&&s?'sel':''}">${info}</div>
   <div class="tray itemtray"><div class="itemhead"><div class="plabel"><span>Items · bend the army</span><span id="sockN"></span></div></div><div class="itemrow"><div class="sockets" id="sockets"></div><button class="btn shopbtn" id="shop2">${IC.shop}<span>Shop</span><small id="shop2c"></small></button></div><div class="plates" title="Installed parts (buy at base; full list in Kit)">${platesHTML()}</div></div></div></div>`;
  fillItems();
  if(battle){const els=[...document.querySelectorAll('#field .fu')];[...F.P,...F.E].forEach((f,k)=>{f.el=els[k];f.sh=null;tagF(f)});
   $('#field').onclick=e=>inspectFighter(pickFighter(e)); // in a fight a tap reads a unit, either side (empty ground closes the panel)
+  $('#field').onpointermove=e=>{if(e.pointerType!=='mouse'||e.timeStamp-HVt<60)return;HVt=e.timeStamp;hoverEl(pickFighter(e)?.el)}; // a hovered fighter shows its chips (at most ~16 picks a second)
+  $('#field').onpointerleave=()=>hoverEl(null);
   if(PAUSE)for(const a of $('#field').getAnimations({subtree:true}))try{a.pause()}catch(e){}}
  else{document.querySelectorAll('#field .sheet').forEach(s=>play(s,WALKA?walkClip(s):'idle',{off:Math.random()*1500}));
  bindDrag($('#field'));
@@ -5424,6 +5468,7 @@ function renderField(){
  placeAll();camAim();requestAnimationFrame(placeAll); // camAim after the units are in: a new phase eases there, a first frame snaps
  if(FRO){FRO.disconnect();FRO.observe($('#field'))}
  if(!battle){applyBeams();applyOwnTags()} // a summon beam (and its imprint tag) still running survives the re-render
+ renderToasts();
 }
 // Incursion progress line: one notch per wave, elite (5/15/25) and boss (10/20/30) markers, the current wave lit.
 function trackHTML(battle){if(R.cq)return cqTrack(battle);const N=R.depth,w=R.wave;let o='';
@@ -5532,7 +5577,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
 window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gframe0,get cam(){return {...CAM,tw:!!CAM.tw}},gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
  UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
- theme,isBoss,isElite,waveMul,waveScale,waveN,hardK,stats,uname,render,renderField,test:devTest,kill:devKill,spawn:devSpawn,
+ theme,isBoss,isElite,waveMul,waveScale,waveN,hardK,stats,uname,render,renderField,toast,get toasts(){return {cur:TK.cur&&TK.cur.t,q:TK.q.map(x=>x.t)}},test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},
  addUnit(type,lvl=1,p=null,dev=null,own=null,g=0){if(!R||R.phase==='battle')return;const q=freeSpot(UNITS[type].row);
