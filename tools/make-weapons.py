@@ -89,3 +89,27 @@ ps = [blade, box(b, (0.24, 0.06, 0.04), (0, 0, 0.08)),                          
       part('uv_sphere', b, (0, 0, -0.19), segments=8, ring_count=6, radius=0.035)]       # pommel
 for i in range(4): ps.append(box(d, (0.03, 0.026, 0.05), (-0.035, 0, 0.3 + i * 0.18)))   # machined slots
 save('sword', ps)
+
+# --- twin autocannon: over-under barrels (they read as two from the side), ivory receiver, brass bands, drum (Legendary Grunt) ---
+IVORY = (0.62, 0.58, 0.48)
+reset(); s, d, b, iv = mat('steel', (0.30, 0.30, 0.29), 0.8, 0.45), mat('dark', DARK, 0.4, 0.6), mat('brass', BRASS, 0.85, 0.35), mat('ivory', IVORY, 0.2, 0.6)
+ps = [box(iv, (0.16, 0.12, 0.40), (0, 0, -0.05)),                                       # receiver
+      part('cylinder', s, (0.035, 0, 0.50), vertices=10, radius=0.032, depth=0.80),     # upper barrel
+      part('cylinder', s, (-0.045, 0, 0.50), vertices=10, radius=0.032, depth=0.80),    # lower barrel
+      box(iv, (0.13, 0.10, 0.16), (0, 0, 0.18)),                                        # barrel shroud
+      part('cylinder', d, (-0.14, 0, -0.05), (math.pi / 2, 0, 0), vertices=14, radius=0.10, depth=0.09),   # drum magazine
+      part('cylinder', b, (-0.14, 0, -0.05), (math.pi / 2, 0, 0), vertices=14, radius=0.06, depth=0.095)]
+for z in (0.30, 0.62, 0.88): ps.append(box(b, (0.15, 0.085, 0.035), (-0.005, 0, z)))   # brass barrel bands
+for x in (0.035, -0.045): ps.append(part('cylinder', d, (x, 0, 0.92), vertices=8, radius=0.042, depth=0.06))   # muzzles
+save('twincannon', ps)
+
+# --- coil cannon: a barrel through three copper induction rings, a capacitor pack on top (Prototype Grunt) ---------------------
+COPPER = (0.70, 0.36, 0.18); CERAMIC = (0.72, 0.71, 0.68)
+reset(); s, d, c, ce = mat('steel', (0.34, 0.35, 0.38), 0.9, 0.3), mat('dark', DARK, 0.4, 0.6), mat('copper', COPPER, 0.9, 0.3), mat('ceramic', CERAMIC, 0.1, 0.5)
+ps = [box(s, (0.15, 0.12, 0.38), (0, 0, -0.06)),                                        # receiver
+      part('cylinder', s, (0, 0, 0.46), vertices=12, radius=0.035, depth=0.86),         # barrel
+      box(ce, (0.09, 0.10, 0.30), (0.12, 0, -0.02)),                                    # capacitor pack (on top)
+      part('cylinder', d, (0, 0, 0.90), vertices=10, radius=0.05, depth=0.05)]          # muzzle
+for z in (0.30, 0.52, 0.74): ps.append(part('torus', c, (0, 0, z), major_radius=0.075, minor_radius=0.022, major_segments=16, minor_segments=6))
+for z in (0.0, 0.10): ps.append(part('cylinder', c, (0.17, 0, z), vertices=8, radius=0.012, depth=0.05))   # terminals
+save('coilcannon', ps)

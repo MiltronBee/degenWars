@@ -49,6 +49,8 @@ FIELD_LOOK = {
     'key': 7.0, 'front': 1.1, 'rim': 5.0,   # sun strengths
 }
 FIELD_LOOK.update(json.loads(os.environ.get('FIELD_LOOK', '{}')))   # tuning overrides, e.g. FIELD_LOOK='{"exposure":0}'
+FIELD_LOOK_BASE = dict(FIELD_LOOK)
+TEX_SAT = None   # data/bake.json "tex_sat": saturate the texture before the field pull (grade models keep their colour)
 
 
 def reset():
@@ -292,6 +294,9 @@ def field_albedo(nt, b):
     src = sock.links[0].from_socket if sock.links else None
     rgb = nt.nodes.new('ShaderNodeRGB'); rgb.outputs[0].default_value = tuple(sock.default_value)
     src = src or rgb.outputs[0]
+    if TEX_SAT:   # a grade's colour (the Rare's steel blue, the Prototype's temper tints) would sink into the warm field pull
+        hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = TEX_SAT
+        nt.links.new(src, hs.inputs['Color']); src = hs.outputs['Color']
     mul = nt.nodes.new('ShaderNodeMixRGB'); mul.blend_type = 'MULTIPLY'; mul.inputs['Fac'].default_value = 1.0
     nt.links.new(src, mul.inputs['Color1']); mul.inputs['Color2'].default_value = tuple(FIELD_LOOK["albedo"]) + (1,)
     ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples = 8; ao.inputs['Distance'].default_value = 0.06
@@ -441,8 +446,12 @@ def rebind(arm, body, rb):
 
 
 def bake(unit):
-    global EYES, GLOW
+    global EYES, GLOW, TEX_SAT
     cfg = CFG[unit]; d = ROOT / 'assets' / 'units' / unit
+    # per-unit field look (data/bake.json "field_look", e.g. a neutral albedo for a grade model), then the env overrides
+    FIELD_LOOK.clear(); FIELD_LOOK.update(FIELD_LOOK_BASE); FIELD_LOOK.update(cfg.get('field_look', {}))
+    FIELD_LOOK.update(json.loads(os.environ.get('FIELD_LOOK', '{}')))
+    TEX_SAT = cfg.get('tex_sat')
     EYES = cfg.get('eyes') if os.environ.get('EYES', '1') != '0' else None
     GLOW = cfg.get('glow')
     out = d / OPT['out']; out.mkdir(exist_ok=True)

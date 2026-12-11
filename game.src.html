@@ -1697,8 +1697,22 @@ const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
 // the Deployer's orbs, drawn × this: a 0.4 m ball hovering at the Deployer's head (owner 2026-12-01: they were too huge at × 1.5)
 const OSCALE=.65;
 const sprScale=k=>!k?1:k.startsWith('orb')?OSCALE:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1;
+function addSheet(k,j){j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*sprScale(k);SHEETS[k]=j}
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
- j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*sprScale(k);SHEETS[k]=j;new Image().src=j.url}).catch(()=>{})));
+ addSheet(k,j);new Image().src=j.url}).catch(()=>{})));
+// Grade models (docs/design.md "Grade art", owner 2026-12-11): a troop has its own model at a grade, drawn from
+// assets/units/<type>-g<N>/sheet-v2 with the type's clips. GSKIN: the grades that have one so far. They load on demand, not
+// with the page (loadSheet); skin() keeps the type's sheet until the grade's has loaded, then the field redraws.
+const GSKIN={soldier:[1,2,3,4]},sheetLoads={};
+const skinKey=(t,g)=>g&&GSKIN[t]&&GSKIN[t].includes(g)?`${t}-g${g}`:t;
+const skin=u=>{const k=skinKey(u.type,u.g);return SHEETS[k]?k:u.type};
+function loadSheet(k){if(SHEETS[k])return Promise.resolve();
+ return sheetLoads[k]||(sheetLoads[k]=fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>new Promise(ok=>{const im=new Image();im.onload=im.onerror=ok;im.src=sheetUrl(k)+'.webp'}).then(()=>{
+  addSheet(k,j);const fl=$('#field'); // not mid-fight (fighters keep their sheet) and not under a drag
+  if(R&&view==='game'&&R.phase!=='battle'&&fl&&!fl.classList.contains('dragging-on'))renderField()})).catch(()=>{}))}
+// the grades the reels can roll by the next wave (BAL.grade.odds): their models load in the background before they are needed
+function prefetchSkins(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w+1>=o[0])row=o;
+ for(const t in GSKIN)for(const g of GSKIN[t])if((row[g+1]||0)>0)loadSheet(skinKey(t,g))}
 function sheetBox(k){const S=SHEETS[k];if(!S)return null;const sw=(k.startsWith('orb')?.45:k==='drone'?1.1:.95)*S.ppm/S.frameWidth*100;
  return {style:`width:calc(var(--uz,1) * ${S.w.toFixed(2)}%);aspect-ratio:${S.frameWidth}/${S.frameHeight};--tx:${(-S.foot[0]*100).toFixed(1)}%;--ty:${(-S.foot[1]*100).toFixed(1)}%;--fx:${S.foot[0]};--fy:${S.foot[1]};--hy:${S.head??.1};--sw:${sw.toFixed(1)}%`,
   body:`<div class="sheet" data-k="${k}" style="background-image:url(${S.url});background-size:${S.cols*100}% ${S.rows*100}%"></div>`}}
@@ -1826,7 +1840,7 @@ function newRun(level,depth=pickDepth,sponsor=pickSponsor){
  meta.lastDepth=depth;meta.lastSponsor=sponsor;saveMeta();
  R=freshRun(level,depth,sponsor);R.grid=Array.from({length:9},()=>randSym()); // the opening board, by the Sponsor's reel weights
 shownEnergy=R.energy;
- makeWave();rollShop();view='game';mtab='slot';render();Codex.unlock('start','first-run');
+ makeWave();rollShop();prefetchSkins();view='game';mtab='slot';render();Codex.unlock('start','first-run');
  if(SPONSOR[sponsor])toast(`Sponsor: ${CLANS[sponsor].n} · ${sponsorTxt(sponsor)}`,CLANS[sponsor].c);
  Tut.begin();
  if(!Tut.pending&&!meta.pinTip){meta.pinTip=1;saveMeta();setTimeout(()=>toast('New: tap a cell on the reels to PIN it. It holds through your next spin, one pin a turn.','#3E7C78',{wait:1}),1800)} // v8: players past the tutorial hear of the Pin once
@@ -3655,7 +3669,7 @@ function buy(k){const o=R.offers[k];if(!o||offerState(o)!=='ok')return;const p=o
 let F=null;
 // battleSetup/battleTick hold the fight rules with no DOM: startBattle draws them, the ?sim=1 balance sim runs them headless.
 function battleSetup(){
- const P=R.army.map(u=>Object.assign({u,k:u.type,side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal||UNITS[u.type].immortal),harmless:!!(u.dev&&u.dev.harmless),still:UNITS[u.type].still},stats(u),UMOVE[u.type]));
+ const P=R.army.map(u=>Object.assign({u,k:skin(u),side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal||UNITS[u.type].immortal),harmless:!!(u.dev&&u.dev.harmless),still:UNITS[u.type].still},stats(u),UMOVE[u.type]));
  for(const f of P)if(f.tSiege)f.rng*=f.tSiege; // Siege Mode
  // clans: Iron Bastion shield (below), Scrapper Gang finishing damage (hurt), Signal Corps attack speed and Reclaimers (step);
  // Foundry works through iv(), the Black Box in battleTick
@@ -4233,11 +4247,12 @@ function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span'
 // MUZZLE: where a sprite's shot leaves it, in its sheet's metres from the foot point, as baked (units face right, enemies left);
 // mirrored when the sprite turns. Measured on the shoot frames: the Grunt's forearm cannon, the Longshot's rail tip, the Wasp's
 // nose guns, the Deployer's hand, an orb's middle, the Spitter's acid throat at the bottom of its heave (owner: from the mouth).
-const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.91],orb:[0,1.86],'e-spitter':[-.06,1.12]};
+const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.91],orb:[0,1.86],'e-spitter':[-.06,1.12],
+ 'soldier-g1':[.9,1.81],'soldier-g2':[.91,2.02],'soldier-g3':[1.15,2.08],'soldier-g4':[.95,1.98]}; // grade models: the gun tip found on their shoot frames
 // a fighter's point in viewport px, read off its drawn body (so camera shake and the finale zoom are included): its muzzle
 // (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot
 function fpt(f,gun){const b=bodyOf(f);if(!b)return null;const r=brect(b);if(!r.width)return null;
- const S=f.k&&SHEETS[f.k],M=S&&MUZZLE[f.orb?'orb':f.k];
+ const S=f.k&&SHEETS[f.k],M=S&&(MUZZLE[f.orb?'orb':f.k]||f.u&&MUZZLE[f.u.type]);
  const gy=S?r.top+S.foot[1]*r.height:r.top+r.height*.82; // gy: the ground under it (a lobbed shot's shadow)
  if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:gy-M[1]*u,gy,m:u/sprScale(f.k)}}
  return {x:r.left+r.width/2,y:r.top+r.height*.45,gy,m:S?r.width/S.frameWidth*S.ppm/sprScale(f.k):r.width/ENEMY_M}}
@@ -4346,7 +4361,7 @@ function devSpawn(t,n=1,fl=null){if(!ENEMY[t])return;
 const waveCredits=w=>5+Math.min(3*w,30)+(isBoss(w)?10:isElite(w)?5:0)+iv('salvage');
 // the state half of nextTurn (no DOM), shared with the balance sim; returns which start-of-turn cores fired
 function turnAdvance(){
- R.wave++;R.turn++;R.phase='manage';R.energy=Math.min(bankCap(),R.energy+perTurn());R.spinsUsed=0;R.nudges=nudgesPerTurn();R.blasts=1;toastClear();mtab='slot';R.chain=0;R.heat=0;shownEnergy=R.energy;
+ R.wave++;R.turn++;R.phase='manage';prefetchSkins();R.energy=Math.min(bankCap(),R.energy+perTurn());R.spinsUsed=0;R.nudges=nudgesPerTurn();R.blasts=1;toastClear();mtab='slot';R.chain=0;R.heat=0;shownEnergy=R.energy;
  R.streak=0;R.peek=null;R.holdReel=null;R.pins=[];R.flyFree=false; // an unused Flywheel spin expires; unspent pins let go
  if(hasCore('merc')&&R.wave%10===1)R.merc=Math.min(4,mercLeft()+2); // Mercenary Terminal: 2 more contracts every 10 waves
  const dead=hasCore('deadcat')&&!R.summonsTurn;R.freeSpin=dead;R.summonsTurn=0;
@@ -4981,7 +4996,8 @@ function renderField(){
  if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,alv:f.u?abLv(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':(f.plate&&f.p2?'plateoff ':'')+(f.wall>0?'wallup':'')})).join('');
   info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed and Pause are on the rail; tap any unit, yours or theirs, to read it.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
-  units=R.army.map(u=>fu({id:u.id,k:u.type,aura:UNITS[u.type].aura,spr:SHEETS[u.type]?'':sprite(u.type),lvl:u.lvl,alv:abLv(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
+  for(const u of R.army){const k=skinKey(u.type,u.g);if(!SHEETS[k])loadSheet(k)}
+  units=R.army.map(u=>fu({id:u.id,k:skin(u),aura:UNITS[u.type].aura,spr:SHEETS[skin(u)]?'':sprite(u.type),lvl:u.lvl,alv:abLv(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Drag it onto the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
   // a selected unit: its panel replaces the Summoner (renderInspect); down here only the quick actions stay

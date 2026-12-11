@@ -44,7 +44,7 @@ https://sol-pkmn.fun/degenwars/ (public, noindex). To update it, build, commit, 
 | `share/` | Files the owner shares by link; deployed with the game (public, like the rest of the live build): https://sol-pkmn.fun/degenwars/share/ |
 | `devpanel.js` | Dev panel, F1 (or `` ` ``): test fights, spawn and kill, and live edits to unit, enemy and balance numbers, saved in that browser. See docs/design.md "Difficulty v6, and the dev panel". |
 | `gamepad.js` | Controller support (see Controller above). Loaded after the game script; the game's code lives in a block, so it hands this file `window.dwGame` (live state and the actions the pad drives). |
-| `assets/units/<id>/sheet-v2.*` | Baked unit sprite sheets. |
+| `assets/units/<id>/sheet-v2.*` | Baked unit sprite sheets. A troop's grade models are units of their own, `assets/units/<id>-g<N>/` (docs/design.md "Grade art"). |
 | `art/` | Painted art: slot symbols, cores, UI and backgrounds. |
 | `art/walk/` | The walking battlefield: field.webp painted on to the right (13600 px, 8 tiles); the army marches a quarter screen each wave, so boss landmarks show on waves 10, 20 and 30. Made by `tools/gen-walk-bg.py`; preview in `share/walk/`. Desktop only (phones show field.webp through the battlefield camera, without the tiles). |
 | `lab/` | Test benches: roster, battle, slot feel, ground calibration, map. |

@@ -1,6 +1,6 @@
 """Find a unit's signature lenses in texture space, for the "eyes" block in data/bake.json.
 
-    blender -b --python tools/find-lenses.py -- <unit> render                 front close-up of the head -> /tmp/<unit>-head.png
+    blender -b --python tools/find-lenses.py -- <unit> render                 front close-up of the head -> $HEAD_DIR (default /tmp)/<unit>-head.png
     blender -b --python tools/find-lenses.py -- <unit> pick x,y,r x,y,r ...   pixel picks on that image -> lenses in texture px
 
 Uses model.glb in rest pose with an orthographic front camera (Meshy models face -Y), framed on the top 26% of the body.
@@ -28,7 +28,7 @@ s.render.resolution_x = s.render.resolution_y = RES
 if mode == "render":
     s.render.engine = "BLENDER_EEVEE_NEXT"
     w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[1].default_value = 1.5; s.world = w
-    s.render.filepath = f"/tmp/{unit}-head.png"; bpy.ops.render.render(write_still=True); print("RENDERED", s.render.filepath)
+    s.render.filepath = f"{__import__('os').environ.get('HEAD_DIR', '/tmp')}/{unit}-head.png"; bpy.ops.render.render(write_still=True); print("RENDERED", s.render.filepath)
 else:
     dg = bpy.context.evaluated_depsgraph_get(); out = []
     tex = next(n.image for m in bpy.data.materials if m.use_nodes for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image)

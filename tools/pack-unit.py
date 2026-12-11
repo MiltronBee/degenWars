@@ -204,6 +204,12 @@ def main():
             if halo: f = glow_halo(f, ims[(c, i)].crop(box).resize((fw, fh), Image.LANCZOS), halo)
             sheet.alpha_composite(f, (i * fw, r * fh))
         out['clips'][c] = {'row': r, 'n': m['n'], 'fps': m['fps'], 'loop': m['loop']}
+    if 'idle' in out['clips']:   # head: the idle's highest opaque row, as a fraction of the frame (the game's --hy: nameplate, aura column)
+        a = np.asarray(sheet)[..., 3]; r = out['clips']['idle']['row']; tops = []
+        for i in range(out['clips']['idle']['n']):
+            rows = np.where((a[r * fh:(r + 1) * fh, i * fw:(i + 1) * fw] > 128).sum(1) > 2)[0]
+            if len(rows): tops.append(rows.min() / fh)
+        if tops: out['head'] = round(min(tops), 4)
     name = opt('--name', 'sheet-raw' if raw else 'sheet')
     sheet.save(d / f'{name}.webp', 'WEBP', quality=88, method=4, alpha_quality=95)
     if '--name' in sys.argv: out['look'] = 'raw' if raw else look; (d / f'{name}.json').write_text(json.dumps(out, indent=1))

@@ -1,0 +1,50 @@
+{
+ "frameWidth": 222,
+ "frameHeight": 256,
+ "cols": 10,
+ "foot": [
+  0.6009,
+  0.8759
+ ],
+ "clips": {
+  "idle": {
+   "row": 0,
+   "n": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "n": 10,
+   "fps": 12,
+   "loop": true
+  },
+  "shoot": {
+   "row": 2,
+   "n": 6,
+   "fps": 14,
+   "loop": false
+  },
+  "hit": {
+   "row": 3,
+   "n": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "death": {
+   "row": 4,
+   "n": 8,
+   "fps": 10,
+   "loop": false
+  },
+  "win": {
+   "row": 5,
+   "n": 8,
+   "fps": 8,
+   "loop": false
+  }
+ },
+ "ppm": 70.341,
+ "head": 0.1133,
+ "look": "field"
+}

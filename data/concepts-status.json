@@ -583,7 +583,9 @@
   "height": 2.6,
   "grade": 1,
   "model": true,
-  "updated": 1797003546
+  "updated": 1797005601,
+  "model_approved": true,
+  "rig": true
  },
  "soldier-g2": {
   "name": "Grunt (Epic)",
@@ -593,7 +595,9 @@
   "height": 2.75,
   "grade": 2,
   "model": true,
-  "updated": 1797003527
+  "updated": 1797005607,
+  "model_approved": true,
+  "rig": true
  },
  "soldier-g3": {
   "name": "Grunt (Legendary)",
@@ -603,7 +607,9 @@
   "height": 2.95,
   "grade": 3,
   "model": true,
-  "updated": 1797003526
+  "updated": 1797005613,
+  "model_approved": true,
+  "rig": true
  },
  "soldier-g4": {
   "name": "Grunt (Prototype)",
@@ -613,6 +619,8 @@
   "height": 2.95,
   "grade": 4,
   "model": true,
-  "updated": 1797003527
+  "updated": 1797005620,
+  "model_approved": true,
+  "rig": true
  }
 }
