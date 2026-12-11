@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Grunt: arte por grado y piezas por estrella</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14110d;--panel:#211a13;--line:#4d3c29;--ink:#ecdfc6;--mute:#a8977a;--brass:#d9a441;
+ --display:'Russo One','Arial Narrow',sans-serif;--body:'Chakra Petch','Segoe UI',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding:28px 18px 40px}
+main{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.02em;margin:0;text-wrap:balance}
+h2.sec{font-family:var(--display);font-weight:400;font-size:21px;margin:0}
+header p,section>p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+section{display:flex;flex-direction:column;gap:12px}
+.lineup{display:grid;gap:14px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+figure a{display:block}
+figure img{display:block;width:100%;height:auto;background:#c8c6c0}
+figcaption{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px}
+.tag{font-family:var(--display);font-size:13px;letter-spacing:.14em;color:var(--gc,var(--brass))}
+h3{font-family:var(--display);font-weight:400;font-size:17px;margin:0}
+figcaption p{margin:0;color:var(--mute);font-size:14.5px}
+.strip{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#2a241c url(../../art/field.webp) center 62%/cover;
+ display:flex;align-items:flex-end;justify-content:center;gap:var(--gap);padding:14px 16px 10px;position:relative}
+.strip img{height:calc(var(--h) * var(--k,1));width:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.strip span{position:absolute;left:12px;top:8px;font-family:var(--display);font-size:12px;letter-spacing:.12em;color:var(--ink);text-shadow:0 1px 2px #000}
+.desk{--h:92px;--gap:34px;min-height:150px}
+.phone{--h:46px;--gap:16px;min-height:96px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.plan ol{margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.plan b{color:var(--ink);font-weight:600}
+.plan li{color:var(--mute)}
+@media(max-width:980px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.desk{--gap:12px;--h:70px}.phone{--gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Grunt: un modelo por grado, piezas por estrella</h1>
+<p>Piloto del arte por rareza, hecho solo con el Grunt. Son conceptos pintados a partir del Grunt actual. Cuando los apruebes se hacen los modelos 3D y las hojas de sprites, igual que con las tropas y los zombies. Toca una imagen para verla en grande.</p>
+</header>
+
+<section>
+<h2 class="sec">Grados: un modelo nuevo cada uno</h2>
+<p>El grado sale al invocar y no cambia, así que cada unidad usa un solo modelo toda la partida. Cada grado cambia la pintura, el color de las ópticas y la silueta, y crece un poco. El aro de color en el suelo se queda como respaldo.</p>
+<div class="lineup g5">
+<figure style="--gc:#ece4cf"><a href="grunt-v1.webp"><img src="grunt-v1.webp" alt="Grunt común: torso cilíndrico oliva gastado, tres ópticas ámbar, cañón con tambor y trapo rojo al hombro" width="900" height="1200"></a>
+<figcaption><span class="tag">COMÚN</span><h3>De línea (el actual)</h3><p>Oliva pelado hasta el primer, óxido y trapo rojo. Ópticas ámbar.</p></figcaption></figure>
+<figure style="--gc:#8fd0c8"><a href="grunt-g1.webp"><img src="grunt-g1.webp" alt="Grunt raro: repintado azul acero con franja de esténcil marfil, radio a la espalda con antena alta y ópticas cian" width="900" height="1200"></a>
+<figcaption><span class="tag">RARA</span><h3>Reacondicionado</h3><p>Repintado en taller: azul acero y gris ceniza, franja de esténcil marfil, menos óxido. Radio con antena de látigo y tambor más grande. Ópticas cian.</p></figcaption></figure>
+<figure style="--gc:#d2a6d6"><a href="grunt-g2.webp"><img src="grunt-g2.webp" alt="Grunt épico: placas soldadas color umbra y óxido, hombreras anchas, tolva de munición con cinta, escapes humeantes y ópticas violeta" width="900" height="1200"></a>
+<figcaption><span class="tag">ÉPICA</span><h3>Blindaje de fundición</h3><p>Placas soldadas en umbra y rojo óxido, hombreras anchas, tolva de munición con cinta al cañón y dos escapes. Lámparas violeta de arco.</p></figcaption></figure>
+<figure style="--gc:#f6d987"><a href="grunt-g3.webp"><img src="grunt-g3.webp" alt="Grunt legendario: más grande, marfil con latón, gorguera alta, cresta de latón, hombreras redondas, marcas de bajas y cañón doble" width="900" height="1200"></a>
+<figcaption><span class="tag">LEGENDARIA</span><h3>As condecorado</h3><p>Más grande. Marfil y latón, gorguera alta, cresta, hombreras con borde de latón, marcas de bajas y cañón doble. Ópticas oro al rojo.</p></figcaption></figure>
+<figure style="--gc:#ff7ad9"><a href="grunt-g4.webp"><img src="grunt-g4.webp" alt="Grunt prototipo: la silueta del legendario en acero templado iridiscente, hombreras de cerámica, válvulas y bobinas en el pecho, cañón de riel con anillos de cobre y ópticas magenta" width="900" height="1200"></a>
+<figcaption><span class="tag">PROTOTIPO</span><h3>Caja negra</h3><p>La silueta del Legendario, sin pintura: acero templado iridiscente, hombreras de cerámica, válvulas y bobinas en el pecho, cañón de riel con anillos de cobre. Ópticas magenta.</p></figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2 class="sec">A tamaño de juego</h2>
+<p>Los mismos conceptos recortados, chicos y sobre el campo, en el orden Común, Rara, Épica, Legendaria y Prototipo. Todavía no son los sprites, pero sirven para ver si el color y la silueta se distinguen al tamaño real.</p>
+<div class="strip desk"><span>ESCRITORIO</span>
+<img src="cut-v1.webp" alt="Común"><img src="cut-g1.webp" alt="Rara"><img src="cut-g2.webp" alt="Épica" style="--k:1.05"><img src="cut-g3.webp" alt="Legendaria" style="--k:1.12"><img src="cut-g4.webp" alt="Prototipo" style="--k:1.12"></div>
+<div class="strip phone"><span>TELÉFONO</span>
+<img src="cut-v1.webp" alt="Común"><img src="cut-g1.webp" alt="Rara"><img src="cut-g2.webp" alt="Épica" style="--k:1.05"><img src="cut-g3.webp" alt="Legendaria" style="--k:1.12"><img src="cut-g4.webp" alt="Prototipo" style="--k:1.12"></div>
+</section>
+
+<section>
+<h2 class="sec">Estrellas: piezas añadidas al mismo modelo</h2>
+<p>A 2★ eliges la clase y a 3★ esa clase crece. No hace falta un modelo nuevo: las piezas se pegan al esqueleto, como hoy el taladro del Outrider o el escudo del Lancer. Van en la cabeza, los hombros y la espalda, nunca en el arma, para que el mismo kit le quede a cualquier grado. Aquí se ven sobre el Grunt común.</p>
+<div class="lineup g4">
+<figure><a href="grunt-k2-rifleman.webp"><img src="grunt-k2-rifleman.webp" alt="Grunt con periscopio de puntería en la cabeza y canana de proyectiles cruzada en el pecho" width="900" height="1200"></a>
+<figcaption><span class="tag">2★ RIFLEMAN</span><h3>Periscopio y canana</h3><p>Periscopio de puntería que sobresale de la cabeza y canana de proyectiles de latón cruzada en el pecho.</p></figcaption></figure>
+<figure><a href="grunt-k3-sharpshooter.webp"><img src="grunt-k3-sharpshooter.webp" alt="Grunt con periscopio, canana, plato telemétrico en el hombro y contrapeso en la espalda" width="900" height="1200"></a>
+<figcaption><span class="tag">3★ SHARPSHOOTER</span><h3>+ telémetro</h3><p>Lo del Rifleman más un plato telemétrico en el hombro y un contrapeso estabilizador en la espalda.</p></figcaption></figure>
+<figure><a href="grunt-k2-grenadier.webp"><img src="grunt-k2-grenadier.webp" alt="Grunt con lanzagranadas corto en el hombro y granadas en el cinturón" width="900" height="1200"></a>
+<figcaption><span class="tag">2★ GRENADIER</span><h3>Lanzagranadas al hombro</h3><p>Tubo lanzagranadas corto en el hombro derecho y una fila de granadas en el cinturón.</p></figcaption></figure>
+<figure><a href="grunt-k3-demolisher.webp"><img src="grunt-k3-demolisher.webp" alt="Grunt con lanzagranadas al hombro, dos morteros en la espalda con franjas de peligro y bolsa de cargas en la cadera" width="900" height="1200"></a>
+<figcaption><span class="tag">3★ DEMOLISHER</span><h3>+ morteros</h3><p>Lo del Grenadier más dos morteros en la espalda con franjas de peligro mostaza y una bolsa de cargas en la cadera.</p></figcaption></figure>
+</div>
+</section>
+
+<div class="plan">
+<h2 class="sec">Qué sigue</h2>
+<ol>
+<li><b>Tus cambios.</b> Aprueba o corrige cada imagen (por ejemplo "la Épica sin humo" o "la Legendaria más alta"), como con el General y los zombies. El humo de la Épica no va en el modelo 3D; si te gusta, se pone como efecto en el juego.</li>
+<li><b>Modelos del Grunt.</b> Con tu visto bueno se hacen los 4 modelos de grado en 3D. Te muestro cada uno girando antes de ponerle esqueleto, como siempre. Los 4 kits de estrella se hacen como piezas sueltas.</li>
+<li><b>En el juego.</b> El Grunt muestra su grado y su kit en el campo. Cada hoja carga solo cuando sale una unidad de ese grado, para que el juego no pese más al abrir.</li>
+<li><b>Las otras 6 tropas.</b> Lo mismo con Lancer, Longshot, Outrider, Wasp, Deployer y Commander: 4 grados y 4 kits cada una.</li>
+</ol>
+</div>
+</main>
+</body>
+</html>

@@ -18,10 +18,50 @@
     "desc": "A stocky trench mech built like farm machinery: a boxy welded hull with a narrow vision slit and two small recessed lenses, a curved riot shield made from a rusted boiler plate on its left arm, a compact rifle-cannon on the right forearm, a stubby antenna, thick pistons on the hips, broad armoured shins caked in mud. Dirty khaki and military olive camouflage worn through to rust, chalked tally marks and a faded serial on the shield.",
     "png": true,
     "meshy": true
+   },
+   "g1": {
+    "desc": "Rare grade, refitted in a field workshop. Repaint the whole machine in steel blue-grey (#485354) and cold ash (#898F8C) instead of olive, cleaner, with only light rust at the edges, and a fresh aged-ivory stencil band and serial number across the chest. Add a compact radio pack on its back with one tall thin whip antenna rising well above the head, and a larger drum magazine on the rifle-autocannon. The three round optics glow cool cyan (#8FD0C8) instead of amber. Replace the tattered oxide-red cloth with a neat steel-grey shoulder strap. Same body shape, proportions and size. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
+    "png": true,
+    "meshy": false
+   },
+   "g2": {
+    "desc": "Epic grade, up-armoured at a foundry. Thick welded add-on armour plates over the torso and a heavy riveted pauldron on each shoulder, so the shoulders are clearly broader; an ammunition hopper backpack with a feed belt running to the rifle-autocannon; two short exhaust stacks rising from the back, trailing a little smoke. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded steel seams and blue-brown heat discolouration. The three round optics glow violet-lilac (#D2A6D6) like mercury-vapour arc lamps instead of amber. About 10% bulkier than before, with the same three-optic head and stance. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
+    "png": true,
+    "meshy": false
+   },
+   "g3": {
+    "desc": "Legendary grade, a decorated veteran ace, clearly bigger and more imposing than the original: about 20% taller and broader, a larger barrel-chested torso and heavier limbs. Repaint the WHOLE machine in aged ivory and bone white (#D4C9AD, #DDD9CE) instead of olive, with polished brass trim on the collar rims, knees, elbows and joints, the paint worn through to dark steel at the edges. A tall armoured gorget collar rises in front of the head housing and covers the lower half of it; a tall swept-back brass crest fin runs along the top of the head housing; large rounded brass-rimmed pauldrons on both shoulders. Rows of painted black kill-tally marks on the chest. A heavy twin-barrelled autocannon in place of the single rifle. Remove the tattered oxide-red cloth. The three round optics glow white-hot molten gold (#F6D987) like a furnace instead of amber. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
+    "png": true,
+    "meshy": false
+   },
+   "g4": {
+    "desc": "Prototype grade, an experimental black-box machine built on this same body, size and silhouette. Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal; ceramic-white armour plates bolted on the shoulders; exposed glass vacuum tubes and copper coils visible through an opening in the chest; replace the twin autocannon with a rail-cannon wrapped in three copper induction rings. The three round optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the gorget collar and the crest. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
+    "png": true,
+    "meshy": false
+   },
+   "k2-rifleman": {
+    "desc": "Rifleman class kit (2 stars). Add only these pieces and change nothing else: a tall slim targeting periscope with a round lens, mounted on the right side of the head housing and rising above the head, and a bandolier of brass cannon shells slung across the chest.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-sharpshooter": {
+    "desc": "Sharpshooter class kit (3 stars). Add only these pieces and change nothing else: the tall slim targeting periscope on the right side of the head housing and the bandolier of brass shells across the chest, plus a rangefinder dish on a short mast on the left shoulder and a boxy stabiliser counterweight pack on the back.",
+    "png": true,
+    "meshy": false
+   },
+   "k2-grenadier": {
+    "desc": "Grenadier class kit (2 stars). Add only these pieces and change nothing else: a short fat grenade-launcher tube mounted on the right shoulder pointing forward, and a row of grenade pouches on the belt.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-demolisher": {
+    "desc": "Demolisher class kit (3 stars). Add only these pieces and change nothing else: the short fat grenade-launcher tube on the right shoulder and the grenade pouches on the belt, plus two big mortar tubes on the back angled up over the left shoulder with faded mustard hazard stripes, and a satchel of demolition charges on the hip.",
+    "png": true,
+    "meshy": false
    }
   },
   "approved": "v1",
-  "updated": 1795589005,
+  "updated": 1797001502,
   "model": true,
   "model_approved": true,
   "height": 2.6,

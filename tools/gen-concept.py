@@ -153,7 +153,8 @@ def flag(name):
 def save_status(unit, spec, out, **extra):
     st = json.loads(STATUS.read_text()) if STATUS.exists() else {}
     prev = st.get(unit, {})
-    st[unit] = {'name': spec['name'], 'tier': spec.get('tier'), 'role': spec.get('role', ''),
+    # keep what later stages recorded (model, model_approved, rig, anim...): a concept edit on a finished unit must not wipe them
+    st[unit] = {**prev, 'name': spec['name'], 'tier': spec.get('tier'), 'role': spec.get('role', ''),
                 'variants': {v: {'desc': d, 'png': (out / f'{unit}-{v}.png').exists(),
                                  'meshy': (out / f'{unit}-{v}-meshy.png').exists()} for v, d in spec['variants'].items()},
                 'approved': extra.get('approved', prev.get('approved')), 'updated': int(time.time())}
