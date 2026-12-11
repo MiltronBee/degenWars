@@ -2531,9 +2531,12 @@ function camTick(t){const dt=(t-camLast)/1000*TS;camLast=t;camRaf=0;camT=Math.ma
 // (a desktop that crops the painting) keep zoom 1 and only pan. pan: how far a drag can move it right from there. The painting's
 // right edge never comes inside the field's right edge. Its bottom stays on the field's bottom edge, but for a narrow field's fight
 // (camFit): there the band the fighters use is centred in the field (owner 2026-12-10: "en vez de centralizada").
-// the whole arena already fits the field (a wide desktop): the camera stays at rest
+// the whole arena already fits the field, or a PC: the camera stays at rest (only the shake moves it)
 const camNarrow=g=>g.W/g.H<1.1||innerWidth<768; // the brief's narrow field: phones, narrow windows
-const camRest=g=>{const sx=(a,b)=>g.toScreen(a,b)[0];return Math.min(sx(0,0),sx(0,1))>=-.02*g.W&&Math.max(sx(1,0),sx(1,1))<=g.W*1.02};
+// the camera only moves on a phone (owner 2026-12-11: "lo del zoom out y que empiece en el campo del user, eso solo era para
+// celular, no para PC"): a narrow field or the game's phone layout (under 980 px). On a PC the field stays as it always was
+const camPhone=g=>camNarrow(g)||innerWidth<980;
+const camRest=g=>{if(!camPhone(g))return true;const sx=(a,b)=>g.toScreen(a,b)[0];return Math.min(sx(0,0),sx(0,1))>=-.02*g.W&&Math.max(sx(1,0),sx(1,1))<=g.W*1.02};
 function camGoal(){const g=gframe0();if(!g||!g.img||!R)return null;const {W,H}=g,[ix,iy,iw,ih]=g.img,sx=(a,b)=>g.toScreen(a,b)[0],
   lo=a=>Math.min(sx(a,0),sx(a,1)),hi=a=>Math.max(sx(a,0),sx(a,1)),L=lo(0),bot=iy+ih;
  if(camRest(g))return {z:1,x:0,y:0,xmin:0,pan:0,W,H,bot};
