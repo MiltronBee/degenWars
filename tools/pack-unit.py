@@ -5,6 +5,7 @@ Pack a unit's baked frames into a Phaser sprite sheet, with a painterly pass so 
 
     python3 tools/pack-unit.py soldier [--size 192] [--raw]
     python3 tools/pack-unit.py soldier --look field --frames frames-v2 --name sheet-v2 --size 224
+    python3 tools/pack-unit.py soldier-g2 --look field --frames frames-k-rifleman --name kit-rifleman --ppm-of soldier-g2/sheet-v2.json --head-of soldier-g2/sheet-v2.json
 
 Options (defaults reproduce the original sheet):
   --look painted|field   'field' = the blend pass (docs/blend.md): fills transparent fringes, a light Kuwahara oil-paint
@@ -164,7 +165,7 @@ def glow_halo(f, rawf, g):
     return out
 
 
-def opt(name, default):
+def opt(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
@@ -183,7 +184,10 @@ def main():
     W0, H0 = next(iter(ims.values())).size
     pad = 8; box = (max(0, box[0] - pad), max(0, box[1] - pad), min(W0, box[2] + pad), min(H0, box[3] + pad))
     bw, bh = box[2] - box[0], box[3] - box[1]
-    s = size / max(bw, bh); fw, fh = round(bw * s), round(bh * s)
+    s = size / max(bw, bh)
+    if opt('--ppm-of', None):   # match another sheet's px per metre (a star kit's sheet, tools/bake-kits.sh, draws as sharp as its grade's)
+        s = json.loads((ROOT / 'assets' / 'units' / opt('--ppm-of')).read_text())['ppm'] * meta.get('span', 1.35) * meta['h'] / W0
+    fw, fh = round(bw * s), round(bh * s)
     cols = max(m['n'] for _, m in clips)
     sheet = Image.new('RGBA', (cols * fw, len(clips) * fh), (0, 0, 0, 0))
     out = {'frameWidth': fw, 'frameHeight': fh, 'cols': cols,
@@ -210,6 +214,9 @@ def main():
             rows = np.where((a[r * fh:(r + 1) * fh, i * fw:(i + 1) * fw] > 128).sum(1) > 2)[0]
             if len(rows): tops.append(rows.min() / fh)
         if tops: out['head'] = round(min(tops), 4)
+    if opt('--head-of', None):   # a star kit's sheet (tools/kits.py): the nameplate stays at the body's head, from the grade's own sheet,
+        g = json.loads((ROOT / 'assets' / 'units' / opt('--head-of')).read_text())   # not on top of the kit's antennas and racks
+        out['head'] = round(out['foot'][1] - (g['foot'][1] - g['head']) * g['frameHeight'] / g['ppm'] * out['ppm'] / fh, 4)
     name = opt('--name', 'sheet-raw' if raw else 'sheet')
     sheet.save(d / f'{name}.webp', 'WEBP', quality=88, method=4, alpha_quality=95)
     if '--name' in sys.argv: out['look'] = 'raw' if raw else look; (d / f'{name}.json').write_text(json.dumps(out, indent=1))

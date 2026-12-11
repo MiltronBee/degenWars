@@ -1688,7 +1688,7 @@ const itemArt=id=>ITEM[id]&&ITEM[id].m?`<i class="ig">${ITEM[id].m}</i>`:`<img s
 // ---------- SPRITE SHEETS (pre-rendered 3D, tools/bake-unit.py + pack-unit.py) ----------
 // Every sheet carries px-per-metre, so all units share one world scale: the field is M_FIELD metres wide.
 const M_FIELD=28,AURA_R=12,SHEETS={};
-const sheetUrl=k=>k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:k.startsWith('e-')?`assets/units/${k.slice(2)}/sheet-v2`:`assets/units/${k}/sheet-v2`;
+const sheetUrl=k=>k.includes('/')?`assets/units/${k.split('/')[0]}/kit-${k.split('/')[1]}`:k.startsWith('orb-')?`assets/units/orb/sheet-${k.slice(4)}`:k.startsWith('e-')?`assets/units/${k.slice(2)}/sheet-v2`:`assets/units/${k}/sheet-v2`;
 // enemies with a baked sheet (Meshy → Blender, baked facing left); the rest stay vector art (esprite). Keyed 'e-<id>'.
 const ESHEETS=['walker','runner','spitter','bloater','brute','rotling'];
 // drawn size × this: enemies stand as tall as your troops (owner), not at their true size (the Walker is a 1.8 m man, hunched to 1.45 m;
@@ -1706,17 +1706,27 @@ const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS
 // with the page (loadSheet); skin() keeps the type's sheet until the grade's has loaded, then the field redraws.
 const GSKIN=Object.fromEntries(['soldier','lancer','sniper','outrider','drone','hacker','commander'].map(t=>[t,[1,2,3,4]])),sheetLoads={},sheetFail={};
 const skinKey=(t,g)=>g&&GSKIN[t]&&GSKIN[t].includes(g)?`${t}-g${g}`:t;
-const skin=u=>{const k=skinKey(u.type,u.g);return SHEETS[k]?k:u.type};
+// Star kits (docs/design.md "Star kits", owner 2026-12-11): from 2★ a unit wears its class's kit, bigger at 3★ (data/kits.json,
+// tools/kits.py), baked on each grade model: assets/units/<grade model>/kit-<class>, key "<grade model>/<class>". KSKIN: the
+// troops whose kits are baked so far. skin() takes the kit sheet once loaded, else the grade's, else the type's.
+const KSKIN={soldier:['rifleman','sharpshooter','grenadier','demolisher']};
+const kitOf=(u,lv=u.lvl)=>{const p=u.p&&u.p[0],P=lv>=2&&p!=null&&PATHS[u.type]&&PATHS[u.type][p];if(!P)return null;
+ const n=(lv>=3?P.t3:P.n).toLowerCase();return KSKIN[u.type]&&KSKIN[u.type].includes(n)?n:null};
+const kitKey=(u,lv)=>{const n=kitOf(u,lv);return n?`${skinKey(u.type,u.g)}/${n}`:null};
+const skin=u=>{const kk=kitKey(u),k=skinKey(u.type,u.g);return kk&&SHEETS[kk]?kk:SHEETS[k]?k:u.type};
 // a unit whose grade model is still on its way is drawn hidden (renderField), so the Common art never shows first; it appears
 // when the sheet arrives, or with the type's sheet if it can't load (owner 2026-12-11: an F1 unit showed Common, then its grade)
 // On a slow line it waits at most SKIN_WAIT ms per unit, then shows the type's art until its own comes.
-const SKIN_WAIT=2500,skinSince={};
-const skinWait=u=>{const k=skinKey(u.type,u.g);if(k===u.type||SHEETS[k]||sheetFail[k])return false;const now=performance.now();
+// A unit new to the field also waits for its star kit (an F1 3★); one already shown that stars up keeps showing, and its kit
+// appears when it arrives (skinShown), so it never vanishes mid-run.
+const SKIN_WAIT=2500,skinSince={},skinShown=new Set();
+const skinWait=u=>{const kk=!skinShown.has(u.id)&&kitKey(u),k=kk&&!sheetFail[kk]?kk:skinKey(u.type,u.g);
+ if(k===u.type||SHEETS[k]||sheetFail[k]){skinShown.add(u.id);return false}const now=performance.now();
  if(!skinSince[u.id]){skinSince[u.id]=now;setTimeout(()=>{if(R&&view==='game'&&R.phase!=='battle'&&R.army.some(v=>v.id===u.id)&&!SHEETS[k])renderField()},SKIN_WAIT+50)}
- return now-skinSince[u.id]<SKIN_WAIT};
+ const w=now-skinSince[u.id]<SKIN_WAIT;if(!w)skinShown.add(u.id);return w};
 function loadSheet(k){if(SHEETS[k])return Promise.resolve();
  const redraw=()=>{const fl=$('#field'); // only for a unit waiting on it, not mid-fight (fighters keep their sheet) or under a drag
-  if(R&&view==='game'&&R.phase!=='battle'&&fl&&!fl.classList.contains('dragging-on')&&R.army.some(u=>skinKey(u.type,u.g)===k))renderField()};
+  if(R&&view==='game'&&R.phase!=='battle'&&fl&&!fl.classList.contains('dragging-on')&&R.army.some(u=>skinKey(u.type,u.g)===k||kitKey(u)===k))renderField()};
  return sheetLoads[k]||(sheetLoads[k]=fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=sheetUrl(k)+'.webp'})
   .then(()=>{addSheet(k,j);redraw()})).catch(()=>{sheetFail[k]=1;redraw()}))}
 // every grade model loads in the background once the page's own sheets are in, one at a time, the likeliest grade first, so a
@@ -4275,7 +4285,7 @@ const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.
 // a fighter's point in viewport px, read off its drawn body (so camera shake and the finale zoom are included): its muzzle
 // (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot
 function fpt(f,gun){const b=bodyOf(f);if(!b)return null;const r=brect(b);if(!r.width)return null;
- const S=f.k&&SHEETS[f.k],M=S&&(MUZZLE[f.orb?'orb':f.k]||f.u&&MUZZLE[f.u.type]);
+ const S=f.k&&SHEETS[f.k],M=S&&(MUZZLE[f.orb?'orb':f.k]||MUZZLE[f.k.split('/')[0]]||f.u&&MUZZLE[f.u.type]); // a kit keeps its grade model's gun
  const gy=S?r.top+S.foot[1]*r.height:r.top+r.height*.82; // gy: the ground under it (a lobbed shot's shadow)
  if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:gy-M[1]*u,gy,m:u/sprScale(f.k)}}
  return {x:r.left+r.width/2,y:r.top+r.height*.45,gy,m:S?r.width/S.frameWidth*S.ppm/sprScale(f.k):r.width/ENEMY_M}}
@@ -5019,7 +5029,8 @@ function renderField(){
  if(battle){const all=[...F.P,...F.E];units=all.map(f=>fu({enemy:f.side==='E',k:f.k||null,aura:f.aura,spr:f.enemy?(f.k?'':esprite(f.t)):f.k&&!SHEETS[f.k]?sprite(f.k):'',lvl:f.u?f.u.lvl:0,alv:f.u?abLv(f.u):0,imp:f.u?f.u.imp:null,own:f.u?traits(f.u):null,g:f.u&&!f.orb?f.u.g:0,x:f.x,y:f.y,pct:100*f.hp/f.maxHp,cls:f.orb?`stow orb orb-${f.orb}`:f.u&&f.u.gilded?'gild':(f.plate&&f.p2?'plateoff ':'')+(f.wall>0?'wallup':'')})).join('');
   info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed and Pause are on the rail; tap any unit, yours or theirs, to read it.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
-  for(const u of R.army){const k=skinKey(u.type,u.g);if(!SHEETS[k])loadSheet(k)}
+  for(const u of R.army){const k=skinKey(u.type,u.g);if(!SHEETS[k])loadSheet(k);const kk=kitKey(u);if(kk)loadSheet(kk) // its kit, shown once here
+   const nx=u.lvl===2&&kitKey(u,3);if(nx)loadSheet(nx)}   // a 2★ unit's 3★ kit, ahead of the absorb that gives it
   units=R.army.map(u=>fu({id:u.id,k:skin(u),aura:UNITS[u.type].aura,spr:SHEETS[skin(u)]?'':sprite(u.type),lvl:u.lvl,alv:abLv(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')+(skinWait(u)?' skinwait':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Drag it onto the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}

@@ -1,0 +1,49 @@
+{
+ "_doc": "Star kits per troop, built by tools/kits.py at bake time (KIT=<kit>). Lengths in unit heights, frame [right, forward, up]. See tools/kits.py.",
+ "soldier": {
+  "rifleman": {"clan": "gang", "pieces": [
+   {"at": "head_r", "shape": "cyl", "r": 0.03, "len": 0.36, "off": [0.03, 0.0, 0.15], "mat": "gun"},
+   {"at": "head_r", "shape": "cyl", "r": 0.034, "len": 0.05, "off": [0.03, 0.0, 0.05], "mat": "stripe"},
+   {"at": "head_r", "shape": "box", "size": [0.09, 0.13, 0.08], "off": [0.03, 0.04, 0.33], "mat": "gun"},
+   {"at": "head_r", "shape": "cyl", "r": 0.045, "len": 0.03, "axis": [0, 1, 0], "off": [0.03, 0.115, 0.33], "mat": "brass"},
+   {"at": "back", "shape": "box", "size": [0.38, 0.14, 0.27], "off": [0, -0.065, 0.0], "mat": "gun"},
+   {"at": "back", "shape": "box", "size": [0.385, 0.145, 0.05], "off": [0, -0.065, 0.06], "mat": "stripe"},
+   {"at": "back", "shape": "box", "size": [0.39, 0.15, 0.02], "off": [0, -0.065, 0.14], "mat": "brass"},
+   {"at": "chest", "shape": "box", "size": [0.05, 0.025, 0.5], "rot": [0, -40, 0], "off": [0, 0.012, -0.02], "mat": "leather"},
+   {"at": "chest", "shape": "cyl", "r": 0.016, "len": 0.05, "off": [-0.13, 0.03, 0.13], "step": [0.052, 0, -0.06], "n": 6, "mat": "brass"}
+  ]},
+  "sharpshooter": {"clan": "gang", "base": "rifleman", "pieces": [
+   {"at": "shoulder_l", "shape": "cyl", "r": 0.016, "len": 0.46, "off": [0, -0.04, 0.23], "mat": "gun"},
+   {"at": "shoulder_l", "shape": "cone", "r1": 0.13, "r2": 0.035, "len": 0.06, "axis": [0, -1, 0], "off": [0, -0.03, 0.47], "mat": "gun"},
+   {"at": "shoulder_l", "shape": "cyl", "r": 0.13, "len": 0.012, "axis": [0, 1, 0], "off": [0, 0.004, 0.47], "mat": "gun"},
+   {"at": "shoulder_l", "shape": "cyl", "r": 0.142, "len": 0.014, "axis": [0, 1, 0], "off": [0, -0.008, 0.47], "mat": "stripe"},
+   {"at": "shoulder_l", "shape": "sphere", "r": 0.032, "off": [0, 0.03, 0.47], "mat": "lamp"},
+   {"at": "back", "shape": "cyl", "r": 0.007, "len": 0.55, "off": [0.13, -0.13, 0.4], "mat": "gun"},
+   {"at": "back", "shape": "cyl", "r": 0.007, "len": 0.48, "off": [-0.13, -0.13, 0.36], "mat": "gun"}
+  ]},
+  "grenadier": {"clan": "bastion", "pieces": [
+   {"at": "shoulder_r", "shape": "box", "size": [0.14, 0.17, 0.07], "off": [0, -0.01, 0.04], "mat": "stripe"},
+   {"at": "shoulder_r", "shape": "cyl", "r": 0.034, "len": 0.36, "axis": [0, 1, 0], "off": [-0.04, 0.12, 0.1], "mat": "gun"},
+   {"at": "shoulder_r", "shape": "cyl", "r": 0.034, "len": 0.36, "axis": [0, 1, 0], "off": [0.04, 0.12, 0.1], "mat": "gun"},
+   {"at": "shoulder_r", "shape": "cyl", "r": 0.075, "len": 0.08, "axis": [1, 0, 0], "off": [0, -0.06, 0.11], "mat": "gun"},
+   {"at": "shoulder_r", "shape": "cyl", "r": 0.077, "len": 0.025, "axis": [1, 0, 0], "off": [0, -0.06, 0.11], "mat": "stripe"},
+   {"at": "shoulder_r", "shape": "cyl", "r": 0.037, "len": 0.03, "axis": [0, 1, 0], "off": [-0.04, 0.27, 0.1], "mat": "stripe2", "n": 2, "step": [0.08, 0, 0]},
+   {"at": "chest", "shape": "box", "size": [0.05, 0.025, 0.52], "rot": [0, 38, 0], "off": [0, 0.012, -0.02], "mat": "leather"},
+   {"at": "chest", "shape": "box", "size": [0.05, 0.025, 0.52], "rot": [0, -38, 0], "off": [0, 0.014, -0.02], "mat": "leather"},
+   {"at": "chest", "shape": "sphere", "r": 0.03, "off": [-0.14, 0.04, 0.15], "step": [0.07, 0, -0.08], "n": 5, "mat": "stripe"},
+   {"at": "chest", "shape": "sphere", "r": 0.03, "off": [0.14, 0.045, 0.15], "step": [-0.07, 0, -0.08], "n": 5, "mat": "canvas"}
+  ]},
+  "demolisher": {"clan": "bastion", "base": "grenadier", "pieces": [
+   {"at": "back", "shape": "box", "size": [0.44, 0.07, 0.22], "off": [0, -0.06, 0.1], "mat": "stripe"},
+   {"at": "back", "shape": "box", "size": [0.445, 0.075, 0.04], "off": [0, -0.06, 0.04], "mat": "stripe2"},
+   {"at": "back", "shape": "cyl", "r": 0.045, "len": 0.5, "axis": [0, 0.35, 1], "off": [-0.16, -0.1, 0.34], "step": [0.107, 0, 0], "n": 4, "mat": "gun"},
+   {"at": "back", "shape": "cyl", "r": 0.048, "len": 0.03, "axis": [0, 0.35, 1], "off": [-0.16, -0.015, 0.58], "step": [0.107, 0, 0], "n": 4, "mat": "stripe2"},
+   {"at": "back", "shape": "cyl", "r": 0.03, "len": 0.06, "off": [0, -0.12, 0.6], "mat": "gun"},
+   {"at": "back", "shape": "sphere", "r": 0.04, "off": [0, -0.12, 0.65], "mat": "lamp"},
+   {"at": "hip_r", "shape": "box", "size": [0.1, 0.15, 0.13], "off": [0.05, 0, -0.02], "mat": "canvas"},
+   {"at": "hip_r", "shape": "box", "size": [0.105, 0.155, 0.03], "off": [0.05, 0, 0.0], "mat": "stripe"},
+   {"at": "hip_l", "shape": "box", "size": [0.1, 0.15, 0.13], "off": [0.05, 0, -0.02], "mat": "canvas"},
+   {"at": "hip_l", "shape": "box", "size": [0.105, 0.155, 0.03], "off": [0.05, 0, 0.0], "mat": "stripe"}
+  ]}
+ }
+}

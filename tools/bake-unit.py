@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / 'data' / 'bake.json').read_text())
 SS = 2            # supersampling; the packer downsizes
 FOOT_Y = 0.84     # ground point, as a fraction of the frame from the top
+KIT = os.environ.get('KIT')   # bake with a star kit's pieces (data/kits.json): KIT=rifleman ... --out frames-k-rifleman
+KIT_SPAN = float(os.environ.get('KIT_SPAN', 1.3))
 SPAN = 1.35       # frame width/height in unit-heights (room for weapons and death falls); data/bake.json <unit>.span overrides it
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -497,6 +499,9 @@ def bake(unit):
     specs = cfg.get('props') or ([cfg['prop']] if cfg.get('prop') else [])   # 'props': a list, e.g. pike + shield
     props = [m for sp in specs for m in attach_prop(s, arm, sp, h)]
     if props: matte()                          # props get the same matte + field look as the body
+    if KIT:   # a star kit (tools/kits.py, data/kits.json): pieces on the body's back, chest, shoulders, head... parented to bones
+        sys.path.insert(0, str(ROOT / 'tools')); import kits
+        kits.build(s, arm, body, h, cfg.get('grade_of', unit), KIT); matte()
     if EYES: (lens_front if EYES.get('front') else lens_lights)(s, arm, body)
     if props:
         bpy.context.view_layer.update(); plo, phi = bounds(props); print('PROP bounds', [round(x,2) for x in plo], [round(x,2) for x in phi], 'unit h', round(h,2), 'hand', [round(x,2) for x in (arm.matrix_world @ arm.pose.bones[specs[0].get('bone', 'RightHand')].head)])
@@ -506,6 +511,7 @@ def bake(unit):
     pivot.location = Vector((-c.x, -c.y, -lo.z)) + pivot.location
     # camera
     elev = math.radians(cfg.get('elev', 12)); span = h * cfg.get('span', SPAN)   # per-unit "span": wider frame for long reaches (default SPAN)
+    if KIT: span *= KIT_SPAN                   # room for the kit's pieces above the head
     cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = span
     co = bpy.data.objects.new('cam', cam); s.collection.objects.link(co); s.camera = co
     look = Vector((0, 0, (FOOT_Y - 0.5) * span / math.cos(elev)))
@@ -522,7 +528,7 @@ def bake(unit):
         light('key', 3.6, (math.radians(50), 0, math.radians(-40)), (1.0, 0.93, 0.82), math.radians(8))     # warm low sun, upper left
         light('fill', 0.7, (math.radians(65), 0, math.radians(75)), (0.78, 0.84, 0.9), math.radians(35))    # cold ash fill
         light('rim', 2.2, (math.radians(-55), 0, math.radians(170)), (0.95, 0.85, 0.7), math.radians(10))   # dusty rim from behind
-    meta = {'frame': px, 'h': h, 'span': cfg.get('span', SPAN), 'foot': [0.5, FOOT_Y], 'look': OPT['look'], 'clips': {}}
+    meta = {'frame': px, 'h': h, 'span': cfg.get('span', SPAN) * (KIT_SPAN if KIT else 1), 'foot': [0.5, FOOT_Y], 'look': OPT['look'], 'clips': {}}
     if os.environ.get('PROBE'):   # one idle still per yaw, for picking the angle
         ad.action = acts['idle']; s.frame_set(int(acts['idle'].frame_range[0]))
         s.render.filepath = os.environ['PROBE']; bpy.ops.render.render(write_still=True); return
