@@ -9,6 +9,7 @@ Unit concept images for the Meshy pipeline (one unit at a time, owner signs off)
 
 Reads   data/concepts.json      {unit: {name, tier, variants: {v1: "design description", ...}}}
     python3 tools/gen-concept.py <unit> --edit v2 --as v3  repaint v2 with the changes written as v3 in concepts.json
+    python3 tools/gen-concept.py <unit> --meshy v2 --note '...'   the Meshy render with one extra instruction (e.g. drop painted smoke)
     --via openrouter                                       the same image model through OpenRouter (when the Google key is out of credit)
 
 Writes  art/concepts/<unit>/<unit>-<v>.png   (raw, for Meshy image-to-3D)
@@ -182,6 +183,7 @@ def main():
         prompt = MESHY_RENDER_ORGANIC if spec.get('tier') == 'infected' else MESHY_RENDER if spec.get('humanoid', True) else MESHY_RENDER.replace(
             'standing in a neutral A-pose with arms slightly away from the body and legs apart',
             'hovering level with rotors, fans and legs clearly separated from the body, rotor blades drawn as solid blades, not motion-blurred')
+        if flag('--note'): prompt += ' Also: ' + flag('--note')   # e.g. --note 'no smoke from the exhaust stacks'
         ok = gen(dst, prompt, key, ref=src)
         print(f'{unit} {v} meshy render:', 'ok' if ok else 'FAILED'); save_status(unit, spec, out); return
     jobs = []

@@ -7,6 +7,8 @@ Meshy stages for ONE degenWars unit at a time (the owner signs off between stage
     python3 tools/meshy-unit.py balance
 
 Input   art/concepts/<unit>/<unit>-<approved>-meshy.png   (approved variant from data/concepts-status.json)
+        a grade model (soldier-g1, ...) has source: 'soldier' in its status entry, so its image is
+        art/concepts/soldier/soldier-g1-meshy.png; it gets its own assets/units/soldier-g1/ folder
 Output  assets/units/<unit>/model.glb, thumb.png, rigged.glb, walk.glb, run.glb, state.json
 Status  data/concepts-status.json  -> <unit>.model / .rig = true
 Key: `meshy=` line in ~/memeHunter/.env, read at runtime, never printed.
@@ -68,7 +70,8 @@ def main():
     sfile = out / 'state.json'; state = json.loads(sfile.read_text()) if sfile.exists() else {}
     before = balance()
     if stage == 'model':
-        img = ROOT / 'art' / 'concepts' / unit / f'{unit}-{v}-meshy.png'
+        src = st.get('source', unit)   # a grade model (soldier-g1) is painted under its troop's concepts (soldier-g1-meshy.png)
+        img = ROOT / 'art' / 'concepts' / src / f'{src}-{v}-meshy.png'
         b64 = base64.b64encode(img.read_bytes()).decode()
         payload = {'image_url': f'data:image/png;base64,{b64}', 'model_type': 'smart-topology', 'ai_model': 'meshy-t2.5',
                    'target_polycount': 30000, 'should_texture': True, 'texture_model': 'meshy-n1', 'pose_mode': 'a-pose'}

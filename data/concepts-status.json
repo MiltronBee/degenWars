@@ -22,46 +22,56 @@
    "g1": {
     "desc": "Rare grade, refitted in a field workshop. Repaint the whole machine in steel blue-grey (#485354) and cold ash (#898F8C) instead of olive, cleaner, with only light rust at the edges, and a fresh aged-ivory stencil band and serial number across the chest. Add a compact radio pack on its back with one tall thin whip antenna rising well above the head, and a larger drum magazine on the rifle-autocannon. The three round optics glow cool cyan (#8FD0C8) instead of amber. Replace the tattered oxide-red cloth with a neat steel-grey shoulder strap. Same body shape, proportions and size. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g2": {
     "desc": "Epic grade, up-armoured at a foundry. Thick welded add-on armour plates over the torso and a heavy riveted pauldron on each shoulder, so the shoulders are clearly broader; an ammunition hopper backpack with a feed belt running to the rifle-autocannon; two short exhaust stacks rising from the back, trailing a little smoke. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded steel seams and blue-brown heat discolouration. The three round optics glow violet-lilac (#D2A6D6) like mercury-vapour arc lamps instead of amber. About 10% bulkier than before, with the same three-optic head and stance. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g3": {
     "desc": "Legendary grade, a decorated veteran ace, clearly bigger and more imposing than the original: about 20% taller and broader, a larger barrel-chested torso and heavier limbs. Repaint the WHOLE machine in aged ivory and bone white (#D4C9AD, #DDD9CE) instead of olive, with polished brass trim on the collar rims, knees, elbows and joints, the paint worn through to dark steel at the edges. A tall armoured gorget collar rises in front of the head housing and covers the lower half of it; a tall swept-back brass crest fin runs along the top of the head housing; large rounded brass-rimmed pauldrons on both shoulders. Rows of painted black kill-tally marks on the chest. A heavy twin-barrelled autocannon in place of the single rifle. Remove the tattered oxide-red cloth. The three round optics glow white-hot molten gold (#F6D987) like a furnace instead of amber. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g4": {
     "desc": "Prototype grade, an experimental black-box machine built on this same body, size and silhouette. Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal; ceramic-white armour plates bolted on the shoulders; exposed glass vacuum tubes and copper coils visible through an opening in the chest; replace the twin autocannon with a rail-cannon wrapped in three copper induction rings. The three round optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the gorget collar and the crest. No shield, no cape, no banner (those belong to the Lancer and the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "k2-rifleman": {
-    "desc": "Rifleman class kit (2 stars). Add only these pieces and change nothing else: a tall slim targeting periscope with a round lens, mounted on the right side of the head housing and rising above the head, and a bandolier of brass cannon shells slung across the chest.",
+    "desc": "Rifleman class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a large armoured targeting periscope on the right side of the head housing, rising a full head-height above the head, topped by a big round lens hood; a large ammunition crate backpack as wide as the shoulders; and a thick bandolier of big brass shells slung across the chest. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes.  Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    },
    "k3-sharpshooter": {
-    "desc": "Sharpshooter class kit (3 stars). Add only these pieces and change nothing else: the tall slim targeting periscope on the right side of the head housing and the bandolier of brass shells across the chest, plus a rangefinder dish on a short mast on the left shoulder and a boxy stabiliser counterweight pack on the back.",
+    "desc": "Sharpshooter class kit (3 stars), clearly bigger than the Rifleman kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the tall targeting periscope, the ammunition crate backpack and the shell bandolier, and add a large rangefinder dish, as wide as the head, on a tall mast rising from the left shoulder well above the head, with a glowing red targeting lamp at its centre, and two tall whip antennas on the backpack. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes.  Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    },
    "k2-grenadier": {
-    "desc": "Grenadier class kit (2 stars). Add only these pieces and change nothing else: a short fat grenade-launcher tube mounted on the right shoulder pointing forward, and a row of grenade pouches on the belt.",
+    "desc": "Grenadier class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a large double-barrelled grenade launcher mounted on the right shoulder, pointing forward, as long as the forearm, with a round grenade drum; and two crossed bandoliers of fat grenades over the chest. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes.  Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    },
    "k3-demolisher": {
-    "desc": "Demolisher class kit (3 stars). Add only these pieces and change nothing else: the short fat grenade-launcher tube on the right shoulder and the grenade pouches on the belt, plus two big mortar tubes on the back angled up over the left shoulder with faded mustard hazard stripes, and a satchel of demolition charges on the hip.",
+    "desc": "Demolisher class kit (3 stars), clearly bigger than the Grenadier kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the shoulder grenade launcher and the grenade bandoliers, and add a big rack of four mortar tubes on the back rising well above the head and angled forward over the shoulders, a red warning beacon lamp glowing on top of the rack, and heavy satchel charges hanging from both hips. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes.  Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "x-g1-sharpshooter": {
+    "desc": "Sharpshooter class kit (3 stars), clearly bigger than the Rifleman kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the tall targeting periscope, the ammunition crate backpack and the shell bandolier, and add a large rangefinder dish, as wide as the head, on a tall mast rising from the left shoulder well above the head, with a glowing red targeting lamp at its centre, and two tall whip antennas on the backpack. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes.  Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "x-g3-demolisher": {
+    "desc": "Demolisher class kit (3 stars), clearly bigger than the Grenadier kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the shoulder grenade launcher and the grenade bandoliers, and add a big rack of four mortar tubes on the back rising well above the head and angled forward over the shoulders, a red warning beacon lamp glowing on top of the rack, and heavy satchel charges hanging from both hips. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes.  Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    }
   },
   "approved": "v1",
-  "updated": 1797001502,
+  "updated": 1797003456,
   "model": true,
   "model_approved": true,
   "height": 2.6,
@@ -564,5 +574,45 @@
   },
   "approved": "v2",
   "updated": 1796327198
+ },
+ "soldier-g1": {
+  "name": "Grunt (Rare)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "g1",
+  "height": 2.6,
+  "grade": 1,
+  "model": true,
+  "updated": 1797003546
+ },
+ "soldier-g2": {
+  "name": "Grunt (Epic)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "g2",
+  "height": 2.75,
+  "grade": 2,
+  "model": true,
+  "updated": 1797003527
+ },
+ "soldier-g3": {
+  "name": "Grunt (Legendary)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "g3",
+  "height": 2.95,
+  "grade": 3,
+  "model": true,
+  "updated": 1797003526
+ },
+ "soldier-g4": {
+  "name": "Grunt (Prototype)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "g4",
+  "height": 2.95,
+  "grade": 4,
+  "model": true,
+  "updated": 1797003527
  }
 }
