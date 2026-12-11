@@ -1402,7 +1402,7 @@ const BATTLE_ITEMS=new Set(['kevlar','optics','servo','over','flak','gyro','nani
 const clanTiers=C=>`${C.n}: ${C.tiers||C.d(C.v[0]).replace(/[0-9]+%/,C.v.map(v=>Math.round(v*100)+'%').join(' / '))} with ${C.at.join(' / ')} different classes`;
 // Imprints (docs/design.md "Imprints v2" and "Unit grades"): what a unit gives when another absorbs it, fixed by the donor's type
 // and grade (TYPE_IMP: every Common Grunt gives Grit, every Rare one Double Tap...), at the donor's star level, into absorption
-// slots that open with stars (BAL.absorb.slots: 1 / 2 / 3); u.imp: id -> level, up to BAL.absorb.impMax. What a unit is born
+// slots set by its grade (BAL.absorb.slots: Common 1 to Prototype 5, owner 2026-12-11 after Slotbound); u.imp: id -> level, up to BAL.absorb.impMax. What a unit is born
 // with is its traits (TRAIT, below), a separate list. Per level; applied in stats(); dr and leech in hurt(), crit in the attack.
 // c: colour (chips, panel); ico: 16x16 icon.
 const IMPRINT={
@@ -1419,7 +1419,7 @@ for(const k in IMPRINT){const f=IMPRINT[k].d;IMPRINT[k].d=l=>f(l*BAL.absorb.ip)}
 // (BAL.grade.odds) that never changes: the same troop with an aura in the grade's colour (the item and core colours), ×k HP and
 // damage, and a different imprint when absorbed (TYPE_IMP). Converting an imprint pays conv Absorb LV per level, by its grade.
 // Prototype (owner 2026-12-03, Slotbound's Prism): the top grade. A full board (all 8 lines) makes its last unit one, and
-// late waves roll it rarely. One absorption slot more at every star, the Black Box clan, and a team-wide imprint when absorbed.
+// late waves roll it rarely. Five absorption slots (the most), the Black Box clan, and a team-wide imprint when absorbed.
 const GRADE=['Common','Rare','Epic','Legendary','Prototype'],GLIT=['#ece4cf','#8fd0c8','#d2a6d6','#f6d987','#ff7ad9'];
 function rollGrade(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w>=o[0])row=o;let r=Math.random()*100;for(let g=0;g<GRADE.length;g++){r-=row[g+1]||0;if(r<0)return g}return 0}
 const gk=u=>BAL.grade.k[u.g||0]||1.5,convOf=k=>BAL.grade.conv[IMPRINT[k].g||0]||8; // the fallbacks: a saved dev-panel table from before the Prototype grade
@@ -1920,9 +1920,10 @@ const BAL={
  // Deployer, +rally for a Rally unit. Each Absorb LV gives +lv HP and damage, linearly: with spins, nudges and blasts locked
  // over the allowance, absorption is the army's late-game growth, and at +5% the probe (dwSim.probe) puts the army's strength
  // within ~0.95-1.25x of the pre-lock army at every wave on levels 1-3, so the enemy curve stays as it was.
- // Absorption slots by stars (imprints v2: only absorbed imprints; the unit's own takes none), imprint levels up to impMax.
+ // Absorption slots by grade, Common to Prototype (owner 2026-12-11, Slotbound: 'a Normal unit has 1 imprint slot, and each grade
+ // above adds one, up to 5'; stars and class add none). Only absorbed imprints take one. Imprint levels up to impMax.
  // Every donor salvages `salvage` credits (scrap pays 2), a Gilded one `gild` more. ip scales every imprint (tuning only).
- absorb:{lv:.05,slots:[0,1,2,3],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.5,star:[0,0,2,5]},
+ absorb:{lv:.05,slots:[1,2,3,4,5],donor:[0,1,2,4],rare:1,rally:1,salvage:1,gild:5,impMax:5,ip:.5,star:[0,0,2,5]},
  trait:{odds:[[70,25,5],[60,38,2],[40,50,10]],roll:[40,25,18,12,5]}, // traits: % Common/Rare/Legendary at summon, to 2★, to 3★; value roll, lowest first
  grade:{k:[1,1.1,1.2,1.35,1.5],conv:[1,2,3,5,8],odds:[[1,100,0,0,0,0],[5,90,10,0,0,0],[11,80,16,4,0,0],[15,71.9,20,7,1,.1],[21,61.7,26,10,2,.3]]}, // unit grades: ×k HP and damage, Absorb LV per converted imprint level (Slotbound's 1/2/3/5, the owner's call: the sim novice went 18% -> 32%, to be met by raising the whole game's difficulty later), % by wave [from, Common, Rare, Epic, Legendary] // star: Absorb LV for 2★ / 3★; ip: imprint strength per level (.7 until imprints v2: every unit's own passives are extra power, .5 keeps the v6 sim numbers; docs/design.md)
 };
@@ -2117,7 +2118,7 @@ const Tut=(()=>{
    await say(`A clan pays when you field <b>different classes</b> of it. The count is here, and your Sponsor already counts as one.`,{at:'.clans .clan'});
    await say(`Tap any unit to open its file: its stats, the <b>traits</b> it was born with and the <b>imprints</b> it has absorbed.`,{at:'#field .zone'})}},
   {id:'slots',when:()=>flags.slots&&!busy&&!!$('#ovl [data-conv]'),async run(){flags.slots=0;
-   await say(`Its imprint slots are full: a 1★ holds 1, a 2★ holds 2, a 3★ holds 3. It gains Absorb LV either way. <b>Replace</b> the old imprint with the new one, or <b>convert</b> the new one into extra Absorb LV. Nothing is wasted.`,{pos:'top',at:'#ovl .modal'})}},
+   await say(`Its imprint slots are full. The <b>grade</b> sets how many: a Common holds 1, a Rare 2, up to 5 on a Prototype. It gains Absorb LV either way. <b>Replace</b> the old imprint with the new one, or <b>convert</b> the new one into extra Absorb LV. Nothing is wasted.`,{pos:'top',at:'#ovl .modal'})}},
   {id:'cores',when:()=>flags.cache&&!busy&&!!$('#ovl').innerHTML,async run(t){flags.cache=0;await sleep(900);chk(t);
    await say(`A core cache. <b>Cores</b> plug into the Summoner and change how the machine itself behaves. Pick one.`,{pos:'top',at:'#ovl .modal'})}},
   {id:'lost',when:()=>flags.lost&&calmNow(),async run(){flags.lost=0;
@@ -3180,7 +3181,7 @@ function swapUnits(s,u){const [sx,sy,ux,uy]=[s.x,s.y,u.x,u.y];
 // Absorb LV first). A new star opens a slot and adds a trait (traits). With the slots full the player replaces one (its levels turn
 // into Absorb LV) or converts the new one into Absorb LV. Locked units are never consumed (absorb, Hold to absorb, scrap).
 // absorbState() is the rule, shared with the sim.
-const impSlots=u=>(BAL.absorb.slots[u.lvl]||0)+((u.g||0)>=4?1:0),impN=u=>Object.keys(u.imp||{}).length;
+const impSlots=u=>BAL.absorb.slots[u.g||0]||1,impN=u=>Object.keys(u.imp||{}).length;
 const impPlan=(s,u)=>{const k=giveOf(s);return u.imp&&u.imp[k]!=null?'level':impN(u)<impSlots(u)?'add':'full'};
 const absorbGain=s=>{const A=BAL.absorb;return A.donor[s.lvl]+(s.ax||0)+traits(s).reduce((a,x)=>a+(x.id==='spare'?tv(x):0),0)+Object.entries(s.imp||{}).reduce((a,[k,l])=>a+l*convOf(k),0)+(RAR(s.type)===2?A.rare:0)+(s.rally?A.rally:0)+iv('fusion')};
 // s is absorbed into u. choice (slots full): {replace:imprintId} or {convert:1}. Returns what happened, for the feedback.
@@ -3212,7 +3213,7 @@ const impDots=(tr,imp)=>{const a=Object.entries(imp||{}).map(([k,l])=>`<i class=
  b=(tr||[]).map(x=>`<i class="ip own" style="--ic:${TCOL[TRAIT[x.id].t]}" title="Trait: ${TRAIT[x.id].n}"><i class="tgem"></i></i>`).join('');return a||b?`<span class="ips">${a}${b}</span>`:''};
 // ---------- INSPECTION PANEL (imprints v2, owner 2026-12-01) ----------
 // Selecting a unit swaps the slot column for its panel (the machine stays in the DOM, hidden): header with stats and the
-// Absorb LV bar, its absorption slots (open / empty / locked by stars), its traits below them (one per star, locked rows show
+// Absorb LV bar, its absorption slots (filled / empty, as many as its grade gives), its traits below them (one per star, locked rows show
 // the star that adds the next), and a row with its base ability and its 3★ class signature. "← Slot Machine", deselecting, Esc or BATTLE! bring the machine back. On a phone the
 // slot column sits under the field, so the panel does too (in both tabs). INSP: a unit opened by right-click (not selected).
 const BASEAB={
@@ -3252,13 +3253,12 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
  return head+inspBody(u)}
 // the unit panel below its header: absorption slots, traits, abilities (the battle panel, fighterHTML, shows them too)
 function inspBody(u){const P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,n=impSlots(u),ks=Object.keys(u.imp||{});
- const pr=(u.g||0)>=4?1:0,slot=i=>{if(i>=n)return `<div class="islot lock">${LOCK}<span>Locked · opens at ${'★'.repeat(i+1-pr)}</span></div>`;
-  const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
+ const slot=i=>{const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
   return impSlotHTML(k,u.imp[k])};
  const ts=traits(u),own=i=>{const x=ts[i];if(!x)return `<div class="islot own lock">${LOCK}<span>Locked · a new trait at ${'★'.repeat(i+1)}</span></div>`;
   const T=TRAIT[x.id];return `<div class="islot own" style="--ic:${TCOL[T.t]}"><i class="tgem"></i><div class="grow"><b>${T.n}${T.t?` <em>${TNAME[T.t]}</em>`:''}</b><small>${tdesc(x,u)}</small></div>${T.v?`<span class="pips" title="value roll ${x.r+1} of 5">${[0,1,2,3,4].map(j=>`<i class="${j<=x.r?'on':''}"></i>`).join('')}</span>`:''}</div>`};
  const B=BASEAB[u.type],t3=P?P.t3:null;
- return `<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use</span></div><div class="insp-slots">${slot(0)}${slot(1)}${slot(2)}${pr?slot(3):''}</div>
+ return `<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use · ${GRADE[u.g||0]} ${n} slot${n>1?'s':''}</span></div><div class="insp-slots">${Array.from({length:Math.max(n,ks.length)},(_,i)=>slot(i)).join('')}</div>
   <div class="plabel"><span>Traits</span><span>${ts.length}/3</span></div><div class="insp-slots">${own(0)}${own(1)}${own(2)}</div>
   <div class="plabel"><span>Abilities</span></div><div class="insp-own">
   <button class="itile" style="--ic:${UNITS[u.type].c}"><i class="dot"></i><b>${B.n}</b><small>Base ability</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>
@@ -3313,9 +3313,9 @@ function absorbInto(s,u,choice,o={}){
   const ne=unitEl(u.id);if(ne){const c=rc(ne);ne.classList.remove('mergepop');void ne.offsetWidth;ne.classList.add('mergepop');FX.sparks(c.x,c.y,o.quick?7:14,.8);FX.dust(c.x,c.y+c.h*.35,2);
    ne.querySelector('.lvup')?.remove();const t=document.createElement('div'),I=IMPRINT[r.imp];t.className='lvup abs';
    // the imprint it took on, in its colour: IMPRINT GAINED · Deadeye I / Deadeye II ▲ with what it does now. A new star also
-   // says which absorption slot opened and which new trait it rolled.
+   // says which new trait it rolled.
    const ig=r.res==='convert'?`${impIcon(r.imp)}${I.n} → Absorb LV`:`<em>${r.res==='level'?'IMPRINT UP':'IMPRINT GAINED'}</em>${impIcon(r.imp)}${I.n} ${ROMAN[r.lv]}${r.res==='level'?' ▲':''} <i>${I.d(r.lv)}</i>`;
-   t.innerHTML=`<b>${r.star?`${'★'.repeat(r.star)} ${r.star}-STAR`:`Absorb LV ${abLv(u)}`}</b><span class="impg" style="--ic:${I.c}">${ig}</span>${r.star?`<span class="impg">Slot ${impSlots(u)} open${r.tr.map(x=>` · new trait <b style="color:${TCOL[TRAIT[x.id].t]}">${TRAIT[x.id].n}</b>`).join('')}</span>`:''}<small>+${r.gain} Absorb LV${r.credits?` · +${r.credits} credits`:''}${r.energy?` · +${r.energy} energy`:''}</small>`;
+   t.innerHTML=`<b>${r.star?`${'★'.repeat(r.star)} ${r.star}-STAR`:`Absorb LV ${abLv(u)}`}</b><span class="impg" style="--ic:${I.c}">${ig}</span>${r.star&&r.tr.length?`<span class="impg">${r.tr.map(x=>`New trait <b style="color:${TCOL[TRAIT[x.id].t]}">${TRAIT[x.id].n}</b>`).join(' · ')}</span>`:''}<small>+${r.gain} Absorb LV${r.credits?` · +${r.credits} credits`:''}${r.energy?` · +${r.energy} energy`:''}</small>`;
    if(r.star){t.classList.add('star');shake(.18);FX.tokens(c.x,c.y,10,.9)}
    ne.appendChild(t);setTimeout(()=>t.remove(),o.quick?900:2000)}
   SFX.play('absorb',{vol:o.quick?.45:.7,rate:1+Math.min(.5,(o.k||0)*.05)});buzz(o.quick?6:[8,20,12]);
