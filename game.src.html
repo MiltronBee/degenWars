@@ -1702,9 +1702,9 @@ function addSheet(k,j){j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row)
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
  addSheet(k,j);new Image().src=j.url}).catch(()=>{})));
 // Grade models (docs/design.md "Grade art", owner 2026-12-11): a troop has its own model at a grade, drawn from
-// assets/units/<type>-g<N>/sheet-v2 with the type's clips. GSKIN: the grades that have one so far. They load on demand, not
+// assets/units/<type>-g<N>/sheet-v2 with the type's clips. GSKIN: the grades that have one (all 7 troops, g1-g4). They load on demand, not
 // with the page (loadSheet); skin() keeps the type's sheet until the grade's has loaded, then the field redraws.
-const GSKIN={soldier:[1,2,3,4]},sheetLoads={},sheetFail={};
+const GSKIN=Object.fromEntries(['soldier','lancer','sniper','outrider','drone','hacker','commander'].map(t=>[t,[1,2,3,4]])),sheetLoads={},sheetFail={};
 const skinKey=(t,g)=>g&&GSKIN[t]&&GSKIN[t].includes(g)?`${t}-g${g}`:t;
 const skin=u=>{const k=skinKey(u.type,u.g);return SHEETS[k]?k:u.type};
 // a unit whose grade model is still on its way is drawn hidden (renderField), so the Common art never shows first; it appears
@@ -1720,14 +1720,16 @@ function loadSheet(k){if(SHEETS[k])return Promise.resolve();
  return sheetLoads[k]||(sheetLoads[k]=fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=sheetUrl(k)+'.webp'})
   .then(()=>{addSheet(k,j);redraw()})).catch(()=>{sheetFail[k]=1;redraw()}))}
 // every grade model loads in the background once the page's own sheets are in, one at a time, the likeliest grade first, so a
-// unit of any grade (a full board's Prototype at wave 1, an F1 test unit) usually finds its sheet already here
+// unit of any grade (a full board's Prototype at wave 1, an F1 test unit) usually finds its sheet already here. Not on a phone
+// or a data saver: the 28 grade sheets are ~18 MB; there prefetchSkins (the grades the reels can roll) and renderField load them
 sheetsReady.then(()=>{const ks=[],idle=f=>(window.requestIdleCallback||setTimeout)(f,{timeout:2000});
+ if(innerWidth<980||navigator.connection&&navigator.connection.saveData)return;
  for(let g=1;g<=4;g++)for(const t in GSKIN)if(GSKIN[t].includes(g))ks.push(skinKey(t,g));
  const next=()=>{const k=ks.shift();if(k)loadSheet(k).then(()=>idle(next))};idle(next)});
 // the grades the reels can roll by the next wave (BAL.grade.odds): their models load in the background before they are needed
 function prefetchSkins(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w+1>=o[0])row=o;
  for(const t in GSKIN)for(const g of GSKIN[t])if((row[g+1]||0)>0)loadSheet(skinKey(t,g))}
-function sheetBox(k){const S=SHEETS[k];if(!S)return null;const sw=(k.startsWith('orb')?.45:k==='drone'?1.1:.95)*S.ppm/S.frameWidth*100;
+function sheetBox(k){const S=SHEETS[k];if(!S)return null;const sw=(k.startsWith('orb')?.45:k.startsWith('drone')?1.1:.95)*S.ppm/S.frameWidth*100;
  return {style:`width:calc(var(--uz,1) * ${S.w.toFixed(2)}%);aspect-ratio:${S.frameWidth}/${S.frameHeight};--tx:${(-S.foot[0]*100).toFixed(1)}%;--ty:${(-S.foot[1]*100).toFixed(1)}%;--fx:${S.foot[0]};--fy:${S.foot[1]};--hy:${S.head??.1};--sw:${sw.toFixed(1)}%`,
   body:`<div class="sheet" data-k="${k}" style="background-image:url(${S.url});background-size:${S.cols*100}% ${S.rows*100}%"></div>`}}
 const anims=new Set();
@@ -4265,7 +4267,11 @@ function floatTxt(f,t,col){if(!f.el)return;const s=document.createElement('span'
 // mirrored when the sprite turns. Measured on the shoot frames: the Grunt's forearm cannon, the Longshot's rail tip, the Wasp's
 // nose guns, the Deployer's hand, an orb's middle, the Spitter's acid throat at the bottom of its heave (owner: from the mouth).
 const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.91],orb:[0,1.86],'e-spitter':[-.06,1.12],
- 'soldier-g1':[.9,1.81],'soldier-g2':[.91,2.02],'soldier-g3':[1.15,2.08],'soldier-g4':[.95,1.98]}; // grade models: the gun tip found on their shoot frames
+ 'soldier-g1':[.9,1.81],'soldier-g2':[.91,2.02],'soldier-g3':[1.15,2.08],'soldier-g4':[.95,1.98],
+ 'sniper-g1':[1.32,2.06],'sniper-g2':[1.37,2.27],'sniper-g3':[1.5,2.35],'sniper-g4':[1.34,2.35],
+ 'drone-g1':[.89,1.55],'drone-g2':[.99,1.12],'drone-g3':[1.05,1.21],'drone-g4':[1.06,1.21],
+ 'hacker-g1':[.62,.82],'hacker-g2':[.67,1.01],'hacker-g3':[.67,.97],'hacker-g4':[.69,.95]}; // grade models: the gun tip (the Wasp's
+ // Rare: its nose; Epic up: the stinger gun under it) or the Deployer's hand, found on their shoot/hack frames
 // a fighter's point in viewport px, read off its drawn body (so camera shake and the finale zoom are included): its muzzle
 // (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot
 function fpt(f,gun){const b=bodyOf(f);if(!b)return null;const r=brect(b);if(!r.width)return null;

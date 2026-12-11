@@ -871,7 +871,9 @@
   "grade": 1,
   "height": 2.8,
   "model": true,
-  "updated": 1797009946
+  "updated": 1797011307,
+  "model_approved": true,
+  "rig": true
  },
  "lancer-g2": {
   "name": "Lancer (Epic)",
@@ -881,7 +883,9 @@
   "grade": 2,
   "height": 2.97,
   "model": true,
-  "updated": 1797009950
+  "updated": 1797011309,
+  "model_approved": true,
+  "rig": true
  },
  "lancer-g3": {
   "name": "Lancer (Legendary)",
@@ -891,7 +895,9 @@
   "grade": 3,
   "height": 3.16,
   "model": true,
-  "updated": 1797009961
+  "updated": 1797011305,
+  "model_approved": true,
+  "rig": true
  },
  "lancer-g4": {
   "name": "Lancer (Prototype)",
@@ -901,7 +907,9 @@
   "grade": 4,
   "height": 3.16,
   "model": true,
-  "updated": 1797009944
+  "updated": 1797011307,
+  "model_approved": true,
+  "rig": true
  },
  "sniper-g1": {
   "name": "Longshot (Rare)",
@@ -911,7 +919,9 @@
   "grade": 1,
   "height": 3.0,
   "model": true,
-  "updated": 1797009969
+  "updated": 1797011302,
+  "model_approved": true,
+  "rig": true
  },
  "sniper-g2": {
   "name": "Longshot (Epic)",
@@ -921,7 +931,9 @@
   "grade": 2,
   "height": 3.18,
   "model": true,
-  "updated": 1797009951
+  "updated": 1797011327,
+  "model_approved": true,
+  "rig": true
  },
  "sniper-g3": {
   "name": "Longshot (Legendary)",
@@ -931,7 +943,9 @@
   "grade": 3,
   "height": 3.39,
   "model": true,
-  "updated": 1797010030
+  "updated": 1797011335,
+  "model_approved": true,
+  "rig": true
  },
  "sniper-g4": {
   "name": "Longshot (Prototype)",
@@ -941,7 +955,9 @@
   "grade": 4,
   "height": 3.39,
   "model": true,
-  "updated": 1797010052
+  "updated": 1797011337,
+  "model_approved": true,
+  "rig": true
  },
  "outrider-g1": {
   "name": "Outrider (Rare)",
@@ -951,7 +967,9 @@
   "grade": 1,
   "height": 2.8,
   "model": true,
-  "updated": 1797010076
+  "updated": 1797011337,
+  "model_approved": true,
+  "rig": true
  },
  "outrider-g2": {
   "name": "Outrider (Epic)",
@@ -961,7 +979,9 @@
   "grade": 2,
   "height": 2.97,
   "model": true,
-  "updated": 1797010075
+  "updated": 1797011335,
+  "model_approved": true,
+  "rig": true
  },
  "outrider-g3": {
   "name": "Outrider (Legendary)",
@@ -971,7 +991,9 @@
   "grade": 3,
   "height": 3.16,
   "model": true,
-  "updated": 1797010115
+  "updated": 1797011352,
+  "model_approved": true,
+  "rig": true
  },
  "outrider-g4": {
   "name": "Outrider (Prototype)",
@@ -981,7 +1003,9 @@
   "grade": 4,
   "height": 3.16,
   "model": true,
-  "updated": 1797010121
+  "updated": 1797011366,
+  "model_approved": true,
+  "rig": true
  },
  "drone-g1": {
   "name": "Wasp (Rare)",
@@ -990,7 +1014,8 @@
   "approved": "g1",
   "grade": 1,
   "model": true,
-  "updated": 1797010246
+  "updated": 1797010246,
+  "model_approved": true
  },
  "drone-g2": {
   "name": "Wasp (Epic)",
@@ -999,7 +1024,8 @@
   "approved": "g2",
   "grade": 2,
   "model": true,
-  "updated": 1797010177
+  "updated": 1797010177,
+  "model_approved": true
  },
  "drone-g3": {
   "name": "Wasp (Legendary)",
@@ -1008,7 +1034,8 @@
   "approved": "g3",
   "grade": 3,
   "model": true,
-  "updated": 1797010181
+  "updated": 1797010181,
+  "model_approved": true
  },
  "drone-g4": {
   "name": "Wasp (Prototype)",
@@ -1017,7 +1044,8 @@
   "approved": "g4",
   "grade": 4,
   "model": true,
-  "updated": 1797010185
+  "updated": 1797010185,
+  "model_approved": true
  },
  "hacker-g1": {
   "name": "Deployer (Rare)",
@@ -1027,7 +1055,9 @@
   "grade": 1,
   "height": 1.4,
   "model": true,
-  "updated": 1797010246
+  "updated": 1797011367,
+  "model_approved": true,
+  "rig": true
  },
  "hacker-g2": {
   "name": "Deployer (Epic)",
@@ -1037,7 +1067,9 @@
   "grade": 2,
   "height": 1.47,
   "model": true,
-  "updated": 1797010248
+  "updated": 1797011368,
+  "model_approved": true,
+  "rig": true
  },
  "hacker-g3": {
   "name": "Deployer (Legendary)",
@@ -1047,7 +1079,9 @@
   "grade": 3,
   "height": 1.54,
   "model": true,
-  "updated": 1797010270
+  "updated": 1797011366,
+  "model_approved": true,
+  "rig": true
  },
  "hacker-g4": {
   "name": "Deployer (Prototype)",
@@ -1057,7 +1091,9 @@
   "grade": 4,
   "height": 1.54,
   "model": true,
-  "updated": 1797010301
+  "updated": 1797011378,
+  "model_approved": true,
+  "rig": true
  },
  "commander-g1": {
   "name": "Commander (Rare)",
@@ -1067,7 +1103,9 @@
   "grade": 1,
   "height": 3.0,
   "model": true,
-  "updated": 1797010276
+  "updated": 1797011392,
+  "model_approved": true,
+  "rig": true
  },
  "commander-g2": {
   "name": "Commander (Epic)",
@@ -1077,7 +1115,9 @@
   "grade": 2,
   "height": 3.18,
   "model": true,
-  "updated": 1797010301
+  "updated": 1797011394,
+  "model_approved": true,
+  "rig": true
  },
  "commander-g3": {
   "name": "Commander (Legendary)",
@@ -1087,7 +1127,9 @@
   "grade": 3,
   "height": 3.39,
   "model": true,
-  "updated": 1797010323
+  "updated": 1797011396,
+  "model_approved": true,
+  "rig": true
  },
  "commander-g4": {
   "name": "Commander (Prototype)",
@@ -1097,6 +1139,8 @@
   "grade": 4,
   "height": 3.39,
   "model": true,
-  "updated": 1797010334
+  "updated": 1797011397,
+  "model_approved": true,
+  "rig": true
  }
 }

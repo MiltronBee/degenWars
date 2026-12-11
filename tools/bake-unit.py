@@ -315,6 +315,16 @@ def attach_prop(s, arm, spec, unit_h):
     bpy.ops.import_scene.gltf(filepath=str(Path(spec['file']).expanduser()))
     new = [o for o in s.objects if o not in before]
     meshes = [o for o in new if o.type == 'MESH']
+    # recolor: {material name: [r, g, b] or [r, g, b, metallic]}: a grade model's weapon in its grade's colours (tools/make-weapons.py
+    # names its materials olive, oxide, steel, dark, brass, orange), so one prop serves every grade
+    for o in meshes:
+        for sl in o.material_slots:
+            m = sl.material; c = m and spec.get('recolor', {}).get(m.name.split('.')[0])
+            bs = c and m.node_tree and next((nd for nd in m.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED'), None)
+            if bs:
+                m = m.copy(); sl.material = m; bs = next(nd for nd in m.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
+                bs.inputs['Base Color'].default_value = tuple(c[:3]) + (1,)
+                if len(c) > 3: bs.inputs['Metallic'].default_value = c[3]
     root = bpy.data.objects.new('prop', None); s.collection.objects.link(root)
     for o in new:
         if o.parent is None or o.parent not in new: o.parent = root

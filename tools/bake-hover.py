@@ -36,6 +36,8 @@ BU = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(BU)
 sys.argv = _saved
 
 CFG = BU.CFG[UNIT]; HV = CFG.get('hover', {})
+# a grade model's own field look and texture saturation (data/bake.json, as tools/bake-unit.py's bake() applies them)
+BU.FIELD_LOOK.update(CFG.get('field_look', {})); BU.TEX_SAT = CFG.get('tex_sat')
 REF_H = HV.get('ref_h', 2.6)
 
 
