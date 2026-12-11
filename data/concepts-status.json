@@ -111,26 +111,46 @@
    "g1": {
     "desc": "Rare grade, refitted in a field workshop. Repaint the whole machine in steel blue-grey (#485354) and cold ash (#898F8C) instead of its old colours, cleaner, with only light rust at the edges, and a fresh aged-ivory stencil band and serial number across the chest. Repaint the tower shield to match and replace its oxide-red band with a crisp aged-ivory stencil band and a large serial number. Add a compact radio pack on its back with one tall thin whip antenna rising well above the head. The three round optics glow cool cyan (#8FD0C8) instead of amber. Same body shape, proportions and size, same pike and tower shield shapes. No cape, no banner (those belong to the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g2": {
     "desc": "Epic grade, up-armoured at a foundry. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded steel seams and blue-brown heat discolouration. Thick welded add-on plates over the torso and thighs and a heavy riveted pauldron on each shoulder, so the shoulders are clearly broader; the tower shield gets a second layer of riveted boiler plate and a row of short ram spikes along its edge; the pike's drill head is larger, with a heavy piston housing; two short exhaust stacks rise from the back. The three round optics glow violet-lilac (#D2A6D6) like mercury-vapour arc lamps instead of amber. About 10% bulkier, same stance. No cape, no banner (those belong to the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g3": {
     "desc": "Legendary grade, a decorated veteran ace, clearly bigger and more imposing than the original: about 20% taller and broader, heavier limbs. Repaint the WHOLE machine in aged ivory and bone white (#D4C9AD, #DDD9CE) instead of its old colours, with polished brass trim on the collar, joints, knees and elbows, the paint worn through to dark steel at the edges. A tall armoured gorget collar rises in front of the head housing and covers the lower half of it; a tall swept-back brass crest fin runs along the top of the head housing; large rounded brass-rimmed pauldrons on both shoulders; rows of painted black kill-tally marks. The tower shield is ivory with a polished brass rim, a big brass boss and rows of kill-tally marks; the pike is longer, with a brass-banded shaft and a gleaming steel drill head. Remove the oxide-red band. The three round optics glow white-hot molten gold (#F6D987) like a furnace instead of amber. No cape, no banner (those belong to the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g4": {
     "desc": "Prototype grade, an experimental black-box machine built on this same body, size and silhouette. Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal; ceramic-white armour plates bolted on the shoulders; exposed glass vacuum tubes and copper coils visible through an opening in the chest. The tower shield becomes ceramic-white plates framed in copper with a glowing coil along its edge; the pike's drill head is wrapped in three copper induction rings. The three round optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the gorget collar and the crest. No cape, no banner (those belong to the Commander).",
+    "png": true,
+    "meshy": true
+   },
+   "k2-bulwark": {
+    "desc": "Bulwark class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add massive riveted slab armour: a huge stepped armour plate on each shoulder, as tall as the head, like the merlons of a castle wall; a big loud-hailer siren horn on the left shoulder; and a heavy apron of overlapping armour plates hanging from the hips to the knees. The pike and the tower shield stay as they are. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-iron-wall": {
+    "desc": "Iron Wall class kit (3 stars), clearly bigger than the Bulwark kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the castle-merlon shoulder slabs, the siren horn and the armoured apron, and add a tall rampart back-plate rising well above the head, crowned with a row of short iron spikes, with a glowing red warning beacon lamp on top, and a ring of armoured pouches around the waist. The pike and the tower shield stay as they are. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k2-breaker": {
+    "desc": "Breaker class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a big hydraulic piston pack on the back with two thick pistons arching up over the shoulders; heavy spiked scrap plates on both shoulders like a bull-bar; and thick chains wrapped across the chest. The pike and the tower shield stay as they are. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-wrecker": {
+    "desc": "Wrecker class kit (3 stars), clearly bigger than the Breaker kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the piston pack, the spiked shoulder plates and the chains, and add a folded hydraulic crane boom on the back rising well above the head with a heavy hook hanging from it and a glowing red warning lamp at its tip, and two big exhaust stacks. The pike and the tower shield stay as they are. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    }
   },
   "approved": "v1",
-  "updated": 1797008375,
+  "updated": 1797009212,
   "model": true,
   "model_approved": true,
   "height": 2.8,
@@ -193,26 +213,46 @@
    "g1": {
     "desc": "Rare grade, refitted in a field workshop. Repaint the whole drone in deep clean gunmetal navy (#2E3A44) with crisp aged-ivory stripes across the body segments and an ivory stencil serial number, no rust; the rotor guards carry aged-ivory chevrons instead of mustard ones; a tall thin whip antenna rises from its back. The three round lenses glow cool cyan (#8FD0C8). Same wasp body shape, rotors, stinger cannon and size.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g2": {
     "desc": "Epic grade, up-armoured at a foundry. Thicker riveted plates on every body segment, heavy armoured rotor cages, a second stinger cannon beside the first and a short exhaust stack. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded steel seams and blue-brown heat discolouration. The three round lenses glow violet-lilac (#D2A6D6) like mercury-vapour arc lamps. About 10% bulkier.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g3": {
     "desc": "Legendary grade, a decorated veteran ace drone, clearly bigger: about 20% larger. Repaint the WHOLE drone in aged ivory and bone white (#D4C9AD, #DDD9CE), with polished brass rotor cages and brass trim on every segment, the paint worn through to dark steel at the edges; a swept-back brass crest fin along its back; twin stinger autocannons; rows of black kill-tally marks on the abdomen. The three round lenses glow white-hot molten gold (#F6D987).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g4": {
     "desc": "Prototype grade, an experimental black-box drone on this same body, size and silhouette. Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal; ceramic-white rotor cages; the stinger is a rail-gun wrapped in copper induction rings; glass vacuum tubes glowing inside the abdomen. The three round lenses glow with a prismatic magenta-pink core (#FF7AD9). Keep the brass crest fin.",
+    "png": true,
+    "meshy": true
+   },
+   "k2-hornet": {
+    "desc": "Hornet class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a big radar dome turret on top between the rotors, two long antennas swept back from the head like insect feelers, and a sensor pod on each side of the body. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-stinger": {
+    "desc": "Stinger class kit (3 stars), clearly bigger than the Hornet kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the radar dome, the long feelers and the sensor pods, and add a third pair of caged rotors at the tail, rising above the body, and a glowing red lamp on the dome. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k2-bomber": {
+    "desc": "Bomber class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a large bomb rack under the belly holding four fat finned bombs, and armoured cargo panniers on both sides of the body. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-payload": {
+    "desc": "Payload class kit (3 stars), clearly bigger than the Bomber kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the bomb rack and the panniers, and add one huge finned bomb slung under the body, as long as the body, and a glowing red warning beacon lamp on top of the drone. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    }
   },
   "approved": "v2",
-  "updated": 1797008377,
+  "updated": 1797009233,
   "model": true,
   "model_approved": true,
   "anim": [
@@ -247,26 +287,46 @@
    "g1": {
     "desc": "Rare grade, refitted in a field workshop. Repaint the whole machine in steel blue-grey (#485354) and cold ash (#898F8C) instead of its old colours, cleaner, with only light rust at the edges, and a fresh aged-ivory stencil band and serial number across the chest. The camouflage netting cloak becomes grey-blue and ash urban camouflage netting; a second, smaller sensor tube beside the big telescopic one. The three round optics glow cool cyan (#8FD0C8) instead of amber. Same tall lanky body, same long rail-cannon on the right forearm. No banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g2": {
     "desc": "Epic grade, up-armoured at a foundry. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded steel seams and blue-brown heat discolouration. Welded armour plates over the narrow torso and the upper legs, a heavy riveted pauldron on the gun-arm shoulder, a big finned radiator and capacitor pack on its back above the bipod spikes; the netting cloak is rust-brown and shorter. The three round optics glow violet-lilac (#D2A6D6) like mercury-vapour arc lamps instead of amber. About 10% bulkier, still tall and lanky. No banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g3": {
     "desc": "Legendary grade, a decorated veteran ace marksman. KEEP its tall, lanky, thin build exactly: the long stilt-like hydraulic legs, the narrow hunched torso and the thin arms; make it about 15% TALLER, NOT broader or bulkier. Repaint the WHOLE machine in aged ivory and bone white (#D4C9AD, #DDD9CE) instead of olive, with polished brass trim on the joints, knees and elbows, the paint worn through to dark steel at the edges. A narrow armoured gorget collar covers the lower half of the head housing; a tall swept-back brass crest fin along the top of the head; small slim brass-rimmed shoulder caps (not big pauldrons); rows of painted black kill-tally marks along the barrel. The rail-cannon on the right forearm is even longer, with brass cooling fins and a big brass-rimmed telescopic scope; the netting cloak becomes a short ivory-and-sand camouflage netting shawl. The three round optics glow white-hot molten gold (#F6D987) like a furnace instead of amber. No banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g4": {
     "desc": "Prototype grade, an experimental black-box machine built on this same tall, lanky, thin body with stilt-like legs, the same size and silhouette (not bulkier). Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal; small ceramic-white shoulder caps; exposed glass vacuum tubes and copper coils visible through an opening in the narrow chest. The rail-cannon is wrapped in three copper induction rings, with a glowing capacitor bank along the forearm; the netting shawl is gone. The three round optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the gorget collar and the crest. No banner.",
+    "png": true,
+    "meshy": true
+   },
+   "k2-marksman": {
+    "desc": "Marksman class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a tall power-cell backpack with two big glass capacitor cylinders and thick cables running down the arm; a large hooded targeting visor swung down over the head housing; and a tall thin antenna mast. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-railmaster": {
+    "desc": "Railmaster class kit (3 stars), clearly bigger than the Marksman kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the capacitor backpack, the hooded visor and the antenna mast, and add a big radar dish on a tall mast rising well above the head from the backpack, with a glowing red lamp at its centre, and a second pair of capacitor cylinders on the hips. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k2-ghost": {
+    "desc": "Ghost class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a deep hood of long dark tattered stealth netting over the head housing and shoulders, so that only the three optics show; a pair of smoke-grenade launcher tubes on each shoulder; and a dark cracked mask plate over the lower face. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-phantom": {
+    "desc": "Phantom class kit (3 stars), clearly bigger than the Ghost kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the stealth hood, the shoulder smoke launchers and the mask plate, and add a jump-jet thruster pack on the back with two big nozzles angled down and two tall swept fins rising above the head with a glowing red lamp between them, and long tattered stealth netting hanging to the knees. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    }
   },
   "approved": "v1",
-  "updated": 1797008437,
+  "updated": 1797009215,
   "model": true,
   "model_approved": true,
   "height": 3.0,
@@ -306,26 +366,46 @@
    "g1": {
     "desc": "Rare grade, refitted in a field workshop. Repaint the whole machine in steel blue-grey (#485354) and cold ash (#898F8C) instead of its old colours, cleaner, with only light rust at the edges, and a fresh aged-ivory stencil band and serial number across the chest. Keep its aged brass trim. The cape-banner is deep slate navy with a crisp aged-ivory stencilled insignia instead of oxide red. The three round optics glow cool cyan (#8FD0C8) instead of amber. Same imposing body, sword and sidearm cannon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g2": {
     "desc": "Epic grade, up-armoured at a foundry. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded steel seams and blue-brown heat discolouration. Thick welded plates and broad riveted pauldrons, so the shoulders are clearly broader; the cape-banner is heavy burnt-umber leather with riveted steel plates along its hem; the sword has a heavier serrated back. The three round optics glow violet-lilac (#D2A6D6) like mercury-vapour arc lamps instead of amber. About 10% bulkier.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g3": {
     "desc": "Legendary grade, a decorated veteran ace, clearly bigger and more imposing than the original: about 20% taller and broader, heavier limbs. Repaint the WHOLE machine in aged ivory and bone white (#D4C9AD, #DDD9CE) instead of its old colours, with polished brass trim on the collar, joints, knees and elbows, the paint worn through to dark steel at the edges. A tall armoured gorget collar rises in front of the head housing and covers the lower half of it; a tall swept-back brass crest fin runs along the top of the head housing; large rounded brass-rimmed pauldrons on both shoulders; rows of painted black kill-tally marks. The cape-banner is deep crimson-oxide with a gold-embroidered border, hung from a brass standard; the sword is gleaming steel with a brass guard; rows of brass medals on the chest. The three round optics glow white-hot molten gold (#F6D987) like a furnace instead of amber.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g4": {
     "desc": "Prototype grade, an experimental black-box machine built on this same body, size and silhouette. Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal; ceramic-white armour plates bolted on the shoulders; exposed glass vacuum tubes and copper coils visible through an opening in the chest. The cape-banner becomes overlapping ceramic-white scales on a dark mesh; the sword blade is wrapped in copper induction rings with a glowing edge. The three round optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the gorget collar and the crest.",
+    "png": true,
+    "meshy": true
+   },
+   "k2-warlord": {
+    "desc": "Warlord class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a crown-like ring of tall armoured periscopes around the head housing; a large loudspeaker horn on each shoulder, pointing forward; and heavy riveted medal plaques on the chest. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-warmaster": {
+    "desc": "Warmaster class kit (3 stars), clearly bigger than the Warlord kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the periscope crown, the loudspeaker horns and the medal plaques, and add a big rack of signal-flare mortars on the back rising well above the head with a glowing red warning beacon lamp on top, and heavy armoured tassets on the hips. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k2-duelist": {
+    "desc": "Duelist class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a tall stiff mohawk plume of steel blades on the head housing; a big flared duelling pauldron on the sword-arm shoulder rising above the head; and a sash of trophies (dog tags and broken blades) across the chest. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-champion": {
+    "desc": "Champion class kit (3 stars), clearly bigger than the Duelist kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the blade plume, the duelling pauldron and the trophy sash, and add a huge ring of brass blades on the back like a halo rising above the head with a glowing red lamp at its top, and a second flared pauldron on the other shoulder. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    }
   },
   "approved": "v1",
-  "updated": 1797008382,
+  "updated": 1797009239,
   "model": true,
   "model_approved": true,
   "height": 3.0,
@@ -366,26 +446,46 @@
    "g1": {
     "desc": "Rare grade, refitted in a field workshop. Repaint the whole machine in steel blue-grey (#485354) and cold ash (#898F8C) instead of its old colours, cleaner, with only light rust at the edges, and a fresh aged-ivory stencil band and serial number across the chest. An aged-ivory chevron replaces the mustard one; a tall thin whip antenna on its back; the battering ram spike is polished steel. The three round optics glow cool cyan (#8FD0C8) instead of amber. Same reverse-jointed sprinter legs, lean torso and turbine engine. No cape, no banner (those belong to the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g2": {
     "desc": "Epic grade, up-armoured at a foundry. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded steel seams and blue-brown heat discolouration. Thick welded plates over the torso and thighs, a heavy riveted pauldron on each shoulder; the ram spike has a heavier piston housing and serrated ridges; a bigger turbine with three exhaust stacks. The three round optics glow violet-lilac (#D2A6D6) like mercury-vapour arc lamps instead of amber. About 10% bulkier, same sprinter legs. No cape, no banner (those belong to the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g3": {
     "desc": "Legendary grade, a decorated veteran ace, clearly bigger and more imposing than the original: about 20% taller and broader, heavier limbs. Repaint the WHOLE machine in aged ivory and bone white (#D4C9AD, #DDD9CE) instead of its old colours, with polished brass trim on the collar, joints, knees and elbows, the paint worn through to dark steel at the edges. A tall armoured gorget collar rises in front of the head housing and covers the lower half of it; a tall swept-back brass crest fin runs along the top of the head housing; large rounded brass-rimmed pauldrons on both shoulders; rows of painted black kill-tally marks. The turbine intake has a brass rim; the ram spike is gleaming steel with a brass collar; a racing number in a black roundel on the flank. The three round optics glow white-hot molten gold (#F6D987) like a furnace instead of amber. No cape, no banner (those belong to the Commander).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g4": {
     "desc": "Prototype grade, an experimental black-box machine built on this same body, size and silhouette. Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal; ceramic-white armour plates bolted on the shoulders; exposed glass vacuum tubes and copper coils visible through an opening in the chest. The turbine is a jet engine with a ceramic-white intake ring and glowing copper coils; the ram spike is wrapped in three copper induction rings. The three round optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the gorget collar and the crest. No cape, no banner (those belong to the Commander).",
+    "png": true,
+    "meshy": true
+   },
+   "k2-lancehead": {
+    "desc": "Lancehead class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a pair of huge forward-curving armoured horns on the head housing, like a charging bull's; a heavy wedge-shaped plough plate over the chest; and spiked scrap plates on both shoulders. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-drillhead": {
+    "desc": "Drillhead class kit (3 stars), clearly bigger than the Lancehead kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the bull horns, the chest plough and the spiked shoulder plates, and add a tall swept racing fin on the back rising well above the head with a glowing red lamp at its top, and a big drill cone on each knee pointing forward. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k2-raider": {
+    "desc": "Raider class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add twin rocket boosters on the back, each as long as the torso, angled up past the shoulders; a tall whip antenna; and bulging loot saddlebags on both hips. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-reaver": {
+    "desc": "Reaver class kit (3 stars), clearly bigger than the Raider kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the twin rocket boosters, the antenna and the saddlebags, and add a third, larger booster in the middle rising well above the head with a glowing red lamp on top, and jagged scrap armour plates on both shoulders. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    }
   },
   "approved": "v1",
-  "updated": 1797008377,
+  "updated": 1797009217,
   "model": true,
   "model_approved": true,
   "height": 2.8,
@@ -463,26 +563,46 @@
    "g1": {
     "desc": "Rare grade, refitted in a field workshop. Repaint the little robot in steel blue-grey (#485354) and cold ash (#898F8C) instead of olive and khaki, cleaner, with a fresh aged-ivory stencil band and serial number around its barrel body; a taller whip antenna; its blinking lights and the orbs in the drum are cool cyan; the three round lenses glow cool cyan (#8FD0C8). Same SMALL size and stubby proportions. Its hands stay empty: no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g2": {
     "desc": "Epic grade, up-armoured at a foundry. Riveted foundry plates on the barrel body and dome, a bigger double drum magazine on its back, two short exhaust stubs. Paint in burnt umber (#5C4838) and oxide red (#864F3B), with bare welded seams and heat discolouration; its lights and lenses glow violet-lilac (#D2A6D6) like arc lamps. Still SMALL, only slightly bulkier. Its hands stay empty: no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g3": {
     "desc": "Legendary grade, a decorated veteran. Repaint the little robot in aged ivory and bone white (#D4C9AD, #DDD9CE), polished brass trim on the dome, joints and drum, the paint worn through to dark steel at the edges; a small swept-back brass crest fin on the dome; a short gorget collar; a brass-rimmed drum full of polished brass orbs; rows of kill-tally marks. About 15% bigger but still much smaller than a soldier mech. Lights and lenses glow white-hot molten gold (#F6D987). Its hands stay empty: no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "g4": {
     "desc": "Prototype grade, an experimental black-box machine on this same small body. Strip all paint: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold; a ceramic-white dome; glass vacuum tubes and copper coils on the drum; the orbs glow magenta. The three round lenses glow with a prismatic magenta-pink core (#FF7AD9). Keep the crest. Its hands stay empty: no gun.",
+    "png": true,
+    "meshy": true
+   },
+   "k2-swarmer": {
+    "desc": "Swarmer class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a second orb drum on the other side of its back, so it carries two drums; a tall telescoping antenna with three small dishes; and a ring of small docked orbs around its waist. Its hands stay empty. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-hivemind": {
+    "desc": "Hivemind class kit (3 stars), clearly bigger than the Swarmer kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the two drums, the antenna and the orb ring, and add a tall hive-like tower of hexagonal orb sockets on its back, rising a full body-height above its head, with a glowing red lamp at its top. Its hands stay empty. Kit pieces in dark gunmetal with bold signal-blue (#5CC0E8) and white stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k2-overseer": {
+    "desc": "Overseer class kit (2 stars). Make the kit BIG and easy to read from far away, it must change the outline of the machine. Add a big armoured control backpack with a large round radar screen on top facing forward, rising above the dome; two big searchlights on the shoulders; and a heavy riveted armour skirt. Its hands stay empty. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "k3-architect": {
+    "desc": "Architect class kit (3 stars), clearly bigger than the Overseer kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the control backpack with its screen, the searchlights and the armour skirt, and add a folding crane-like manipulator arm on the back reaching well above its head and holding a big glowing orb, with a glowing red lamp on the arm's elbow. Its hands stay empty. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
    }
   },
   "approved": "v2",
-  "updated": 1797008372,
+  "updated": 1797009237,
   "model": true,
   "model_approved": true,
   "height": 1.4,
@@ -742,5 +862,197 @@
   "updated": 1797005620,
   "model_approved": true,
   "rig": true
+ },
+ "lancer-g1": {
+  "name": "Lancer (Rare)",
+  "tier": "mech",
+  "source": "lancer",
+  "approved": "g1",
+  "grade": 1,
+  "height": 2.8,
+  "model": true,
+  "updated": 1797009946
+ },
+ "lancer-g2": {
+  "name": "Lancer (Epic)",
+  "tier": "mech",
+  "source": "lancer",
+  "approved": "g2",
+  "grade": 2,
+  "height": 2.97
+ },
+ "lancer-g3": {
+  "name": "Lancer (Legendary)",
+  "tier": "mech",
+  "source": "lancer",
+  "approved": "g3",
+  "grade": 3,
+  "height": 3.16
+ },
+ "lancer-g4": {
+  "name": "Lancer (Prototype)",
+  "tier": "mech",
+  "source": "lancer",
+  "approved": "g4",
+  "grade": 4,
+  "height": 3.16,
+  "model": true,
+  "updated": 1797009944
+ },
+ "sniper-g1": {
+  "name": "Longshot (Rare)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "g1",
+  "grade": 1,
+  "height": 3.0
+ },
+ "sniper-g2": {
+  "name": "Longshot (Epic)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "g2",
+  "grade": 2,
+  "height": 3.18
+ },
+ "sniper-g3": {
+  "name": "Longshot (Legendary)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "g3",
+  "grade": 3,
+  "height": 3.39
+ },
+ "sniper-g4": {
+  "name": "Longshot (Prototype)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "g4",
+  "grade": 4,
+  "height": 3.39
+ },
+ "outrider-g1": {
+  "name": "Outrider (Rare)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "g1",
+  "grade": 1,
+  "height": 2.8
+ },
+ "outrider-g2": {
+  "name": "Outrider (Epic)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "g2",
+  "grade": 2,
+  "height": 2.97
+ },
+ "outrider-g3": {
+  "name": "Outrider (Legendary)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "g3",
+  "grade": 3,
+  "height": 3.16
+ },
+ "outrider-g4": {
+  "name": "Outrider (Prototype)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "g4",
+  "grade": 4,
+  "height": 3.16
+ },
+ "drone-g1": {
+  "name": "Wasp (Rare)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "g1",
+  "grade": 1
+ },
+ "drone-g2": {
+  "name": "Wasp (Epic)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "g2",
+  "grade": 2
+ },
+ "drone-g3": {
+  "name": "Wasp (Legendary)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "g3",
+  "grade": 3
+ },
+ "drone-g4": {
+  "name": "Wasp (Prototype)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "g4",
+  "grade": 4
+ },
+ "hacker-g1": {
+  "name": "Deployer (Rare)",
+  "tier": "exosuit",
+  "source": "hacker",
+  "approved": "g1",
+  "grade": 1,
+  "height": 1.4
+ },
+ "hacker-g2": {
+  "name": "Deployer (Epic)",
+  "tier": "exosuit",
+  "source": "hacker",
+  "approved": "g2",
+  "grade": 2,
+  "height": 1.47
+ },
+ "hacker-g3": {
+  "name": "Deployer (Legendary)",
+  "tier": "exosuit",
+  "source": "hacker",
+  "approved": "g3",
+  "grade": 3,
+  "height": 1.54
+ },
+ "hacker-g4": {
+  "name": "Deployer (Prototype)",
+  "tier": "exosuit",
+  "source": "hacker",
+  "approved": "g4",
+  "grade": 4,
+  "height": 1.54
+ },
+ "commander-g1": {
+  "name": "Commander (Rare)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "g1",
+  "grade": 1,
+  "height": 3.0
+ },
+ "commander-g2": {
+  "name": "Commander (Epic)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "g2",
+  "grade": 2,
+  "height": 3.18
+ },
+ "commander-g3": {
+  "name": "Commander (Legendary)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "g3",
+  "grade": 3,
+  "height": 3.39
+ },
+ "commander-g4": {
+  "name": "Commander (Prototype)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "g4",
+  "grade": 4,
+  "height": 3.39
  }
 }

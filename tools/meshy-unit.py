@@ -75,6 +75,8 @@ def main():
         b64 = base64.b64encode(img.read_bytes()).decode()
         payload = {'image_url': f'data:image/png;base64,{b64}', 'model_type': 'smart-topology', 'ai_model': 'meshy-t2.5',
                    'target_polycount': 30000, 'should_texture': True, 'texture_model': 'meshy-n1', 'pose_mode': 'a-pose'}
+        if json.loads((ROOT / 'data' / 'concepts.json').read_text()).get(src, {}).get('humanoid', True) is False:
+            del payload['pose_mode']   # the Wasp: no body to put in an A-pose (and no rig: tools/bake-hover.py flies it)
         t = task(state, sfile, 'model', 'v1/image-to-3d', payload)
         fetch(t['model_urls']['glb'], out / 'model.glb')
         if t.get('thumbnail_url'):
