@@ -933,6 +933,7 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
 .sym.gild::before{opacity:1;background:radial-gradient(circle,rgba(255,226,140,.95),rgba(201,162,58,.55) 50%,transparent 72%)}
 .sym.snap img{animation:snapin .55s cubic-bezier(.3,1.8,.5,1)}
 @keyframes snapin{0%{transform:translateY(-40%) scale(1.4);filter:brightness(2.5)}}
+.fu.skinwait{visibility:hidden} /* its grade model is still loading (skinWait) */
 .fu.gild .lv{color:#ffe08a;text-shadow:0 0 6px #c9a23a,0 1px 2px #000}
 .fu.gild .lv::before{content:"◆"}
 @media(max-width:979px){.peek{width:24px;height:24px}.peek i{display:none}.hbtn{min-width:40px;height:18px;font-size:8px}}
@@ -2184,13 +2185,26 @@ const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS
 // Grade models (docs/design.md "Grade art", owner 2026-12-11): a troop has its own model at a grade, drawn from
 // assets/units/<type>-g<N>/sheet-v2 with the type's clips. GSKIN: the grades that have one so far. They load on demand, not
 // with the page (loadSheet); skin() keeps the type's sheet until the grade's has loaded, then the field redraws.
-const GSKIN={soldier:[1,2,3,4]},sheetLoads={};
+const GSKIN={soldier:[1,2,3,4]},sheetLoads={},sheetFail={};
 const skinKey=(t,g)=>g&&GSKIN[t]&&GSKIN[t].includes(g)?`${t}-g${g}`:t;
 const skin=u=>{const k=skinKey(u.type,u.g);return SHEETS[k]?k:u.type};
+// a unit whose grade model is still on its way is drawn hidden (renderField), so the Common art never shows first; it appears
+// when the sheet arrives, or with the type's sheet if it can't load (owner 2026-12-11: an F1 unit showed Common, then its grade)
+// On a slow line it waits at most SKIN_WAIT ms per unit, then shows the type's art until its own comes.
+const SKIN_WAIT=2500,skinSince={};
+const skinWait=u=>{const k=skinKey(u.type,u.g);if(k===u.type||SHEETS[k]||sheetFail[k])return false;const now=performance.now();
+ if(!skinSince[u.id]){skinSince[u.id]=now;setTimeout(()=>{if(R&&view==='game'&&R.phase!=='battle'&&R.army.some(v=>v.id===u.id)&&!SHEETS[k])renderField()},SKIN_WAIT+50)}
+ return now-skinSince[u.id]<SKIN_WAIT};
 function loadSheet(k){if(SHEETS[k])return Promise.resolve();
- return sheetLoads[k]||(sheetLoads[k]=fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>new Promise(ok=>{const im=new Image();im.onload=im.onerror=ok;im.src=sheetUrl(k)+'.webp'}).then(()=>{
-  addSheet(k,j);const fl=$('#field'); // not mid-fight (fighters keep their sheet) and not under a drag
-  if(R&&view==='game'&&R.phase!=='battle'&&fl&&!fl.classList.contains('dragging-on'))renderField()})).catch(()=>{}))}
+ const redraw=()=>{const fl=$('#field'); // only for a unit waiting on it, not mid-fight (fighters keep their sheet) or under a drag
+  if(R&&view==='game'&&R.phase!=='battle'&&fl&&!fl.classList.contains('dragging-on')&&R.army.some(u=>skinKey(u.type,u.g)===k))renderField()};
+ return sheetLoads[k]||(sheetLoads[k]=fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=sheetUrl(k)+'.webp'})
+  .then(()=>{addSheet(k,j);redraw()})).catch(()=>{sheetFail[k]=1;redraw()}))}
+// every grade model loads in the background once the page's own sheets are in, one at a time, the likeliest grade first, so a
+// unit of any grade (a full board's Prototype at wave 1, an F1 test unit) usually finds its sheet already here
+sheetsReady.then(()=>{const ks=[],idle=f=>(window.requestIdleCallback||setTimeout)(f,{timeout:2000});
+ for(let g=1;g<=4;g++)for(const t in GSKIN)if(GSKIN[t].includes(g))ks.push(skinKey(t,g));
+ const next=()=>{const k=ks.shift();if(k)loadSheet(k).then(()=>idle(next))};idle(next)});
 // the grades the reels can roll by the next wave (BAL.grade.odds): their models load in the background before they are needed
 function prefetchSkins(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w+1>=o[0])row=o;
  for(const t in GSKIN)for(const g of GSKIN[t])if((row[g+1]||0)>0)loadSheet(skinKey(t,g))}
@@ -5481,7 +5495,7 @@ function renderField(){
   info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed and Pause are on the rail; tap any unit, yours or theirs, to read it.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   for(const u of R.army){const k=skinKey(u.type,u.g);if(!SHEETS[k])loadSheet(k)}
-  units=R.army.map(u=>fu({id:u.id,k:skin(u),aura:UNITS[u.type].aura,spr:SHEETS[skin(u)]?'':sprite(u.type),lvl:u.lvl,alv:abLv(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')})).join('');
+  units=R.army.map(u=>fu({id:u.id,k:skin(u),aura:UNITS[u.type].aura,spr:SHEETS[skin(u)]?'':sprite(u.type),lvl:u.lvl,alv:abLv(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')+(skinWait(u)?' skinwait':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Drag it onto the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
   // a selected unit: its panel replaces the Summoner (renderInspect); down here only the quick actions stay
