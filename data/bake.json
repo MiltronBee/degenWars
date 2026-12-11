@@ -2055,7 +2055,7 @@
   "frame": 304,
   "props": [
    {
-    "file": "~/degenWars/assets/props/pike.glb",
+    "file": "~/degenWars/assets/props/pike-g3.glb",
     "bone": "LeftHand",
     "from": "LeftForeArm",
     "parent": "LeftHand",
@@ -2063,34 +2063,10 @@
     "length": 0.8,
     "forward": 0.0,
     "roll": 0,
-    "flip": 1,
-    "recolor": {
-     "olive": [
-      0.66,
-      0.62,
-      0.52
-     ],
-     "oxide": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "orange": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "steel": [
-      0.55,
-      0.55,
-      0.52
-     ]
-    }
+    "flip": 1
    },
    {
-    "file": "~/degenWars/assets/props/shield.glb",
+    "file": "~/degenWars/assets/props/shield-g3.glb",
     "bone": "RightHand",
     "from": "RightForeArm",
     "parent": "RightForeArm",
@@ -2099,31 +2075,7 @@
     "forward": -0.45,
     "roll": 180,
     "flip": 1,
-    "note": "shield on the camera-side arm so the shield wall reads in every pose",
-    "recolor": {
-     "olive": [
-      0.66,
-      0.62,
-      0.52
-     ],
-     "oxide": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "orange": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "steel": [
-      0.55,
-      0.55,
-      0.52
-     ]
-    }
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
    }
   ],
   "clipmap": {
@@ -2238,7 +2190,7 @@
   "frame": 304,
   "props": [
    {
-    "file": "~/degenWars/assets/props/pike.glb",
+    "file": "~/degenWars/assets/props/pike-g4.glb",
     "bone": "LeftHand",
     "from": "LeftForeArm",
     "parent": "LeftHand",
@@ -2246,40 +2198,10 @@
     "length": 0.8,
     "forward": 0.0,
     "roll": 0,
-    "flip": 1,
-    "recolor": {
-     "olive": [
-      0.74,
-      0.73,
-      0.7
-     ],
-     "oxide": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ],
-     "orange": [
-      0.9,
-      0.25,
-      0.7
-     ],
-     "steel": [
-      0.38,
-      0.36,
-      0.5,
-      0.9
-     ],
-     "brass": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ]
-    }
+    "flip": 1
    },
    {
-    "file": "~/degenWars/assets/props/shield.glb",
+    "file": "~/degenWars/assets/props/shield-g4.glb",
     "bone": "RightHand",
     "from": "RightForeArm",
     "parent": "RightForeArm",
@@ -2288,37 +2210,7 @@
     "forward": -0.45,
     "roll": 180,
     "flip": 1,
-    "note": "shield on the camera-side arm so the shield wall reads in every pose",
-    "recolor": {
-     "olive": [
-      0.74,
-      0.73,
-      0.7
-     ],
-     "oxide": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ],
-     "orange": [
-      0.9,
-      0.25,
-      0.7
-     ],
-     "steel": [
-      0.38,
-      0.36,
-      0.5,
-      0.9
-     ],
-     "brass": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ]
-    }
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
    }
   ],
   "clipmap": {
@@ -2722,7 +2614,7 @@
   "frame": 304,
   "props": [
    {
-    "file": "~/degenWars/assets/props/railrifle.glb",
+    "file": "~/degenWars/assets/props/railrifle-g3.glb",
     "bone": "RightHand",
     "from": "RightForeArm",
     "parent": "RightForeArm",
@@ -2730,31 +2622,7 @@
     "length": 0.42,
     "forward": 0.3,
     "roll": 0,
-    "flip": 1,
-    "recolor": {
-     "olive": [
-      0.66,
-      0.62,
-      0.52
-     ],
-     "oxide": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "orange": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "steel": [
-      0.55,
-      0.55,
-      0.52
-     ]
-    }
+    "flip": 1
    }
   ],
   "clipmap": {
@@ -2876,7 +2744,7 @@
   "frame": 304,
   "props": [
    {
-    "file": "~/degenWars/assets/props/railrifle.glb",
+    "file": "~/degenWars/assets/props/railrifle-g4.glb",
     "bone": "RightHand",
     "from": "RightForeArm",
     "parent": "RightForeArm",
@@ -2884,37 +2752,7 @@
     "length": 0.42,
     "forward": 0.3,
     "roll": 0,
-    "flip": 1,
-    "recolor": {
-     "olive": [
-      0.74,
-      0.73,
-      0.7
-     ],
-     "oxide": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ],
-     "orange": [
-      0.9,
-      0.25,
-      0.7
-     ],
-     "steel": [
-      0.38,
-      0.36,
-      0.5,
-      0.9
-     ],
-     "brass": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ]
-    }
+    "flip": 1
    }
   ],
   "clipmap": {
@@ -3376,7 +3214,7 @@
   "elev": 12,
   "frame": 342,
   "prop": {
-   "file": "~/degenWars/assets/props/drill.glb",
+   "file": "~/degenWars/assets/props/drill-g3.glb",
    "bone": "RightHand",
    "from": "RightForeArm",
    "parent": "RightForeArm",
@@ -3385,31 +3223,7 @@
    "forward": 0.25,
    "roll": 0,
    "flip": 1,
-   "note": "ram drill spike (Meshy dropped it); tools/make-props.py",
-   "recolor": {
-    "olive": [
-     0.66,
-     0.62,
-     0.52
-    ],
-    "oxide": [
-     0.55,
-     0.4,
-     0.16,
-     0.85
-    ],
-    "orange": [
-     0.55,
-     0.4,
-     0.16,
-     0.85
-    ],
-    "steel": [
-     0.55,
-     0.55,
-     0.52
-    ]
-   }
+   "note": "ram drill spike (Meshy dropped it); tools/make-props.py"
   },
   "clips": [
    [
@@ -3559,7 +3373,7 @@
   "elev": 12,
   "frame": 342,
   "prop": {
-   "file": "~/degenWars/assets/props/drill.glb",
+   "file": "~/degenWars/assets/props/drill-g4.glb",
    "bone": "RightHand",
    "from": "RightForeArm",
    "parent": "RightForeArm",
@@ -3568,37 +3382,7 @@
    "forward": 0.25,
    "roll": 0,
    "flip": 1,
-   "note": "ram drill spike (Meshy dropped it); tools/make-props.py",
-   "recolor": {
-    "olive": [
-     0.74,
-     0.73,
-     0.7
-    ],
-    "oxide": [
-     0.7,
-     0.36,
-     0.18,
-     0.9
-    ],
-    "orange": [
-     0.9,
-     0.25,
-     0.7
-    ],
-    "steel": [
-     0.38,
-     0.36,
-     0.5,
-     0.9
-    ],
-    "brass": [
-     0.7,
-     0.36,
-     0.18,
-     0.9
-    ]
-   }
+   "note": "ram drill spike (Meshy dropped it); tools/make-props.py"
   },
   "clips": [
    [
@@ -4498,7 +4282,7 @@
   "frame": 322,
   "props": [
    {
-    "file": "~/degenWars/assets/props/sword.glb",
+    "file": "~/degenWars/assets/props/sword-g3.glb",
     "bone": "RightHand",
     "from": "RightForeArm",
     "parent": "RightHand",
@@ -4506,31 +4290,7 @@
     "length": 0.42,
     "forward": 0.55,
     "roll": 0,
-    "flip": 1,
-    "recolor": {
-     "olive": [
-      0.66,
-      0.62,
-      0.52
-     ],
-     "oxide": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "orange": [
-      0.55,
-      0.4,
-      0.16,
-      0.85
-     ],
-     "steel": [
-      0.55,
-      0.55,
-      0.52
-     ]
-    }
+    "flip": 1
    }
   ],
   "clipmap": {
@@ -4659,7 +4419,7 @@
   "frame": 322,
   "props": [
    {
-    "file": "~/degenWars/assets/props/sword.glb",
+    "file": "~/degenWars/assets/props/sword-g4.glb",
     "bone": "RightHand",
     "from": "RightForeArm",
     "parent": "RightHand",
@@ -4667,37 +4427,7 @@
     "length": 0.42,
     "forward": 0.55,
     "roll": 0,
-    "flip": 1,
-    "recolor": {
-     "olive": [
-      0.74,
-      0.73,
-      0.7
-     ],
-     "oxide": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ],
-     "orange": [
-      0.9,
-      0.25,
-      0.7
-     ],
-     "steel": [
-      0.38,
-      0.36,
-      0.5,
-      0.9
-     ],
-     "brass": [
-      0.7,
-      0.36,
-      0.18,
-      0.9
-     ]
-    }
+    "flip": 1
    }
   ],
   "clipmap": {
