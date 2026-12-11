@@ -42,7 +42,9 @@ def blender_side(unit, outdir):
     bpy.context.view_layer.update()
     for o in tops:
         o.parent = root; o.matrix_parent_inverse = root.matrix_world.inverted()
-    cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = h * 1.12
+    # the frame (500x700) fits the height, or the widest side view if that is wider (the Wasp is longer than it is tall)
+    w = max(hi.x - lo.x, hi.y - lo.y)
+    cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = max(h, w * 700 / 500) * 1.12
     co = bpy.data.objects.new('cam', cam); s.collection.objects.link(co); s.camera = co
     co.location = (mid.x, mid.y - 10 * h, mid.z); co.rotation_euler = (math.radians(90), 0, 0)
     for name, rot, energy in (('key', (50, 0, -35), 3.2), ('fill', (60, 0, 40), 1.4), ('rim', (110, 0, 180), 2.0)):
