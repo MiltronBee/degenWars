@@ -136,6 +136,9 @@ def build():
     yaw.rotation_euler = (0, 0, math.radians(float(os.environ.get('YAW', HV.get('yaw', 145)))))
     lo, hi = BU.bounds([body]); size = hi.z - lo.z
     base_z = HV.get('hover_m', 1.25) + size / 2        # hover height of the craft's centre above the ground (z = 0)
+    if BU.KIT:   # a star kit (tools/kits.py, data/kits.json): pieces on the craft's top, belly, flanks... riding with it
+        sys.path.insert(0, str(ROOT / 'tools')); import kits
+        kits.build_craft(s, craft, body, HV.get('length_m', 1.5), CFG.get('grade_of', UNIT), BU.KIT); BU.matte()
     return s, body, craft, rotors, base_z
 
 

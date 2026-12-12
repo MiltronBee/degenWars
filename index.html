@@ -2188,11 +2188,12 @@ const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS
 const GSKIN=Object.fromEntries(['soldier','lancer','sniper','outrider','drone','hacker','commander'].map(t=>[t,[1,2,3,4]])),sheetLoads={},sheetFail={};
 const skinKey=(t,g)=>g&&GSKIN[t]&&GSKIN[t].includes(g)?`${t}-g${g}`:t;
 // Star kits (docs/design.md "Star kits", owner 2026-12-11): from 2★ a unit wears its class's kit, bigger at 3★ (data/kits.json,
-// tools/kits.py), baked on each grade model: assets/units/<grade model>/kit-<class>, key "<grade model>/<class>". KSKIN: the
-// troops whose kits are baked so far. skin() takes the kit sheet once loaded, else the grade's, else the type's.
-const KSKIN={soldier:['rifleman','sharpshooter','grenadier','demolisher']};
-const kitOf=(u,lv=u.lvl)=>{const p=u.p&&u.p[0],P=lv>=2&&p!=null&&PATHS[u.type]&&PATHS[u.type][p];if(!P)return null;
- const n=(lv>=3?P.t3:P.n).toLowerCase();return KSKIN[u.type]&&KSKIN[u.type].includes(n)?n:null};
+// tools/kits.py), baked on each grade model: assets/units/<grade model>/kit-<class>, key "<grade model>/<class>" (the class
+// name lowercased, spaces as hyphens: Iron Wall -> iron-wall). KSKIN: the troops whose kits are baked (all seven).
+// skin() takes the kit sheet once loaded, else the grade's, else the type's.
+const KSKIN=new Set(['soldier','lancer','sniper','outrider','drone','hacker','commander']);
+const kitOf=(u,lv=u.lvl)=>{const p=u.p&&u.p[0],P=lv>=2&&p!=null&&KSKIN.has(u.type)&&PATHS[u.type]&&PATHS[u.type][p];
+ return P?(lv>=3?P.t3:P.n).toLowerCase().replace(/\s+/g,'-'):null};
 const kitKey=(u,lv)=>{const n=kitOf(u,lv);return n?`${skinKey(u.type,u.g)}/${n}`:null};
 const skin=u=>{const kk=kitKey(u),k=skinKey(u.type,u.g);return kk&&SHEETS[kk]?kk:SHEETS[k]?k:u.type};
 // a unit whose grade model is still on its way is drawn hidden (renderField), so the Common art never shows first; it appears
