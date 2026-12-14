@@ -1993,6 +1993,34 @@ The owner's brief: waves 20 and 30 only scaled the wave-10 boss's numbers; give 
 - **Sim** (`?sim=1`): `simPin` (the expert picks the cells with the best expected wanted lines, `simWant` favouring the types the army has fewest of; the novice pins the centre half its turns, or a pair's two cells with Sticky Center; the rookie never pins), `simSpin` holds them and plays the Flywheel's free spin, `simEval` plays Gravity Hopper cascades (2 at most) and banks the Flywheel spin, `simHire` hires with Mercenary Terminal (+1 contract per boss in `simRun`), and `SIMP.core` now ranks hopper 9, flywheel 7, sticky 5, merc 4. `dwSim.run` takes `pin:false` and returns `arena`/`call` (fights where the phases fired); `dwSim.fight` returns their rates. `tools/sim-report.py` runs the 1,000-run comparison and prints the table below.
 - **Dev panel**: F1's quick list has `hard.elite` and `hard.boss`; each boss card edits `arena.*` and `call.at`; the wave previews include the bonus.
 
+## Difficulty v9: a smooth wave total, gentler waves 2-10 (owner, 2026-12-14)
+
+The owner's two runs of 2026-12-14 (logs/degenwars-battles-20261214-0907.json, level 1, Bastion, 3 spins) died at waves 8 and 9: "enemy HP scales too much and we fall behind in damage, even merging". They pointed at Slotbound's stage pages (wikily.gg/slotbound/stages/open-forest), and later added "not super easy".
+
+- **Slotbound for reference.** Enemies have fixed stats per type: Goblin 45 HP / 6 ATK, Orc 220/13, Axe Raider 130/12, Charge Orc 360/18, Warg Orc 360/30, War Chief 1250/30, Veteran 3300/30, and the wave-10 boss Grimwolf 1900/20. A wave gets harder through tougher types and more of them. Hard's wave totals: 45 (wave 1), ~200 (4), ~760 (8), ~830 (9), ~1730 (15), ~8000 (29). Its units: Warrior 70/9, Soldier 2★ 127/16, Knight 3★ 350/28.
+- **Ours before v9.** About 2-2.7× those totals at waves 2-4 and 8-9, against weaker troops (Grunt 40/7).
+- **The sawtooth.** `waveScale` divided the old count by the new one, both rounded up. So waves 2, 4, 6 and 8 gave every enemy ×1.5, ×1.33, ×1.25 and ×1.2. 4 of the owner's 6 losses were on even waves.
+- **Replays.** `dwSim.fight` replays of their 17 logged armies matched what happened. Every lost fight had 0-40% odds.
+
+**Changes:**
+- The wave total follows the old count smoothly (`R0[0] + w·R0[1]`, no ceil).
+- `early` refit: [[1.25,1.9,2.6,2.7],[.77,1.25],[.54,.95]]. Waves 1 and 3 are as before; waves 2 and 4 are about -20%.
+- `ease` .56/.6 → .48/.53. On its own this gives an enemy -15% HP at wave 5, -12% at 9, -8% at 15, -5% at 20, and no change at 30.
+- The Zombie wave-10 spike goes .66 → .44. The v8 `hard` ×1.15/×1.2 stays.
+
+**The owner's own armies, replayed (300 fights each):**
+- The better run (`mxne0bve`): waves 4-7 95-100% (were 52-93%), wave 8 84% (4%), wave 9 58% (12%).
+- Its wave-9 army against Mother Rot: 19% (was 0%).
+- The all-1★ run: wave 8 53% (was 0%).
+
+**Sim (1000 runs, Bastion, with the 6-spin machine):**
+- Owner profile, level 1: reach wave 10 84% (was 56% on 3 spins, 62% on 6), wave 10 win 96%, reach wave 20 42% (19%). Wave 20 is still the wall (7% win).
+- Novice depth-30 clear L1/L2/L3: 13/21/23% (were 9/13/15 on 3 spins).
+- Expert: 82/77/87% (59/54/71).
+- Rookie wave 10, level 1: 81% (20%).
+
+Not changed, worth a look if it still feels hard: `BAL.threat`. The owner's base has ~9 upgrade levels, which make their enemies +26% at wave 9 and +55% at 30. Slotbound's upgrades don't raise enemy stats.
+
 ## Battlefield camera: pan and zoom by phase (owner, 2026-12-10)
 On a phone the arena was cut at both sides: rear units (a Longshot, a Wasp) stood off screen and could not be dragged or absorbed. On a 16:10 desktop the field (about 1000×740) also cropped world x 0..12 on the left. Cause: `field-tall.webp`'s ground ran 2.2× wider than the screen at the front row (front-row x 8 / 13 / 20 drew at −42% / −31% / −16% of the screen), and the wide painting, cover-fitted, crops whatever does not fit the box.
 

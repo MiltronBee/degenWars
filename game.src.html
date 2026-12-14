@@ -1903,11 +1903,14 @@ const fw=()=>R&&R.cq&&R.cq.tw?R.cq.tw:R.wave; // the wave being fought: in Conqu
 // waves 6–15), bosses ~75–85%; see docs/design.md "Difficulty v5".
 const BAL={
  a:2.38, b:.434, c:.0105,                          // v5: 0.7 × the v2-v4 curve (3.4, .62, .015)
- early:[[1,1.7,3,3.2],[.6,1.1],[.42,.85]],         // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
+ early:[[1.25,1.9,2.6,2.7],[.77,1.25],[.54,.95]],  // the first waves, absolute, per theme (level 1 eases in over 4 waves; owner: v3's 0.8-3.4 felt too easy).
+                                                   // v9 (2026-12-14): refit for the smooth wave total (waveScale); was [1,1.7,3,3.2],[.6,1.1],[.42,.85]. Waves 1 and 3 as
+                                                   // before, waves 2 and 4 about -20% (they were the old spikes)
                                                    // v5: Alien and Machine wave 2 were the hardest of their run (.68/1.75, .45/1.55; novice 41-56%)
                                                    // v7: Zombie waves 2 and 4 1.9 -> 1.7 and 3.7 -> 3.2: two or three big enemies hit a 2-4 unit army harder than five small ones
  theme:[1,.58,.49],                                // Zombie Horde, Alien Swarm, Rogue Machines
- boss:[[.66,.9,1],[.75,1,.9],[.65,.9,.85]],      // boss-wave spike per theme at waves 10/20/30. v6: Zombie wave 10 .95 -> .8 with Mother Rot's
+ boss:[[.44,.9,1],[.75,1,.9],[.65,.9,.85]],      // boss-wave spike per theme at waves 10/20/30. v9 (2026-12-14): Zombie wave 10 .66 -> .44: the owner's
+                                                   // own wave-9 army (9 units, two 2★) won 0% against Mother Rot; now ~20%, ~40% with a sturdier one. v6: Zombie wave 10 .95 -> .8 with Mother Rot's
                                                    // HP .6 -> .5 and a Walker every 12 s (was 9): an army that cruised waves 1-9 could not take her
                                                    // to half (owner); a typical item-less wave-9 army won 38%, then 77%. Then wave 10 became
                                                    // Mother Rot + 3 Rotlings only (escort): 95% at .8, so back to .95 (typical ~75%). v5 re-fit for a novice at ~75-90% (was [.7,1,1.04],
@@ -1928,7 +1931,10 @@ const BAL={
                                                    // (sim: 25/19/14% novice levels 1-3, rookie 12%, expert 89%, as before). queue .6 eased it more.                                    // every enemy's HP and attack × these (dev panel levers; 1 = as tuned here)
                                                    // v7: k .85 (was 1.04) holds the normal waves near the earlier difficulty with fewer, sturdier enemies (sim: owner and novice profiles)
  ramp:10,                                          // v6: level step and base threat reach full strength at this wave (rampK)
- ease:{k:.56,until:30,k2:.6},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave `until`.
+ ease:{k:.48,until:30,k2:.53},                      // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave `until`.
+                                                   // v9 (2026-12-14, owner: 'enemy HP scales too much and we fall behind in damage, even merging'; was .56/.6):
+                                                   // by itself an enemy's HP -15% (wave 5) to -12% (wave 9), -8% at 15, -5% at 20, as before at 30. Fit on the owner's 17 logged fights of that day (dwSim.fight replays):
+                                                   // their better army wins waves 4-7 ~95-100%, wave 8 ~84%, wave 9 ~58% (were 52/16/4/12%); owner: 'not super easy'
                                                    // v6 (was .7 / .75): waves 4-9 eased for armies still at about 5 units of 1-2★
                                                    // v7 (was .5 / 26 / .55): "raise the enemies a little" (owner, 2026-12-04): waves 5-9 ~+7% on level 1, mid-game as v7
  econ:{start:48,turn:25,wave:0,grow:1.5,spins:6},   // run economy: start energy, income per turn (+wave·(w−1)), spin price step (+(grow−1)× the first spin each), spins a turn
@@ -1973,7 +1979,10 @@ function waveMul(L,w){
 // the wave's enemy count, and each enemy's stat scale: v5, more enemies and each weaker in proportion to the old count (drop.ref)
 const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
 const tiltK=s=>Math.pow(Math.max(1,s),BAL.tilt||0); // BAL.tilt: an enemy's power moves from its attack to its HP as the waves grow
-const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+Math.ceil(w*R0[1]))/waveN(w)*BAL.crowd.k};
+// v9 (2026-12-14): the wave's total follows the old count smoothly (R0[0] + w·R0[1], no ceil). With both counts rounded up, waves
+// 2, 4, 6 and 8 gave every enemy ×1.5, ×1.33, ×1.25 and ×1.2 (the old count stepped up there and the new one didn't): 4 of the owner's
+// 6 losses on 2026-12-14 were even waves, and wave 8 was the wall. Now the wave's total climbs evenly and an enemy moves ~±10% from wave to wave
+const waveScale=(L,w)=>{const R0=BAL.drop.ref;return waveMul(L,w)*Math.min(R0[2],R0[0]+w*R0[1])/waveN(w)*BAL.crowd.k};
 const hardK=w=>SIM.probe||!BAL.hard?1:isBoss(w)?BAL.hard.boss:isElite(w)?BAL.hard.elite:1; // v8: elite and boss waves, HP and damage alike (not under dwSim.probe's fixed multipliers)
 let FOES=null; // ?demo=battle&foes=...: exactly these enemies
 function makeWave(L=R.level,w=R.wave){
