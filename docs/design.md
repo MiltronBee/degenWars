@@ -13,7 +13,7 @@ These are the live values in `~/degenWars/index.html` and `server.mjs` that this
 | Symbol weights | Soldier 34, Medic 20, Sniper 16, Tank 13, Artillery 10, Mech 7 (sum 100) |
 | Base stats (HP / dmg / cooldown ms) | Soldier 42/8/1000, Medic 30/4/1200 (heal 11), Sniper 24/19/1800, Tank 120/11/1500, Artillery 32/11/2000 (splash), Mech 100/24/1300 |
 | Level multipliers | Lv1 ×1.0, Lv2 ×1.7, Lv3 ×2.8 |
-| Spin cost | 10 × 1.5^n (10, 15, 23, 34, 51), resets each turn; 3 spins/turn |
+| Spin cost | 10 + 5 a spin (10, 15, 20, 25, 30...), resets each turn; no limit on spins a turn (owner 2026-12-14, as Slotbound: the price and the 150 bank hold it to ~6). Lever Arm levels and the Fusion Reactor (+2) are spins at 10 before the price climbs |
 | Energy | Start 48, +25/turn, bank cap 150 |
 | Credits | Start 5; win = 5 + 3×wave; over-cap summon scrapped = +3; manual scrap = +2; shop 3 offers, reroll 2 |
 | Run | "Level" of 3 waves, wave 3 is a boss; losing ends the run |
@@ -914,7 +914,7 @@ M ≥ 2: the 3 core options roll one rarity higher. M ≥ 4: pick 2 cores. **The
 | Energy per turn | 25 (+5 per Reactor level, max 5 levels → 50) |
 | Bank cap | 150 (+30 Crabs; +25 per Battery Bank upgrade, 2 levels) |
 | Spin cost | 10 × 1.5^n → 10, 15, 23, 34, 51, 76 |
-| Spins per turn | 3 (+1 per Lever Arm, max 6) |
+| Spins per turn | No limit since 2026-12-14 (the price climbs +5 a spin); each Lever Arm level is one more spin at 10 |
 | Nudges / blasts per turn | 1 / 1 (+Reel Motor, cores, items) |
 | Starting credits | 8 |
 | Unit cap | 5 (+1 per Barracks, max 8) |

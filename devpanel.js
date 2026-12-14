@@ -66,7 +66,7 @@
       ['lvlStep', 'Each level ×'], ['ramp', 'Level + threat full by wave'], ['threat', 'Threat per base upgrade'], ['tw', 'Threat growth per wave']]],
     ['Help and economy', [['assist.fade', 'Hidden help ends at wave (level 1)'], ['assist.min', 'Hidden help: enemies at least ×'], ['lives', 'Hearts per run'],
       ['drop.energy', 'Energy per kill'], ['drop.elite', 'Energy per elite'], ['drop.boss', 'Energy per boss'], ['econ.start', 'Start energy'], ['econ.turn', 'Energy per turn'],
-      ['econ.grow', 'Spin price × per spin'], ['absorb.lv', 'Absorb LV: HP and damage each'], ['absorb.ip', 'Imprint strength'], ['absorb.star', 'Absorb LV for 1★ / 2★ / 3★']]]];
+      ['econ.grow', 'Spin price step (1.5 = each spin +50% of the first)'], ['absorb.lv', 'Absorb LV: HP and damage each'], ['absorb.ip', 'Imprint strength'], ['absorb.star', 'Absorb LV for 1★ / 2★ / 3★']]]];
   // every other number in BAL, for the "All numbers" list (arrays of numbers are one field)
   const leaves = (o, pre = '', out = []) => { for (const k in o) { const v = o[k], p = pre ? pre + '.' + k : k;
     if (typeof v === 'number' || (Array.isArray(v) && v.every(x => typeof x === 'number'))) out.push(p); else if (v && typeof v === 'object') leaves(v, p, out) } return out };
