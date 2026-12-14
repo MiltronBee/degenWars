@@ -1583,7 +1583,7 @@ const ITEMS=[
  {id:'damp',n:'Cost Dampener',r:2,c:11,v:[.35,.27,.2],d:'The spin price climbs by {v} of the first spin each time, instead of 50%'},
  {id:'nanites',n:'Nanite Swarm',r:2,c:10,v:[.03,.05,.07],m:'NS',d:'Units heal {v} of the damage they deal'},
  {id:'fusion',n:'Fusion Catalyst',r:2,c:10,v:[1,2,3],m:'FU',d:'Each absorb gives +{v} extra Absorb LV'},
- {id:'reactor',n:'Fusion Reactor',r:3,c:20,max:1,m:'FR',d:'+2 spins every turn at the starting price, before it climbs'},
+ {id:'reactor',n:'Fusion Reactor',r:3,c:20,max:1,m:'FR',d:'2 more spins every turn at the starting price, before it climbs'},
  {id:'uplink',n:'Command Uplink',r:3,c:20,max:1,m:'CU',d:'+1 army allowance'},
  {id:'heart',n:'Spare Heart',r:3,c:16,use:1,m:'SH',d:'Restore 1 heart (up to 3)'},
 ];
@@ -1612,7 +1612,7 @@ const CORES=[
  {id:'airdrop',n:'Airdrop Core',r:1,m:'AD',d:'Every 6th spin of the run is guaranteed at least one line.'},
  {id:'magnet',n:'Magnet Reel',r:1,m:'MR',d:'Once per turn, when a line shows 2 of 3 after a spin, 25% chance the third cell snaps to match.'},
  {id:'recycler',n:'Recycler',r:1,m:'RC',d:'Each cell cleared by a blast refunds 2 energy.'},
- {id:'hotstreak',n:'Hot Streak',r:1,m:'HS',d:'Each spin this turn that paid a line makes later spins 20% cheaper (stacks, down to 5).'},
+ {id:'hotstreak',n:'Hot Streak',r:1,m:'HS',d:'Each spin this turn that paid a line makes later spins 20% cheaper (stacks).'},
  {id:'rally',n:'Rally Banner',r:1,m:'RB',d:'Units summoned by a combo (2+ lines from one action) get +10% HP and damage.'},
  {id:'sticky',n:'Sticky Center',r:1,m:'SC',d:'Your Pin holds 2 cells instead of 1: pin two of a line and the spin only needs the third.'},
  {id:'merc',n:'Mercenary Terminal',r:1,m:'MT',d:'Pay 6 credits to hire 1 of 3 Lv1 units. 2 contracts when socketed, +2 every 10 waves and +1 per boss beaten (max 4). Not while over the allowance.'},
@@ -1793,20 +1793,20 @@ const has=id=>!R||!R.items.includes(id)?0:(R.ilv&&R.ilv[id])||1; // an owned ite
 const iv=id=>{const L=has(id),it=ITEM[id];if(!L||!it.v)return 0;const f=clanBonus().foundry||0,n=it.v.length,x=L+(f>1||f&&BATTLE_ITEMS.has(id)?1:0);
  return x<=n?it.v[x-1]:it.v[n-1]+(x-n)*(it.v[n-1]-it.v[n-2])};
 const hasCore=id=>!!R&&!!R.cores&&R.cores.includes(id); // socketed only; the bag is inactive
-const cap=()=>5+UP().cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+UP().slots, flatSpins=()=>UP().spins+2*has('reactor'); // spins a turn at the starting price before it climbs (Lever Arm, Fusion Reactor)
+const cap=()=>5+UP().cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+UP().slots, spinCap=()=>BAL.econ.spins,
+ flatSpins=()=>UP().spins+2*has('reactor'); // spins a turn at the starting price before it climbs (Lever Arm, Fusion Reactor)
 // energy income for the turn at wave w (BAL.econ.wave: income grows as the run goes deeper)
 const perTurn=(w=R.wave)=>BAL.econ.turn+Math.round(BAL.econ.wave*(w-1))+5*UP().energy+iv('cell')+(R&&R.cq?R.cq.inc||0:0);
 const bankCap=()=>BANK+(hasCore('vault')?40:0);
 const nudgesPerTurn=()=>1+UP().nudge+iv('coil')+(hasCore('nudgemotor')?1:0);
-// cost of spin #n this turn. No limit on spins a turn (owner 2026-12-14, as Slotbound): the price alone holds them back. It climbs
-// in a line, Slotbound's +50% of the first spin each (10, 15, 20, 25...; BAL.econ.grow 1.5 = +50%), after the flat spins (Lever Arm,
-// Fusion Reactor) at 10. Dead Cat free spin, Penny Slot first spin 5, Cost Dampener a smaller step, Hot Streak -20% per paid spin
-// this turn but never under 5 (with no limit it would otherwise reach free spins)
+// cost of spin #n this turn. Slotbound's machine (owner 2026-12-14): up to 6 spins a turn (BAL.econ.spins), the price climbing in a
+// line, +50% of the first spin each (10, 15, 20, 25, 30, 35; BAL.econ.grow 1.5), after the flat spins (Lever Arm, Fusion Reactor)
+// at 10. Dead Cat free spin, Penny Slot first spin 5, Cost Dampener a smaller step, Hot Streak -20% per paid spin this turn
 function costAt(n,streak=R.streak||0){
  if(n===0&&R.freeSpin&&hasCore('deadcat'))return 0;
  const g=has('damp')?Math.min(1+iv('damp'),BAL.econ.grow):BAL.econ.grow;
  let c=10*(1+(g-1)*Math.max(0,n-flatSpins()));if(n===0&&hasCore('penny'))c=5;
- if(hasCore('hotstreak')&&streak)c=Math.max(Math.min(c,5),c*Math.pow(.8,streak));return Math.round(c)}
+ if(hasCore('hotstreak')&&streak)c*=Math.pow(.8,streak);return Math.round(c)}
 const spinCost=()=>R.flyFree?0:costAt(R.spinsUsed); // Flywheel Clutch: a held free spin costs nothing
 const army=()=>R.army;
 // rng: reel rolls pass the market-seeded SL.rng; everything else uses Math.random
@@ -1931,7 +1931,7 @@ const BAL={
  ease:{k:.56,until:30,k2:.6},                       // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave `until`.
                                                    // v6 (was .7 / .75): waves 4-9 eased for armies still at about 5 units of 1-2★
                                                    // v7 (was .5 / 26 / .55): "raise the enemies a little" (owner, 2026-12-04): waves 5-9 ~+7% on level 1, mid-game as v7
- econ:{start:48,turn:25,wave:0,grow:1.5},           // run economy: start energy, income per turn (+wave·(w−1)), spin cost growth per spin in a turn
+ econ:{start:48,turn:25,wave:0,grow:1.5,spins:6},   // run economy: start energy, income per turn (+wave·(w−1)), spin price step (+(grow−1)× the first spin each), spins a turn
  drop:{energy:2,elite:6,boss:15,ref:[1,.55,9]},     // energy a killed enemy drops (owner: growth should be earned in battle, not handed out).
                                                    // ref [n0,nPer,nMax]: the enemy count before 2026-12-01. Regulars share energy × that count,
                                                    // so a wave pays the same energy however many enemies it brings
@@ -2120,7 +2120,7 @@ const Tut=(()=>{
   if(canSpin()){rigN=1;const n=R.army.length;
    await ask(`First, a spin. Press <b>SPIN</b>, or pull the lever. <b>Three of a kind in a line</b> and the Summoner deploys that unit.`,ev('summon'),{at:'#spin'});rigN=0;await calm();chk(t);
    if(R.army.length>n){const u=lastU();await say(`A <b>${UNITS[u.type].n}</b>. ${BLURB[u.type]||''} It's yours.`,{at:uAt(u)})}
-   await say(`That spin cost <b>energy</b>. Spin as often as your energy lasts, but each spin this turn costs more than the last. What you don't spend, you keep.`,{at:'#hudEnergy'})}
+   await say(`That spin cost <b>energy</b>. You get up to ${spinCap()} spins a turn and each one costs more than the last. Spins you don't use are lost; energy you don't spend, you keep.`,{at:'#hudEnergy'})}
   if(canSpin()){rigN=2;const n=R.army.length;
    await ask(`Again. Not every spin pays.`,ev('spin_start'),{at:'#spin'});rigN=0;await calm();chk(t);
    if(R.army.length===n&&R.nudges>0&&!overCap()&&nudgePreview(2,1).sure.length){
@@ -2355,11 +2355,11 @@ const teaseOf=g=>TEASE.filter(l=>g[l[0]]===g[l[1]]);
 // ---- the army allowance and the spin state machine (docs/design.md "Overcapacity and absorption") ----
 // A spin is never refused while the army is within the allowance, even when its lines push it over: the extra units join
 // (overcapacity) and every unit fights. Over the allowance, paid spins lock (red OVER CAP) until the army is cut back to it by
-// absorbing, merging or scrapping; a free spin (Dead Cat, Flywheel Clutch) still rolls, and a Flywheel spin doesn't raise the price. Units take UNITS[t].size slots (1 unless set).
+// absorbing, merging or scrapping; a free spin (Dead Cat, Flywheel Clutch) still rolls, and a Flywheel spin doesn't count against the spin limit. Units take UNITS[t].size slots (1 unless set).
 const slotsOf=u=>UNITS[u.type].size||1,used=()=>R?R.army.reduce((s,u)=>s+slotsOf(u),0):0;
 const overCap=()=>!!R&&used()>cap();
 function spinState(){if(!R)return 'none';if(R.phase==='battle')return 'battle';if(busy)return 'busy';
- if(R.energy<spinCost())return 'energy';if(overCap()&&spinCost()>0)return 'over';return 'ready'}
+ if(R.spinsUsed>=spinCap()&&!R.flyFree)return 'nospins';if(R.energy<spinCost())return 'energy';if(overCap()&&spinCost()>0)return 'over';return 'ready'}
 const canSpin=()=>spinState()==='ready';
 // ---- Pin (v8, 2026-12-08; the owner's brief: agency in the machine). A base action from the first turn, no core needed: tap a
 // cell and it holds through the turn's next spin. One pin a turn, 1 cell (Sticky Center: 2). The spin that holds them spends the
@@ -2688,7 +2688,7 @@ function grab(e,src){
  if(busy){if(src==='lever')skipNow();return}
  if(R.blast&&src==='window')return;
  if(!canSpin()){if(src!=='lever'||R.phase==='battle')return;
-  const st=spinState();bus.emit('lever_denied',{reason:st==='over'?'army_over':'energy'});if(st==='over')toast(`Over the army allowance: absorb or scrap ${used()-cap()} to spin`,'#ff8a6b');buzz([12,40,12]);
+  const st=spinState();bus.emit('lever_denied',{reason:st==='over'?'army_over':st==='nospins'?'no_spins':'energy'});if(st==='over')toast(`Over the army allowance: absorb or scrap ${used()-cap()} to spin`,'#ff8a6b');buzz([12,40,12]);
   leverImg()?.animate([{transform:'none'},{transform:'perspective(420px) rotateX(-8deg)'},{transform:'none'},{transform:'perspective(420px) rotateX(-5deg)'},{transform:'none'}],{duration:260});
   const sp=$('#spin');if(sp){sp.classList.add('costbump');setTimeout(()=>sp.classList.remove('costbump'),500)}return}
  stopAttract();
@@ -2743,7 +2743,7 @@ let shownEnergy=null;
 function tweenEnergy(to){const el=$('#hudEnergy b');const from=shownEnergy??to;shownEnergy=to;if(!el)return;if(RM()){el.textContent=to;return}
  const t0=performance.now(),D=420,stepE=t=>{const k=Math.min(1,(t-t0)/D);if(el.isConnected)el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(stepE)};requestAnimationFrame(stepE)}
 function renderEbar(){const eb=$('#ebar'),ec=$('#ecost');if(!eb||!R)return;const BANK=bankCap();eb.style.width=(100*R.energy/BANK)+'%';
- const cw=R.phase!=='battle'?Math.min(R.energy,spinCost()):0; // honest preview: the bite the next spin takes
+ const cw=R.phase!=='battle'&&R.spinsUsed<spinCap()?Math.min(R.energy,spinCost()):0; // honest preview: the bite the next spin takes
  ec.style.left=(100*(R.energy-cw)/BANK)+'%';ec.style.width=(100*cw/BANK)+'%'}
 function payEnergy(cost){
  const from=R.energy;R.energy-=cost;shownEnergy=from;tweenEnergy(R.energy);renderEbar();bus.emit('energy_spend',{cost,left:R.energy});
@@ -4567,7 +4567,7 @@ function simManage(){
  if(SIM.rookie)R.rkMerge=Math.random()<SIM.mergeP; // a rookie remembers to merge on some turns only
  simShop();simMerge();if(SIM.owner)ownFeed();
  for(let guard=0;guard<40;guard++){
-  if(overCap()&&R.energy>=spinCost()&&simRoom(guard))simAbsorbDown(); // make room only when a spin follows: overflow fights
+  if(overCap()&&R.spinsUsed<spinCap()&&R.energy>=spinCost()&&simRoom(guard))simAbsorbDown(); // make room only when a spin follows: overflow fights
   if(!canSpin())break;
   simPin();simSpin();simMerge();
   const n=!SIM.rookie&&R.nudges>0&&simBestNudge();if(n&&(n.sure&&(!SIM.owner||Math.random()<.15)||!SIM.novice&&!SIM.owner&&n.v>=.3)&&simFree()){simNudge(n.col,n.dir);simMerge()}
@@ -4967,7 +4967,7 @@ function checkBailout(){
   setTimeout(()=>Promise.resolve(summon('soldier',document.querySelector('#reels .sym[data-i="4"]'))).then(()=>{busy=false;refresh()}),700)},500)}
 function renderControls(){
  renderTabs();renderEbar();
- const battle=R.phase==='battle',c=spinCost(),ok=canSpin();
+ const battle=R.phase==='battle',c=spinCost(),left=spinCap()-R.spinsUsed,ok=canSpin();
  const g=has('gear'),oc=!battle&&overCap(),nOk=!battle&&!busy&&R.nudges>0&&!oc; // over the allowance, nudges and blasts lock like paid spins
  // every nudge button shows what it will do: sure lines, the exact odds of the blind symbol completing one, or "blind"
  const nb=(col,dir)=>{const p=nudgePreview(col,dir),txt=p.known?(p.sure.length?`${p.sure.length} sure`:'no line'):p.sure.length&&p.chance?`${p.sure.length} sure · ${Math.round(p.chance*100)}%`:p.sure.length?`${p.sure.length} sure line${p.sure.length>1?'s':''}`:p.chance?`${Math.round(p.chance*100)}% to hit`:'blind';
@@ -4978,11 +4978,11 @@ function renderControls(){
  $('#nudges').querySelectorAll('button').forEach(b=>{const col=+b.dataset.c,dir=+b.dataset.d;b.onclick=()=>nudge(col,dir);
   b.onpointerenter=b.onfocus=()=>{if(!b.disabled&&!busy)previewLines(col,dir)};b.onpointerleave=b.onblur=()=>clearSvg('.prev')});
  const nextCost=nextSpinCost();
- const over=!battle&&R.energy>=c&&c>0&&overCap(),sure=!battle&&!over&&R.energy>=c&&airNext();
- const title=battle?'SPIN':over?'OVER CAP':R.energy<c?'LOW ENERGY':sure?'AIRDROP':'SPIN';
+ const over=!battle&&left>0&&R.energy>=c&&c>0&&overCap(),sure=!battle&&!over&&left>0&&R.energy>=c&&airNext();
+ const title=battle?'SPIN':over?'OVER CAP':left<=0?'NO SPINS':R.energy<c?'LOW ENERGY':sure?'AIRDROP':'SPIN';
  const ce=c?`${c} energy`:'FREE';
- const sub=battle?'in battle':over?`absorb or scrap ${used()-cap()}`:sure?`${ce} · sure win`:`${ce} · next ${nextCost}`;
- $('#ctrl').innerHTML=`<div class="controls"><button class="btn gold spinbtn${over?' over':''}" id="spin" ${ok||busy?'':'disabled'}>${title}<small>${sub}</small></button>
+ const sub=battle?'in battle':over?`absorb or scrap ${used()-cap()}`:left>0?(sure?`${ce} · sure win`:`${ce}${left>1?` · next ${nextCost}`:''}`):'no spins left';
+ $('#ctrl').innerHTML=`<div class="controls"><button class="btn gold spinbtn${over?' over':''}" id="spin" ${ok||busy?'':'disabled'}>${title}<small>${sub}</small><span class="lamps">${Array.from({length:spinCap()},(_,k)=>`<i class="${k<left?'f':''}"></i>`).join('')}</span></button>
   <button class="btn nudgecount" disabled>Nudges<small>${R.nudges} left</small></button>
   <button class="btn ${R.blast?'red on':''}" id="blast" ${!battle&&!busy&&R.blasts>0&&!oc?'':'disabled'}>${R.blast?'Pick a symbol':'Blast'}<small>${oc&&R.blasts>0?'over cap':R.blasts+' left'}</small></button></div>`;
  fillItems();
@@ -5001,7 +5001,7 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
   <button class="rb" id="parts" title="Kit: items, slot cores and installed parts">${IC.parts}<span>Kit</span><small>${R.items.length}/${slotsMax()}</small></button>
   <button class="rb" id="spd" title="Battle speed">${IC.speed}<span>Speed</span><small>${speed}x</small></button>
   ${b?`<button class="rb pzb${PAUSE?' on':''}" id="pause" aria-pressed="${PAUSE}" title="Pause the fight and tap units to read them (Space or P)">${pauseBtnHTML()}</button>`:''}
-  <button class="rb rb-mode${b?' gone':''}" id="mode" data-m="${toField?'field':'slot'}" ${b?'disabled':''} aria-label="${toField?'Show the battlefield':'Show the Summoner'}">${toField?IC.field:IC.slot}<span>${toField?'Field':'Summon'}</span><small>${toField?army().length+'/'+cap():(spinCost()?spinCost()+' energy':'free spin')}</small></button>
+  <button class="rb rb-mode${b?' gone':''}" id="mode" data-m="${toField?'field':'slot'}" ${b?'disabled':''} aria-label="${toField?'Show the battlefield':'Show the Summoner'}">${toField?IC.field:IC.slot}<span>${toField?'Field':'Summon'}</span><small>${toField?army().length+'/'+cap():(spinCap()-R.spinsUsed)+' spins'}</small></button>
   <span class="rspacer"></span>
   <button class="btn red battlebtn" id="fight2" ${!b&&(army().length||noTgt)&&!busy?'':'disabled'}>${IC.swords}<span>${b?'ENGAGED':cq?(noTgt?'TARGET':'ATTACK!'):'BATTLE!'}</span></button>`;
  if(cq&&!b)$('#cqMap').onclick=()=>{view='map';cqSel=R.cq.tgt??-1;render()};
@@ -5110,7 +5110,7 @@ function renderHome(){
   <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 50% more. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Absorb</b> one unit into another to gain stars. At 2★ it picks a class, and the class sets its <b>clan</b>: different classes of one clan switch on its bonus. Your <b>Sponsor</b> counts as one.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
   <div class="panel parts"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="font-size:22px">Upgrades</h2><span class="stat"><span class="dot" style="background:var(--blue)"></span>${meta.chips} <i>chips</i></span></div>
   <div class="opts">${UPS.map(u=>{const n=meta.up[u.id],max=u.costs.length,c=u.costs[n];return `<button class="opt" data-u="${u.id}" ${n<max&&meta.chips>=c?'':'disabled'}><span class="grow"><b>${u.n}</b><span class="pips">${u.costs.map((_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</span><small>${u.d}</small></span><span class="price">${n<max?c+' chips':'MAX'}</span></button>`}).join('')}</div>
-  <p style="color:var(--mute);font-size:13px;margin:12px 0 0">Army ${cap()} units · spins from 10 energy${meta.up.spins?` (${1+meta.up.spins} at 10)`:''} · ${25+5*meta.up.energy} energy/turn · ${2+meta.up.slots} item slots · ${1+meta.up.cores} core socket${meta.up.cores?'s':''} · each upgrade level adds ${(BAL.threat*100).toFixed(1)}% threat</p></div></div>`;
+  <p style="color:var(--mute);font-size:13px;margin:12px 0 0">Army ${cap()} units · ${BAL.econ.spins} spins/turn · ${25+5*meta.up.energy} energy/turn · ${2+meta.up.slots} item slots · ${1+meta.up.cores} core socket${meta.up.cores?'s':''} · each upgrade level adds ${(BAL.threat*100).toFixed(1)}% threat</p></div></div>`;
  document.querySelectorAll('.lvl[data-l]').forEach(b=>b.onclick=()=>{pickLevel=+b.dataset.l;renderHome()});
  document.querySelectorAll('.lvl[data-d]').forEach(b=>b.onclick=()=>{pickDepth=+b.dataset.d;renderHome()});
  document.querySelectorAll('.lvl[data-s]').forEach(b=>b.onclick=()=>{pickSponsor=b.dataset.s;renderHome()});
@@ -5138,7 +5138,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
  const st=q.get('slottest');
  if(st){newRun(1);R.energy=150;R.nudges=3;R.blasts=3;if(q.get('gear'))R.items.push('gear');
   if(st==='dry'){R.energy=5;R.nudges=0;R.blasts=0}
-  if(st==='last'){R.energy=costAt(0)} // dead-end repro: no army, can't spin -> machine Bailout
+  if(st==='last'){R.spinsUsed=spinCap()-1} // dead-end repro: no army, can't spin -> machine Bailout
   for(let k=0;k<+(q.get('army')||0);k++){const t=TYPES[k%TYPES.length],p=freeSpot(UNITS[t].row);R.army.push({id:uid++,type:t,lvl:1,p:[],x:p.x,y:p.y})}
   render();
   const rs=()=>randSym(),pick=(ex=[])=>{let t;do t=rs();while(ex.includes(t));return t};
