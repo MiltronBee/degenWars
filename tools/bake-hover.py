@@ -14,7 +14,8 @@ field lights, albedo pull, AgX. The world scale matches the humanoid units: the 
 REF_H = the Grunt's height, so a drone of length_m reads at the right size next to the mechs.
 
 Rotors: Meshy merges everything into one mesh; the rotor rings are split off by position (vertices above
-rotor_z, one group per side of the body's long axis), each gets a pivot at its centroid with its spin axis
+rotor_z, one group per side of the body's long axis; hover.rotor_split 'one' = a single centre rotor, 'quad' = four
+corners; hover.rotors false = none, for a jet, a balloon or a jellyfish), each gets a pivot at its centroid with its spin axis
 from a PCA of its vertices (the ring's normal), and spins every frame. The body moves as a rigid whole:
 hover bob, flight pitch, recoil, hit jolt, a tumbling death and a little victory loop.
 """
@@ -50,15 +51,23 @@ def split_rotors(body):
     ymax = max(abs(v.co[HV.get('side_axis', 1)]) for v in me.vertices)
     side_axis = HV.get('side_axis', 1)            # rotors sit either side of the body along this local axis (1 = Y)
     rotors = []
-    for sign in (1, -1):
+    split = HV.get('rotor_split', 'side')         # 'side': one rotor each side of side_axis; 'one': a single rotor on the
+    groups = {'side': [(1, 0), (-1, 0)], 'one': [(0, 0)],          # centre line (a helicopter's); 'quad': four, by the signs
+              'quad': [(1, 1), (1, -1), (-1, 1), (-1, -1)]}[split]   # of both horizontal axes (a quadcopter's corners)
+    for sign, sign2 in groups:
         bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.context.view_layer.objects.active = body
         bpy.ops.object.mode_set(mode='EDIT'); bm = bmesh.from_edit_mesh(me)
         for v in bm.verts: v.select = False
         for f in bm.faces:
             c = f.calc_center_median()
+            if split == 'one': f.select = c.z > zcut; continue
             side = c[side_axis] * sign
+            if split == 'quad':                    # the second axis: the other horizontal one, or Z (fans on a standing pod)
+                qa = HV.get('quad_axis', 1 - side_axis)
+                f.select = side > HV.get('side_gap', 0) and c[qa] * sign2 > 0 and (qa == 2 or c.z > zcut); continue
             f.select = side > HV.get('side_gap', 0.03) and (c.z > zcut or (c.z > zcut2 and side > ymax * 0.5))
-        bmesh.update_edit_mesh(me)
+        picked = any(f.select for f in bm.faces); bmesh.update_edit_mesh(me)
+        if not picked: bpy.ops.object.mode_set(mode='OBJECT'); print('ROTOR none for', sign, sign2); continue
         bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
         new = [o for o in bpy.context.selected_objects if o is not body]
         if not new: continue
@@ -93,8 +102,9 @@ def tint(name):
 
 
 def lens_discs(s, body, k, c):
-    """Signature lenses: glowing amber discs at hover.eyes3d = [[x, y, z, r], ...] in the raw model.glb space
-    (found by raycasting picks on a nose close-up), carried through the same scale + centring as the body."""
+    """Signature lenses: glowing amber discs at hover.eyes3d = [[x, y, z, r], ...] in the raw model.glb space (turned by
+    hover.pre_rot first, if it has one), found by raycasting picks on a nose close-up, carried through the same scale +
+    centring as the body."""
     ey = HV.get('eyes3d'); ecfg = CFG.get('eyes', {})
     if not ey: return
     col = tuple((HV.get('tints', {}).get(TINT, {}).get('lens') if TINT else None) or ecfg.get('color', (1.0, 0.32, 0.04))) + (1,)
@@ -115,6 +125,9 @@ def build():
     s = BU.reset()
     bpy.ops.import_scene.gltf(filepath=str(ROOT / 'assets' / 'units' / UNIT / 'model.glb'))
     body = next(o for o in s.objects if o.type == 'MESH')
+    # an evolution form modelled facing another way (Meshy faces -Y; the Wasp's grade models came out nose -X): turn it
+    # nose -X, upright, before anything else. hover.eyes3d of such a form are picked in this turned space.
+    if HV.get('pre_rot'): body.rotation_mode = 'XYZ'; body.rotation_euler = Euler([math.radians(a) for a in HV['pre_rot']], 'XYZ')   # glTF imports as quaternions
     BU.matte()
     if TINT: tint(TINT)
     # scale to the intended size, centre it, then split the rotors off in model space

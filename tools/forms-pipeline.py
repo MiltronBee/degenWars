@@ -172,9 +172,10 @@ def muzzle(unit):
     j = sheet(unit); im = np.asarray(Image.open(ROOT / 'assets/units' / unit / 'sheet-v2.webp').convert('RGBA'))
     fw, fh, ppm = j['frameWidth'], j['frameHeight'], j['ppm']; fx, fy = j['foot'][0] * fw, j['foot'][1] * fh
     cl = j['clips']['shoot']; best = None
+    low = 0 if jload(ROOT / 'data/bake.json')[unit].get('hover') else 1.2   # a walker's gun is above its legs; a flyer's is anywhere
     for i in range(cl['n']):
         a = im[cl['row'] * fh:(cl['row'] + 1) * fh, i * fw:(i + 1) * fw, 3] > 128
-        sub = a[:int(fy - 1.2 * ppm)]; cols = np.where(sub.any(0))[0]
+        sub = a[:int(fy - low * ppm)]; cols = np.where(sub.any(0))[0]
         if len(cols) and (best is None or cols.max() > best[0]): best = (cols.max(), np.where(sub[:, cols.max()])[0].mean())
     return [round((best[0] - fx) / ppm - .04, 2), round((fy - best[1]) / ppm, 2)]
 
@@ -222,12 +223,17 @@ def stage(name, unit):
         return out
     if name == 'bake':
         if (d / 'frames-v2' / 'win_0.png').exists(): return 'have'
+        if jload(ROOT / 'data/bake.json')[unit].get('hover'):   # a flying form (the Wasp's): no rig, procedural flight
+            if not jload(ROOT / 'data/bake.json')[unit]['hover'].get('eyes3d'): return 'no lens picks yet (hover.eyes3d)'
+            run(['blender', '-b', '--python', 'tools/bake-hover.py', '--', unit, '--out', 'frames-v2'], log=f'{HEAD_DIR}/bake-{unit}.log')
+            return 'baked (hover)'
         if not jload(ROOT / 'data/bake.json')[unit].get('eyes', {}).get('front'): return 'no lens picks yet'
         out = run(['blender', '-b', '--python', 'tools/bake-unit.py', '--', unit, '--look', 'field', '--out', 'frames-v2'], log=f'{HEAD_DIR}/bake-{unit}.log')
         return [l for l in out.splitlines() if 'LENS' in l][-1:] or 'baked'
-    if name == 'pack':
+    if name == 'pack':   # a flying form's nameplate sits over its idle's top (no head to measure), the grade models' way
+        hover = bool(jload(ROOT / 'data/bake.json')[unit].get('hover'))
         return run(['python3', 'tools/pack-unit.py', unit, '--look', 'field', '--frames', 'frames-v2', '--name', 'sheet-v2',
-                    '--ppm-of', f'{i["model"]}/sheet-v2.json', '--head-m', str(head_target(i))]).strip().splitlines()[-1]
+                    '--ppm-of', f'{i["model"]}/sheet-v2.json'] + ([] if hover else ['--head-m', str(head_target(i))])).strip().splitlines()[-1]
     if name == 'muzzle':
         return f"'{unit}':{json.dumps(muzzle(unit)).replace(' ', '').replace('0.', '.')}"
     raise SystemExit(f'unknown stage {name}')
