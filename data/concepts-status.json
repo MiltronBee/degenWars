@@ -928,10 +928,95 @@
     "desc": "COLLECTOR, the Headhunter's 3-star form (Reclaimers): a tall cold-eyed sniper about 10% taller: a long armoured head with a big telescopic scope fused over its optics, a long heavy anti-materiel rifle held at its side, a trophy rack of enemy optics on its back, long thin legs, acid-green (#9BD36A) marks. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
     "meshy": true
+   },
+   "n-common-railmaster-s": {
+    "desc": "IMPORTANT CHANGE TO THE LEGS: the current legs are too thick and short. Remove them and draw instead two very long, very thin stick-like stilt legs, as thin as pipes, with visible hydraulic pistons, ending in small three-toed claw feet, so the machine stands on tall stilts like a heron and is much taller overall: the legs must be longer than the torso and head together. Keep the exact same upper body, head, arms, weapon, backpack, colours and clan marks above the hips. Zoom out so the whole machine fits from head to feet on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-common-phantom-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-headhunter-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-collector-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-siege-gunner-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-howitzer-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-epic-headhunter-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-epic-whaler-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-epic-bombard-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-epic-kiln-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-legendary-specter-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-legendary-nightfall-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-legendary-arc-rifle-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-legendary-stormcaller-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-prismatic-glint-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-prismatic-lumen-s": {
+    "desc": "Give this machine the Longshot line's defining legs: replace its legs with very long, thin, stilt-like hydraulic legs with exposed pistons and thin shins, slightly bent at the knee, ending in small splayed claw feet, so it stands much taller and lankier, like a heron on stilts: the legs make up about 55 to 60 percent of its total height. Keep the exact same upper body, torso, head, arms, weapon, backpack, cloak, crystals, colours, clan marks and painterly style; only the legs change, and the body sits higher on them. Zoom out so the whole machine fits in the picture from head to feet with margin, on the same plain light grey background.",
+    "png": true,
+    "meshy": true
+   },
+   "n-prismatic-aurora-s": {
+    "desc": "IMPORTANT CHANGE TO THE LEGS: the current legs are too thick and short. Remove them and draw instead two very long, very thin stick-like stilt legs, as thin as pipes, with visible hydraulic pistons, ending in small three-toed claw feet, so the machine stands on tall stilts like a heron and is much taller overall: the legs must be longer than the torso and head together. Keep the exact same upper body, head, arms, weapon, backpack, colours and clan marks above the hips. Zoom out so the whole machine fits from head to feet on the same plain light grey background.",
+    "png": true,
+    "meshy": true
    }
   },
   "approved": "v1",
-  "updated": 1797355119,
+  "updated": 1797358014,
   "model": true,
   "model_approved": true,
   "height": 3.0,
@@ -1011,37 +1096,37 @@
    "n-common-warlord": {
     "desc": "WARLORD, the Commander's 2-star evolution (Iron Bastion): a hulking warlord mech with a tall pole on its back flying a tattered mustard-yellow war standard, a horned crested helm, a massive two-handed cleaver, thick pauldrons with mustard-yellow (#E0B04A) and black hazard stripes. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-warmaster": {
     "desc": "WARMASTER, the Warlord's 3-star form (Iron Bastion): about 10% taller: a fortress-commander with two tall standard poles and an array of loudspeaker horns on its shoulders, a heavy cleaver, a high armoured collar like a rampart, mustard-yellow (#E0B04A) and black hazard stripes. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-duelist": {
     "desc": "DUELIST, the Commander's 2-star evolution (Scrapper Gang): a lean agile fencer mech without a cape, narrow waist, a long curved sabre in the right hand and a short parrying dagger in the left, a crested helm with a narrow visor, cadmium-red (#E0503C) war-paint slashes. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-champion": {
     "desc": "CHAMPION, the Duelist's 3-star form (Scrapper Gang): about 10% taller: a gladiator champion with a crest of blade fins on its helm, a huge greatsword, chain belts hung with trophies, one big shoulder pauldron, cadmium-red (#E0503C) war paint. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-chieftain": {
     "desc": "CHIEFTAIN, the Rare Commander's 2-star evolution (Reclaimers): a scrap chieftain with a crown of welded scrap spikes on its head, a tall trophy standard pole on its back hung with salvaged parts and optics, a salvaged axe-blade, a cloak of riveted scrap plates, acid-green (#9BD36A) marks. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-scrap-baron": {
     "desc": "SCRAP BARON, the Chieftain's 3-star form (Reclaimers): about 10% taller: a heavy baron mech with a throne-like backpack piled with salvaged trophies, a big scrap crown, a long two-handed scrap glaive, chains of trophies across its chest, acid-green (#9BD36A) marks. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-steamknight": {
     "desc": "STEAMKNIGHT, the Rare Commander's 2-star evolution (Foundry): a heavy knight mech with a boiler backpack and two exhaust pipes (no steam), a pistoned cleaver-sword with hoses running to the boiler, a riveted great-helm with a slit visor, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-colossus": {
     "desc": "COLOSSUS, the Steamknight's 3-star form (Foundry): about 15% taller and much bulkier: a walking fortress with massive shoulders, twin boilers on its back, a huge pistoned war-maul, thick armoured legs, pale steel-blue (#B9C6D8) Foundry stripes. No steam, no smoke. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
@@ -1051,12 +1136,12 @@
    "n-epic-gravekeeper": {
     "desc": "GRAVEKEEPER, the Epic Commander's 2-star evolution (Reclaimers): a gaunt tall commander mech in a long hooded mantle of riveted plates, holding a lantern staff with a glowing green (#9BD36A) core lantern, a rack of salvaged power cores on its back, a short hooked blade at its hip, acid-green (#9BD36A) marks. The WHOLE machine in oxide-red and rust-brown (#864F3B, #6B3F2E) armour with dark iron, NOT olive, NOT khaki, bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-ferryman": {
     "desc": "FERRYMAN, the Gravekeeper's 3-star form (Reclaimers): about 10% taller: a tall robed commander with a long pole like a ferry oar ending in a hooked blade, a ring of glowing green cores floating behind its shoulders, chains of tags, acid-green (#9BD36A) marks. The WHOLE machine in oxide-red and rust-brown (#864F3B, #6B3F2E) armour with dark iron, NOT olive, NOT khaki, bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-crusher": {
     "desc": "CRUSHER, the Epic Commander's 2-star evolution (Foundry): a squat massive commander mech with a giant hydraulic warhammer instead of a sword, a forge-grate chest glowing orange (#FF8A3C), huge forearms, a low hunched head, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine in oxide-red and rust-brown (#864F3B, #6B3F2E) armour with dark iron, NOT olive, NOT khaki, bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
@@ -1071,22 +1156,22 @@
    "n-legendary-regent": {
     "desc": "REGENT, the Legendary Commander's 2-star evolution (Black Box): an imperial commander with a tall crowned helm, a long command staff topped with a violet emblem, a long ceremonial cape, ornate engraved armour, a slim sword at its hip. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-emperor": {
     "desc": "EMPEROR, the Regent's 3-star form (Black Box): about 10% taller: a majestic commander with a radiant crown of violet-lit spikes, a huge mantle with a high collar, a two-handed greatsword held point-down in front of it, banners on its back. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-swordsaint": {
     "desc": "SWORDSAINT, the Legendary Commander's 2-star evolution (Black Box): a slim elegant fencing duelist with a long thin energy blade glowing violet, a sheath on its hip, a narrow visor helm with a single plume, light flowing tassets, no cape. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-bladestorm": {
     "desc": "BLADESTORM, the Swordsaint's 3-star form (Black Box): about 10% taller: a whirlwind duelist with a violet energy blade in each hand and a crossed pair of spare blades on its back, fluttering ribbon-like cloth strips, a swept-back crest. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-diadem": {
     "desc": "DIADEM, the Prismatic Commander's 2-star evolution (Black Box): a regal crystal commander with a huge crown-halo of clear magenta-tinted crystal spikes around its head, a cape of hanging glass shards, a crystal greatsword. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, glossy ceramic-white pauldrons, gold trim, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
@@ -1101,7 +1186,7 @@
    "n-prismatic-gemini": {
     "desc": "GEMINI, the Prismatic Commander's 2-star evolution (Black Box): a twin-blade crystal duelist: a slim body split down the middle into two mirrored halves, one half mirror-silver and one half iridescent, a crystal blade in each hand, a faceted two-faced helm. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, glossy ceramic-white pauldrons, gold trim, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-kaleidoscope": {
     "desc": "KALEIDOSCOPE, the Gemini's 3-star form (Black Box): about 10% taller: a duelist surrounded by a rotating ring of floating mirror-crystal panels showing fragmented reflections, a crystal blade in each hand, a faceted helm. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, glossy ceramic-white pauldrons, gold trim, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
@@ -1111,36 +1196,36 @@
    "n-rare-colossus-b": {
     "desc": "Repaint the WHOLE machine, every plate, arm, leg, boiler and part, in light steel blue-grey (#7C8C99, #95A3AE) with brass trim and dark navy-blue cloth instead of olive, khaki and rust; light wear; the three optics glow cool cyan (#8FD0C8). Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-crusher-b": {
     "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, in oxide-red and rust-brown (#864F3B, #6B3F2E) with dark iron instead of olive and khaki, bare welded steel seams; the three optics glow violet-lilac (#D2A6D6); the glowing orange forge parts stay orange. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-earthshaker-b": {
     "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, in oxide-red and rust-brown (#864F3B, #6B3F2E) with dark iron instead of olive and khaki, bare welded steel seams; the three optics glow violet-lilac (#D2A6D6); the glowing orange forge parts stay orange. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-diadem-b": {
     "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, instead of olive, khaki and rust: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with glossy ceramic-white pauldrons and gold trim; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the mirror panels. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-solaris-b": {
     "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, instead of olive, khaki and rust: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with glossy ceramic-white pauldrons and gold trim; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the mirror panels. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-kaleidoscope-b": {
     "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, instead of olive, khaki and rust: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with glossy ceramic-white pauldrons and gold trim; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the mirror panels. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    }
   },
   "approved": "v1",
-  "updated": 1797356361,
+  "updated": 1797358352,
   "model": true,
   "model_approved": true,
   "height": 3.0,
@@ -2848,11 +2933,11 @@
   "name": "Longshot railmaster (common form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-common-railmaster",
+  "approved": "n-common-railmaster-s",
   "grade": 0,
   "form": "railmaster",
   "star": 3,
-  "updated": 1797355613,
+  "updated": 1797358589,
   "model": true,
   "height": 3.18,
   "body_share": 1.0,
@@ -2880,14 +2965,14 @@
   "name": "Longshot phantom (common form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-common-phantom",
+  "approved": "n-common-phantom-s",
   "grade": 0,
   "form": "phantom",
   "star": 3,
-  "updated": 1797355612,
+  "updated": 1797358584,
   "model": true,
-  "height": 3.45,
-  "body_share": 0.921,
+  "height": 3.41,
+  "body_share": 0.933,
   "head_target": 3.14,
   "model_approved": true,
   "rig": true
@@ -2896,11 +2981,11 @@
   "name": "Longshot headhunter (rare form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-rare-headhunter-b",
+  "approved": "n-rare-headhunter-s",
   "grade": 1,
   "form": "headhunter",
   "star": 2,
-  "updated": 1797355635,
+  "updated": 1797358586,
   "model": true,
   "height": 3.0,
   "body_share": 1.0,
@@ -2912,14 +2997,14 @@
   "name": "Longshot collector (rare form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-rare-collector",
+  "approved": "n-rare-collector-s",
   "grade": 1,
   "form": "collector",
   "star": 3,
-  "updated": 1797355634,
+  "updated": 1797358585,
   "model": true,
-  "height": 3.29,
-  "body_share": 0.966,
+  "height": 3.18,
+  "body_share": 1.0,
   "head_target": 3.14,
   "model_approved": true,
   "rig": true
@@ -2928,14 +3013,14 @@
   "name": "Longshot siege-gunner (rare form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-rare-siege-gunner",
+  "approved": "n-rare-siege-gunner-s",
   "grade": 1,
   "form": "siege-gunner",
   "star": 2,
-  "updated": 1797355645,
+  "updated": 1797358604,
   "model": true,
-  "height": 3.14,
-  "body_share": 0.955,
+  "height": 3.11,
+  "body_share": 0.963,
   "head_target": 2.96,
   "model_approved": true,
   "rig": true
@@ -2944,14 +3029,14 @@
   "name": "Longshot howitzer (rare form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-rare-howitzer",
+  "approved": "n-rare-howitzer-s",
   "grade": 1,
   "form": "howitzer",
   "star": 3,
-  "updated": 1797356232,
+  "updated": 1797358613,
   "model": true,
-  "height": 3.34,
-  "body_share": 0.952,
+  "height": 3.35,
+  "body_share": 0.948,
   "head_target": 3.14,
   "model_approved": true,
   "rig": true
@@ -2960,11 +3045,11 @@
   "name": "Longshot harpooner (epic form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-epic-headhunter-b",
+  "approved": "n-epic-headhunter-s",
   "grade": 2,
   "form": "harpooner",
   "star": 2,
-  "updated": 1797355644,
+  "updated": 1797358610,
   "model": true,
   "height": 3.06,
   "body_share": 1.0,
@@ -2976,11 +3061,11 @@
   "name": "Longshot whaler (epic form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-epic-whaler-b",
+  "approved": "n-epic-whaler-s",
   "grade": 2,
   "form": "whaler",
   "star": 3,
-  "updated": 1797355660,
+  "updated": 1797358609,
   "model": true,
   "height": 3.24,
   "body_share": 1.0,
@@ -2992,14 +3077,14 @@
   "name": "Longshot bombard (epic form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-epic-bombard",
+  "approved": "n-epic-bombard-s",
   "grade": 2,
   "form": "bombard",
   "star": 2,
-  "updated": 1797355662,
+  "updated": 1797358628,
   "model": true,
-  "height": 3.08,
-  "body_share": 0.993,
+  "height": 3.06,
+  "body_share": 1.0,
   "head_target": 3.02,
   "model_approved": true,
   "rig": true
@@ -3008,14 +3093,14 @@
   "name": "Longshot kiln (epic form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-epic-kiln-b",
+  "approved": "n-epic-kiln-s",
   "grade": 2,
   "form": "kiln",
   "star": 3,
-  "updated": 1797355669,
+  "updated": 1797358633,
   "model": true,
-  "height": 3.24,
-  "body_share": 1.0,
+  "height": 3.3,
+  "body_share": 0.981,
   "head_target": 3.2,
   "model_approved": true,
   "rig": true
@@ -3024,14 +3109,14 @@
   "name": "Longshot specter (legendary form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-legendary-specter-b",
+  "approved": "n-legendary-specter-s",
   "grade": 3,
   "form": "specter",
   "star": 2,
-  "updated": 1797355666,
+  "updated": 1797358634,
   "model": true,
-  "height": 3.33,
-  "body_share": 0.973,
+  "height": 3.3,
+  "body_share": 0.982,
   "head_target": 3.2,
   "model_approved": true,
   "rig": true
@@ -3040,14 +3125,14 @@
   "name": "Longshot nightfall (legendary form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-legendary-nightfall",
+  "approved": "n-legendary-nightfall-s",
   "grade": 3,
   "form": "nightfall",
   "star": 3,
-  "updated": 1797355682,
+  "updated": 1797358636,
   "model": true,
-  "height": 3.62,
-  "body_share": 0.952,
+  "height": 3.59,
+  "body_share": 0.96,
   "head_target": 3.4,
   "model_approved": true,
   "rig": true
@@ -3056,11 +3141,11 @@
   "name": "Longshot arc-rifle (legendary form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-legendary-arc-rifle",
+  "approved": "n-legendary-arc-rifle-s",
   "grade": 3,
   "form": "arc-rifle",
   "star": 2,
-  "updated": 1797355684,
+  "updated": 1797358648,
   "model": true,
   "height": 3.24,
   "body_share": 1.0,
@@ -3072,14 +3157,14 @@
   "name": "Longshot stormcaller (legendary form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-legendary-stormcaller",
+  "approved": "n-legendary-stormcaller-s",
   "grade": 3,
   "form": "stormcaller",
   "star": 3,
-  "updated": 1797355689,
+  "updated": 1797358656,
   "model": true,
-  "height": 3.54,
-  "body_share": 0.971,
+  "height": 3.6,
+  "body_share": 0.957,
   "head_target": 3.4,
   "model_approved": true,
   "rig": true
@@ -3088,14 +3173,14 @@
   "name": "Longshot glint (prismatic form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-prismatic-glint-b",
+  "approved": "n-prismatic-glint-s",
   "grade": 4,
   "form": "glint",
   "star": 2,
-  "updated": 1797355695,
+  "updated": 1797358660,
   "model": true,
-  "height": 3.32,
-  "body_share": 1.0,
+  "height": 3.33,
+  "body_share": 0.998,
   "head_target": 3.28,
   "model_approved": true,
   "rig": true
@@ -3120,11 +3205,11 @@
   "name": "Longshot lumen (prismatic form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-prismatic-lumen",
+  "approved": "n-prismatic-lumen-s",
   "grade": 4,
   "form": "lumen",
   "star": 2,
-  "updated": 1797355706,
+  "updated": 1797358661,
   "model": true,
   "height": 3.32,
   "body_share": 1.0,
@@ -3136,14 +3221,14 @@
   "name": "Longshot aurora (prismatic form)",
   "tier": "mech",
   "source": "sniper",
-  "approved": "n-prismatic-aurora-b",
+  "approved": "n-prismatic-aurora-s",
   "grade": 4,
   "form": "aurora",
   "star": 3,
-  "updated": 1797355713,
+  "updated": 1797358669,
   "model": true,
-  "height": 3.51,
-  "body_share": 1.0,
+  "height": 3.52,
+  "body_share": 0.997,
   "head_target": 3.47,
   "model_approved": true,
   "rig": true
@@ -3412,12 +3497,13 @@
   "grade": 4,
   "form": "facet",
   "star": 2,
-  "updated": 1797356643,
+  "updated": 1797356669,
   "model": true,
   "height": 3.01,
   "body_share": 1.0,
   "head_target": 2.89,
-  "model_approved": true
+  "model_approved": true,
+  "rig": true
  },
  "outrider_prismatic_comet": {
   "name": "Outrider comet (prismatic form)",
@@ -3427,12 +3513,13 @@
   "grade": 4,
   "form": "comet",
   "star": 3,
-  "updated": 1797356645,
+  "updated": 1797356671,
   "model": true,
   "height": 3.21,
   "body_share": 0.992,
   "head_target": 3.06,
-  "model_approved": true
+  "model_approved": true,
+  "rig": true
  },
  "outrider_prismatic_flicker": {
   "name": "Outrider flicker (prismatic form)",
@@ -3442,12 +3529,13 @@
   "grade": 4,
   "form": "flicker",
   "star": 2,
-  "updated": 1797356647,
+  "updated": 1797356668,
   "model": true,
   "height": 3.01,
   "body_share": 1.0,
   "head_target": 2.89,
-  "model_approved": true
+  "model_approved": true,
+  "rig": true
  },
  "outrider_prismatic_mirage": {
   "name": "Outrider mirage (prismatic form)",
@@ -3457,12 +3545,13 @@
   "grade": 4,
   "form": "mirage",
   "star": 3,
-  "updated": 1797356648,
+  "updated": 1797356672,
   "model": true,
   "height": 3.37,
   "body_share": 0.946,
   "head_target": 3.06,
-  "model_approved": true
+  "model_approved": true,
+  "rig": true
  },
  "wasp_common_hornet": {
   "name": "Wasp hornet (common form)",
@@ -3743,5 +3832,303 @@
   "height": 3.71,
   "body_share": 0.879,
   "head_target": 3.13
+ },
+ "commander_common_warlord": {
+  "name": "Commander warlord (common form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-common-warlord",
+  "grade": 0,
+  "form": "warlord",
+  "star": 2,
+  "updated": 1797358708,
+  "model": true,
+  "height": 3.07,
+  "body_share": 0.978,
+  "head_target": 2.85
+ },
+ "commander_common_warmaster": {
+  "name": "Commander warmaster (common form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-common-warmaster",
+  "grade": 0,
+  "form": "warmaster",
+  "star": 3,
+  "updated": 1797358851,
+  "model": true,
+  "height": 3.61,
+  "body_share": 0.882,
+  "head_target": 3.02,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_common_duelist": {
+  "name": "Commander duelist (common form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-common-duelist",
+  "grade": 0,
+  "form": "duelist",
+  "star": 2,
+  "updated": 1797358847,
+  "model": true,
+  "height": 3.0,
+  "body_share": 1.0,
+  "head_target": 2.85,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_common_champion": {
+  "name": "Commander champion (common form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-common-champion",
+  "grade": 0,
+  "form": "champion",
+  "star": 3,
+  "updated": 1797358851,
+  "model": true,
+  "height": 3.2,
+  "body_share": 0.994,
+  "head_target": 3.02,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_rare_chieftain": {
+  "name": "Commander chieftain (rare form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-rare-chieftain",
+  "grade": 1,
+  "form": "chieftain",
+  "star": 2,
+  "updated": 1797358849,
+  "model": true,
+  "height": 3.46,
+  "body_share": 0.898,
+  "head_target": 2.95,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_rare_scrap-baron": {
+  "name": "Commander scrap-baron (rare form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-rare-scrap-baron",
+  "grade": 1,
+  "form": "scrap-baron",
+  "star": 3,
+  "updated": 1797358869,
+  "model": true,
+  "height": 3.45,
+  "body_share": 0.957,
+  "head_target": 3.13,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_rare_steamknight": {
+  "name": "Commander steamknight (rare form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-rare-steamknight",
+  "grade": 1,
+  "form": "steamknight",
+  "star": 2,
+  "updated": 1797358874,
+  "model": true,
+  "height": 3.13,
+  "body_share": 0.992,
+  "head_target": 2.95,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_rare_colossus": {
+  "name": "Commander colossus (rare form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-rare-colossus-b",
+  "grade": 1,
+  "form": "colossus",
+  "star": 3,
+  "updated": 1797358877,
+  "model": true,
+  "height": 3.43,
+  "body_share": 0.962,
+  "head_target": 3.13,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_epic_gravekeeper": {
+  "name": "Commander gravekeeper (epic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-epic-gravekeeper",
+  "grade": 2,
+  "form": "gravekeeper",
+  "star": 2,
+  "updated": 1797358873,
+  "model": true,
+  "height": 3.14,
+  "body_share": 0.997,
+  "head_target": 2.97,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_epic_ferryman": {
+  "name": "Commander ferryman (epic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-epic-ferryman",
+  "grade": 2,
+  "form": "ferryman",
+  "star": 3,
+  "updated": 1797358894,
+  "model": true,
+  "height": 3.33,
+  "body_share": 0.998,
+  "head_target": 3.15,
+  "model_approved": true,
+  "rig": true
+ },
+ "commander_epic_crusher": {
+  "name": "Commander crusher (epic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-epic-crusher-b",
+  "grade": 2,
+  "form": "crusher",
+  "star": 2,
+  "updated": 1797358754,
+  "model": true,
+  "height": 3.23,
+  "body_share": 0.968,
+  "head_target": 2.97
+ },
+ "commander_epic_earthshaker": {
+  "name": "Commander earthshaker (epic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-epic-earthshaker-b",
+  "grade": 2,
+  "form": "earthshaker",
+  "star": 3,
+  "updated": 1797358759,
+  "model": true,
+  "height": 3.46,
+  "body_share": 0.959,
+  "head_target": 3.15
+ },
+ "commander_legendary_regent": {
+  "name": "Commander regent (legendary form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-legendary-regent",
+  "grade": 3,
+  "form": "regent",
+  "star": 2,
+  "updated": 1797358764,
+  "model": true,
+  "height": 3.31,
+  "body_share": 1.0,
+  "head_target": 3.14
+ },
+ "commander_legendary_emperor": {
+  "name": "Commander emperor (legendary form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-legendary-emperor",
+  "grade": 3,
+  "form": "emperor",
+  "star": 3,
+  "updated": 1797358769,
+  "model": true,
+  "height": 3.55,
+  "body_share": 0.989,
+  "head_target": 3.33
+ },
+ "commander_legendary_swordsaint": {
+  "name": "Commander swordsaint (legendary form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-legendary-swordsaint",
+  "grade": 3,
+  "form": "swordsaint",
+  "star": 2,
+  "updated": 1797358775,
+  "model": true,
+  "height": 3.31,
+  "body_share": 0.998,
+  "head_target": 3.14
+ },
+ "commander_legendary_bladestorm": {
+  "name": "Commander bladestorm (legendary form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-legendary-bladestorm",
+  "grade": 3,
+  "form": "bladestorm",
+  "star": 3,
+  "updated": 1797358780,
+  "model": true,
+  "height": 3.51,
+  "body_share": 1.0,
+  "head_target": 3.33
+ },
+ "commander_prismatic_diadem": {
+  "name": "Commander diadem (prismatic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-prismatic-diadem-b",
+  "grade": 4,
+  "form": "diadem",
+  "star": 2,
+  "updated": 1797358785,
+  "model": true,
+  "height": 3.35,
+  "body_share": 0.995,
+  "head_target": 3.16
+ },
+ "commander_prismatic_solaris": {
+  "name": "Commander solaris (prismatic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-prismatic-solaris-b",
+  "grade": 4,
+  "form": "solaris",
+  "star": 3,
+  "updated": 1797358790,
+  "model": true,
+  "height": 3.53,
+  "body_share": 1.0,
+  "head_target": 3.35
+ },
+ "commander_prismatic_gemini": {
+  "name": "Commander gemini (prismatic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-prismatic-gemini",
+  "grade": 4,
+  "form": "gemini",
+  "star": 2,
+  "updated": 1797358795,
+  "model": true,
+  "height": 3.33,
+  "body_share": 1.0,
+  "head_target": 3.16
+ },
+ "commander_prismatic_kaleidoscope": {
+  "name": "Commander kaleidoscope (prismatic form)",
+  "tier": "mech",
+  "source": "commander",
+  "approved": "n-prismatic-kaleidoscope-b",
+  "grade": 4,
+  "form": "kaleidoscope",
+  "star": 3,
+  "updated": 1797358800,
+  "model": true,
+  "height": 3.54,
+  "body_share": 0.997,
+  "head_target": 3.35
  }
 }

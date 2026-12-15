@@ -29,6 +29,7 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 15 Dec | The Grunt's 20 forms baked as full sprites from the approved concepts; the Lancer gets its tree by grade (own names, no 1★ shield wall, 10 classes) | 5 |
 | 15 Dec | The Longshot gets its tree by grade (own names, no 1★ "Picks the weak", 10 classes); the unit panel shows a TREES troop's class ability, not the old base one | 5 |
 | 15 Dec | The Outrider gets its tree by grade (own names, no 1★ drill charge, 10 classes) | 5 |
+| 15 Dec | The Commander gets its tree by grade (own names, the aura stays as its trait, 10 classes); the Longshot's forms get their stilts back | 5 |
 
 ## 1. Overview
 
@@ -259,6 +260,25 @@ The numbers were fitted in the simulator: 4 Grunts and 2 Lancers, 300 fights at 
 | Legendary | Cyclone (Black Box) | +15% damage, attacks 40% faster | Tempest | Every 5th blow, a whirlwind: 100% within 8 m |
 | Prismatic (Blitz Protocol) | Facet (Black Box) | +15% damage; every 6 s a flash: double damage through armour | Comet | Its run in leaves a crystal trail: 60% to every enemy on the way |
 | Prismatic | Flicker (Black Box) | +25% damage, dodges 25%; a dodge ripostes for 50% | Mirage | At the start, 2 reflections draw fire and take a blow each |
+
+**The Commander, the same way (owner, 15 Dec).** Its bases are Commander, Captain, Colonel, Brigadier and Archon. Its Command aura stays at every star, 1★ included: the owner calls it the troop's trait, as the Wasp's flight and the Deployer's orbs. Its 1★ loses only the heavy 4th blow. Each class was fitted in fights against the classes it had before (Warlord and Duelist) at the same grade, within 6 points. Full expert runs: 61% → 64%, within noise (n=300).
+
+| Grade (imprint) | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+| --- | --- | --- | --- | --- |
+| Common (Valor) | Warlord (Iron Bastion) | War cry: at the start and every 10 s, allies in its aura attack 60% faster for 6 s | Warmaster | Its aura also cuts the damage allies take by 10% |
+| Common | Duelist (Scrapper Gang) | +60% HP and damage | Champion | A kill heals it for 10% |
+| Rare (Cleave) | Chieftain (Reclaimers) | +20% HP; any unit falling heals allies within 10 m for 3% | Scrap Baron | Each enemy that falls: +3% damage to every ally (up to 10) |
+| Rare | Steamknight (Foundry) | +35% damage; every 4th blow, steam: 80% within 6 m, blinded 1 s | Colossus | +40% HP; 20% less damage with an ally within 10 m |
+| Epic (Inspire) | Gravekeeper (Reclaimers) | +25% HP; the first ally to fall stands up with 30% | Ferryman | Each ally fallen: +10% damage to allies within 10 m (up to 3) |
+| Epic | Crusher (Foundry) | +25% HP, +35% damage; every 4th blow ×2.5 and stuns 0.8 s | Earthshaker | Every 5th blow, a quake: 100% within 8 m, slowed 30% for 2 s |
+| Legendary (Dread Presence) | Regent (Black Box) | +30% HP; allies within 12 m attack 25% faster | Emperor | Once, under half HP: heals every ally 20% |
+| Legendary | Swordsaint (Black Box) | +40% damage; every 3rd blow crits | Bladestorm | Every 4th blow, three slashes at the nearest (80% each) |
+| Prismatic (Supreme Command) | Diadem (Black Box) | +30% HP; allies within 10 m take 15% less damage | Solaris | Every 10 s, a beam: 150% to the enemy with the most HP, every ally heals 5% |
+| Prismatic | Gemini (Black Box) | +25% damage; a crystal reflection takes blows for 50% of its HP and strikes with it for 50% | Kaleidoscope | Its reflection splits in two once: a new 50% reflection |
+
+The Gemini's reflection is, for now, a crystal shield plus an echo strike, not a second figure on the field.
+
+Found while fitting: the aura code gives allies +100% damage (`mul*=1+au` with `aura:1`), not the +20% its text says, and has since the first commit; the old Warlord's `aura:1.75` gave +175%. The balance is tuned on that, so it stays until the owner decides.
 
 The Wasp is approved for Meshy too; its game code (a flyer: Flight stays, as its page proposes) follows once its sprites are baked.
 

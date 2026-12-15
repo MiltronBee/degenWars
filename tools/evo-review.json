@@ -550,7 +550,7 @@
        "hab": "+65% de daño."
       },
       {
-       "v": "n-common-railmaster",
+       "v": "n-common-railmaster-s",
        "n": "Railmaster",
        "clan": "signal",
        "d": "Cañón de doble riel, capacitores azules y radar.",
@@ -566,7 +566,7 @@
        "hab": "+20% de daño; esquiva 35% de los golpes."
       },
       {
-       "v": "n-common-phantom",
+       "v": "n-common-phantom-s",
        "n": "Phantom",
        "clan": "gang",
        "d": "Espectro alto envuelto en ghillie, aletas y lámpara.",
@@ -594,14 +594,14 @@
     "forms": [
      [
       {
-       "v": "n-rare-headhunter-b",
+       "v": "n-rare-headhunter-s",
        "n": "Headhunter",
        "clan": "reclaim",
        "d": "Cazarrecompensas: capucha de ala ancha, rifle y trofeos de ópticas.",
        "hab": "+30% de daño; cada baja lo recarga al instante."
       },
       {
-       "v": "n-rare-collector",
+       "v": "n-rare-collector-s",
        "n": "Collector",
        "clan": "reclaim",
        "d": "Coleccionista frío con mira fundida a la cabeza y rifle antimaterial.",
@@ -610,14 +610,14 @@
      ],
      [
       {
-       "v": "n-rare-siege-gunner",
+       "v": "n-rare-siege-gunner-s",
        "n": "Siege Gunner",
        "clan": "foundry",
        "d": "Artillero de piernas gruesas con cañón de campaña y rack de obuses.",
        "hab": "+40% de daño; sus disparos salpican: 40% a los enemigos a 5 m."
       },
       {
-       "v": "n-rare-howitzer",
+       "v": "n-rare-howitzer-s",
        "n": "Howitzer",
        "clan": "foundry",
        "d": "Artillería andante con obús al hombro y patas estabilizadoras.",
@@ -645,14 +645,14 @@
     "forms": [
      [
       {
-       "v": "n-epic-headhunter-b",
+       "v": "n-epic-headhunter-s",
        "n": "Harpooner",
        "clan": "reclaim",
        "d": "Capucha remachada y rifle-arpón con carrete.",
        "hab": "+30% de daño; arponea: el objetivo no se mueve 1 s y recibe 20% más daño."
       },
       {
-       "v": "n-epic-whaler-b",
+       "v": "n-epic-whaler-s",
        "n": "Whaler",
        "clan": "reclaim",
        "d": "Ballenero con casco de buzo, malacate y cañón-arpón.",
@@ -661,14 +661,14 @@
      ],
      [
       {
-       "v": "n-epic-bombard",
+       "v": "n-epic-bombard-s",
        "n": "Bombard",
        "clan": "foundry",
        "d": "Mortero a la espalda y cañón con recámara al rojo.",
        "hab": "Obuses en arco: 50% a 6 m, y lo que golpean arde 20% más en 2 s."
       },
       {
-       "v": "n-epic-kiln-b",
+       "v": "n-epic-kiln-s",
        "n": "Kiln",
        "clan": "foundry",
        "d": "Horno andante con crisol de metal fundido a la espalda.",
@@ -696,14 +696,14 @@
     "forms": [
      [
       {
-       "v": "n-legendary-specter-b",
+       "v": "n-legendary-specter-s",
        "n": "Specter",
        "clan": "blackbox",
        "d": "Asesino elegante con red de luz violeta y rifle silenciado.",
        "hab": "+55% de daño; tras cada baja se vuelve intocable 2 s."
       },
       {
-       "v": "n-legendary-nightfall",
+       "v": "n-legendary-nightfall-s",
        "n": "Nightfall",
        "clan": "blackbox",
        "d": "Espectro alto con aletas violeta y rifle de riel.",
@@ -712,14 +712,14 @@
      ],
      [
       {
-       "v": "n-legendary-arc-rifle",
+       "v": "n-legendary-arc-rifle-s",
        "n": "Arc Rifle",
        "clan": "blackbox",
        "d": "Tirador eléctrico: rifle con bobinas y arco violeta.",
        "hab": "Su disparo salta a 2 enemigos más (40%)."
       },
       {
-       "v": "n-legendary-stormcaller",
+       "v": "n-legendary-stormcaller-s",
        "n": "Stormcaller",
        "clan": "blackbox",
        "d": "Máquina de tormenta con pararrayos y cañón de arco.",
@@ -747,7 +747,7 @@
     "forms": [
      [
       {
-       "v": "n-prismatic-glint-b",
+       "v": "n-prismatic-glint-s",
        "n": "Glint",
        "clan": "blackbox",
        "d": "Manto de placas de cristal, gran monóculo y rifle con lentes de prisma.",
@@ -763,14 +763,14 @@
      ],
      [
       {
-       "v": "n-prismatic-lumen",
+       "v": "n-prismatic-lumen-s",
        "n": "Lumen",
        "clan": "blackbox",
        "d": "Pecho de linterna de cristal y rifle de tres cañones de cristal.",
        "hab": "El haz se divide: 30% a los dos enemigos más cercanos."
       },
       {
-       "v": "n-prismatic-aurora-b",
+       "v": "n-prismatic-aurora-s",
        "n": "Aurora",
        "clan": "blackbox",
        "d": "Faro andante: lámpara de prisma en un mástil y abanicos de espejos.",
@@ -1050,7 +1050,7 @@
  "wasp": {
   "type": "drone",
   "title": "Wasp",
-  "intro": "El Wasp completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina voladora con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Wasp de 1★ tiene Vuelo (los enemigos cuerpo a cuerpo no lo alcanzan mientras quede una tropa en tierra). Como es la forma en que se mueve y no un truco, la propuesta es que todas sus formas sigan volando como rasgo de la tropa, no como habilidad; si prefieres quitarlo del 1★, dímelo. Toca una imagen para verla en grande.",
+  "intro": "El Wasp completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina voladora con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Decidido: el vuelo es un rasgo de la tropa, así que todas sus formas vuelan, desde el 1★; las habilidades empiezan en 2★. Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -1062,7 +1062,7 @@
      "n": "Wasp",
      "clan": null,
      "d": "El de siempre: dron-abeja de dos rotores, patas finas y cañón bajo la nariz.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Evasion",
@@ -1113,7 +1113,7 @@
      "n": "Kestrel",
      "clan": null,
      "d": "Reacondicionado: azul acero, ojos cian.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Toxin",
@@ -1164,7 +1164,7 @@
      "n": "Buzzard",
      "clan": null,
      "d": "Blindado en la fundición: óxido, ojos violeta.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Chain Spark",
@@ -1215,7 +1215,7 @@
      "n": "Falcon",
      "clan": null,
      "d": "As condecorado: marfil y latón, ojos dorados.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Static Field",
@@ -1266,7 +1266,7 @@
      "n": "Prismwing",
      "clan": null,
      "d": "Caja negra experimental: acero templado iridiscente, ojos magenta.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Corrosive Swarm",
@@ -1312,7 +1312,7 @@
  "deployer": {
   "type": "hacker",
   "title": "Deployer",
-  "intro": "El Deployer completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otro robotito con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Deployer de 1★ tiene Orbes (exploración y marca a 1★, parche a 2★, bloqueo a 3★). Como no tiene arma y los orbes son su forma de pelear, la propuesta es que los orbes sigan como rasgo de la tropa, igual que hoy, y que cada forma sume su propia habilidad; si prefieres otra cosa, dímelo. Toca una imagen para verla en grande.",
+  "intro": "El Deployer completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otro robotito con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Decidido: los orbes son la forma de pelear de la tropa (no tiene arma), así que todas sus formas los lanzan, igual que hoy, desde el 1★; cada forma de 2★ y 3★ suma su propia habilidad. Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -1324,7 +1324,7 @@
      "n": "Deployer",
      "clan": null,
      "d": "El de siempre: robotito redondo con tambor de orbes en la espalda.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Nanites",
@@ -1375,7 +1375,7 @@
      "n": "Rigger",
      "clan": null,
      "d": "Reacondicionado: gris azulado con banda crema, ojos cian.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Jam Rounds",
@@ -1426,7 +1426,7 @@
      "n": "Dynamo",
      "clan": null,
      "d": "Remachado en óxido rojo, ojos violeta.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Regrowth",
@@ -1477,7 +1477,7 @@
      "n": "Savant",
      "clan": null,
      "d": "As condecorado: crema y latón, ojos dorados.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Shield Dome",
@@ -1528,7 +1528,7 @@
      "n": "Quartz",
      "clan": null,
      "d": "Caja negra experimental: acero templado iridiscente, cúpula blanca, ojos magenta.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Backup Core",
@@ -1574,7 +1574,7 @@
  "commander": {
   "type": "commander",
   "title": "Commander",
-  "intro": "El Commander completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Commander de 1★ tiene Aura de mando (los aliados cercanos pegan 20% más y cada 4º golpe es pesado, ×1.6); como en Slotbound, la propuesta es quitársela al 1★ y que el aura sea la habilidad de Warlord (y de otras formas de mando como Regent y Diadem), compensando con algo de vida. Toca una imagen para verla en grande.",
+  "intro": "El Commander completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Decidido: el Aura de mando (los aliados cercanos pegan 20% más) es un rasgo de la tropa, así que todas sus formas la tienen, desde el 1★; las habilidades empiezan en 2★ y se suman al aura. Warlord tiene habilidad nueva (Grito de guerra). Números finales, calibrados en el simulador contra las clases de antes en cada rareza. Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -1586,7 +1586,7 @@
      "n": "Commander",
      "clan": null,
      "d": "El de siempre: oficial con capa roja, espada de pieza afilada y antena de mando.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Valor",
@@ -1599,7 +1599,7 @@
        "n": "Warlord",
        "clan": "bastion",
        "d": "Caudillo con estandarte amarillo, casco con cuernos y cuchilla enorme.",
-       "hab": "Aura de mando: los aliados a 10 m pegan 35% más."
+       "hab": "Grito de guerra: al empezar la batalla y cada 10 s, los aliados dentro de su aura atacan 60% más rápido por 6 s."
       },
       {
        "v": "n-common-warmaster",
@@ -1615,7 +1615,7 @@
        "n": "Duelist",
        "clan": "gang",
        "d": "Esgrimista ágil sin capa, sable curvo y daga.",
-       "hab": "+50% de vida y daño."
+       "hab": "+60% de vida y daño."
       },
       {
        "v": "n-common-champion",
@@ -1637,7 +1637,7 @@
      "n": "Captain",
      "clan": null,
      "d": "Reacondicionado: gris acero claro, capa azul marino, ojos cian.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Cleave",
@@ -1650,14 +1650,14 @@
        "n": "Chieftain",
        "clan": "reclaim",
        "d": "Jefe de chatarra con corona de púas soldadas y estandarte de trofeos.",
-       "hab": "Cada vez que cae una unidad, amiga o enemiga, los aliados a 10 m se curan 3%."
+       "hab": "+20% de vida; cada vez que cae una unidad, amiga o enemiga, los aliados a 10 m se curan 3%."
       },
       {
        "v": "n-rare-scrap-baron",
        "n": "Scrap Baron",
        "clan": "reclaim",
        "d": "Barón con trono de trofeos a la espalda, corona y guja de chatarra.",
-       "hab": "Cada baja enemiga da a todos los aliados +3% de daño (hasta 10 veces)."
+       "hab": "Cada enemigo que cae da a todos los aliados +3% de daño por la batalla (hasta 10)."
       }
      ],
      [
@@ -1666,7 +1666,7 @@
        "n": "Steamknight",
        "clan": "foundry",
        "d": "Caballero de vapor: yelmo remachado, caldera y espada-cuchilla de pistones.",
-       "hab": "Cada 4º golpe, vapor: 60% a los enemigos a 6 m y los ciega 1 s."
+       "hab": "+35% de daño; cada 4º golpe, vapor: 80% a los enemigos a 6 m y los ciega 1 s."
       },
       {
        "v": "n-rare-colossus-b",
@@ -1688,7 +1688,7 @@
      "n": "Colonel",
      "clan": null,
      "d": "Blindado en óxido rojo, ojos violeta.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Inspire",
@@ -1701,14 +1701,14 @@
        "n": "Gravekeeper",
        "clan": "reclaim",
        "d": "Encapuchado alto con báculo-farol verde y rack de núcleos.",
-       "hab": "La primera vez que cae un aliado, lo levanta con 30% de vida."
+       "hab": "+25% de vida; el primer aliado que cae se levanta con 30% de su vida."
       },
       {
        "v": "n-epic-ferryman",
        "n": "Ferryman",
        "clan": "reclaim",
        "d": "Barquero con remo-gancho y anillo de núcleos verdes flotando.",
-       "hab": "Cada aliado que cae da a los aliados a 10 m +10% de daño (hasta 3)."
+       "hab": "Cada aliado que cae da a los aliados a 10 m de él +10% de daño (hasta 3)."
       }
      ],
      [
@@ -1717,14 +1717,14 @@
        "n": "Crusher",
        "clan": "foundry",
        "d": "Comandante macizo con martillo hidráulico y pecho de forja.",
-       "hab": "Cada 4º golpe es pesado (×2) y aturde 0.8 s."
+       "hab": "+25% de vida y +35% de daño; cada 4º golpe es pesado (×2.5) y aturde 0.8 s."
       },
       {
        "v": "n-epic-earthshaker-b",
        "n": "Earthshaker",
        "clan": "foundry",
        "d": "Titán con dos puños-martillo y pistones en los hombros.",
-       "hab": "Cada 5º golpe, terremoto: 100% a los enemigos a 8 m y los frena 2 s."
+       "hab": "Cada 5º golpe, terremoto: 100% a los enemigos a 8 m y los frena 30% por 2 s."
       }
      ]
     ]
@@ -1739,7 +1739,7 @@
      "n": "Brigadier",
      "clan": null,
      "d": "As condecorado: marfil y latón, estandarte rojo, ojos dorados.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Dread Presence",
@@ -1752,7 +1752,7 @@
        "n": "Regent",
        "clan": "blackbox",
        "d": "Comandante imperial con corona, báculo violeta y capa ceremonial.",
-       "hab": "Aura real: los aliados a 12 m atacan 15% más rápido."
+       "hab": "+30% de vida; aura real: los aliados a 12 m atacan 25% más rápido."
       },
       {
        "v": "n-legendary-emperor",
@@ -1790,7 +1790,7 @@
      "n": "Archon",
      "clan": null,
      "d": "Caja negra experimental: acero templado iridiscente, hombreras blancas, ojos magenta.",
-     "hab": "Ninguna: las habilidades empiezan en 2★."
+     "hab": "Ninguna: las habilidades empiezan en 2★ (el rasgo de la tropa sí lo tiene)."
     },
     "imprint": {
      "n": "Supreme Command",
@@ -1803,14 +1803,14 @@
        "n": "Diadem",
        "clan": "blackbox",
        "d": "Corona-halo de púas de cristal, capa de vidrio y mandoble de cristal.",
-       "hab": "Aura: los aliados a 10 m reciben 15% menos daño."
+       "hab": "+30% de vida; los aliados a 10 m reciben 15% menos daño."
       },
       {
        "v": "n-prismatic-solaris-b",
        "n": "Solaris",
        "clan": "blackbox",
        "d": "Disco solar de prismas a la espalda y lanza-espada de cristal.",
-       "hab": "Cada 10 s, un rayo de luz: 150% al enemigo más fuerte y cura 5% a los aliados."
+       "hab": "Cada 10 s, un rayo de luz: 150% al enemigo con más vida, y todos los aliados se curan 5%."
       }
      ],
      [
@@ -1819,14 +1819,14 @@
        "n": "Gemini",
        "clan": "blackbox",
        "d": "Duelista de dos mitades, espejo e iridiscente, con dos hojas de cristal.",
-       "hab": "Al empezar la batalla crea un reflejo de cristal que pelea a su lado (40% de su vida y daño)."
+       "hab": "+25% de daño; un reflejo de cristal pelea a su lado: recibe golpes por 50% de su vida y golpea junto con él por 50%."
       },
       {
        "v": "n-prismatic-kaleidoscope-b",
        "n": "Kaleidoscope",
        "clan": "blackbox",
        "d": "Anillo de paneles de espejo girando a su alrededor y dos hojas de cristal.",
-       "hab": "Cuando su reflejo cae, se divide en 2 reflejos más pequeños."
+       "hab": "Cuando su reflejo se rompe, se divide en dos (una vez por batalla): sale un reflejo nuevo de 50%."
       }
      ]
     ]

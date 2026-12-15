@@ -51,7 +51,9 @@ GRADE_NOTE_T = {'drone': {1: 'The hull is deep navy blue with cream/bone chevron
                               2: 'The armour is oxide red and burnt umber, NOT olive: keep exactly the colours of the reference.',
                               3: 'The armour is ivory with polished brass and a red cloth, NOT olive: keep exactly the colours of the reference.',
                               4: 'The armour is heat-tinted iridescent steel with white pauldrons, NOT olive: keep exactly the colours of the reference.'}}
-NOTE_T = {'hacker': 'keep the coloured stripes, glowing parts and markings exactly as painted; it carries NO gun: its hands stay empty or hold its tools as drawn'}
+NOTE_T = {'hacker': 'keep the coloured stripes, glowing parts and markings exactly as painted; it carries NO gun: its hands stay empty or hold its tools as drawn',
+          # the Commander's forms carry banners, capes, crowns, halos, crystal rings and mirrors that make each one: keep them; the hand weapon is a prop
+          'commander': 'keep the coloured marks, banners, capes, crowns, halos, crystals, mirror panels and glowing parts exactly as painted; the hand weapon stays a separate prop held at the side'}
 LOCK = threading.Lock()   # the stages run forms in threads: one writer of the JSON files at a time
 NOTE = 'keep the coloured stencil stripes, glowing parts and markings exactly as painted; the gun stays a separate prop held at the side'
 # a flying troop (concepts.json humanoid: false, the Wasp): the render must not grow it arms and a torso (gen-concept's mech wording does)
