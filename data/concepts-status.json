@@ -558,22 +558,22 @@
    "n-common-hornet": {
     "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. HORNET, the Wasp's 2-star evolution (Signal Corps): a fast lean attack drone shaped like a hornet: a narrow segmented fuselage with a pointed tail, two pairs of slim ducted fans on swept arms, a long twin-barrel chin cannon, a radio mast, signal blue (#5CC0E8) and white stripes. Military olive paint worn to primer and rust, three amber optics. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms and no hands anywhere: weapons are turrets and barrels mounted on the hull.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-stinger": {
     "desc": "STINGER, the Hornet's 3-star form (Signal Corps): a bigger hornet gunship about 10% larger: a long segmented abdomen ending in a big stinger-shaped cannon, four ducted fans, two side gun pods, signal blue (#5CC0E8) and white stripes. Military olive paint worn to primer and rust, three amber optics. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-bomber": {
     "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. BOMBER, the Wasp's 2-star evolution (Iron Bastion): a round heavy bomber drone: a fat barrel-shaped fuselage with an open bomb bay underneath holding round bombs, four big ducted fans, a short chin gun, mustard-yellow (#D8A93A) and black hazard stripes. Military olive paint worn to primer and rust, three amber optics. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms and no hands anywhere: weapons are turrets and barrels mounted on the hull.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-payload": {
     "desc": "PAYLOAD, the Bomber's 3-star form (Iron Bastion): a flying bomb-truck about 10% larger: one huge bomb slung under its belly in a cradle, a thick armoured fuselage, six ducted fans, warning lamps, mustard-yellow (#D8A93A) and black hazard stripes. Military olive paint worn to primer and rust, three amber optics. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-magpie": {
     "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. MAGPIE, the Rare Wasp's 2-star evolution (Reclaimers): a scavenger drone with a long crane arm and a three-finger grabber claw hanging underneath, a scrap basket on its back full of salvaged parts, two tilting rotors, a short chin gun, acid-green (#9BD36A) marks. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms and no hands anywhere: weapons are turrets and barrels mounted on the hull.",
@@ -611,7 +611,7 @@
     "meshy": false
    },
    "n-epic-phoenix": {
-    "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. PHOENIX, the Cinderfly's 3-star form (Foundry): a large bird-shaped furnace drone with a bird's body and head, like a metal eagle in flight about 10% larger: wide wings made of hot metal vanes glowing orange (#FF8A3C) at the edges, a tail of curved exhaust fins, a glowing molten core in its chest, pale steel-blue (#B9C6D8) Foundry stripes. No flames, no smoke. Foundry armour in burnt umber (#5C4838) and oxide red (#864F3B), NOT olive, NOT khaki, with bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) arc-lamp optics. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms and no hands anywhere: weapons are turrets and barrels mounted on the hull.",
+    "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. PHOENIX, the Cinderfly's 3-star form (Foundry): an aircraft shaped like a metal firebird seen in flight: a streamlined armoured fuselage like an eagle's body, a beaked nose cone holding the three optics, two very wide outstretched wings made of overlapping hot metal vanes glowing orange (#FF8A3C) at the edges, a fanned tail of curved exhaust fins, a glowing molten core in its belly, two ducted fans under the wings, a short cannon under the beak, pale steel-blue (#B9C6D8) Foundry stripes. No flames, no smoke. Foundry armour in burnt umber (#5C4838) and oxide red (#864F3B), NOT olive, NOT khaki, with bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) arc-lamp optics. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms, no hands and no legs anywhere: weapons are turrets and barrels mounted on the hull.",
     "png": true,
     "meshy": false
    },
@@ -621,27 +621,27 @@
     "meshy": false
    },
    "n-legendary-panopticon": {
-    "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. PANOPTICON, the Oracle's 3-star form (Black Box): a floating observatory about 10% larger: a central core with the three optics surrounded by four small satellite lens-pods on thin arms in a ring, a crown of antennae, violet scanning beams. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, NOT khaki, with polished brass trim worn to dark steel at the edges, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms and no hands anywhere: weapons are turrets and barrels mounted on the hull.",
+    "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. PANOPTICON, the Oracle's 3-star form (Black Box): a floating observatory about 10% larger: one large spherical core holding the three optics, four smaller spherical lens-pods on thin horizontal booms around it in a level ring, a crown of thin antennae on top, two ducted fans underneath, violet scanning beams from the pods. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, NOT khaki, with polished brass trim worn to dark steel at the edges, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms, no hands and no legs anywhere: weapons are turrets and barrels mounted on the hull.",
     "png": true,
     "meshy": false
    },
    "n-legendary-interceptor": {
     "desc": "INTERCEPTOR, the Legendary Wasp's 2-star evolution (Black Box): a sleek jet-fighter drone: a pointed nose, swept delta wings with two vectored jet fans, twin long-barrelled cannons under the wings. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, NOT khaki, with polished brass trim worn to dark steel at the edges, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-thunderbolt": {
     "desc": "THUNDERBOLT, the Interceptor's 3-star form (Black Box): a heavy jet gunship about 10% larger: big swept wings with racks full of small missiles, two jet turbines, a long nose cannon. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, NOT khaki, with polished brass trim worn to dark steel at the edges, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-dragonfly": {
     "desc": "DRAGONFLY, the Prismatic Wasp's 2-star evolution (Black Box): a long slender crystal dragonfly drone: four long transparent crystal-glass wings, a thin segmented body, a prism-gem head holding the optics, a crystal needle gun under the head. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, ceramic-white plates, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-starburst": {
-    "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. STARBURST, the Dragonfly's 3-star form (Black Box): a floating star-shaped chandelier of clear magenta-tinted crystal prisms about 10% larger, no body at all: a small round iridescent steel core holding the three optics, with dozens of long transparent crystal spikes radiating out from it in every direction like a starburst, small fans underneath, beams of light refracting through the spikes. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, ceramic-white plates, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms and no hands anywhere: weapons are turrets and barrels mounted on the hull.",
+    "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. STARBURST, the Dragonfly's 3-star form (Black Box): a floating star of crystal about 10% larger, nothing below it: a small round iridescent steel core holding the three optics, with dozens of long transparent magenta-tinted crystal spikes radiating out from it in every direction like a starburst, two tiny ducted fans tucked between the spikes, beams of light refracting through the spikes. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, ceramic-white plates, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms, no hands and no legs anywhere: weapons are turrets and barrels mounted on the hull.",
     "png": true,
     "meshy": false
    },
@@ -654,10 +654,75 @@
     "desc": "A FLYING DRONE, NOT A ROBOT: it has NO arms, NO hands, NO humanoid torso and NO walking legs; its hull is its whole body, like an aircraft or an insect. NEBULA, the Medusa's 3-star form (Black Box): a large floating cloud about 10% larger, no body at all: a glowing faceted prism core the size of a barrel holding the three optics, surrounded by a loose swirling cloud of dozens of separate transparent crystal shards and thin glass plates orbiting it in rings, a faint rainbow glow. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, ceramic-white plates, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Wasp line's mark: three small round optics in a cluster in the head housing, and it flies: a flying machine kept up by fans or rotors, not a humanoid, no legs to walk on. A completely different machine from the plain Wasp and from every other form, with its own silhouette and its own weapon. No banner, no shield, no pilot. Absolutely no arms and no hands anywhere: weapons are turrets and barrels mounted on the hull.",
     "png": true,
     "meshy": false
+   },
+   "n-epic-mosquito-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring, rotor housing and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-epic-lamprey-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring, rotor housing and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-epic-phoenix-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring, rotor housing and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-epic-cinderfly-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring, rotor housing and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands. Also remove the smoke above the chimney: no smoke at all.",
+    "png": true,
+    "meshy": true
+   },
+   "n-legendary-oracle-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring and part, in aged ivory and bone white (#D4C9AD, #DDD9CE) armour instead of olive and khaki, with polished brass trim and dark steel joints; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines and beams. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-legendary-panopticon-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring and part, in aged ivory and bone white (#D4C9AD, #DDD9CE) armour instead of olive and khaki, with polished brass trim and dark steel joints; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines and beams. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-prismatic-starburst-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9); keep the clear magenta-tinted crystals, glass and shards and the violet glow lines. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-prismatic-medusa-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9); keep the clear magenta-tinted crystals, glass and shards and the violet glow lines. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-prismatic-nebula-b": {
+    "desc": "Repaint the WHOLE machine, every plate, fan ring and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9); keep the clear magenta-tinted crystals, glass and shards and the violet glow lines. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, wings, crystals, weapons, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-magpie-b": {
+    "desc": "Repaint the WHOLE machine, every hull plate, envelope, fan ring, rotor housing and part, in deep navy-blue paint (#2B3A55, #33476B) instead of bare grey steel, with cream and bone-white (#E4DCC4) chevron and stripe accents on the hull, like a navy-blue military aircraft; light wear only, a few small chips at the edges, no bare grey steel look, no heavy rust; the three optics glow cool cyan (#8FD0C8). Keep the small acid-green or pale steel-blue clan marks. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, claw, magnet, gondolas, weapons and everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-condor-b": {
+    "desc": "Repaint the WHOLE machine, every hull plate, envelope, fan ring, rotor housing and part, in deep navy-blue paint (#2B3A55, #33476B) instead of bare grey steel, with cream and bone-white (#E4DCC4) chevron and stripe accents on the hull, like a navy-blue military aircraft; light wear only, a few small chips at the edges, no bare grey steel look, no heavy rust; the three optics glow cool cyan (#8FD0C8). Keep the small acid-green or pale steel-blue clan marks. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, claw, magnet, gondolas, weapons and everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-zeppelin-b": {
+    "desc": "Repaint the WHOLE machine, every hull plate, envelope, fan ring, rotor housing and part, in deep navy-blue paint (#2B3A55, #33476B) instead of bare grey steel, with cream and bone-white (#E4DCC4) chevron and stripe accents on the hull, like a navy-blue military aircraft; light wear only, a few small chips at the edges, no bare grey steel look, no heavy rust; the three optics glow cool cyan (#8FD0C8). Keep the small acid-green or pale steel-blue clan marks. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, claw, magnet, gondolas, weapons and everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
+   },
+   "n-rare-leviathan-b": {
+    "desc": "Repaint the WHOLE machine, every hull plate, envelope, fan ring, rotor housing and part, in deep navy-blue paint (#2B3A55, #33476B) instead of bare grey steel, with cream and bone-white (#E4DCC4) chevron and stripe accents on the hull, like a navy-blue military aircraft; light wear only, a few small chips at the edges, no bare grey steel look, no heavy rust; the three optics glow cool cyan (#8FD0C8). Keep the small acid-green or pale steel-blue clan marks. Keep the exact same machine: the same silhouette, view, hull, fans, rotors, claw, magnet, gondolas, weapons and everything about the design exactly as it is; change only the paint. No arms, no hands.",
+    "png": true,
+    "meshy": true
    }
   },
   "approved": "v2",
-  "updated": 1797354900,
+  "updated": 1797356362,
   "model": true,
   "model_approved": true,
   "anim": [
@@ -742,12 +807,12 @@
    "n-common-ghost": {
     "desc": "GHOST, the Longshot's 2-star evolution (Scrapper Gang): a skulking scout-sniper, thin and hunched, covered in shaggy ghillie strips of rag and netting hanging from its shoulders and arms, a slim silenced rifle with a red-banded scope held at its side, a narrow head almost hidden in the ghillie, cadmium-red marks. Faded military olive and dirty khaki paint worn to primer and rust, three amber optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-phantom": {
     "desc": "PHANTOM, the Ghost's 3-star form (Scrapper Gang): a tall wraith-like sniper about 10% taller, long and thin, wrapped in a heavy shaggy ghillie shroud of rags and netting, two tall tail-fin stabilisers on its back, a head lamp, a long silenced rifle with a red-banded scope held at its side, cadmium-red marks. Faded military olive and dirty khaki paint worn to primer and rust, three amber optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-headhunter": {
     "desc": "HEADHUNTER, the Rare Longshot's 2-star evolution (Reclaimers): a lean bounty-hunter sniper: a wide-brimmed sensor hood over the head, a long rifle with a notched stock held at its side, a belt hung with collected enemy optics as trophies, a bandolier of long rounds, acid-green (#9BD36A) tally marks. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
@@ -757,12 +822,12 @@
    "n-rare-siege-gunner": {
     "desc": "SIEGE GUNNER, the Rare Longshot's 2-star evolution (Foundry): a sturdy artillery gunner on thicker legs than the Longshot: a long-barrelled field gun carried at its side, racks of big brass shells on its back, a rangefinder box on the head, outrigger spikes on its heels, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-howitzer": {
     "desc": "HOWITZER, the Siege Gunner's 3-star form (Foundry): a walking artillery piece about 10% taller and much bulkier: a big howitzer barrel mounted over its right shoulder, a short heavy cannon held at its side, two folding stabiliser legs on its back, shell racks, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-headhunter": {
     "desc": "HEADHUNTER, the Epic Longshot's 2-star evolution (Reclaimers): a foundry-built bounty hunter: a heavy riveted hood, a long harpoon-rifle with a cable reel held at its side, hooks and collected enemy optics hanging from chains, acid-green (#9BD36A) marks. Foundry armour in burnt umber (#5C4838) and oxide red (#864F3B), NOT olive, with bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) arc-lamp optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
@@ -777,32 +842,32 @@
    "n-legendary-nightfall": {
     "desc": "NIGHTFALL, the Specter's 3-star form (Black Box): a tall wraith sniper about 10% taller: long slim limbs, a fan of violet-glowing emitter vanes on its back, charcoal stealth panels, a hooded faceplate, a very long rail rifle with a brass muzzle held at its side, glowing violet lines. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, with polished brass trim worn to dark steel at the edges, black kill tallies, three molten-gold (#F6D987) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-arc-rifle": {
     "desc": "ARC RIFLE, the Legendary Longshot's 2-star evolution (Black Box): an electrified marksman: a rifle with tesla coils and two prongs at the muzzle with a violet (#B78CFF) arc crackling between them held at its side, a capacitor backpack with glass tubes, a crested head, thin glowing violet Black Box lines. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, with polished brass trim worn to dark steel at the edges, black kill tallies, three molten-gold (#F6D987) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-stormcaller": {
     "desc": "STORMCALLER, the Arc Rifle's 3-star form (Black Box): a tall storm engine about 10% taller: a tall lightning-rod mast with violet storm coils rising from its back, a long arc-cannon wrapped in coils held at its side, violet arcs crackling between its shoulders, glowing violet lines. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, with polished brass trim worn to dark steel at the edges, black kill tallies, three molten-gold (#F6D987) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-headhunter-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the coloured clan marks, any glowing parts, the weapon and everything else about the design exactly as it is. Also remove the white frame and border around the picture: the plain light grey background must fill the whole image from edge to edge.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-specter-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb and joint, in aged ivory and bone white (#D4C9AD, #DDD9CE) instead of olive and khaki, with polished brass trim and matte charcoal stealth panels; the three optics glow molten gold (#F6D987). Keep the violet light netting, the violet lines, the rifle and everything else about the design exactly as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-headhunter-b": {
     "desc": "Fix the weapons: the machine must hold exactly ONE long sniper rifle, gripped properly in its right hand by the stock and grip, with the barrel pointing down at its side; remove the second gun completely. The left hand stays empty and relaxed. Keep the wide-brimmed sensor hood, the three cyan optics, the belt of trophy optics, the bandolier, the green tally marks, the steel blue-grey paint and everything else about the design exactly as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-glint": {
     "desc": "GLINT, the Prismatic Longshot's 2-star evolution (Black Box): a compact, hunched, crouching marksman wrapped in a long hooded mantle made of hundreds of small hanging glass-crystal plates like a chandelier or glass scale mail, forming a wide triangular silhouette down to its knees; one big round crystal monocle lens covers the three optics; short sturdy legs; a short-stocked long rifle with a row of prism lenses along its barrel, held at its side. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, ceramic-white armour plates, faceted prism crystals of clear magenta-tinted glass set into the machine that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. NOT olive, NOT khaki. It keeps the Longshot line's mark: three small round optics in a cluster, and a long-range weapon. A completely different machine from every other Longshot, with its own silhouette, body and weapon; not a knight, not a stilt-walker. No shield, no banner, no cape of cloth.",
@@ -812,12 +877,12 @@
    "n-prismatic-eclipse": {
     "desc": "ECLIPSE, the Glint's 3-star form (Black Box): a tall slim sniper about 10% taller than Glint, with a huge ring of crystal segments standing behind its back like the corona of an eclipse, a smooth round dark head with the three optics, slender limbs, a very long two-handed beam rifle ending in a round crystal disc lens at the muzzle, held at its side. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, ceramic-white armour plates, faceted prism crystals of clear magenta-tinted glass set into the machine that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. NOT olive, NOT khaki. It keeps the Longshot line's mark: three small round optics in a cluster, and a long-range weapon. A completely different machine from every other Longshot, with its own silhouette, body and weapon; not a knight, not a stilt-walker. No shield, no banner, no cape of cloth.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-lumen": {
     "desc": "LUMEN, the Prismatic Longshot's 2-star evolution (Black Box): a broad, barrel-chested machine whose whole chest is a big glass lantern with a glowing prism core visible inside, a small domed head with the three optics, thick arms, short heavy legs, a beam rifle whose muzzle splits into three thin crystal barrels like a trident, held at its side. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, ceramic-white armour plates, faceted prism crystals of clear magenta-tinted glass set into the machine that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. NOT olive, NOT khaki. It keeps the Longshot line's mark: three small round optics in a cluster, and a long-range weapon. A completely different machine from every other Longshot, with its own silhouette, body and weapon; not a knight, not a stilt-walker. No shield, no banner, no cape of cloth.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-aurora": {
     "desc": "AURORA, the Lumen's 3-star form (Black Box): a big walking lighthouse about 10% taller than Lumen: a large rotating prism lamp assembly on a short mast rising behind the head, two wide fans of thin mirror panels spread from its back like light sails, a heavy body with a glass lantern chest, a long beam cannon with a big faceted crystal lens at the muzzle, held at its side. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, ceramic-white armour plates, faceted prism crystals of clear magenta-tinted glass set into the machine that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. NOT olive, NOT khaki. It keeps the Longshot line's mark: three small round optics in a cluster, and a long-range weapon. A completely different machine from every other Longshot, with its own silhouette, body and weapon; not a knight, not a stilt-walker. No shield, no banner, no cape of cloth.",
@@ -827,12 +892,12 @@
    "n-prismatic-glint-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white armour plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the clear magenta-tinted prism crystals, the violet glow lines, the crystal mantle, the mirror fans, the lamp, the weapon and everything else about the design exactly as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-aurora-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white armour plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9). Keep the clear magenta-tinted prism crystals, the violet glow lines, the crystal mantle, the mirror fans, the lamp, the weapon and everything else about the design exactly as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-whaler": {
     "desc": "WHALER, the Harpooner's 3-star form (Reclaimers): a hulking whaling machine, tall and heavy: a round diving-helmet head with one big brass porthole holding the three optics, a huge winch drum wound with steel cable on its back, hooks, chains and salvaged scrap trophies hanging from its belt, a long heavy harpoon gun with a barbed harpoon loaded in the muzzle and a cable running back to the winch, held at its side, acid-green (#9BD36A) tally marks. Foundry-built Epic grade: armour in burnt umber (#5C4838) and oxide red (#864F3B), NOT olive, NOT khaki, with bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) arc-lamp optics. It keeps the Longshot line's mark: three small round optics in a cluster, and a long-range weapon. A completely different machine from every other Longshot, with its own silhouette, body and weapon. No shield, no banner.",
@@ -842,12 +907,12 @@
    "n-epic-bombard": {
     "desc": "BOMBARD, the Epic Longshot's 2-star evolution (Foundry): a short, squat, very wide machine low to the ground on thick bowed legs: a fat stubby mortar tube mounted on its back pointing straight up, a hopper of round bombs on its hip, a small boxy head with a rangefinder visor over the three optics, a short heavy grenade-cannon with a glowing orange (#FF8A3C) breech held at its side, pale steel-blue (#B9C6D8) Foundry stripes. Foundry-built Epic grade: armour in burnt umber (#5C4838) and oxide red (#864F3B), NOT olive, NOT khaki, with bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) arc-lamp optics. It keeps the Longshot line's mark: three small round optics in a cluster, and a long-range weapon. A completely different machine from every other Longshot, with its own silhouette, body and weapon. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-whaler-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the coloured clan marks, any glowing parts, the weapon and the brass porthole, the winch drum, the cable, the hooks and everything else about the design exactly as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-kiln": {
     "desc": "KILN, the Bombard's 3-star form (Foundry): a tall walking foundry, about 10% taller than Bombard: a big tilting crucible ladle of glowing molten metal (#FF8A3C) carried on a frame on its back, pipes running from the crucible down the right arm to a long cannon that fires molten slugs, held at its side, a small hooded furnace head with the three optics, heavy forge-apron armour plates on the legs, pale steel-blue (#B9C6D8) Foundry stripes. Foundry-built Epic grade: armour in burnt umber (#5C4838) and oxide red (#864F3B), NOT olive, NOT khaki, with bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) arc-lamp optics. It keeps the Longshot line's mark: three small round optics in a cluster, and a long-range weapon. A completely different machine from every other Longshot, with its own silhouette, body and weapon. No shield, no banner.",
@@ -857,16 +922,16 @@
    "n-epic-kiln-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the coloured clan marks, any glowing parts, the weapon and the glowing molten crucible, the pipes and everything else about the design exactly as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-collector": {
     "desc": "COLLECTOR, the Headhunter's 3-star form (Reclaimers): a tall cold-eyed sniper about 10% taller: a long armoured head with a big telescopic scope fused over its optics, a long heavy anti-materiel rifle held at its side, a trophy rack of enemy optics on its back, long thin legs, acid-green (#9BD36A) marks. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Longshot line's mark: three small round optics in a cluster in the head housing, and a long-range rifle weapon. A completely different machine from the plain Longshot, with its own silhouette and its own weapon, a backline sniper. No shield, no banner.",
     "png": true,
-    "meshy": false
+    "meshy": true
    }
   },
   "approved": "v1",
-  "updated": 1797354925,
+  "updated": 1797355119,
   "model": true,
   "model_approved": true,
   "height": 3.0,
@@ -942,10 +1007,140 @@
     "desc": "Champion class kit (3 stars), clearly bigger than the Duelist kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the blade plume, the duelling pauldron and the trophy sash, and add a huge ring of brass blades on the back like a halo rising above the head with a glowing red lamp at its top, and a second flared pauldron on the other shoulder. Kit pieces in dark gunmetal and brass with bold cadmium-red stencil stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
+   },
+   "n-common-warlord": {
+    "desc": "WARLORD, the Commander's 2-star evolution (Iron Bastion): a hulking warlord mech with a tall pole on its back flying a tattered mustard-yellow war standard, a horned crested helm, a massive two-handed cleaver, thick pauldrons with mustard-yellow (#E0B04A) and black hazard stripes. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-common-warmaster": {
+    "desc": "WARMASTER, the Warlord's 3-star form (Iron Bastion): about 10% taller: a fortress-commander with two tall standard poles and an array of loudspeaker horns on its shoulders, a heavy cleaver, a high armoured collar like a rampart, mustard-yellow (#E0B04A) and black hazard stripes. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-common-duelist": {
+    "desc": "DUELIST, the Commander's 2-star evolution (Scrapper Gang): a lean agile fencer mech without a cape, narrow waist, a long curved sabre in the right hand and a short parrying dagger in the left, a crested helm with a narrow visor, cadmium-red (#E0503C) war-paint slashes. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-common-champion": {
+    "desc": "CHAMPION, the Duelist's 3-star form (Scrapper Gang): about 10% taller: a gladiator champion with a crest of blade fins on its helm, a huge greatsword, chain belts hung with trophies, one big shoulder pauldron, cadmium-red (#E0503C) war paint. Dark olive armour with aged brass trim, scuffs and campaign stencils, three amber optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-chieftain": {
+    "desc": "CHIEFTAIN, the Rare Commander's 2-star evolution (Reclaimers): a scrap chieftain with a crown of welded scrap spikes on its head, a tall trophy standard pole on its back hung with salvaged parts and optics, a salvaged axe-blade, a cloak of riveted scrap plates, acid-green (#9BD36A) marks. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-scrap-baron": {
+    "desc": "SCRAP BARON, the Chieftain's 3-star form (Reclaimers): about 10% taller: a heavy baron mech with a throne-like backpack piled with salvaged trophies, a big scrap crown, a long two-handed scrap glaive, chains of trophies across its chest, acid-green (#9BD36A) marks. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-steamknight": {
+    "desc": "STEAMKNIGHT, the Rare Commander's 2-star evolution (Foundry): a heavy knight mech with a boiler backpack and two exhaust pipes (no steam), a pistoned cleaver-sword with hoses running to the boiler, a riveted great-helm with a slit visor, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-colossus": {
+    "desc": "COLOSSUS, the Steamknight's 3-star form (Foundry): about 15% taller and much bulkier: a walking fortress with massive shoulders, twin boilers on its back, a huge pistoned war-maul, thick armoured legs, pale steel-blue (#B9C6D8) Foundry stripes. No steam, no smoke. The WHOLE machine in light steel blue-grey (#7C8C99, #95A3AE) armour with brass trim and dark navy-blue cloth, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-gravekeeper": {
+    "desc": "GRAVEKEEPER, the Epic Commander's 2-star evolution (Reclaimers): a gaunt tall commander mech in a long hooded mantle of riveted plates, holding a lantern staff with a glowing green (#9BD36A) core lantern, a rack of salvaged power cores on its back, a short hooked blade at its hip, acid-green (#9BD36A) marks. The WHOLE machine in oxide-red and rust-brown (#864F3B, #6B3F2E) armour with dark iron, NOT olive, NOT khaki, bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-ferryman": {
+    "desc": "FERRYMAN, the Gravekeeper's 3-star form (Reclaimers): about 10% taller: a tall robed commander with a long pole like a ferry oar ending in a hooked blade, a ring of glowing green cores floating behind its shoulders, chains of tags, acid-green (#9BD36A) marks. The WHOLE machine in oxide-red and rust-brown (#864F3B, #6B3F2E) armour with dark iron, NOT olive, NOT khaki, bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-crusher": {
+    "desc": "CRUSHER, the Epic Commander's 2-star evolution (Foundry): a squat massive commander mech with a giant hydraulic warhammer instead of a sword, a forge-grate chest glowing orange (#FF8A3C), huge forearms, a low hunched head, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine in oxide-red and rust-brown (#864F3B, #6B3F2E) armour with dark iron, NOT olive, NOT khaki, bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-earthshaker": {
+    "desc": "EARTHSHAKER, the Crusher's 3-star form (Foundry): about 10% taller: a titanic commander with two huge hydraulic hammer-fists, glowing orange (#FF8A3C) cracks in its armour, piledriver pistons on its shoulders, pale steel-blue (#B9C6D8) Foundry stripes. No smoke. The WHOLE machine in oxide-red and rust-brown (#864F3B, #6B3F2E) armour with dark iron, NOT olive, NOT khaki, bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-regent": {
+    "desc": "REGENT, the Legendary Commander's 2-star evolution (Black Box): an imperial commander with a tall crowned helm, a long command staff topped with a violet emblem, a long ceremonial cape, ornate engraved armour, a slim sword at its hip. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-emperor": {
+    "desc": "EMPEROR, the Regent's 3-star form (Black Box): about 10% taller: a majestic commander with a radiant crown of violet-lit spikes, a huge mantle with a high collar, a two-handed greatsword held point-down in front of it, banners on its back. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-swordsaint": {
+    "desc": "SWORDSAINT, the Legendary Commander's 2-star evolution (Black Box): a slim elegant fencing duelist with a long thin energy blade glowing violet, a sheath on its hip, a narrow visor helm with a single plume, light flowing tassets, no cape. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-bladestorm": {
+    "desc": "BLADESTORM, the Swordsaint's 3-star form (Black Box): about 10% taller: a whirlwind duelist with a violet energy blade in each hand and a crossed pair of spare blades on its back, fluttering ribbon-like cloth strips, a swept-back crest. The WHOLE machine in aged ivory and cream (#D9CCAA) armour with polished brass trim and deep red cloth, NOT olive, NOT khaki, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-diadem": {
+    "desc": "DIADEM, the Prismatic Commander's 2-star evolution (Black Box): a regal crystal commander with a huge crown-halo of clear magenta-tinted crystal spikes around its head, a cape of hanging glass shards, a crystal greatsword. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, glossy ceramic-white pauldrons, gold trim, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-solaris": {
+    "desc": "SOLARIS, the Diadem's 3-star form (Black Box): about 10% taller: a radiant commander with a large sun-disc of prisms behind its back throwing rainbow rays, crystal pauldrons, a long crystal spear-sword. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, glossy ceramic-white pauldrons, gold trim, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-gemini": {
+    "desc": "GEMINI, the Prismatic Commander's 2-star evolution (Black Box): a twin-blade crystal duelist: a slim body split down the middle into two mirrored halves, one half mirror-silver and one half iridescent, a crystal blade in each hand, a faceted two-faced helm. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, glossy ceramic-white pauldrons, gold trim, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-kaleidoscope": {
+    "desc": "KALEIDOSCOPE, the Gemini's 3-star form (Black Box): about 10% taller: a duelist surrounded by a rotating ring of floating mirror-crystal panels showing fragmented reflections, a crystal blade in each hand, a faceted helm. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, glossy ceramic-white pauldrons, gold trim, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Commander line's mark: three small round optics in a cluster in the head housing, an elite command mech taller and more ornate than the line mechs, a melee leader. A completely different machine from the plain Commander and from every other form, with its own silhouette and its own weapon.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-colossus-b": {
+    "desc": "Repaint the WHOLE machine, every plate, arm, leg, boiler and part, in light steel blue-grey (#7C8C99, #95A3AE) with brass trim and dark navy-blue cloth instead of olive, khaki and rust; light wear; the three optics glow cool cyan (#8FD0C8). Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-crusher-b": {
+    "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, in oxide-red and rust-brown (#864F3B, #6B3F2E) with dark iron instead of olive and khaki, bare welded steel seams; the three optics glow violet-lilac (#D2A6D6); the glowing orange forge parts stay orange. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-earthshaker-b": {
+    "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, in oxide-red and rust-brown (#864F3B, #6B3F2E) with dark iron instead of olive and khaki, bare welded steel seams; the three optics glow violet-lilac (#D2A6D6); the glowing orange forge parts stay orange. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-diadem-b": {
+    "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, instead of olive, khaki and rust: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with glossy ceramic-white pauldrons and gold trim; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the mirror panels. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-solaris-b": {
+    "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, instead of olive, khaki and rust: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with glossy ceramic-white pauldrons and gold trim; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the mirror panels. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-kaleidoscope-b": {
+    "desc": "Repaint the WHOLE machine, every plate, arm, leg and part, instead of olive, khaki and rust: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with glossy ceramic-white pauldrons and gold trim; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the mirror panels. Keep the exact same machine: the same silhouette, pose, helm, weapon, crown, halo, crystals, mirrors, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
    }
   },
   "approved": "v1",
-  "updated": 1797009239,
+  "updated": 1797356361,
   "model": true,
   "model_approved": true,
   "height": 3.0,
@@ -1026,12 +1221,12 @@
    "n-common-lancehead": {
     "desc": "LANCEHEAD, the Outrider's 2-star evolution (Scrapper Gang): a forward-leaning charging brawler: a massive horned ram helmet over the head like a bull, a long heavy lance-ram with a conical drill tip on the right forearm, spiked shoulder plates, cadmium-red (#E0503C) war stripes painted across the armour. Dusty khaki and faded olive paint worn to primer and rust, three amber optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-drillhead": {
     "desc": "DRILLHEAD, the Lancehead's 3-star form (Scrapper Gang): a hulking charger about 10% taller: a huge spiral drill as big as its torso on the right arm, a smaller drill crest on its head, a tall tail fin and a red warning siren on its back, a ram plow on its chest, cadmium-red (#E0503C) war stripes. Dusty khaki and faded olive paint worn to primer and rust, three amber optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-raider": {
     "desc": "RAIDER, the Outrider's 2-star evolution (Signal Corps): a lean speed racer shaped like a racing motorcycle: a sleek aerodynamic fairing over its chest and head with a windscreen, a round headlight under the three optics, two tall rocket boosters taller than its head on its back with blue (#5CC0E8) exhaust nozzles, a long whip antenna, a short punch-blade on each forearm, signal blue (#5CC0E8) and white racing chevrons. Dusty khaki and faded olive paint worn to primer and rust, three amber optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
@@ -1041,27 +1236,27 @@
    "n-common-reaver": {
     "desc": "REAVER, the Raider's 3-star form (Signal Corps): a jet-racer hunter about 10% taller: a long pointed aerodynamic nose-cone head like a jet with swept-back fins, four big rocket boosters in a fan on its back, long curved scythe-blades on both forearms, a tail spoiler, signal blue (#5CC0E8) and white racing chevrons. Dusty khaki and faded olive paint worn to primer and rust, three amber optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-jackal": {
     "desc": "JACKAL, the Rare Outrider's 2-star evolution (Reclaimers): a low, hunched scavenger runner with a long narrow snout-like head, two hooked claw-arms like scrap-grabbers, scrap trophies and a salvage sack on its back, acid-green (#9BD36A) marks. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-ripper": {
     "desc": "RIPPER, the Jackal's 3-star form (Reclaimers): about 10% taller: a big spinning circular saw blade on the right arm and a hooked claw on the left, armour patched from salvaged scrap, a spiked tail cable, acid-green (#9BD36A) marks. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-steamrunner": {
     "desc": "STEAMRUNNER, the Rare Outrider's 2-star evolution (Foundry): a runner built like a small steam locomotive: a cylindrical boiler torso, a short smokestack on its back (no smoke), a cowcatcher plow on its chest, piston rods along its legs, a short ram spike on the right arm, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-locomotive": {
     "desc": "LOCOMOTIVE, the Steamrunner's 3-star form (Foundry): a big heavy charging engine about 10% taller: a long boiler body leaning forward, a giant cowcatcher plow, a headlamp in the chest, twin smokestacks (no smoke), heavy piston arms ending in a battering ram, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE machine painted steel blue-grey (#485354) and cold ash (#898F8C), NOT olive, cleaner, light rust at the edges, aged-ivory stencils, three cool cyan (#8FD0C8) optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-vulture": {
     "desc": "VULTURE, the Epic Outrider's 2-star evolution (Reclaimers): a gaunt hunched machine with a long hooked beak-like head, two folded wings of scrap-metal vanes on its back, talon claws on its hands and feet, a ruff of scrap around its neck, acid-green (#9BD36A) marks. Foundry armour in burnt umber (#5C4838) and oxide red (#864F3B), NOT olive, NOT khaki, with bare welded steel seams and blue-brown heat discolouration, three violet-lilac (#D2A6D6) arc-lamp optics. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
@@ -1091,7 +1286,7 @@
    "n-legendary-skyfall": {
     "desc": "SKYFALL, the Valkyrie's 3-star form (Black Box): about 10% taller: large spread jump-jet wings with violet thrusters, heavy armoured landing legs, a huge impact hammer-lance on the right arm, a halo-like crest. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, NOT khaki, with polished brass trim worn to dark steel at the edges, black kill tallies, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-cyclone": {
     "desc": "CYCLONE, the Legendary Outrider's 2-star evolution (Black Box): a nimble twin-blade fighter: a drill-lance on each forearm, a round turbine glowing violet on its back, a narrow crested head. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, NOT khaki, with polished brass trim worn to dark steel at the edges, black kill tallies, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
@@ -1101,7 +1296,7 @@
    "n-legendary-tempest": {
     "desc": "TEMPEST, the Cyclone's 3-star form (Black Box): about 10% taller: long curved twin blades on both forearms, a big turbine ring around its back crackling with violet wind, swept fins on its shoulders and head. The WHOLE machine in aged ivory and bone white (#D4C9AD) armour, NOT olive, NOT khaki, with polished brass trim worn to dark steel at the edges, black kill tallies, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-facet": {
     "desc": "FACET, the Prismatic Outrider's 2-star evolution (Black Box): a very light crystal sprinter: arms and shins made of long faceted crystal blades, a diamond-shaped prism head housing, a long crystal spike on the right arm. The Prismatic grade, the rarest: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, NOT khaki, ceramic-white armour plates, faceted prism crystals of clear magenta-tinted glass that split light into rainbow glints, three optics glowing with a prismatic magenta-pink core (#FF7AD9), thin violet (#B78CFF) Black Box glow lines. It keeps the Outrider line's mark: three small round optics in a cluster in the head housing, long reverse-jointed digitigrade sprinter legs like an ostrich, a forward-leaning fast melee assault machine. A completely different machine from the plain Outrider and from every other form, with its own silhouette and its own weapon. No shield, no banner, no gun.",
@@ -1126,61 +1321,61 @@
    "n-epic-vulture-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-carrion-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-firebrand-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. There must be NO olive, khaki or green left anywhere on the armour. The flamethrower nozzle stays glowing orange (#FF8A3C).",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-meteor-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in burnt umber (#5C4838) and oxide red (#864F3B) foundry armour instead of olive and khaki, with bare welded steel seams and blue-brown heat discolouration; the three optics glow violet-lilac (#D2A6D6). Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint. The huge molten ram-fist and the magma cracks must stay glowing molten ORANGE (#FF8A3C), not violet; only the three optics are violet.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-valkyrie-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in aged ivory and bone white (#D4C9AD, #DDD9CE) armour instead of olive and khaki, with polished brass trim and dark steel joints; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines. Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-cyclone-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, in aged ivory and bone white (#D4C9AD, #DDD9CE) armour instead of olive and khaki, with polished brass trim and dark steel joints; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines. Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-facet-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, instead of olive, khaki and ivory: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white armour plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9); keep the clear magenta-tinted prism crystals and mirror shards and the violet glow lines. Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-comet-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, instead of olive, khaki and ivory: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white armour plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9); keep the clear magenta-tinted prism crystals and mirror shards and the violet glow lines. Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-flicker-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, instead of olive, khaki and ivory: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white armour plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9); keep the clear magenta-tinted prism crystals and mirror shards and the violet glow lines. Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-mirage-b": {
     "desc": "Repaint the WHOLE machine, every plate, limb, joint and part, instead of olive, khaki and ivory: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with some ceramic-white armour plates; the three optics glow with a prismatic magenta-pink core (#FF7AD9); keep the clear magenta-tinted prism crystals and mirror shards and the violet glow lines. Keep the exact same machine: the same silhouette, pose, head, wings, blades, claws, weapon, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-raider-b": {
     "desc": "Remove the white frame and border strip around the picture: the plain light grey background must fill the whole image from edge to edge. Keep the machine exactly as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    }
   },
   "approved": "v1",
-  "updated": 1797354430,
+  "updated": 1797355674,
   "model": true,
   "model_approved": true,
   "height": 2.8,
@@ -1294,10 +1489,165 @@
     "desc": "Architect class kit (3 stars), clearly bigger than the Overseer kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the control backpack with its screen, the searchlights and the armour skirt, and add a folding crane-like manipulator arm on the back reaching well above its head and holding a big glowing orb, with a glowing red lamp on the arm's elbow. Its hands stay empty. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes. Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
+   },
+   "n-common-swarmer": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. SWARMER, the Deployer's 2-star evolution (Signal Corps): a small busy robot with a tall honeycomb rack on its back holding many small orb drones, three orbs already hovering in the air around it, a whip antenna, signal blue (#5CC0E8) and white stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-common-hivemind": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. HIVEMIND, the Swarmer's 3-star form (Signal Corps): about 10% taller: a big glass dome head full of glowing circuitry like a brain, a ring of orb drones orbiting it linked by thin blue light lines, a honeycomb rack on its back, signal blue (#5CC0E8) and white stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-common-overseer": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. OVERSEER, the Deployer's 2-star evolution (Iron Bastion): a sturdy squat robot with a tall rangefinder periscope rising from its back, one big heavy armoured orb held in its claw, a thick armoured skirt, mustard-yellow (#E0B04A) and black hazard stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-common-architect": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. ARCHITECT, the Overseer's 3-star form (Iron Bastion): about 10% taller: a construction robot with a small crane arm on its back holding a glowing shield-orb, a hard-hat dome with a warning beacon, folded shield-projector plates on its shoulders, mustard-yellow (#E0B04A) and black hazard stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-tinker": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. TINKER, the Rare Deployer's 2-star evolution (Reclaimers): a little scavenger-mechanic robot with a huge backpack of salvaged parts, a welding-torch arm and a magnifier lens over one optic, patched-together scrap orbs hanging from its belt, acid-green (#9BD36A) marks. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-patchwork": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. PATCHWORK, the Tinker's 3-star form (Reclaimers): about 10% taller: a robot built of mismatched patched plates, a small crane arm on its back lifting a big repair orb with a green cross light, coils of cable, acid-green (#9BD36A) marks. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-kettle": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. KETTLE, the Rare Deployer's 2-star evolution (Foundry): a pot-bellied little boiler robot shaped like a kettle with a spout on its head, a pressure gauge on its chest, a rack of glowing hot-iron orbs (#FF8A3C) on its back, pale steel-blue (#B9C6D8) Foundry stripes. No steam, no smoke. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-cauldron": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. CAULDRON, the Kettle's 3-star form (Foundry): about 10% taller: a round cauldron-bodied robot with a glowing molten (#FF8A3C) opening at the top of its body, a ladle arm, molten orbs bubbling up out of it, pale steel-blue (#B9C6D8) Foundry stripes. No smoke. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-beekeeper": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. BEEKEEPER, the Epic Deployer's 2-star evolution (Reclaimers): a robot wearing a beekeeper's mesh veil hood over its dome head, a hive box on its back with a swarm of tiny scrap micro-drones flying out of it, a smoker can on its belt (no smoke), acid-green (#9BD36A) marks. The WHOLE robot in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) plates, NOT olive, NOT khaki, with bare steel rivets and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-broodmother": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. BROODMOTHER, the Beekeeper's 3-star form (Reclaimers): a little round robot only slightly bigger than the Beekeeper, carrying on its back a hive of hexagonal metal cells taller than itself full of glowing egg-pods, tiny micro-drones crawling over it and flying around it, acid-green (#9BD36A) marks. The WHOLE robot in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) plates, NOT olive, NOT khaki, with bare steel rivets and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-rivet": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. RIVET, the Epic Deployer's 2-star evolution (Foundry): a stocky little engineer robot with a toolbelt, a giant wrench held in one hand (a tool), a folded mini turret strapped to its back ready to be set down, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE robot in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) plates, NOT olive, NOT khaki, with bare steel rivets and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-foreman": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. FOREMAN, the Rivet's 3-star form (Foundry): about 10% taller: a robust site-foreman robot with a hard-hat dome and a warning beacon, two small automatic turrets mounted on its shoulders, a tablet arm, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE robot in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) plates, NOT olive, NOT khaki, with bare steel rivets and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-conductor": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. CONDUCTOR, the Legendary Deployer's 2-star evolution (Black Box): an elegant slim robot raising a thin baton-antenna like an orchestra conductor, a ring of six small orbs orbiting around it on a violet ring of light, a tailcoat-like back panel. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-maestro": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. MAESTRO, the Conductor's 3-star form (Black Box): a little round egg-shaped robot only slightly bigger than the Conductor, with a tall brass crest on its domed head, a baton in each hand, a double ring of orbs orbiting it, a back panel like organ pipes glowing violet. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-cipher": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. CIPHER, the Legendary Deployer's 2-star evolution (Black Box): a sleek robot with a flat screen face showing scrolling violet code above the three optics, long thin fingers, a single hacking orb spinning above its open hand trailing violet data glyphs. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-enigma": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. ENIGMA, the Cipher's 3-star form (Black Box): about 10% taller: a hooded robot with a faceless black glass visor holding the three optics, a floating cube of violet light hovering over its shoulder, bundles of cables trailing down its back like a cloak. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-glimmer": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. GLIMMER, the Prismatic Deployer's 2-star evolution (Black Box): a tiny crystal robot carrying a tall pole with a big faceted crystal lantern at the top, small motes of light floating around it like orbs, a faceted crystal dome head. The WHOLE robot: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, a glossy ceramic-white dome, brass fittings, faceted prism crystals of clear magenta-tinted glass, three optics glowing prismatic magenta-pink (#FF7AD9), thin violet (#B78CFF) glow lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-beacon": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. BEACON, the Glimmer's 3-star form (Black Box): about 10% taller: a robot whose whole head is a large faceted crystal lighthouse lamp throwing rainbow beams, prism panels on its shoulders like reflectors. The WHOLE robot: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, a glossy ceramic-white dome, brass fittings, faceted prism crystals of clear magenta-tinted glass, three optics glowing prismatic magenta-pink (#FF7AD9), thin violet (#B78CFF) glow lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-orrery": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. ORRERY, the Prismatic Deployer's 2-star evolution (Black Box): a robot carrying a crystal orrery on its back: several clear crystal orbs on thin brass rings orbiting above its head like a planetarium. The WHOLE robot: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, a glossy ceramic-white dome, brass fittings, faceted prism crystals of clear magenta-tinted glass, three optics glowing prismatic magenta-pink (#FF7AD9), thin violet (#B78CFF) glow lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-constellation": {
+    "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. CONSTELLATION, the Orrery's 3-star form (Black Box): about 10% taller: a robot surrounded by a constellation of floating crystal orbs linked by thin beams of light, a star-shaped crystal crest on its head. The WHOLE robot: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, NOT olive, a glossy ceramic-white dome, brass fittings, faceted prism crystals of clear magenta-tinted glass, three optics glowing prismatic magenta-pink (#FF7AD9), thin violet (#B78CFF) glow lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-cauldron-b": {
+    "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, in slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band instead of olive and khaki, light wear; the three optics glow cool cyan (#8FD0C8). Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-rivet-b": {
+    "desc": "Repaint the WHOLE robot, every plate, dome, limb, leg and part, in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) instead of olive and khaki, with bare steel rivets; the three optics glow violet-lilac (#D2A6D6). Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-enigma-b": {
+    "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, in aged cream-ivory (#D9CCAA) instead of olive and khaki, with polished brass fittings; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines and the violet cube. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-glimmer-b": {
+    "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-beacon-b": {
+    "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-orrery-b": {
+    "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-prismatic-constellation-b": {
+    "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-broodmother-b": {
+    "desc": "Repaint the WHOLE robot, every plate, dome, limb, leg and part, in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) instead of olive and khaki, with bare steel rivets; the three optics glow violet-lilac (#D2A6D6). Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-legendary-maestro-b": {
+    "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, in aged cream-ivory (#D9CCAA) instead of olive and khaki, with polished brass fittings; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines and the violet cube. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
+    "png": true,
+    "meshy": false
+   },
+   "n-epic-broodmother-c": {
+    "desc": "Turn this little robot into its 3-star evolution, BROODMOTHER: keep the same small round rust-red body, the same beekeeper veil hood over its dome head, the three violet optics and the same stubby proportions, only about 10% bigger. Replace the small hive box on its back with a huge hive of hexagonal metal cells taller than the robot itself, with glowing amber egg-pods in some cells, and many tiny scrap micro-drones crawling over the hive and flying around it. Keep the acid-green clan marks, the rust-red paint and the same painterly style.",
+    "png": true,
+    "meshy": false
+   },
+   "n-rare-cauldron-c": {
+    "desc": "Repaint the legs, feet, arms and hands of the robot in slate blue-grey (#56697A, #6E8494), the same as its body, instead of olive and khaki: there must be no olive or khaki anywhere. Keep the exact same robot, the molten cauldron, the ladle, the head and everything else as it is.",
+    "png": true,
+    "meshy": false
    }
   },
   "approved": "v2",
-  "updated": 1797009237,
+  "updated": 1797355858,
   "model": true,
   "model_approved": true,
   "height": 1.4,
@@ -2166,11 +2516,13 @@
   "grade": 0,
   "form": "bulwark",
   "star": 2,
-  "updated": 1797354856,
+  "updated": 1797355001,
   "model": true,
   "height": 2.9,
   "body_share": 0.965,
-  "head_target": 2.64
+  "head_target": 2.64,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_common_iron-wall": {
   "name": "Lancer iron-wall (common form)",
@@ -2180,11 +2532,13 @@
   "grade": 0,
   "form": "iron-wall",
   "star": 3,
-  "updated": 1797354858,
+  "updated": 1797354994,
   "model": true,
   "height": 3.0,
   "body_share": 0.989,
-  "head_target": 2.8
+  "head_target": 2.8,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_common_breaker": {
   "name": "Lancer breaker (common form)",
@@ -2194,11 +2548,13 @@
   "grade": 0,
   "form": "breaker",
   "star": 2,
-  "updated": 1797354859,
+  "updated": 1797354999,
   "model": true,
   "height": 2.9,
   "body_share": 0.965,
-  "head_target": 2.64
+  "head_target": 2.64,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_common_wrecker": {
   "name": "Lancer wrecker (common form)",
@@ -2208,11 +2564,13 @@
   "grade": 0,
   "form": "wrecker",
   "star": 3,
-  "updated": 1797354861,
+  "updated": 1797354998,
   "model": true,
   "height": 3.25,
   "body_share": 0.914,
-  "head_target": 2.8
+  "head_target": 2.8,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_rare_reaper": {
   "name": "Lancer reaper (rare form)",
@@ -2222,11 +2580,13 @@
   "grade": 1,
   "form": "reaper",
   "star": 2,
-  "updated": 1797354862,
+  "updated": 1797355014,
   "model": true,
   "height": 2.8,
   "body_share": 1.0,
-  "head_target": 2.64
+  "head_target": 2.64,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_rare_grim-harvester": {
   "name": "Lancer grim-harvester (rare form)",
@@ -2236,11 +2596,13 @@
   "grade": 1,
   "form": "grim-harvester",
   "star": 3,
-  "updated": 1797354864,
+  "updated": 1797355021,
   "model": true,
   "height": 2.97,
   "body_share": 1.0,
-  "head_target": 2.8
+  "head_target": 2.8,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_rare_pile-driver": {
   "name": "Lancer pile-driver (rare form)",
@@ -2250,11 +2612,13 @@
   "grade": 1,
   "form": "pile-driver",
   "star": 2,
-  "updated": 1797354865,
+  "updated": 1797355022,
   "model": true,
   "height": 2.8,
   "body_share": 1.0,
-  "head_target": 2.64
+  "head_target": 2.64,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_rare_siege-ram": {
   "name": "Lancer siege-ram (rare form)",
@@ -2264,11 +2628,13 @@
   "grade": 1,
   "form": "siege-ram",
   "star": 3,
-  "updated": 1797354867,
+  "updated": 1797355024,
   "model": true,
   "height": 3.23,
   "body_share": 0.919,
-  "head_target": 2.8
+  "head_target": 2.8,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_epic_hookblade": {
   "name": "Lancer hookblade (epic form)",
@@ -2278,11 +2644,13 @@
   "grade": 2,
   "form": "hookblade",
   "star": 2,
-  "updated": 1797354868,
+  "updated": 1797355034,
   "model": true,
   "height": 3.19,
   "body_share": 0.974,
-  "head_target": 2.93
+  "head_target": 2.93,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_epic_butcher": {
   "name": "Lancer butcher (epic form)",
@@ -2292,11 +2660,13 @@
   "grade": 2,
   "form": "butcher",
   "star": 3,
-  "updated": 1797354870,
+  "updated": 1797355043,
   "model": true,
   "height": 3.36,
   "body_share": 0.977,
-  "head_target": 3.1
+  "head_target": 3.1,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_epic_steamhammer": {
   "name": "Lancer steamhammer (epic form)",
@@ -2306,11 +2676,13 @@
   "grade": 2,
   "form": "steamhammer",
   "star": 2,
-  "updated": 1797354871,
+  "updated": 1797355044,
   "model": true,
   "height": 3.3,
   "body_share": 0.942,
-  "head_target": 2.93
+  "head_target": 2.93,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_epic_anvil": {
   "name": "Lancer anvil (epic form)",
@@ -2320,11 +2692,13 @@
   "grade": 2,
   "form": "anvil",
   "star": 3,
-  "updated": 1797354872,
+  "updated": 1797355045,
   "model": true,
   "height": 3.3,
   "body_share": 0.995,
-  "head_target": 3.1
+  "head_target": 3.1,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_legendary_aegis": {
   "name": "Lancer aegis (legendary form)",
@@ -2334,11 +2708,13 @@
   "grade": 3,
   "form": "aegis",
   "star": 2,
-  "updated": 1797354874,
+  "updated": 1797355053,
   "model": true,
   "height": 3.18,
   "body_share": 1.0,
-  "head_target": 3.0
+  "head_target": 3.0,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_legendary_sentinel-prime": {
   "name": "Lancer sentinel-prime (legendary form)",
@@ -2348,11 +2724,13 @@
   "grade": 3,
   "form": "sentinel-prime",
   "star": 3,
-  "updated": 1797354875,
+  "updated": 1797355063,
   "model": true,
   "height": 3.38,
   "body_share": 0.998,
-  "head_target": 3.18
+  "head_target": 3.18,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_legendary_impaler": {
   "name": "Lancer impaler (legendary form)",
@@ -2362,11 +2740,13 @@
   "grade": 3,
   "form": "impaler",
   "star": 2,
-  "updated": 1797354877,
+  "updated": 1797355066,
   "model": true,
   "height": 3.18,
   "body_share": 1.0,
-  "head_target": 3.0
+  "head_target": 3.0,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_legendary_godspear": {
   "name": "Lancer godspear (legendary form)",
@@ -2376,11 +2756,13 @@
   "grade": 3,
   "form": "godspear",
   "star": 3,
-  "updated": 1797354878,
+  "updated": 1797355066,
   "model": true,
   "height": 3.55,
   "body_share": 0.95,
-  "head_target": 3.18
+  "head_target": 3.18,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_prismatic_shardwarden": {
   "name": "Lancer shardwarden (prismatic form)",
@@ -2390,11 +2772,13 @@
   "grade": 4,
   "form": "shardwarden",
   "star": 2,
-  "updated": 1797354880,
+  "updated": 1797355073,
   "model": true,
   "height": 3.29,
   "body_share": 1.0,
-  "head_target": 3.1
+  "head_target": 3.1,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_prismatic_halo-sovereign": {
   "name": "Lancer halo-sovereign (prismatic form)",
@@ -2404,11 +2788,13 @@
   "grade": 4,
   "form": "halo-sovereign",
   "star": 3,
-  "updated": 1797354881,
+  "updated": 1797355085,
   "model": true,
   "height": 3.49,
   "body_share": 1.0,
-  "head_target": 3.29
+  "head_target": 3.29,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_prismatic_shardblade": {
   "name": "Lancer shardblade (prismatic form)",
@@ -2418,11 +2804,13 @@
   "grade": 4,
   "form": "shardblade",
   "star": 2,
-  "updated": 1797354883,
+  "updated": 1797355087,
   "model": true,
   "height": 3.44,
   "body_share": 0.955,
-  "head_target": 3.1
+  "head_target": 3.1,
+  "model_approved": true,
+  "rig": true
  },
  "lancer_prismatic_seraph": {
   "name": "Lancer seraph (prismatic form)",
@@ -2432,10 +2820,928 @@
   "grade": 4,
   "form": "seraph",
   "star": 3,
-  "updated": 1797354884,
+  "updated": 1797355092,
   "model": true,
   "height": 3.75,
   "body_share": 0.93,
-  "head_target": 3.29
+  "head_target": 3.29,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_common_marksman": {
+  "name": "Longshot marksman (common form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-common-marksman",
+  "grade": 0,
+  "form": "marksman",
+  "star": 2,
+  "updated": 1797355618,
+  "model": true,
+  "height": 3.2,
+  "body_share": 0.936,
+  "head_target": 2.96,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_common_railmaster": {
+  "name": "Longshot railmaster (common form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-common-railmaster",
+  "grade": 0,
+  "form": "railmaster",
+  "star": 3,
+  "updated": 1797355613,
+  "model": true,
+  "height": 3.18,
+  "body_share": 1.0,
+  "head_target": 3.14,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_common_ghost": {
+  "name": "Longshot ghost (common form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-common-ghost",
+  "grade": 0,
+  "form": "ghost",
+  "star": 2,
+  "updated": 1797355615,
+  "model": true,
+  "height": 3.0,
+  "body_share": 0.998,
+  "head_target": 2.96,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_common_phantom": {
+  "name": "Longshot phantom (common form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-common-phantom",
+  "grade": 0,
+  "form": "phantom",
+  "star": 3,
+  "updated": 1797355612,
+  "model": true,
+  "height": 3.45,
+  "body_share": 0.921,
+  "head_target": 3.14,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_rare_headhunter": {
+  "name": "Longshot headhunter (rare form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-rare-headhunter-b",
+  "grade": 1,
+  "form": "headhunter",
+  "star": 2,
+  "updated": 1797355635,
+  "model": true,
+  "height": 3.0,
+  "body_share": 1.0,
+  "head_target": 2.96,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_rare_collector": {
+  "name": "Longshot collector (rare form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-rare-collector",
+  "grade": 1,
+  "form": "collector",
+  "star": 3,
+  "updated": 1797355634,
+  "model": true,
+  "height": 3.29,
+  "body_share": 0.966,
+  "head_target": 3.14,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_rare_siege-gunner": {
+  "name": "Longshot siege-gunner (rare form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-rare-siege-gunner",
+  "grade": 1,
+  "form": "siege-gunner",
+  "star": 2,
+  "updated": 1797355645,
+  "model": true,
+  "height": 3.14,
+  "body_share": 0.955,
+  "head_target": 2.96,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_rare_howitzer": {
+  "name": "Longshot howitzer (rare form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-rare-howitzer",
+  "grade": 1,
+  "form": "howitzer",
+  "star": 3,
+  "updated": 1797356232,
+  "model": true,
+  "height": 3.34,
+  "body_share": 0.952,
+  "head_target": 3.14,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_epic_harpooner": {
+  "name": "Longshot harpooner (epic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-epic-headhunter-b",
+  "grade": 2,
+  "form": "harpooner",
+  "star": 2,
+  "updated": 1797355644,
+  "model": true,
+  "height": 3.06,
+  "body_share": 1.0,
+  "head_target": 3.02,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_epic_whaler": {
+  "name": "Longshot whaler (epic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-epic-whaler-b",
+  "grade": 2,
+  "form": "whaler",
+  "star": 3,
+  "updated": 1797355660,
+  "model": true,
+  "height": 3.24,
+  "body_share": 1.0,
+  "head_target": 3.2,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_epic_bombard": {
+  "name": "Longshot bombard (epic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-epic-bombard",
+  "grade": 2,
+  "form": "bombard",
+  "star": 2,
+  "updated": 1797355662,
+  "model": true,
+  "height": 3.08,
+  "body_share": 0.993,
+  "head_target": 3.02,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_epic_kiln": {
+  "name": "Longshot kiln (epic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-epic-kiln-b",
+  "grade": 2,
+  "form": "kiln",
+  "star": 3,
+  "updated": 1797355669,
+  "model": true,
+  "height": 3.24,
+  "body_share": 1.0,
+  "head_target": 3.2,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_legendary_specter": {
+  "name": "Longshot specter (legendary form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-legendary-specter-b",
+  "grade": 3,
+  "form": "specter",
+  "star": 2,
+  "updated": 1797355666,
+  "model": true,
+  "height": 3.33,
+  "body_share": 0.973,
+  "head_target": 3.2,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_legendary_nightfall": {
+  "name": "Longshot nightfall (legendary form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-legendary-nightfall",
+  "grade": 3,
+  "form": "nightfall",
+  "star": 3,
+  "updated": 1797355682,
+  "model": true,
+  "height": 3.62,
+  "body_share": 0.952,
+  "head_target": 3.4,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_legendary_arc-rifle": {
+  "name": "Longshot arc-rifle (legendary form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-legendary-arc-rifle",
+  "grade": 3,
+  "form": "arc-rifle",
+  "star": 2,
+  "updated": 1797355684,
+  "model": true,
+  "height": 3.24,
+  "body_share": 1.0,
+  "head_target": 3.2,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_legendary_stormcaller": {
+  "name": "Longshot stormcaller (legendary form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-legendary-stormcaller",
+  "grade": 3,
+  "form": "stormcaller",
+  "star": 3,
+  "updated": 1797355689,
+  "model": true,
+  "height": 3.54,
+  "body_share": 0.971,
+  "head_target": 3.4,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_prismatic_glint": {
+  "name": "Longshot glint (prismatic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-prismatic-glint-b",
+  "grade": 4,
+  "form": "glint",
+  "star": 2,
+  "updated": 1797355695,
+  "model": true,
+  "height": 3.32,
+  "body_share": 1.0,
+  "head_target": 3.28,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_prismatic_eclipse": {
+  "name": "Longshot eclipse (prismatic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-prismatic-eclipse",
+  "grade": 4,
+  "form": "eclipse",
+  "star": 3,
+  "updated": 1797355704,
+  "model": true,
+  "height": 3.52,
+  "body_share": 0.998,
+  "head_target": 3.47,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_prismatic_lumen": {
+  "name": "Longshot lumen (prismatic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-prismatic-lumen",
+  "grade": 4,
+  "form": "lumen",
+  "star": 2,
+  "updated": 1797355706,
+  "model": true,
+  "height": 3.32,
+  "body_share": 1.0,
+  "head_target": 3.28,
+  "model_approved": true,
+  "rig": true
+ },
+ "longshot_prismatic_aurora": {
+  "name": "Longshot aurora (prismatic form)",
+  "tier": "mech",
+  "source": "sniper",
+  "approved": "n-prismatic-aurora-b",
+  "grade": 4,
+  "form": "aurora",
+  "star": 3,
+  "updated": 1797355713,
+  "model": true,
+  "height": 3.51,
+  "body_share": 1.0,
+  "head_target": 3.47,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_common_lancehead": {
+  "name": "Outrider lancehead (common form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-common-lancehead",
+  "grade": 0,
+  "form": "lancehead",
+  "star": 2,
+  "updated": 1797356575,
+  "model": true,
+  "height": 2.87,
+  "body_share": 0.976,
+  "head_target": 2.69,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_common_drillhead": {
+  "name": "Outrider drillhead (common form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-common-drillhead",
+  "grade": 0,
+  "form": "drillhead",
+  "star": 3,
+  "updated": 1797356574,
+  "model": true,
+  "height": 3.21,
+  "body_share": 0.925,
+  "head_target": 2.85,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_common_raider": {
+  "name": "Outrider raider (common form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-common-raider-b",
+  "grade": 0,
+  "form": "raider",
+  "star": 2,
+  "updated": 1797356574,
+  "model": true,
+  "height": 3.15,
+  "body_share": 0.887,
+  "head_target": 2.69,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_common_reaver": {
+  "name": "Outrider reaver (common form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-common-reaver",
+  "grade": 0,
+  "form": "reaver",
+  "star": 3,
+  "updated": 1797356575,
+  "model": true,
+  "height": 2.96,
+  "body_share": 1.0,
+  "head_target": 2.85,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_rare_jackal": {
+  "name": "Outrider jackal (rare form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-rare-jackal",
+  "grade": 1,
+  "form": "jackal",
+  "star": 2,
+  "updated": 1797356598,
+  "model": true,
+  "height": 2.86,
+  "body_share": 0.979,
+  "head_target": 2.69,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_rare_ripper": {
+  "name": "Outrider ripper (rare form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-rare-ripper",
+  "grade": 1,
+  "form": "ripper",
+  "star": 3,
+  "updated": 1797356598,
+  "model": true,
+  "height": 3.09,
+  "body_share": 0.96,
+  "head_target": 2.85,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_rare_steamrunner": {
+  "name": "Outrider steamrunner (rare form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-rare-steamrunner",
+  "grade": 1,
+  "form": "steamrunner",
+  "star": 2,
+  "updated": 1797356600,
+  "model": true,
+  "height": 2.9,
+  "body_share": 0.965,
+  "head_target": 2.69,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_rare_locomotive": {
+  "name": "Outrider locomotive (rare form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-rare-locomotive",
+  "grade": 1,
+  "form": "locomotive",
+  "star": 3,
+  "updated": 1797356601,
+  "model": true,
+  "height": 3.05,
+  "body_share": 0.973,
+  "head_target": 2.85,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_epic_vulture": {
+  "name": "Outrider vulture (epic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-epic-vulture-b",
+  "grade": 2,
+  "form": "vulture",
+  "star": 2,
+  "updated": 1797356621,
+  "model": true,
+  "height": 3.19,
+  "body_share": 0.942,
+  "head_target": 2.89,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_epic_carrion": {
+  "name": "Outrider carrion (epic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-epic-carrion-b",
+  "grade": 2,
+  "form": "carrion",
+  "star": 3,
+  "updated": 1797356623,
+  "model": true,
+  "height": 3.42,
+  "body_share": 0.935,
+  "head_target": 3.07,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_epic_firebrand": {
+  "name": "Outrider firebrand (epic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-epic-firebrand-b",
+  "grade": 2,
+  "form": "firebrand",
+  "star": 2,
+  "updated": 1797356621,
+  "model": true,
+  "height": 3.01,
+  "body_share": 0.998,
+  "head_target": 2.89,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_epic_meteor": {
+  "name": "Outrider meteor (epic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-epic-meteor-b",
+  "grade": 2,
+  "form": "meteor",
+  "star": 3,
+  "updated": 1797356625,
+  "model": true,
+  "height": 3.3,
+  "body_share": 0.969,
+  "head_target": 3.07,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_legendary_valkyrie": {
+  "name": "Outrider valkyrie (legendary form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-legendary-valkyrie-b",
+  "grade": 3,
+  "form": "valkyrie",
+  "star": 2,
+  "updated": 1797356642,
+  "model": true,
+  "height": 3.09,
+  "body_share": 0.954,
+  "head_target": 2.83,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_legendary_skyfall": {
+  "name": "Outrider skyfall (legendary form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-legendary-skyfall",
+  "grade": 3,
+  "form": "skyfall",
+  "star": 3,
+  "updated": 1797356646,
+  "model": true,
+  "height": 3.24,
+  "body_share": 0.963,
+  "head_target": 3.0,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_legendary_cyclone": {
+  "name": "Outrider cyclone (legendary form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-legendary-cyclone-b",
+  "grade": 3,
+  "form": "cyclone",
+  "star": 2,
+  "updated": 1797356645,
+  "model": true,
+  "height": 2.94,
+  "body_share": 1.0,
+  "head_target": 2.83,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_legendary_tempest": {
+  "name": "Outrider tempest (legendary form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-legendary-tempest",
+  "grade": 3,
+  "form": "tempest",
+  "star": 3,
+  "updated": 1797356647,
+  "model": true,
+  "height": 3.12,
+  "body_share": 1.0,
+  "head_target": 3.0,
+  "model_approved": true,
+  "rig": true
+ },
+ "outrider_prismatic_facet": {
+  "name": "Outrider facet (prismatic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-prismatic-facet-b",
+  "grade": 4,
+  "form": "facet",
+  "star": 2,
+  "updated": 1797356643,
+  "model": true,
+  "height": 3.01,
+  "body_share": 1.0,
+  "head_target": 2.89,
+  "model_approved": true
+ },
+ "outrider_prismatic_comet": {
+  "name": "Outrider comet (prismatic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-prismatic-comet-b",
+  "grade": 4,
+  "form": "comet",
+  "star": 3,
+  "updated": 1797356645,
+  "model": true,
+  "height": 3.21,
+  "body_share": 0.992,
+  "head_target": 3.06,
+  "model_approved": true
+ },
+ "outrider_prismatic_flicker": {
+  "name": "Outrider flicker (prismatic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-prismatic-flicker-b",
+  "grade": 4,
+  "form": "flicker",
+  "star": 2,
+  "updated": 1797356647,
+  "model": true,
+  "height": 3.01,
+  "body_share": 1.0,
+  "head_target": 2.89,
+  "model_approved": true
+ },
+ "outrider_prismatic_mirage": {
+  "name": "Outrider mirage (prismatic form)",
+  "tier": "mech",
+  "source": "outrider",
+  "approved": "n-prismatic-mirage-b",
+  "grade": 4,
+  "form": "mirage",
+  "star": 3,
+  "updated": 1797356648,
+  "model": true,
+  "height": 3.37,
+  "body_share": 0.946,
+  "head_target": 3.06,
+  "model_approved": true
+ },
+ "wasp_common_hornet": {
+  "name": "Wasp hornet (common form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-common-hornet",
+  "grade": 0,
+  "form": "hornet",
+  "star": 2,
+  "updated": 1797356557,
+  "model": true,
+  "height": 3.89,
+  "body_share": 0.667,
+  "head_target": 2.49
+ },
+ "wasp_common_stinger": {
+  "name": "Wasp stinger (common form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-common-stinger",
+  "grade": 0,
+  "form": "stinger",
+  "star": 3,
+  "updated": 1797356559,
+  "model": true,
+  "height": 2.98,
+  "body_share": 0.923,
+  "head_target": 2.64
+ },
+ "wasp_common_bomber": {
+  "name": "Wasp bomber (common form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-common-bomber",
+  "grade": 0,
+  "form": "bomber",
+  "star": 2,
+  "updated": 1797356560,
+  "model": true,
+  "height": 2.9,
+  "body_share": 0.894,
+  "head_target": 2.49
+ },
+ "wasp_common_payload": {
+  "name": "Wasp payload (common form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-common-payload",
+  "grade": 0,
+  "form": "payload",
+  "star": 3,
+  "updated": 1797356561,
+  "model": true,
+  "height": 2.85,
+  "body_share": 0.967,
+  "head_target": 2.64
+ },
+ "wasp_rare_magpie": {
+  "name": "Wasp magpie (rare form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-rare-magpie-b",
+  "grade": 1,
+  "form": "magpie",
+  "star": 2,
+  "updated": 1797356563,
+  "model": true,
+  "height": 3.05,
+  "body_share": 0.997,
+  "head_target": 2.92
+ },
+ "wasp_rare_condor": {
+  "name": "Wasp condor (rare form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-rare-condor-b",
+  "grade": 1,
+  "form": "condor",
+  "star": 3,
+  "updated": 1797356565,
+  "model": true,
+  "height": 4.18,
+  "body_share": 0.77,
+  "head_target": 3.09
+ },
+ "wasp_rare_zeppelin": {
+  "name": "Wasp zeppelin (rare form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-rare-zeppelin-b",
+  "grade": 1,
+  "form": "zeppelin",
+  "star": 2,
+  "updated": 1797356566,
+  "model": true,
+  "height": 3.12,
+  "body_share": 0.977,
+  "head_target": 2.92
+ },
+ "wasp_rare_leviathan": {
+  "name": "Wasp leviathan (rare form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-rare-leviathan-b",
+  "grade": 1,
+  "form": "leviathan",
+  "star": 3,
+  "updated": 1797356567,
+  "model": true,
+  "height": 3.27,
+  "body_share": 0.984,
+  "head_target": 3.09
+ },
+ "wasp_epic_mosquito": {
+  "name": "Wasp mosquito (epic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-epic-mosquito-b",
+  "grade": 2,
+  "form": "mosquito",
+  "star": 2,
+  "updated": 1797356569,
+  "model": true,
+  "height": 3.18,
+  "body_share": 0.966,
+  "head_target": 2.95
+ },
+ "wasp_epic_lamprey": {
+  "name": "Wasp lamprey (epic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-epic-lamprey-b",
+  "grade": 2,
+  "form": "lamprey",
+  "star": 3,
+  "updated": 1797356570,
+  "model": true,
+  "height": 3.31,
+  "body_share": 0.986,
+  "head_target": 3.13
+ },
+ "wasp_epic_cinderfly": {
+  "name": "Wasp cinderfly (epic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-epic-cinderfly-b",
+  "grade": 2,
+  "form": "cinderfly",
+  "star": 2,
+  "updated": 1797356572,
+  "model": true,
+  "height": 3.51,
+  "body_share": 0.877,
+  "head_target": 2.95
+ },
+ "wasp_epic_phoenix": {
+  "name": "Wasp phoenix (epic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-epic-phoenix-b",
+  "grade": 2,
+  "form": "phoenix",
+  "star": 3,
+  "updated": 1797356573,
+  "model": true,
+  "height": 4.11,
+  "body_share": 0.793,
+  "head_target": 3.13
+ },
+ "wasp_legendary_oracle": {
+  "name": "Wasp oracle (legendary form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-legendary-oracle-b",
+  "grade": 3,
+  "form": "oracle",
+  "star": 2,
+  "updated": 1797356575,
+  "model": true,
+  "height": 3.93,
+  "body_share": 0.782,
+  "head_target": 2.95
+ },
+ "wasp_legendary_panopticon": {
+  "name": "Wasp panopticon (legendary form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-legendary-panopticon-b",
+  "grade": 3,
+  "form": "panopticon",
+  "star": 3,
+  "updated": 1797356576,
+  "model": true,
+  "height": 3.73,
+  "body_share": 0.874,
+  "head_target": 3.13
+ },
+ "wasp_legendary_interceptor": {
+  "name": "Wasp interceptor (legendary form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-legendary-interceptor",
+  "grade": 3,
+  "form": "interceptor",
+  "star": 2,
+  "updated": 1797356577,
+  "model": true,
+  "height": 4.43,
+  "body_share": 0.694,
+  "head_target": 2.95
+ },
+ "wasp_legendary_thunderbolt": {
+  "name": "Wasp thunderbolt (legendary form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-legendary-thunderbolt",
+  "grade": 3,
+  "form": "thunderbolt",
+  "star": 3,
+  "updated": 1797356579,
+  "model": true,
+  "height": 3.56,
+  "body_share": 0.917,
+  "head_target": 3.13
+ },
+ "wasp_prismatic_dragonfly": {
+  "name": "Wasp dragonfly (prismatic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-prismatic-dragonfly",
+  "grade": 4,
+  "form": "dragonfly",
+  "star": 2,
+  "updated": 1797356580,
+  "model": true,
+  "height": 6.93,
+  "body_share": 0.444,
+  "head_target": 2.95
+ },
+ "wasp_prismatic_starburst": {
+  "name": "Wasp starburst (prismatic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-prismatic-starburst-b",
+  "grade": 4,
+  "form": "starburst",
+  "star": 3,
+  "updated": 1797356582,
+  "model": true,
+  "height": 4.36,
+  "body_share": 0.749,
+  "head_target": 3.13
+ },
+ "wasp_prismatic_medusa": {
+  "name": "Wasp medusa (prismatic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-prismatic-medusa-b",
+  "grade": 4,
+  "form": "medusa",
+  "star": 2,
+  "updated": 1797356583,
+  "model": true,
+  "height": 3.08,
+  "body_share": 1.0,
+  "head_target": 2.95
+ },
+ "wasp_prismatic_nebula": {
+  "name": "Wasp nebula (prismatic form)",
+  "tier": "mech",
+  "source": "drone",
+  "approved": "n-prismatic-nebula-b",
+  "grade": 4,
+  "form": "nebula",
+  "star": 3,
+  "updated": 1797356585,
+  "model": true,
+  "height": 3.71,
+  "body_share": 0.879,
+  "head_target": 3.13
  }
 }

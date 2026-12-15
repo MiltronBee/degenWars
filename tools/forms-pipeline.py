@@ -29,7 +29,8 @@ import fcntl, json, os, pathlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TROOPS = {'grunt': 'soldier', 'lancer': 'lancer', 'longshot': 'sniper', 'outrider': 'outrider', 'wasp': 'drone'}   # TREES id -> unit type (the concept folder and the grade models)
+TROOPS = {'grunt': 'soldier', 'lancer': 'lancer', 'longshot': 'sniper', 'outrider': 'outrider', 'wasp': 'drone', 'deployer': 'hacker',
+          'commander': 'commander'}   # TREES id -> unit type (the concept folder and the grade models)
 GRADES = ['common', 'rare', 'epic', 'legendary', 'prismatic']   # the top grade was 'prototype' until 2026-12-15
 UAL = '/mnt/echostore/frag-arena/_incoming/UAL1_extracted/Unreal-Godot/UAL1.glb,/home/miltron/EchoSSD/UAL2_Standard.glb'
 HEAD_DIR = os.environ.get('HEAD_DIR', '/tmp')
@@ -40,7 +41,17 @@ GRADE_NOTE = {1: 'The paint is steel blue-grey (#485354) and cold ash (#898F8C),
               3: 'The paint is aged ivory and bone white (#D4C9AD, #DDD9CE) with polished brass trim, NOT olive: keep exactly the colours of the reference.',
               4: 'The bare steel is heat-tinted in iridescent blue, violet and straw-gold bands with ceramic-white plates, NOT olive: keep exactly the colours of the reference.'}
 # a troop whose grade paint differs from the shared notes: the Wasp's Rare is deep navy (the owner asked for its blue back, 2026-12-15)
-GRADE_NOTE_T = {'drone': {1: 'The hull is deep navy blue with cream/bone chevron stripes and cyan optics, NOT grey and NOT bare steel: keep exactly the navy of the reference.'}}
+GRADE_NOTE_T = {'drone': {1: 'The hull is deep navy blue with cream/bone chevron stripes and cyan optics, NOT grey and NOT bare steel: keep exactly the navy of the reference.'},
+                # the Deployer and the Commander paint their grades their own way (the parallel session's pages, 2026-12-15)
+                'hacker': {1: 'The paint is slate blue-grey with a cream band, NOT olive: keep exactly the colours of the reference.',
+                           2: 'The shell is riveted oxide red and burnt umber, NOT olive: keep exactly the colours of the reference.',
+                           3: 'The paint is cream with polished brass trim, NOT olive: keep exactly the colours of the reference.',
+                           4: 'The shell is heat-tinted iridescent steel with a white dome, NOT olive: keep exactly the colours of the reference.'},
+                'commander': {1: 'The armour is light steel blue-grey with a navy cloth, NOT olive: keep exactly the colours of the reference.',
+                              2: 'The armour is oxide red and burnt umber, NOT olive: keep exactly the colours of the reference.',
+                              3: 'The armour is ivory with polished brass and a red cloth, NOT olive: keep exactly the colours of the reference.',
+                              4: 'The armour is heat-tinted iridescent steel with white pauldrons, NOT olive: keep exactly the colours of the reference.'}}
+NOTE_T = {'hacker': 'keep the coloured stripes, glowing parts and markings exactly as painted; it carries NO gun: its hands stay empty or hold its tools as drawn'}
 LOCK = threading.Lock()   # the stages run forms in threads: one writer of the JSON files at a time
 NOTE = 'keep the coloured stencil stripes, glowing parts and markings exactly as painted; the gun stays a separate prop held at the side'
 # a flying troop (concepts.json humanoid: false, the Wasp): the render must not grow it arms and a torso (gen-concept's mech wording does)
@@ -174,7 +185,7 @@ def stage(name, unit):
         return run(['python3', 'tools/gen-concept.py', t, '--edit', i['src'], '--as', i['variant'], '--via', 'openrouter'], tries=6).strip().splitlines()[-1]
     if name == 'render':
         if (ROOT / f'art/concepts/{t}/{t}-{i["variant"]}-meshy.png').exists(): return 'have'
-        return run(['python3', 'tools/gen-concept.py', t, '--meshy', i['variant'], '--via', 'openrouter', '--note', (GRADE_NOTE_T.get(t, {}).get(i['g'], GRADE_NOTE.get(i['g'], '')) + ' ' + (NOTE if json.loads((ROOT / 'data/concepts.json').read_text())[t].get('humanoid', True) else HOVER_NOTE)).strip()], tries=6).strip().splitlines()[-1]
+        return run(['python3', 'tools/gen-concept.py', t, '--meshy', i['variant'], '--via', 'openrouter', '--note', (GRADE_NOTE_T.get(t, {}).get(i['g'], GRADE_NOTE.get(i['g'], '')) + ' ' + (NOTE_T.get(t, NOTE) if json.loads((ROOT / 'data/concepts.json').read_text())[t].get('humanoid', True) else HOVER_NOTE)).strip()], tries=6).strip().splitlines()[-1]
     if name == 'status':
         if unit in status(): return 'have'
         set_status(unit, name=f'{i["troop"].title()} {i["form"]} ({i["grade"]} form)', tier='mech', source=t, approved=i['variant'],

@@ -7073,5 +7073,5618 @@
   },
   "tex_sat": 2.3,
   "form_of": "soldier-g4"
+ },
+ "lancer_common_iron-wall": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     387,
+     101,
+     21
+    ],
+    [
+     340,
+     161,
+     33
+    ],
+    [
+     427,
+     163,
+     34
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "lancer"
+ },
+ "lancer_common_bulwark": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     433,
+     322,
+     24
+    ],
+    [
+     385,
+     270,
+     25
+    ],
+    [
+     337,
+     324,
+     15
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "lancer"
+ },
+ "lancer_common_wrecker": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     330,
+     538,
+     30
+    ],
+    [
+     384,
+     462,
+     24
+    ],
+    [
+     439,
+     545,
+     28
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "lancer"
+ },
+ "lancer_common_breaker": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     299,
+     239,
+     40
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "lancer"
+ },
+ "lancer_rare_reaper": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     345,
+     201,
+     17
+    ],
+    [
+     387,
+     137,
+     22
+    ],
+    [
+     424,
+     193,
+     20
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g1"
+ },
+ "lancer_rare_grim-harvester": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     339,
+     155,
+     29
+    ],
+    [
+     376,
+     81,
+     35
+    ],
+    [
+     414,
+     153,
+     28
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g1"
+ },
+ "lancer_rare_pile-driver": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     376,
+     246,
+     45
+    ],
+    [
+     325,
+     313,
+     34
+    ],
+    [
+     438,
+     312,
+     36
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g1"
+ },
+ "lancer_rare_siege-ram": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     426,
+     523,
+     30
+    ],
+    [
+     340,
+     523,
+     30
+    ],
+    [
+     377,
+     461,
+     31
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g1"
+ },
+ "lancer_epic_hookblade": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     389,
+     138,
+     31
+    ],
+    [
+     325,
+     190,
+     31
+    ],
+    [
+     443,
+     193,
+     28
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g2"
+ },
+ "lancer_epic_butcher": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     358,
+     364,
+     27
+    ],
+    [
+     321,
+     419,
+     21
+    ],
+    [
+     402,
+     420,
+     19
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g2"
+ },
+ "lancer_epic_steamhammer": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     381,
+     293,
+     24
+    ],
+    [
+     335,
+     369,
+     28
+    ],
+    [
+     429,
+     371,
+     28
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g2"
+ },
+ "lancer_epic_anvil": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   },
+   {
+    "file": "~/degenWars/assets/props/shield.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose",
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     368,
+     399,
+     15
+    ],
+    [
+     481,
+     399,
+     15
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "lancer-g2"
+ },
+ "lancer_legendary_aegis": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g3.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     337,
+     280,
+     34
+    ],
+    [
+     419,
+     274,
+     37
+    ],
+    [
+     382,
+     233,
+     26
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "lancer-g3"
+ },
+ "lancer_legendary_sentinel-prime": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g3.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     352,
+     18
+    ],
+    [
+     346,
+     395,
+     18
+    ],
+    [
+     420,
+     395,
+     18
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "lancer-g3"
+ },
+ "lancer_legendary_impaler": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g3.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     381,
+     99,
+     36
+    ],
+    [
+     329,
+     155,
+     33
+    ],
+    [
+     433,
+     166,
+     40
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "lancer-g3"
+ },
+ "lancer_legendary_godspear": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g3.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     280,
+     21
+    ],
+    [
+     339,
+     340,
+     34
+    ],
+    [
+     433,
+     348,
+     30
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "lancer-g3"
+ },
+ "lancer_prismatic_shardwarden": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g4.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     403,
+     321,
+     35
+    ],
+    [
+     347,
+     389,
+     28
+    ],
+    [
+     426,
+     388,
+     41
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "lancer-g4"
+ },
+ "lancer_prismatic_halo-sovereign": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g4.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     426,
+     385,
+     19
+    ],
+    [
+     341,
+     387,
+     37
+    ],
+    [
+     381,
+     328,
+     20
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "lancer-g4"
+ },
+ "lancer_prismatic_shardblade": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g4.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     306,
+     22
+    ],
+    [
+     322,
+     357,
+     20
+    ],
+    [
+     436,
+     357,
+     20
+    ],
+    [
+     380,
+     405,
+     20
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "lancer-g4"
+ },
+ "lancer_prismatic_seraph": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/pike-g4.glb",
+    "bone": "LeftHand",
+    "from": "LeftForeArm",
+    "parent": "LeftHand",
+    "pose": "idle",
+    "length": 0.8,
+    "forward": 0.0,
+    "roll": 0,
+    "flip": 1
+   },
+   {
+    "file": "~/degenWars/assets/props/shield-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.55,
+    "forward": -0.45,
+    "roll": 180,
+    "flip": 1,
+    "note": "shield on the camera-side arm so the shield wall reads in every pose"
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "attack1": "Punch_Jab",
+   "attack2": "Push_Enter",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    6,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 11,
+   "attack1": 14,
+   "attack2": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     337,
+     400,
+     22
+    ],
+    [
+     382,
+     369,
+     27
+    ],
+    [
+     418,
+     407,
+     30
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "lancer",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "lancer-g4"
+ },
+ "longshot_common_ghost": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     363,
+     184,
+     32
+    ],
+    [
+     412,
+     234,
+     30
+    ],
+    [
+     345,
+     275,
+     29
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "sniper"
+ },
+ "longshot_common_railmaster": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     420,
+     441,
+     23
+    ],
+    [
+     329,
+     441,
+     26
+    ],
+    [
+     372,
+     484,
+     24
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "sniper"
+ },
+ "longshot_common_marksman": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     321,
+     271,
+     30
+    ],
+    [
+     378,
+     330,
+     18
+    ],
+    [
+     443,
+     259,
+     25
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "sniper"
+ },
+ "longshot_common_phantom": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     383,
+     335,
+     31
+    ],
+    [
+     421,
+     393,
+     13
+    ],
+    [
+     335,
+     391,
+     11
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "sniper"
+ },
+ "longshot_rare_headhunter": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     328,
+     193,
+     31
+    ],
+    [
+     417,
+     244,
+     27
+    ],
+    [
+     411,
+     147,
+     25
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g1"
+ },
+ "longshot_rare_collector": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     202,
+     32
+    ],
+    [
+     343,
+     280,
+     16
+    ],
+    [
+     383,
+     311,
+     32
+    ],
+    [
+     384,
+     334,
+     16
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g1"
+ },
+ "longshot_rare_siege-gunner": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     363,
+     228,
+     28
+    ],
+    [
+     429,
+     283,
+     26
+    ],
+    [
+     352,
+     322,
+     28
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g1"
+ },
+ "longshot_epic_harpooner": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     363,
+     195,
+     32
+    ],
+    [
+     349,
+     301,
+     32
+    ],
+    [
+     440,
+     253,
+     25
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g2"
+ },
+ "longshot_epic_whaler": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     363,
+     195,
+     24
+    ],
+    [
+     327,
+     261,
+     24
+    ],
+    [
+     409,
+     259,
+     24
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g2"
+ },
+ "longshot_epic_kiln": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     252,
+     315,
+     32
+    ],
+    [
+     199,
+     394,
+     32
+    ],
+    [
+     297,
+     394,
+     32
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g2"
+ },
+ "longshot_epic_bombard": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     325,
+     339,
+     26
+    ],
+    [
+     325,
+     429,
+     26
+    ],
+    [
+     412,
+     375,
+     25
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g2"
+ },
+ "longshot_legendary_specter": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     408,
+     213,
+     28
+    ],
+    [
+     344,
+     205,
+     13
+    ],
+    [
+     486,
+     205,
+     13
+    ],
+    [
+     373,
+     288,
+     28
+    ],
+    [
+     459,
+     288,
+     28
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "sniper-g3"
+ },
+ "longshot_legendary_nightfall": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     259,
+     13
+    ],
+    [
+     333,
+     307,
+     13
+    ],
+    [
+     435,
+     307,
+     13
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "sniper-g3"
+ },
+ "longshot_legendary_arc-rifle": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     376,
+     237,
+     20
+    ],
+    [
+     337,
+     301,
+     20
+    ],
+    [
+     432,
+     295,
+     20
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "sniper-g3"
+ },
+ "longshot_legendary_stormcaller": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     389,
+     576,
+     21
+    ],
+    [
+     339,
+     635,
+     20
+    ],
+    [
+     428,
+     635,
+     20
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "sniper-g3"
+ },
+ "longshot_prismatic_glint": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     381,
+     237,
+     24
+    ],
+    [
+     351,
+     424,
+     26
+    ],
+    [
+     502,
+     378,
+     26
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "sniper-g4"
+ },
+ "longshot_prismatic_eclipse": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     379,
+     340,
+     19
+    ],
+    [
+     340,
+     399,
+     27
+    ],
+    [
+     426,
+     405,
+     22
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "sniper-g4"
+ },
+ "longshot_prismatic_lumen": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     106,
+     26
+    ],
+    [
+     293,
+     193,
+     26
+    ],
+    [
+     454,
+     190,
+     28
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "sniper-g4"
+ },
+ "longshot_prismatic_aurora": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     362,
+     600,
+     20
+    ],
+    [
+     425,
+     667,
+     16
+    ],
+    [
+     361,
+     705,
+     16
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "sniper-g4"
+ },
+ "longshot_rare_howitzer": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.6,
+  "frame": 304,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/railrifle.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightForeArm",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.3,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.17,
+      0.21,
+      0.24
+     ],
+     "oxide": [
+      0.62,
+      0.58,
+      0.48
+     ],
+     "orange": [
+      0.62,
+      0.58,
+      0.48
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "aim": "Pistol_Aim_Neutral",
+   "shoot": "Pistol_Shoot",
+   "reload": "Pistol_Reload",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_R",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "aim",
+    6,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "reload",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "aim": 6,
+   "shoot": 14,
+   "reload": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     387,
+     456,
+     27
+    ],
+    [
+     335,
+     531,
+     24
+    ],
+    [
+     435,
+     529,
+     21
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "sniper",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "sniper-g1"
  }
 }
