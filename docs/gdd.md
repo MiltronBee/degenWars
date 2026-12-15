@@ -28,6 +28,7 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 15 Dec | The Grunt gets one tree per grade (owner: as in Slotbound): own 1★ names (Grunt, Trooper, Ironclad, Vanguard, Paragon) with no ability, and new Epic (Bloodhound → Ironjaw, Stoker → Crucible) and Prismatic (Refractor → Spectrum, Monolith → Zenith) classes; sim-fitted | 5 |
 | 15 Dec | The Grunt's 20 forms baked as full sprites from the approved concepts; the Lancer gets its tree by grade (own names, no 1★ shield wall, 10 classes) | 5 |
 | 15 Dec | The Longshot gets its tree by grade (own names, no 1★ "Picks the weak", 10 classes); the unit panel shows a TREES troop's class ability, not the old base one | 5 |
+| 15 Dec | The Outrider gets its tree by grade (own names, no 1★ drill charge, 10 classes) | 5 |
 
 ## 1. Overview
 
@@ -244,7 +245,22 @@ The numbers were fitted in the simulator: 4 Grunts and 2 Lancers, 300 fights at 
 | Prismatic (Weak Point Scan) | Glint (Black Box) | +50% damage; blinds: the target misses 30% for 2 s | Eclipse | Every 5th shot, a beam down the whole line: 150% |
 | Prismatic | Lumen (Black Box) | Its beam splits: 30% to the 2 enemies nearest the target | Aurora | Every 4th shot heals it and allies within 10 m by 10% |
 
-The Outrider and the Wasp have pages too (share/evoluciones-outrider, -wasp). The Outrider is approved and in Meshy; its code follows the same pattern.
+**The Outrider, the same way (owner, 15 Dec).** Its bases are Outrider, Courser, Charger, Cavalier and Iris. Its 1★ no longer has the drill charge or the heavy 4th blow. Full runs did not move (expert 62% → 62%, novice 8.5% → 8.5%, n=200).
+
+| Grade (imprint) | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+| --- | --- | --- | --- | --- |
+| Common (Overdrive) | Lancehead (Scrapper Gang) | First blow: a drill charge for triple damage | Drillhead | A kill recharges its drill charge |
+| Common | Raider (Signal Corps) | Attacks 35% faster | Reaver | Enemies it hits attack 15% slower for 2 s |
+| Rare (Relentless) | Jackal (Reclaimers) | +20% damage, +40% more under half HP | Ripper | Its blows rend: 30% more over 3 s |
+| Rare | Steamrunner (Foundry) | +40% damage; its first blow stuns 1 s | Locomotive | Every 4th blow: 150% to the target, 60% to those behind |
+| Epic (Frenzy) | Vulture (Reclaimers) | +20% damage; heals 10% when an enemy falls within 10 m | Carrion | Each kill: +25% attack speed for 4 s (up to 3) |
+| Epic | Firebrand (Foundry) | +30% damage; burns 25% more over 2 s | Meteor | First blow: 200% to every enemy within 8 m |
+| Legendary (Drill Storm) | Valkyrie (Black Box) | +50% HP, +40% damage; leaps to the rearmost enemy, lands untouchable 1.5 s, first blow double | Skyfall | Every 5th blow it leaps again: 120% within 8 m |
+| Legendary | Cyclone (Black Box) | +15% damage, attacks 40% faster | Tempest | Every 5th blow, a whirlwind: 100% within 8 m |
+| Prismatic (Blitz Protocol) | Facet (Black Box) | +15% damage; every 6 s a flash: double damage through armour | Comet | Its run in leaves a crystal trail: 60% to every enemy on the way |
+| Prismatic | Flicker (Black Box) | +25% damage, dodges 25%; a dodge ripostes for 50% | Mirage | At the start, 2 reflections draw fire and take a blow each |
+
+The Wasp is approved for Meshy too; its game code (a flyer: Flight stays, as its page proposes) follows once its sprites are baked.
 
 The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit. The Grunt's Codex dossier shows its five trees, one tab per grade. A saved Epic Grunt keeps its pick: the first class is now a Bloodhound, the second a Stoker, and the same holds for a Prismatic one. The other troops keep the older trees (two classes per troop, a clan by band) until their turn comes.
 

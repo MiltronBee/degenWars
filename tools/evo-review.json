@@ -788,7 +788,7 @@
  "outrider": {
   "type": "outrider",
   "title": "Outrider",
-  "intro": "El Outrider completo, igual que el Grunt: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Outrider de 1★ sí tiene habilidad (Carga de taladro: su primer golpe pega doble y cada 4º golpe es pesado, ×1.6); como en Slotbound, la propuesta es quitársela y compensar con algo de vida. Toca una imagen para verla en grande.",
+  "intro": "El Outrider completo, igual que el Grunt: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. El Outrider de 1★ ya no tiene Carga de taladro, como en Slotbound (el simulador quedó igual). Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -864,14 +864,14 @@
        "n": "Jackal",
        "clan": "reclaim",
        "d": "Carroñero agachado con hocico largo, garras-gancho y saco de chatarra.",
-       "hab": "+30% de daño a enemigos con menos de la mitad de vida."
+       "hab": "+20% de daño, y +40% más a enemigos con menos de la mitad de vida."
       },
       {
        "v": "n-rare-ripper",
        "n": "Ripper",
        "clan": "reclaim",
        "d": "Sierra circular en un brazo, garra en el otro y cola con púas.",
-       "hab": "Sus golpes desgarran: el objetivo pierde 30% del golpe extra en 3 s."
+       "hab": "Sus golpes desgarran: el objetivo sangra 30% del golpe en 3 s."
       }
      ],
      [
@@ -880,14 +880,14 @@
        "n": "Steamrunner",
        "clan": "foundry",
        "d": "Corredor de vapor: torso de caldera, chimenea y quitapiedras.",
-       "hab": "Su primer golpe es una embestida que aturde 1 s."
+       "hab": "+40% de daño; su primer golpe es una embestida que aturde 1 s."
       },
       {
        "v": "n-rare-locomotive",
        "n": "Locomotive",
        "clan": "foundry",
        "d": "Locomotora andante con quitapiedras gigante, faro y dos chimeneas.",
-       "hab": "Cada 4º golpe, embestida: 150% al objetivo y 60% a los que estén detrás."
+       "hab": "Cada 4º golpe, a todo vapor: 150% al objetivo y 60% a los que estén detrás."
       }
      ]
     ]
@@ -915,7 +915,7 @@
        "n": "Vulture",
        "clan": "reclaim",
        "d": "Buitre encorvado con pico, alas de chatarra plegadas y garras.",
-       "hab": "Cuando cae un enemigo a 10 m, se cura 10% de su vida."
+       "hab": "+20% de daño; cuando cae un enemigo a 10 m, se cura 10% de su vida."
       },
       {
        "v": "n-epic-carrion-b",
@@ -931,14 +931,14 @@
        "n": "Firebrand",
        "clan": "foundry",
        "d": "Lanzallamas-lanza más largo que su cuerpo, tanque de buzo y visor de soldador.",
-       "hab": "Sus golpes queman: 25% del daño extra en 3 s."
+       "hab": "+30% de daño; sus golpes queman 25% más en 2 s."
       },
       {
        "v": "n-epic-meteor-b",
        "n": "Meteor",
        "clan": "foundry",
        "d": "Puño gigante de magma y grietas de metal fundido en la armadura.",
-       "hab": "Su primer golpe es un impacto de meteoro: 200% a todos a 8 m."
+       "hab": "Su primer golpe es un meteoro: 200% a todos a 8 m."
       }
      ]
     ]
@@ -966,14 +966,14 @@
        "n": "Valkyrie",
        "clan": "blackbox",
        "d": "Saltadora elegante con alas de propulsión y lanza de energía violeta.",
-       "hab": "Salta por encima de la línea al enemigo de más atrás; su primer golpe pega doble."
+       "hab": "+50% de vida, +40% de daño; salta sobre la línea al enemigo de más atrás, cae intocable 1.5 s y su primer golpe pega doble."
       },
       {
        "v": "n-legendary-skyfall",
        "n": "Skyfall",
        "clan": "blackbox",
        "d": "Alas de propulsión abiertas, patas de aterrizaje y martillo-lanza.",
-       "hab": "Cada 5º golpe vuelve a saltar y cae: 180% a todos a 8 m."
+       "hab": "Cada 5º golpe vuelve a saltar y cae: 120% a todos a 8 m."
       }
      ],
      [
@@ -982,7 +982,7 @@
        "n": "Cyclone",
        "clan": "blackbox",
        "d": "Peleador ágil con una lanza-taladro en cada brazo y turbina violeta.",
-       "hab": "Ataca 30% más rápido."
+       "hab": "+15% de daño y ataca 40% más rápido."
       },
       {
        "v": "n-legendary-tempest",
@@ -1017,14 +1017,14 @@
        "n": "Facet",
        "clan": "blackbox",
        "d": "Velocista de cristal: brazos y espinillas de hojas facetadas, cabeza de diamante.",
-       "hab": "Cada 6 s, su siguiente golpe es un destello: pega doble e ignora armadura."
+       "hab": "+15% de daño; cada 6 s su siguiente golpe es un destello: pega doble e ignora armadura."
       },
       {
        "v": "n-prismatic-comet-b",
        "n": "Comet",
        "clan": "blackbox",
        "d": "Cometa de cristal: estela de esquirlas a la espalda y núcleo de prisma.",
-       "hab": "Su carga deja una estela de cristal: 60% a cada enemigo que cruza."
+       "hab": "Su entrada deja una estela de cristal: 60% a cada enemigo en el camino."
       }
      ],
      [
@@ -1033,14 +1033,14 @@
        "n": "Flicker",
        "clan": "blackbox",
        "d": "Bailarín de espejos con máscara facetada y dos hojas de cristal.",
-       "hab": "Esquiva 25% de los golpes; al esquivar, contraataca con 80%."
+       "hab": "+25% de daño; esquiva 25% de los golpes, y al esquivar contraataca con 50%."
       },
       {
        "v": "n-prismatic-mirage-b",
        "n": "Mirage",
        "clan": "blackbox",
        "d": "Tres espejos flotando a su alrededor y capa de placas de espejo.",
-       "hab": "Al empezar la batalla crea 2 reflejos de cristal que atraen los golpes (30% de su vida)."
+       "hab": "Al empezar crea 2 reflejos de cristal que atraen a los enemigos; cada uno recibe un golpe por él."
       }
      ]
     ]
@@ -1303,6 +1303,530 @@
        "clan": "blackbox",
        "d": "Núcleo de prisma rodeado de una nube de esquirlas en órbita.",
        "hab": "Mientras siga en pie, los enemigos a 12 m atacan 15% más lento."
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "deployer": {
+  "type": "hacker",
+  "title": "Deployer",
+  "intro": "El Deployer completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otro robotito con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Deployer de 1★ tiene Orbes (exploración y marca a 1★, parche a 2★, bloqueo a 3★). Como no tiene arma y los orbes son su forma de pelear, la propuesta es que los orbes sigan como rasgo de la tropa, igual que hoy, y que cada forma sume su propia habilidad; si prefieres otra cosa, dímelo. Toca una imagen para verla en grande.",
+  "grades": [
+   {
+    "g": "comun",
+    "name": "Común",
+    "colour": "#c8b58a",
+    "note": "Swarmer y Overseer (las clases de hoy), con cuerpo propio en vez de kit",
+    "base": {
+     "v": "v2",
+     "n": "Deployer",
+     "clan": null,
+     "d": "El de siempre: robotito redondo con tambor de orbes en la espalda.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Nanites",
+     "d": "se cura 3% (I) a 15% (V) del daño que hace."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-common-swarmer",
+       "n": "Swarmer",
+       "clan": "signal",
+       "d": "Rack de panal con muchos orbes, tres ya volando.",
+       "hab": "Lanza 1 orbe más."
+      },
+      {
+       "v": "n-common-hivemind",
+       "n": "Hivemind",
+       "clan": "signal",
+       "d": "Cúpula de cristal con circuitos como cerebro y anillo de orbes.",
+       "hab": "Sus orbes de parche curan el doble."
+      }
+     ],
+     [
+      {
+       "v": "n-common-overseer",
+       "n": "Overseer",
+       "clan": "bastion",
+       "d": "Robot macizo con periscopio y un orbe blindado en la garra.",
+       "hab": "Sus orbes son el doble de fuertes."
+      },
+      {
+       "v": "n-common-architect",
+       "n": "Architect",
+       "clan": "bastion",
+       "d": "Robot constructor con grúa, casco con baliza y orbe-escudo.",
+       "hab": "Al empezar la batalla escuda a los 2 aliados más cercanos con 15% de su vida."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "raro",
+    "name": "Raro",
+    "colour": "#8fd0c8",
+    "note": "clases nuevas: Tinker (Reclaimers) y Kettle (Foundry)",
+    "base": {
+     "v": "g1",
+     "n": "Rigger",
+     "clan": null,
+     "d": "Reacondicionado: gris azulado con banda crema, ojos cian.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Jam Rounds",
+     "d": "25% por golpe: el objetivo ataca y se mueve 20% (I) a 45% (V) más lento por 3 s."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-rare-tinker",
+       "n": "Tinker",
+       "clan": "reclaim",
+       "d": "Mecánico carroñero con mochila de piezas, soplete y lupa.",
+       "hab": "Cada 6 s repara 5% de vida al aliado más herido."
+      },
+      {
+       "v": "n-rare-patchwork",
+       "n": "Patchwork",
+       "clan": "reclaim",
+       "d": "Robot de placas remendadas con grúa y un orbe de reparación.",
+       "hab": "Al empezar y cada 15 s, un orbe cura 10% a todos los aliados a 10 m."
+      }
+     ],
+     [
+      {
+       "v": "n-rare-kettle",
+       "n": "Kettle",
+       "clan": "foundry",
+       "d": "Robot-tetera con manómetro y orbes de hierro al rojo.",
+       "hab": "Sus orbes queman: 20% del daño en 3 s."
+      },
+      {
+       "v": "n-rare-cauldron-c",
+       "n": "Cauldron",
+       "clan": "foundry",
+       "d": "Caldero andante de metal fundido con un cucharón.",
+       "hab": "Cada 3er orbe estalla: 80% a los enemigos a 6 m."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "epico",
+    "name": "Épico",
+    "colour": "#d2a6d6",
+    "note": "clases nuevas: Beekeeper (Reclaimers) y Rivet (Foundry)",
+    "base": {
+     "v": "g2",
+     "n": "Dynamo",
+     "clan": null,
+     "d": "Remachado en óxido rojo, ojos violeta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Regrowth",
+     "d": "cada 5 s, repara al aliado más herido 6% (I) a 15% (V) de su vida máxima."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-epic-beekeeper",
+       "n": "Beekeeper",
+       "clan": "reclaim",
+       "d": "Apicultor con velo de malla y colmena de micro-drones.",
+       "hab": "Suelta un enjambre: 3 micro-drones que pican 20% de su daño cada uno."
+      },
+      {
+       "v": "n-epic-broodmother-c",
+       "n": "Broodmother",
+       "clan": "reclaim",
+       "d": "El Beekeeper con una colmena hexagonal enorme llena de huevos.",
+       "hab": "Cada baja enemiga suelta 2 micro-drones más (hasta 8)."
+      }
+     ],
+     [
+      {
+       "v": "n-epic-rivet-b",
+       "n": "Rivet",
+       "clan": "foundry",
+       "d": "Ingeniero bajito con llave gigante y una torreta plegada a la espalda.",
+       "hab": "Al empezar la batalla instala una torreta pequeña que dispara (20% de su vida)."
+      },
+      {
+       "v": "n-epic-foreman",
+       "n": "Foreman",
+       "clan": "foundry",
+       "d": "Capataz con casco, baliza y dos torretas en los hombros.",
+       "hab": "Instala 2 torretas; cada 15 s las repara 10%."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "legendario",
+    "name": "Legendario",
+    "colour": "#f6d987",
+    "note": "clases nuevas: Conductor y Cipher (Black Box)",
+    "base": {
+     "v": "g3",
+     "n": "Savant",
+     "clan": null,
+     "d": "As condecorado: crema y latón, ojos dorados.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Shield Dome",
+     "d": "al empezar y cada 12 s, escuda a todos los aliados con 8% (I) a 18% (V) de su vida máxima."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-legendary-conductor",
+       "n": "Conductor",
+       "clan": "blackbox",
+       "d": "Director de orquesta con batuta-antena y anillo de orbes.",
+       "hab": "Sus orbes giran a su alrededor y quitan 15% del daño a distancia a los aliados cercanos."
+      },
+      {
+       "v": "n-legendary-maestro-b",
+       "n": "Maestro",
+       "clan": "blackbox",
+       "d": "Cresta de latón, dos batutas, doble anillo de orbes y tubos de órgano.",
+       "hab": "Cada 10 s, todos los aliados atacan 20% más rápido por 3 s."
+      }
+     ],
+     [
+      {
+       "v": "n-legendary-cipher",
+       "n": "Cipher",
+       "clan": "blackbox",
+       "d": "Cara de pantalla con código violeta y un orbe de hackeo en la mano.",
+       "hab": "Su orbe de bloqueo confunde: el objetivo ataca a sus aliados 1 s."
+      },
+      {
+       "v": "n-legendary-enigma-b",
+       "n": "Enigma",
+       "clan": "blackbox",
+       "d": "Encapuchado con visor negro sin cara y un cubo de luz violeta.",
+       "hab": "Cada 15 s hackea al enemigo más fuerte: pelea de tu lado 4 s."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "prismatico",
+    "name": "Prismático",
+    "colour": "#ff7ad9",
+    "note": "clases nuevas: Glimmer y Orrery (Black Box), siluetas propias de cristal",
+    "base": {
+     "v": "g4",
+     "n": "Quartz",
+     "clan": null,
+     "d": "Caja negra experimental: acero templado iridiscente, cúpula blanca, ojos magenta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Backup Core",
+     "d": "mientras siga en pie, la primera tropa que cae en cada batalla se reinicia con 30% (I) a 70% (V) de vida."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-prismatic-glimmer-b",
+       "n": "Glimmer",
+       "clan": "blackbox",
+       "d": "Robotito con báculo de farol de cristal y motas de luz.",
+       "hab": "Sus orbes de marca también ciegan: el objetivo falla 25% por 2 s."
+      },
+      {
+       "v": "n-prismatic-beacon-b",
+       "n": "Beacon",
+       "clan": "blackbox",
+       "d": "Cúpula de cristal facetado como faro y paneles de prisma.",
+       "hab": "Al empezar y cada 12 s, un destello escuda a los aliados a 12 m con 8% de su vida."
+      }
+     ],
+     [
+      {
+       "v": "n-prismatic-orrery-b",
+       "n": "Orrery",
+       "clan": "blackbox",
+       "d": "Planetario de cristal: orbes en anillos de latón sobre su cabeza.",
+       "hab": "Lanza 1 orbe de cristal más, que rebota entre 3 enemigos (40%)."
+      },
+      {
+       "v": "n-prismatic-constellation-b",
+       "n": "Constellation",
+       "clan": "blackbox",
+       "d": "Rodeado de orbes de cristal enlazados por rayos de luz.",
+       "hab": "Sus orbes se enlazan con rayos: los enemigos entre ellos reciben 30% de su daño por segundo."
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "commander": {
+  "type": "commander",
+  "title": "Commander",
+  "intro": "El Commander completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Commander de 1★ tiene Aura de mando (los aliados cercanos pegan 20% más y cada 4º golpe es pesado, ×1.6); como en Slotbound, la propuesta es quitársela al 1★ y que el aura sea la habilidad de Warlord (y de otras formas de mando como Regent y Diadem), compensando con algo de vida. Toca una imagen para verla en grande.",
+  "grades": [
+   {
+    "g": "comun",
+    "name": "Común",
+    "colour": "#c8b58a",
+    "note": "Warlord y Duelist (las clases de hoy), con cuerpo propio en vez de kit",
+    "base": {
+     "v": "v1",
+     "n": "Commander",
+     "clan": null,
+     "d": "El de siempre: oficial con capa roja, espada de pieza afilada y antena de mando.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Valor",
+     "d": "+7% (I) a +35% (V) de vida y daño."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-common-warlord",
+       "n": "Warlord",
+       "clan": "bastion",
+       "d": "Caudillo con estandarte amarillo, casco con cuernos y cuchilla enorme.",
+       "hab": "Aura de mando: los aliados a 10 m pegan 35% más."
+      },
+      {
+       "v": "n-common-warmaster",
+       "n": "Warmaster",
+       "clan": "bastion",
+       "d": "Comandante-fortaleza con dos estandartes y bocinas en los hombros.",
+       "hab": "Su aura también reduce 10% el daño que reciben los aliados."
+      }
+     ],
+     [
+      {
+       "v": "n-common-duelist",
+       "n": "Duelist",
+       "clan": "gang",
+       "d": "Esgrimista ágil sin capa, sable curvo y daga.",
+       "hab": "+50% de vida y daño."
+      },
+      {
+       "v": "n-common-champion",
+       "n": "Champion",
+       "clan": "gang",
+       "d": "Gladiador con cresta de cuchillas, mandoble y cadenas de trofeos.",
+       "hab": "Cada baja lo cura 10% de su vida máxima."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "raro",
+    "name": "Raro",
+    "colour": "#8fd0c8",
+    "note": "clases nuevas: Chieftain (Reclaimers) y Steamknight (Foundry)",
+    "base": {
+     "v": "g1",
+     "n": "Captain",
+     "clan": null,
+     "d": "Reacondicionado: gris acero claro, capa azul marino, ojos cian.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Cleave",
+     "d": "sus ataques también golpean a los enemigos junto al objetivo con 30% (I) a 70% (V) del daño."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-rare-chieftain",
+       "n": "Chieftain",
+       "clan": "reclaim",
+       "d": "Jefe de chatarra con corona de púas soldadas y estandarte de trofeos.",
+       "hab": "Cada vez que cae una unidad, amiga o enemiga, los aliados a 10 m se curan 3%."
+      },
+      {
+       "v": "n-rare-scrap-baron",
+       "n": "Scrap Baron",
+       "clan": "reclaim",
+       "d": "Barón con trono de trofeos a la espalda, corona y guja de chatarra.",
+       "hab": "Cada baja enemiga da a todos los aliados +3% de daño (hasta 10 veces)."
+      }
+     ],
+     [
+      {
+       "v": "n-rare-steamknight",
+       "n": "Steamknight",
+       "clan": "foundry",
+       "d": "Caballero de vapor: yelmo remachado, caldera y espada-cuchilla de pistones.",
+       "hab": "Cada 4º golpe, vapor: 60% a los enemigos a 6 m y los ciega 1 s."
+      },
+      {
+       "v": "n-rare-colossus-b",
+       "n": "Colossus",
+       "clan": "foundry",
+       "d": "Fortaleza andante con dos calderas y un mazo de pistones.",
+       "hab": "+40% de vida; recibe 20% menos daño mientras haya un aliado a 10 m."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "epico",
+    "name": "Épico",
+    "colour": "#d2a6d6",
+    "note": "clases nuevas: Gravekeeper (Reclaimers) y Crusher (Foundry)",
+    "base": {
+     "v": "g2",
+     "n": "Colonel",
+     "clan": null,
+     "d": "Blindado en óxido rojo, ojos violeta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Inspire",
+     "d": "una baja da a todos los aliados +10% (I) a +25% (V) de daño por 4 s."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-epic-gravekeeper",
+       "n": "Gravekeeper",
+       "clan": "reclaim",
+       "d": "Encapuchado alto con báculo-farol verde y rack de núcleos.",
+       "hab": "La primera vez que cae un aliado, lo levanta con 30% de vida."
+      },
+      {
+       "v": "n-epic-ferryman",
+       "n": "Ferryman",
+       "clan": "reclaim",
+       "d": "Barquero con remo-gancho y anillo de núcleos verdes flotando.",
+       "hab": "Cada aliado que cae da a los aliados a 10 m +10% de daño (hasta 3)."
+      }
+     ],
+     [
+      {
+       "v": "n-epic-crusher-b",
+       "n": "Crusher",
+       "clan": "foundry",
+       "d": "Comandante macizo con martillo hidráulico y pecho de forja.",
+       "hab": "Cada 4º golpe es pesado (×2) y aturde 0.8 s."
+      },
+      {
+       "v": "n-epic-earthshaker-b",
+       "n": "Earthshaker",
+       "clan": "foundry",
+       "d": "Titán con dos puños-martillo y pistones en los hombros.",
+       "hab": "Cada 5º golpe, terremoto: 100% a los enemigos a 8 m y los frena 2 s."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "legendario",
+    "name": "Legendario",
+    "colour": "#f6d987",
+    "note": "clases nuevas: Regent y Swordsaint (Black Box)",
+    "base": {
+     "v": "g3",
+     "n": "Brigadier",
+     "clan": null,
+     "d": "As condecorado: marfil y latón, estandarte rojo, ojos dorados.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Dread Presence",
+     "d": "mientras siga en pie, todos los enemigos hacen 6% (I) a 16% (V) menos daño."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-legendary-regent",
+       "n": "Regent",
+       "clan": "blackbox",
+       "d": "Comandante imperial con corona, báculo violeta y capa ceremonial.",
+       "hab": "Aura real: los aliados a 12 m atacan 15% más rápido."
+      },
+      {
+       "v": "n-legendary-emperor",
+       "n": "Emperor",
+       "clan": "blackbox",
+       "d": "Corona de púas violeta, manto de cuello alto y mandoble.",
+       "hab": "Una vez por batalla, al bajar de 50% de vida, cura 20% a todos los aliados."
+      }
+     ],
+     [
+      {
+       "v": "n-legendary-swordsaint",
+       "n": "Swordsaint",
+       "clan": "blackbox",
+       "d": "Esgrimista elegante con hoja de energía violeta y penacho.",
+       "hab": "+40% de daño; cada 3er golpe es crítico."
+      },
+      {
+       "v": "n-legendary-bladestorm",
+       "n": "Bladestorm",
+       "clan": "blackbox",
+       "d": "Duelista torbellino con dos hojas violeta y listones al viento.",
+       "hab": "Cada 4º golpe, tres tajos a enemigos cercanos (80% cada uno)."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "prismatico",
+    "name": "Prismático",
+    "colour": "#ff7ad9",
+    "note": "clases nuevas: Diadem y Gemini (Black Box), siluetas propias de cristal",
+    "base": {
+     "v": "g4",
+     "n": "Archon",
+     "clan": null,
+     "d": "Caja negra experimental: acero templado iridiscente, hombreras blancas, ojos magenta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Supreme Command",
+     "d": "todo el ejército empieza cada batalla con +8% (I) a +20% (V) de vida y daño."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-prismatic-diadem-b",
+       "n": "Diadem",
+       "clan": "blackbox",
+       "d": "Corona-halo de púas de cristal, capa de vidrio y mandoble de cristal.",
+       "hab": "Aura: los aliados a 10 m reciben 15% menos daño."
+      },
+      {
+       "v": "n-prismatic-solaris-b",
+       "n": "Solaris",
+       "clan": "blackbox",
+       "d": "Disco solar de prismas a la espalda y lanza-espada de cristal.",
+       "hab": "Cada 10 s, un rayo de luz: 150% al enemigo más fuerte y cura 5% a los aliados."
+      }
+     ],
+     [
+      {
+       "v": "n-prismatic-gemini",
+       "n": "Gemini",
+       "clan": "blackbox",
+       "d": "Duelista de dos mitades, espejo e iridiscente, con dos hojas de cristal.",
+       "hab": "Al empezar la batalla crea un reflejo de cristal que pelea a su lado (40% de su vida y daño)."
+      },
+      {
+       "v": "n-prismatic-kaleidoscope-b",
+       "n": "Kaleidoscope",
+       "clan": "blackbox",
+       "d": "Anillo de paneles de espejo girando a su alrededor y dos hojas de cristal.",
+       "hab": "Cuando su reflejo cae, se divide en 2 reflejos más pequeños."
       }
      ]
     ]

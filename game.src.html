@@ -1379,7 +1379,7 @@ const UNITS={
  soldier:{n:'Grunt',w:24,hp:40,atk:7,cd:1000,role:'ranged',c:'#7fcf4a',d:'#3f6e22',row:0,tip:'Line infantry with a forearm cannon. Cheap and numerous.'},
  lancer:{n:'Lancer',w:16,hp:115,atk:9,cd:1400,role:'melee',shield:1,c:'#ffc23d',d:'#8a5c00',row:0,tip:'Holds the front line. Its class abilities start at 2★.'},
  sniper:{n:'Longshot',w:15,hp:24,atk:19,cd:1800,role:'snipe',c:'#53d1ff',d:'#1a6f99',row:1,tip:'Backline rail-rifle with the longest reach. Its class abilities start at 2★.'},
- outrider:{n:'Outrider',w:14,hp:58,atk:10,cd:950,role:'melee',charge:1,c:'#ff8a4c',d:'#9a3a0a',row:0,tip:'Flanker. Its first blow is a drill charge for double damage.'},
+ outrider:{n:'Outrider',w:14,hp:58,atk:10,cd:950,role:'melee',charge:1,c:'#ff8a4c',d:'#9a3a0a',row:0,tip:'Fast flanker. Its class abilities start at 2★.'},
  drone:{n:'Wasp',w:12,hp:30,atk:7,cd:900,role:'ranged',fly:1,c:'#e0e070',d:'#6a6a20',row:1,tip:'Flies over the lines and strafes. Melee enemies cannot reach it until it lands.'},
  hacker:{n:'Deployer',w:11,hp:26,atk:3,cd:1500,role:'ranged',orbs:1,c:'#ff6b9a',d:'#a8204e',row:1,tip:'Launches orbs: scout (reveals the enemy wave), mark, patch, jam. Keep it behind Lancers.'},
  commander:{n:'Commander',w:8,hp:95,atk:20,cd:1300,role:'melee',aura:1,c:'#b78cff',d:'#5a2fa8',row:0,tip:'Leader. Allies within its aura hit 20% harder.'},
@@ -1442,6 +1442,18 @@ const TREES={
    {id:'arc-rifle',n:'Arc Rifle',clan:'blackbox',id3:'stormcaller',t3:'Stormcaller',d:'Its shot arcs on to 2 more enemies (40%)',arc:.4}],
   [{id:'glint',n:'Glint',clan:'blackbox',id3:'eclipse',t3:'Eclipse',d:'+50% damage; its shot blinds: the target misses 30% of its attacks for 2 s',atk:1.5,blind:2000},
    {id:'lumen',n:'Lumen',clan:'blackbox',id3:'aurora',t3:'Aurora',d:'Its beam splits: 30% to the 2 enemies nearest the target',split:.3}]]},
+ // the Outrider (owner 2026-12-15 approved its page): no 1★ ability (noBase drops its drill charge and its heavy 4th blow), own classes per grade
+ outrider:{id:'outrider',codex:'unit.outrider',useFullEvolutionSprites:true,base:['Outrider','Courser','Charger','Cavalier','Iris'],noBase:['charge','heavy'],bands:[
+  [{id:'lancehead',n:'Lancehead',clan:'gang',id3:'drillhead',t3:'Drillhead',d:'Its first blow is a drill charge for triple damage',charge:3},
+   {id:'raider',n:'Raider',clan:'signal',id3:'reaver',t3:'Reaver',d:'Attacks 35% faster',cd:.65}],
+  [{id:'jackal',n:'Jackal',clan:'reclaim',id3:'ripper',t3:'Ripper',d:'+20% damage, and +40% more to enemies under half HP',atk:1.2,low:.4},
+   {id:'steamrunner',n:'Steamrunner',clan:'foundry',id3:'locomotive',t3:'Locomotive',d:'+40% damage; its first blow is a ram that stuns its target 1 s',atk:1.4,ram:1000}],
+  [{id:'vulture',n:'Vulture',clan:'reclaim',id3:'carrion',t3:'Carrion',d:'+20% damage; when an enemy falls within 10 m, it heals 10% of its max HP',atk:1.2,vulture:.1},
+   {id:'firebrand',n:'Firebrand',clan:'foundry',id3:'meteor',t3:'Meteor',d:'+30% damage; its blows burn for 25% more over 2 s',atk:1.3,burn:.25}],
+  [{id:'valkyrie',n:'Valkyrie',clan:'blackbox',id3:'skyfall',t3:'Skyfall',d:'+50% HP, +40% damage; it leaps over the line to the rearmost enemy, lands untouchable for 1.5 s, and its first blow hits double',hp:1.5,atk:1.4,leap:1,charge:2},
+   {id:'cyclone',n:'Cyclone',clan:'blackbox',id3:'tempest',t3:'Tempest',d:'+15% damage, attacks 40% faster',atk:1.15,cd:.71}],
+  [{id:'facet',n:'Facet',clan:'blackbox',id3:'comet',t3:'Comet',d:'+15% damage; every 6 s its next blow is a flash: double damage that ignores armour',atk:1.15,flash:6000},
+   {id:'flicker',n:'Flicker',clan:'blackbox',id3:'mirage',t3:'Mirage',d:'+25% damage, dodges 25% of hits; a dodge ripostes for 50%',atk:1.25,dodge:.25,riposte:.5}]]},
 };
 const GRADE_ID=['common','rare','epic','legendary','prismatic'],BAND_NAME=['Common','Rare / Epic','Legendary / Prismatic'];
 const isEvo=t=>!!(TREES[t]&&TREES[t].useFullEvolutionSprites);
@@ -1941,6 +1953,7 @@ function stats(u){
  const b=UNITS[u.type];let hp=b.hp*LV[u.lvl],atk=b.atk*LV[u.lvl],cd=b.cd,heal=(b.heal||0)*LV[u.lvl],f={};
  const mods=[],P=pathOf(u);if(P)mods.push(P);if(u.lvl>=3)mods.push(STAR3);
  const nb=TREES[u.type]&&TREES[u.type].noBase||[];for(const k of['shield','charge','fly','orbs','aura'])if(b[k]&&!nb.includes(k))f[k]=b[k]; // noBase: no 1★ ability (Slotbound)
+ if(nb.includes('heavy'))f.noHeavy=1; // the Outrider's heavy 4th blow is part of its old base ability
  for(const m of mods){hp*=m.hp||1;atk*=m.atk||1;cd*=m.cd||1;heal*=m.heal||1;for(const k of['splash','all','dodge','taunt','charge','aura','extraOrb','orbPow','crit','burn'])if(m[k])f[k]=m[k]
   if(m.dr)f.dr=1-(1-(f.dr||0))*(1-m.dr)} // crit, burn and dr: only the evolution trees' classes (TREES) carry them
  const vers=hasTrait(u,'versatile'); // Versatile: both role items
@@ -1960,7 +1973,7 @@ function stats(u){
   if(f.sg==='Apex Hunter')f.exe=Math.max(f.exe||0,.2);
   if(f.sg==='Butcher')f.cleave=Math.max(f.cleave||0,.35);if(f.sg==='Anvil')f.dr=1-(1-(f.dr||0))*.85}
  if(P){if(P.leech)f.leech=(f.leech||0)+P.leech;if(P.thorns)f.thorns=(f.thorns||0)+P.thorns;if(P.stun3)f.stun3=P.stun3; // the evolution trees' classes
-  for(const k of['mark','heavy4','ward','shard','reload','splK','splR','harpoon','burnAll','vanish','blind','split'])if(P[k])f[k]=P[k];
+  for(const k of['mark','heavy4','ward','shard','reload','splK','splR','harpoon','burnAll','vanish','blind','split','low','ram','vulture','leap','flash','riposte'])if(P[k])f[k]=P[k];
   if(P.arc){f.chain=Math.max(f.chain||0,P.arc);f.chainN=Math.max(f.chainN||0,2)} // Arc Rifle: Chain Spark's arc
   if(P.pierce){f.pierce=Math.max(f.pierce||0,P.pierce);f.pierceN=(f.pierceN||0)+1}} // Apex Hunter: finishes off a non-boss enemy its hit leaves at 20% HP or less (as Executioner)
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role==='snipe'&&nb.includes('snipe')?'ranged':b.role},f);
@@ -3396,6 +3409,10 @@ const SIG={Sharpshooter:'Every 3rd shot fires twice.',Demolisher:'Its blasts mar
  // its Epic and Prismatic forms (owner 2026-12-15: every grade its own classes)
  Ironjaw:'Each kill makes it hit 10% harder for the rest of the battle (up to 5 kills).',Crucible:'Heat aura: it and every ally within 12 m attack 12% faster.',
  // the Lancer's forms (owner 2026-12-15)
+ Ripper:'Its blows rend: the target bleeds 30% of the blow over 3 s.',Locomotive:'Every 4th blow, full steam: 150% to its target and 60% to the enemies behind it.',
+ Carrion:'Each kill: +25% attack speed for 4 s (up to 3 kills).',Meteor:'Its first blow is a meteor: 200% to every enemy within 8 m.',
+ Skyfall:'Every 5th blow it leaps and lands: 120% to every enemy within 8 m of the target.',Tempest:'Every 5th blow, a whirlwind: 100% to every enemy within 8 m of it.',
+ Comet:'Its run in leaves a crystal trail: 60% to every enemy on the way.',Mirage:'At the start it casts 2 crystal reflections that draw enemy fire; each takes one blow for it.',
  Collector:'A sure crit on any enemy under half HP.',Howitzer:'Every 3rd shot is a concussion shell: enemies within 6 m are stunned 0.6 s.',
  Whaler:'Every 3rd shot reels its target toward your front line (stunned 0.5 s).',Kiln:'Every 4th shot, molten metal: 100% to every enemy within 8 m of the target, and they burn.',
  Nightfall:'Its first shot, and each shot out of a vanish, deals triple damage.',Stormcaller:'Every 4th shot, lightning: 60% to every enemy within 10 m of the target.',
@@ -3943,6 +3960,7 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const closest=(f,l)=>l.reduce((b,x)=>!b||dist(f,x)<dist(f,b)?x:b,null);
 function step(f,dt){
  if(f.still&&f.side==='P'){f.moving=0;return} // your Training Dummy (dev panel) only stands there
+ if(f.sg==='Comet'&&f.cx0==null){f.cx0=f.x;f.cy0=f.y} // where the Comet's run starts
  if(f.psn&&F.t<=f.psn.until&&F.t>=f.psn.next){f.psn.next+=1000;hurt(f,f.psn.dps,'P',f.psn.src,0,{dot:1,col:'#9be04a'});if(f.hp<=0)return} // Toxin
  if(f.brn&&F.t<=f.brn.until&&F.t>=f.brn.next){f.brn.next+=1000;hurt(f,f.brn.dps,f.brn.src.side,f.brn.src,0,{dot:1,col:BURN_C});if(f.hp<=0)return} // Plasma Gunner's burn
  if(f.regrow&&(f.rgT=(f.rgT??5000)-dt)<=0){f.rgT+=5000;regrow(f)} // Regrowth
@@ -3953,7 +3971,7 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  if(f.orb){if(F.t<f.launch||f.owner.hp<=0&&!f.out){f.x=f.owner.x+1.5;f.y=f.owner.y-1;if(f.owner.hp<=0)f.hp=0;return}
   if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
  // Jam Rounds slow it; Relentless (hits in a row) and Frenzy (after a kill) hasten it
- const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1)*(f.khT>F.t?1+f.tKH:1); // + Kill Haste
+ const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1)*(f.khT>F.t?1+f.tKH:1)*(f.carT>F.t?1+.25*f.carN:1); // + Carrion // + Kill Haste
  f.tm=Math.min(f.cd,f.tm+dt*(f.sig?1+f.sig*(tsd(f.side).sigDown?.5:1):1)*sl*hs*teamHaste(f)); // Signal Corps: faster, and half of it once one of its units has fallen
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
@@ -3963,13 +3981,15 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  if(!tgt&&f.heal&&!f.atk){const o=friends.filter(a=>a!==f&&!a.hid&&!a.still);if(!o.length){f.moving=0;return}
   const fr=f.side==='E'?o.reduce((a,b)=>b.x<a.x?b:a):o.reduce((a,b)=>b.x>a.x?b:a),gx=fr.x+(f.side==='E'?10:-10),gy=fr.y,d=Math.hypot(gx-f.x,gy-f.y);
   f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(gx-f.x)/d*m;f.y+=(gy-f.y)/d*m}return}
+ if(!tgt&&f.leap&&!f.leapt){if(!(f.lk&&f.lk.hp>0&&!f.lk.hid))f.lk=foes.reduce((m,a)=>!m||(f.side==='P'?a.x>m.x:a.x<m.x)?a:m,null);tgt=f.lk} // Valkyrie: the rearmost enemy, at a leap
  if(!tgt&&(f.enemy||F.pvp)&&!f.notaunt){const tz=foes.filter(a=>a.taunt);if(tz.length)tgt=closest(f,tz)}
  if(!tgt&&(f.role==='snipe'||f.tHunt)){const inR=foes.filter(a=>dist(f,a)<=f.rng);if(inR.length)tgt=inR.reduce((a,b)=>b.hp<a.hp?b:a)}
  // melee enemies cannot reach flyers (Wasps, orbs) while any ground unit still stands
  if(!tgt){const pool=(f.enemy||F.pvp)&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
  const d=dist(f,tgt);f.tgt=tgt;if(Math.abs(tgt.x-f.x)>.5)f.face=tgt.x<f.x?-1:1;
- if(d>f.rng){if(f.orbit||f.tSiege||f.rootT>F.t){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl);f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
- f.moving=0;if(f.tm<f.cd)return;f.tm=0;
+ if(d>f.rng){if(f.orbit||f.tSiege||f.rootT>F.t){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl*(f.leap&&!f.leapt?3:1));if(f.leap&&!f.leapt&&f.x0==null){f.x0=f.x;floatTxt(f,'LEAP',CLANS.blackbox.c)}f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
+ f.moving=0;if(f.leap&&!f.leapt){f.leapt=1;f.invT=Math.max(f.invT||0,F.t+1500)} // Valkyrie: untouchable 1.5 s as it lands
+if(f.tm<f.cd)return;f.tm=0;
  atkAnim(f);
  if(heal){const h=Math.min(f.heal,tgt.maxHp-tgt.hp);tgt.hp+=h;shot(f,tgt,shotKind(f,1));floatTxt(tgt,'+'+h,'#3ddc97');return}
  if(f.orb==='mark'){tgt.markT=F.t+3500;shot(f,tgt);floatTxt(tgt,'MARKED','#ff5a5a');return}
@@ -3980,7 +4000,7 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  let mul=1,big=0;const t=f.u&&f.u.type;
  if(f.sureCrit||f.crit&&Math.random()<f.crit||f.sg==='Collector'&&tgt.hp<tgt.maxHp*.5){f.sureCrit=0;mul*=CRIT_MUL;big=2} // + Collector: a sure crit on a target under half HP // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
  if(f.charge&&!f.charged){f.charged=1;mul*=f.charge;big=1;floatTxt(f,'CHARGE!','#ff8a4c')}
- else if((t==='outrider'||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
+ else if((t==='outrider'&&!f.noHeavy||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
  else if(f.heavy4&&f.na%4===0){mul*=f.heavy4;big=1} // Steamhammer
  if(f.u&&!f.orb){const au=alive(team(f.side)).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0),T=tsd(f.side);mul*=1+au;if(T.inspT>F.t)mul*=1+T.inspV} // + Inspire
  if(f.relent){f.relN=f.relTg===tgt?Math.min(5,(f.relN||0)+1):0;f.relTg=tgt} // Relentless stacks
@@ -3988,6 +4008,8 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  if(f.reap)mul*=1+f.reap*Math.min(10,F.falls||0); // Reclaimers: every unit that has fallen, up to 10
  if(f.sg==='Wrecker'&&(tgt.boss||tgt.elite))mul*=1.3;
  if(f.jaw)mul*=1+.1*f.jaw; // Ironjaw: its kills this battle
+ if(f.low&&tgt.hp<tgt.maxHp*.5)mul*=1+f.low; // Jackal
+ if(f.flash&&F.t>=(f.flT||0)){f.flT=F.t+f.flash;mul*=2;big=1;f.penNow=1;floatTxt(f,'FLASH',GLIT[4])} // Facet: every 6 s a flash that ignores armour
  if(f.sg==='Nightfall'&&(f.invT>F.t||!f.nfOpen)){f.nfOpen=1;f.invT=0;mul*=3;big=2;floatTxt(f,'FROM THE DARK',CLANS.blackbox.c)} // Nightfall: its first shot, and each shot out of a vanish
  let hits=[[tgt,1]];
  if(f.all)hits=foes.map(a=>[a,1]);
@@ -3995,10 +4017,11 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  else if(f.splash)hits=foes.filter(a=>dist(a,tgt)<=(f.splR||8)).map(a=>[a,a===tgt?1:(f.splK||.5)]); // Grenadier 50% within 8 m; Siege Gunner, Bombard their own
  if(f.cleave)for(const a of foes)if(a!==tgt&&dist(a,tgt)<=6&&!hits.some(h=>h[0]===a))hits.push([a,f.cleave]); // Cleave
  if(f.sg==='Stinger'){const o=foes.filter(a=>a!==tgt&&dist(f,a)<=f.rng&&!hits.some(h=>h[0]===a)).sort((a,b)=>dist(f,a)-dist(f,b))[0];if(o){hits.push([o,.5]);shot(f,o)}} // Stinger: a second target at half damage
- for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);
+ for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);f.penNow=0;
  if(f.sg==='Demolisher')for(const [a] of hits)if(a.hp>0)a.dmT=F.t+2000; // Demolisher: its blasts mark what they hit
  if(f.mark&&tgt.hp>0)tgt.dmT=Math.max(tgt.dmT||0,F.t+f.mark); // Hookblade: its hooks mark (the same +15%)
  if(f.burn)for(const [a,k] of f.burnAll?hits:[[tgt,1]])if(a.hp>0)ignite(a,f.atk*mul*k*f.burn/2,f); // Plasma Gunner: burn × the hit over 2 s (the stronger burn holds); Bombard: all its shell hits
+ if(f.ram&&!f.rammed){f.rammed=1;if(tgt.hp>0&&!tgt.boss)stun(tgt,f.ram,'RAMMED')} // Steamrunner: its first blow
  if(f.harpoon&&tgt.hp>0){tgt.rootT=F.t+f.harpoon;tgt.hrT=F.t+f.harpoon;floatTxt(tgt,'HARPOONED','#9bd36a')} // Harpooner
  if(f.blind&&tgt.hp>0&&!(tgt.blindT>F.t)){tgt.blindT=F.t+f.blind;floatTxt(tgt,'BLINDED',GLIT[4])} // Glint
  if(f.u&&!f.orb)procs(f,tgt,foes,f.atk*mul);
@@ -4021,6 +4044,13 @@ function procs(f,tgt,foes,A){
  if(f.sg==='Siege Ram'&&f.na%4===0){floatTxt(tgt,'SHOCKWAVE','#ffb347');ringAt(tgt,'#ffb347',70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8){hurt(a,A*.6,sd,f,0);if(a.hp>0&&!a.boss)stun(a,500)}} // Siege Ram
  if(f.sg==='Godspear'&&f.na%4===0&&tgt.hp>0){floatTxt(tgt,'IMPALE',CLANS.blackbox.c);hurt(tgt,A,sd,f,2);if(tgt.hp>0&&!tgt.boss)stun(tgt,1000)} // Godspear: 200% in all
  if(f.sg==='Seraph'&&f.na%5===0){floatTxt(tgt,'CRYSTAL WAVE',GLIT[4]);ringAt(tgt,GLIT[4],70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=6)hurt(a,A*1.2,sd,f,0)} // Seraph // Stoker: every 3rd shot stuns (not a boss)
+ if(f.sg==='Ripper'&&tgt.hp>0){const dps=A*.1;if(!(tgt.psn&&F.t<=tgt.psn.until&&tgt.psn.dps>dps)){tgt.psn={until:F.t+3050,next:F.t+1000,dps,src:f};floatTxt(tgt,'REND','#d94b4b')}} // Ripper: 30% more over 3 s
+ if(f.sg==='Locomotive'&&f.na%4===0){floatTxt(tgt,'FULL STEAM','#ffb347');ringAt(tgt,'#ffb347',60);if(tgt.hp>0)hurt(tgt,A*.5,sd,f,1);const d0=dist(f,tgt);for(const a of foes)if(a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=8)hurt(a,A*.6,sd,f,0)} // Locomotive: every 4th blow
+ if(f.sg==='Meteor'&&!f.metDone){f.metDone=1;floatTxt(tgt,'METEOR',BURN_C);ringAt(tgt,BURN_C,100);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)hurt(a,a===tgt?A:A*2,sd,f,0)} // Meteor: its first blow, 200% to all within 8 m
+ if(f.sg==='Skyfall'&&f.na%5===0){floatTxt(tgt,'SKYFALL',CLANS.blackbox.c);ringAt(tgt,CLANS.blackbox.c,90);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)hurt(a,A*1.2,sd,f,0)} // Skyfall: every 5th blow
+ if(f.sg==='Tempest'&&f.na%5===0){floatTxt(f,'TEMPEST',CLANS.blackbox.c);ringAt(f,CLANS.blackbox.c,90);for(const a of foes)if(a.hp>0&&dist(a,f)<=8)hurt(a,A,sd,f,0)} // Tempest: every 5th blow
+ if(f.sg==='Comet'&&!f.cmDone&&f.cx0!=null){f.cmDone=1;const dx=tgt.x-f.cx0,dy=tgt.y-f.cy0,L=Math.hypot(dx,dy)||1;floatTxt(f,'COMET TRAIL',GLIT[4]); // Comet: its run in leaves a crystal trail
+  for(const a of foes)if(a.hp>0){const u=((a.x-f.cx0)*dx+(a.y-f.cy0)*dy)/L;if(u>=0&&u<=L+4&&Math.abs((a.x-f.cx0)*dy-(a.y-f.cy0)*dx)/L<=5){ringAt(a,GLIT[4],40);hurt(a,A*.6,sd,f,0)}}}
  if(f.sg==='Howitzer'&&f.na%3===0){floatTxt(tgt,'CONCUSSION','#ffb347');ringAt(tgt,'#ffb347',60);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=6&&!a.boss)stun(a,600)} // Howitzer: every 3rd shot
  if(f.sg==='Kiln'&&f.na%4===0){floatTxt(tgt,'MOLTEN',BURN_C);ringAt(tgt,BURN_C,80);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8){hurt(a,A,sd,f,0);if(a.hp>0)ignite(a,A*.25,f)}} // Kiln: every 4th shot
  if(f.sg==='Whaler'&&f.na%3===0&&tgt.hp>0&&!tgt.boss){const fr=alive(team(sd)).filter(a=>!a.orb&&!a.fly);if(fr.length){const L=sd==='P'?fr.reduce((a,b)=>b.x>a.x?b:a):fr.reduce((a,b)=>b.x<a.x?b:a),gx=L.x+(sd==='P'?5:-5);
@@ -4067,7 +4097,8 @@ function teamFx1(dt,sd){const P=alive(team(sd)).filter(f=>!f.orb),T=tsd(sd);
  T.wm=P.filter(f=>f.sg==='Warmaster'); // Warmasters standing (hurt)
  T.om=P.filter(f=>f.sg==='Omega Titan'); // Omega Titans standing (hurt: suppressing fire)
  T.cru=P.filter(f=>f.sg==='Crucible'); // Crucibles standing (teamHaste: heat aura)
- T.ag=P.filter(f=>f.ward); // Aegis standing (hurt: allies within 10 m take 10% less)
+ T.ag=P.filter(f=>f.ward);
+ for(const f of P)if(f.sg==='Mirage'&&!f.mirUsed){f.mirUsed=1;f.mir=2;f.tauntW=f.taunt||0;f.taunt=1;floatTxt(f,'MIRAGE',GLIT[4]);ringAt(f,GLIT[4],60)} // Mirage: 2 reflections that draw fire, each takes one blow // Aegis standing (hurt: allies within 10 m take 10% less)
  const cap=(x,k)=>{x.shd=Math.min(Math.round(x.maxHp*.3),(x.shd||0)+Math.round(x.maxHp*k))}; // crystal shields hold at most 30% of max HP
  for(const f of P){if(f.shard&&F.t>=(f.swT||0)){f.swT=F.t+10000;const w=P.reduce((m,x)=>!m||x.hp/x.maxHp<m.hp/m.maxHp?x:m,null);if(w){cap(w,f.shard);floatTxt(w,'CRYSTAL SHIELD',GLIT[4])}} // Shardwarden
   if(f.sg==='Halo Sovereign'&&F.t>=(f.hsT||0)){f.hsT=F.t+30000;for(const x of P)if(dist(x,f)<=12)cap(x,.08);ringAt(f,GLIT[4],90);floatTxt(f,'HALO',GLIT[4])}} // Halo Sovereign
@@ -4094,7 +4125,7 @@ function ringAt(f,c,r){if(F.sim||RM()||!f||!f.el)return;const b=f.el.querySelect
 function chainFx(a,b){if(F.sim||RM())return;const p=fpt(a,0),q=fpt(b,0);if(!p||!q)return;FX.beam(p.x,p.y,q.x,q.y,GLIT[2],p.m*.07,.22,{wave:p.m*.1,chop:1,core:.4,halo:.3})}
 function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return;const t=kindOf(f),A=ATK[t];
  let c=A[(f.na-1)%A.length];
- if(t==='outrider'&&f.na===1&&f.charge)c='charge';else if((t==='outrider'||t==='commander')&&f.na%4===0)c='heavy';
+ if(t==='outrider'&&f.na===1&&f.charge)c='charge';else if((t==='outrider'&&!f.noHeavy||t==='commander')&&f.na%4===0)c='heavy';
  const S=SHEETS[s.dataset.k],L=ATKLEAD[t]&&S&&S.clips[c]?ATKLEAD[t]/S.clips[c].fps*1000:0;
  play(s,c,{once:1,off:L,then:t==='sniper'&&f.na%3===0?'reload':null})}
 // o.dot: damage over time or a blast (poison, Static Field, Scuttle Charge, Reactive Armor): no dodge, no on-hit effects, light
@@ -4103,7 +4134,8 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
  if(BLOG)BLOG.aim(a,src,o); // battle log (F1): every blow aimed, before dodges and shields
  if(a.invT>F.t)return; // Failsafe: 1 s at 1 HP, untouchable
- if(!o.dot&&a.dodge&&Math.random()<a.dodge){if(a.sg==='Phantom')a.sureCrit=1;floatTxt(a,'MISS','#53d1ff');return} // Phantom: its next shot crits
+ if(a.mir>0&&!o.dot&&src&&src.side!==a.side){a.mir--;if(!a.mir)a.taunt=a.tauntW||0;floatTxt(a,a.mir?'REFLECTION':'SHATTERED',GLIT[4]);return} // Mirage: a reflection takes the blow
+ if(!o.dot&&a.dodge&&Math.random()<a.dodge){if(a.sg==='Phantom')a.sureCrit=1;floatTxt(a,'MISS','#53d1ff');if(a.riposte&&a.hp>0&&src&&src.hp>0&&src.side!==a.side&&dist(a,src)<=12)hurt(src,a.atk*a.riposte,a.side,a,0,{dot:1,col:GLIT[4]});return} // + Flicker: a riposte // Phantom: its next shot crits
  if(!o.dot&&src&&src.blindT>F.t&&src.side!==a.side&&Math.random()<.3){floatTxt(a,'MISS','#53d1ff');return} // Glint: a blinded attacker misses
  if(a.markT>F.t)raw*=1.3;
  if(a.hrT>F.t)raw*=1.2; // a Harpooner's harpoon
@@ -4115,8 +4147,8 @@ function hurt(a,raw,side,src,big,o={}){
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
  if(a.u&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(team(a.side)).some(L=>L.shield&&(a.side==='P'?L.x>a.x&&L.x-a.x<14:L.x<a.x&&a.x-L.x<14)&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
- if(a.dr)raw*=1-a.dr; // Plating imprint
- if(a.armor)raw*=1-a.armor; // Juggernaut's plate
+ if(a.dr&&!(src&&src.penNow))raw*=1-a.dr; // Plating imprint (a Facet's flash goes through)
+ if(a.armor&&!(src&&src.penNow))raw*=1-a.armor; // Juggernaut's plate
  if(a.wall>0&&!o.dot&&src&&src.side!==a.side&&(src.x-a.x)*(a.face||-1)>=-2){const m=src.rng<=12;if(!m)raw*=1-a.wallK;a.wall-=raw*(m?2:1);if(a.wall<=0)wallBreak(a)} // v8 Juggernaut shield wall: from the front only; melee wears it twice as fast
  if(a.u&&aT.dread&&src&&src.side!==a.side)raw*=1-aT.dread; // Dread Presence
  if(a.vuln)raw*=1+a.vuln; // Overclocked
@@ -4141,9 +4173,11 @@ function hurt(a,raw,side,src,big,o={}){
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
  if(BLOG)BLOG.hit(a,dmg,was,src,o,kill); // battle log (F1): what landed
  if(kill&&!a.orb)F.falls=(F.falls||0)+1; // Reclaimers count every fall
+ if(kill&&!a.orb)for(const v of alive(team(opp(a.side))))if(v.vulture&&dist(v,a)<=10&&v.hp<v.maxHp){const h=Math.min(v.maxHp-v.hp,Math.round(v.maxHp*v.vulture));v.hp+=h;floatTxt(v,'+'+h,'#3ddc97')} // Vulture
  if(kill&&src&&src.u&&src.side!==a.side)traitKill(src);
  if(kill&&src&&src.u&&src.side!==a.side){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
   if(src.reload)src.tm=src.cd; // Headhunter: a kill reloads it
+  if(src.sg==='Carrion'){src.carN=Math.min(3,(src.carT>F.t?src.carN:0)+1);src.carT=F.t+4000;floatTxt(src,'FEAST',CLANS.reclaim.c)} // Carrion: +25% attack speed a kill, 4 s, up to 3
   if(src.vanish&&src.hp>0){src.invT=F.t+src.vanish;floatTxt(src,'VANISH',CLANS.blackbox.c)} // Specter
   if(src.sg==='Drillhead')src.charged=0; // Drillhead: a kill recharges its drill charge
   if(src.sg==='Ironjaw'&&(src.jaw||0)<5){src.jaw=(src.jaw||0)+1;floatTxt(src,'+'+src.jaw*10+'%','#9bd36a')} // Ironjaw: a kill, +10% damage
