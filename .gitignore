@@ -23,3 +23,5 @@ audio/src/music/
 
 # battle logs the owner sends from the F1 panel (balance pass)
 logs/
+data/*.json.lock
+data/*.json.*.tmp

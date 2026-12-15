@@ -25,6 +25,7 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 14 Dec | Difficulty v9: a smooth wave total and gentler waves 2 to 10, fitted on the owner's logged fights | 9 |
 | 15 Dec | Evolution trees by grade, the Grunt first: a Rare/Epic Grunt becomes a Stalker or a Plasma Gunner, a Legendary/Prismatic one a Spec-Ops or a Dreadnought, each with its own 3★ form; every form will have its own sprite sheet (no kits); the 2★ card, the unit panel and the Codex show the tree | 4, 5, 10 |
 | 15 Dec | The top grade is renamed Prismatic (was Prototype), as Slotbound's Prism; its evolution forms are new machines of their own (crystal and prism), not repainted Legendaries | 5 |
+| 15 Dec | The Grunt gets one tree per grade (owner: as in Slotbound): own 1★ names (Grunt, Trooper, Ironclad, Vanguard, Paragon) with no ability, and new Epic (Bloodhound → Ironjaw, Stoker → Crucible) and Prismatic (Refractor → Spectrum, Monolith → Zenith) classes; sim-fitted | 5 |
 
 ## 1. Overview
 
@@ -186,18 +187,32 @@ The first three clans are the originals with Slotbound-style bonuses. The three 
 
 ### Evolution trees by grade (since 15 Dec, the Grunt first)
 
-As on Slotbound's unit pages, where each grade's base unit has its own two 2★ forms and their 3★ forms, the grade a troop is born with now decides its tree. Grades split in three bands, the same split the clans use: Common, Rare / Epic, Legendary / Prismatic. Each class keeps the clan its grade gave before, so clan bonuses are unchanged. The numbers were fitted in the simulator so each new class matches the one it replaces at the same grade (within 3 points of HP left at waves 16 and 18; full runs unchanged within noise).
+As on Slotbound's unit pages, every grade of a troop is its own family. The owner set the rules on 15 Dec:
+- Each grade's 1★ base has its own name and no ability; abilities start at 2★.
+- Each grade has its own two 2★ classes, each with its own name, effect and 3★ form.
+- Each grade gives its own imprint when absorbed, one per troop and grade, as Slotbound does.
 
-| Band | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+The Grunt's bases are Grunt (Common), Trooper (Rare), Ironclad (Epic), Vanguard (Legendary) and Paragon (Prismatic). Classes keep the clan of their grade: Common splits between Scrapper Gang and Iron Bastion, Rare and Epic between Reclaimers and Foundry, and Legendary and Prismatic go to the Black Box. Clan bonuses are therefore unchanged. A 3★ form gets +25% HP and +20% damage over its 2★, plus its signature.
+
+The numbers were fitted in the simulator: 4 Grunts and 2 Lancers, 300 fights at waves 14 and 18. Each Epic and Prismatic class was compared with the Rare or Legendary class that grade used before.
+- Epic classes: 3★ win rates at wave 18 within 5 points of the old ones.
+- Prismatic classes: a little stronger, as the top grade.
+- Full runs, n=200: expert clears 65% → 61%, novice 6.5% → 7.5%. Both changes are within noise.
+
+| Grade (imprint) | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
 | --- | --- | --- | --- | --- |
-| Common | Rifleman (Scrapper Gang) | +40% damage | Sharpshooter | Every 3rd shot fires twice |
+| Common (Grit) | Rifleman (Scrapper Gang) | +40% damage | Sharpshooter | Every 3rd shot fires twice |
 | Common | Grenadier (Iron Bastion) | Shots splash | Demolisher | Its blasts mark enemies: they take 15% more damage for 2 s |
-| Rare / Epic | Stalker (Reclaimers) | 30% crit chance (double damage), attacks 15% faster | Apex Hunter | Its hits finish off any non-boss enemy left at 20% HP or less |
-| Rare / Epic | Plasma Gunner (Foundry) | +50% damage, attacks 20% slower; its hits burn for 20% more over 2 s | Obliterator | Every 4th shot is a plasma blast: 75% of its damage to every enemy within 10 m of the target |
-| Legendary / Prismatic | Spec-Ops (Black Box) | +30% damage, dodges 25% of hits | Phantom Prime | Every 5th shot, a shadow strike hits the weakest enemy on the field for 200% damage |
-| Legendary / Prismatic | Dreadnought (Black Box) | +50% HP, +35% damage, takes 15% less damage | Omega Titan | Suppressing fire: enemies within 15 m of it deal 15% less damage |
+| Rare (Double Tap) | Stalker (Reclaimers) | 30% crit chance (double damage), attacks 15% faster | Apex Hunter | Its hits finish off any non-boss enemy left at 20% HP or less |
+| Rare | Plasma Gunner (Foundry) | +50% damage, attacks 20% slower; its hits burn for 20% more over 2 s | Obliterator | Every 4th shot is a plasma blast: 75% of its damage to every enemy within 10 m of the target |
+| Epic (Scuttle Charge) | Bloodhound (Reclaimers) | +45% damage; heals for 15% of the damage it deals | Ironjaw | Each kill: +10% damage for the rest of the battle (up to 5) |
+| Epic | Stoker (Foundry) | +40% damage; every 3rd shot stuns its target 0.6 s (not bosses) | Crucible | Heat aura: it and allies within 12 m attack 12% faster |
+| Legendary (Barrage) | Spec-Ops (Black Box) | +30% damage, dodges 25% of hits | Phantom Prime | Every 5th shot, a shadow strike hits the weakest enemy on the field for 200% damage |
+| Legendary | Dreadnought (Black Box) | +50% HP, +35% damage, takes 15% less damage | Omega Titan | Suppressing fire: enemies within 15 m of it deal 15% less damage |
+| Prismatic (Suppression) | Refractor (Black Box) | +10% damage; its shots refract: the enemy behind the target takes 50% | Spectrum | Every 5th shot, 3 prism rays: the target and the 2 enemies nearest it take 100% each |
+| Prismatic | Monolith (Black Box) | +70% HP, +25% damage; draws enemy fire, returns 30% of melee damage | Zenith | Every 8 s its next shot bursts into a prism nova: 75% damage to every enemy within 12 m |
 
-The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit, and the Grunt's Codex dossier shows all three trees, one tab per band. A saved Rare or Epic Grunt that was a Rifleman is now a Stalker, and a Grenadier a Plasma Gunner (same clan).
+The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit. The Grunt's Codex dossier shows its five trees, one tab per grade. A saved Epic Grunt keeps its pick: the first class is now a Bloodhound, the second a Stoker, and the same holds for a Prismatic one. The other troops keep the older trees (two classes per troop, a clan by band) until their turn comes.
 
 ### Sponsor
 

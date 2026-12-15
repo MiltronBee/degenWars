@@ -25,7 +25,7 @@ Stages, in order:
 
 Head targets: a 2★ form stands as its grade model, at least the Common Grunt's height; a 3★ form 6% taller.
 """
-import json, os, pathlib, re, subprocess, sys, threading, time
+import fcntl, json, os, pathlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -81,7 +81,7 @@ def head_m(key):
     j = sheet(key); return (j['foot'][1] - j['head']) * j['frameHeight'] / j['ppm']
 
 
-SIZE = {'grenadier': .95, 'plasma-gunner': .95}   # forms drawn shorter than their grade's body (squat, broad designs)
+SIZE = {'grenadier': .95, 'plasma-gunner': .95, 'stoker': .95}   # forms drawn shorter than their grade's body (squat, broad designs)
 
 
 def head_target(i):
@@ -90,13 +90,33 @@ def head_target(i):
 
 
 def status():
-    return json.loads((ROOT / 'data/concepts-status.json').read_text())
+    return jload(ROOT / 'data/concepts-status.json')
+
+
+def jload(p):
+    """Read a JSON file another process may be rewriting (writes go through jsave, so a torn read only happens with older writers)."""
+    for _ in range(40):
+        try: return json.loads(pathlib.Path(p).read_text())
+        except json.JSONDecodeError: time.sleep(.25)
+    return json.loads(pathlib.Path(p).read_text())
+
+
+class jlock:
+    """Read-modify-write of a shared JSON file across processes (two pipeline runs, gen-concept): an flock on <file>.lock,
+    then an atomic replace, so no reader ever sees half a file (2026-12-15: a torn concepts-status.json stopped a run)."""
+    def __init__(self, p): self.p = pathlib.Path(p)
+    def __enter__(self):
+        LOCK.acquire(); self.f = open(str(self.p) + '.lock', 'w'); fcntl.flock(self.f, fcntl.LOCK_EX); return jload(self.p)
+    def save(self, d):
+        tmp = self.p.with_name(self.p.name + f'.{os.getpid()}.tmp'); tmp.write_text(json.dumps(d, indent=1)); os.replace(tmp, self.p)
+    def __exit__(self, *a):
+        fcntl.flock(self.f, fcntl.LOCK_UN); self.f.close(); LOCK.release()
 
 
 def set_status(unit, **kv):
-    with LOCK:
-        p = ROOT / 'data/concepts-status.json'; d = json.loads(p.read_text()); d.setdefault(unit, {}).update(kv, updated=int(time.time()))
-        p.write_text(json.dumps(d, indent=1))
+    L = jlock(ROOT / 'data/concepts-status.json')
+    with L as d:
+        d.setdefault(unit, {}).update(kv, updated=int(time.time())); L.save(d)
 
 
 def body_share(unit):
@@ -146,7 +166,7 @@ def stage(name, unit):
     if name == 'turn':
         if not (d / 'turn.webp').exists(): run(['python3', 'tools/turn-unit.py', unit])
         share = body_share(unit); ht = head_target(i)
-        rig_t = json.loads((ROOT / 'data/concepts-status.json').read_text())[t].get('height', 2.6)
+        rig_t = jload(ROOT / 'data/concepts-status.json')[t].get('height', 2.6)
         h = round(ht * rig_t / head_m(t) / share, 2)
         set_status(unit, height=h, body_share=share, head_target=ht)
         return f'body share {share}, head {ht} m -> rig height {h}'
@@ -156,7 +176,7 @@ def stage(name, unit):
         return run(['python3', 'tools/meshy-unit.py', unit, 'rig']).strip().splitlines()[-1]
     if name == 'retarget':
         if (d / 'anim.glb').exists(): return 'have'
-        cm = {k: v for k, v in json.loads((ROOT / 'data/bake.json').read_text())[t]['clipmap'].items() if k != 'note'}
+        cm = {k: v for k, v in jload(ROOT / 'data/bake.json')[t]['clipmap'].items() if k != 'note'}
         bake_entry(unit, i)
         run(['blender', '-b', '--python', 'tools/retarget.py', '--', str(d / 'rigged.glb'), UAL, str(d / 'anim.glb'), f'unit={unit}']
             + [f'{k}={v}' for k, v in cm.items()], log=f'{HEAD_DIR}/rt-{unit}.log')
@@ -169,7 +189,7 @@ def stage(name, unit):
         return out
     if name == 'bake':
         if (d / 'frames-v2' / 'win_0.png').exists(): return 'have'
-        if not json.loads((ROOT / 'data/bake.json').read_text())[unit].get('eyes', {}).get('front'): return 'no lens picks yet'
+        if not jload(ROOT / 'data/bake.json')[unit].get('eyes', {}).get('front'): return 'no lens picks yet'
         out = run(['blender', '-b', '--python', 'tools/bake-unit.py', '--', unit, '--look', 'field', '--out', 'frames-v2'], log=f'{HEAD_DIR}/bake-{unit}.log')
         return [l for l in out.splitlines() if 'LENS' in l][-1:] or 'baked'
     if name == 'pack':
@@ -182,18 +202,17 @@ def stage(name, unit):
 
 def bake_entry(unit, i):
     """data/bake.json: a copy of the grade model's entry (weapon, clips, retarget, field look, optics colour), lens picks to come."""
-    with LOCK:
-        _bake_entry(unit, i)
+    L = jlock(ROOT / 'data/bake.json')
+    with L as b:
+        if unit not in b: _bake_entry(unit, i, b); L.save(b)
 
 
-def _bake_entry(unit, i):
-    p = ROOT / 'data/bake.json'; b = json.loads(p.read_text())
-    if unit in b: return
+def _bake_entry(unit, i, b):
     e = json.loads(json.dumps(b[i['model']])); eyes = e.get('eyes', {})
     e['eyes'] = {'front': [], 'color': eyes.get('color', [1.0, 0.32, 0.04]), 'disc_strength': eyes.get('disc_strength', .45),
                  'disc_scale': .9, 'note': f'{i["grade"]} form: the grade model\'s optics colour; picks on tools/find-lenses.py render'}
     e['form_of'] = i['model']
-    b[unit] = e; p.write_text(json.dumps(b, indent=1))
+    b[unit] = e
 
 
 if __name__ == '__main__':

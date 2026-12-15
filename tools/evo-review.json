@@ -2,18 +2,19 @@
  "grunt": {
   "type": "soldier",
   "title": "Grunt",
-  "intro": "Conceptos para aprobar antes de hacer los modelos 3D. Como en Slotbound, cada rareza tiene su propia base y cada evolución es otra máquina, con su silueta y su arma; solo conservan los tres ojos redondos del Grunt. Común: Rifleman y Grenadier. Raro y Épico: Stalker y Plasma Gunner. Legendario y Prismático: Spec-Ops y Dreadnought. Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "intro": "El Grunt completo, como en Slotbound: cada rareza tiene su propia base de 1★ con nombre propio, y cada evolución es otra máquina, con su nombre y su habilidad. La base de 1★ no tiene habilidad; las habilidades empiezan en 2★. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida, igual que en Slotbound (uno por rareza). Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
     "name": "Común",
     "colour": "#c8b58a",
-    "note": "reemplazarían a los 4 que ya están en el juego",
+    "note": "Rifleman y Grenadier",
     "base": {
      "v": "v1",
      "n": "Grunt",
      "clan": null,
-     "d": "El de siempre: casco de barril y rifle de tambor."
+     "d": "El de siempre: rifle y casco de tres ojos.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -21,13 +22,15 @@
        "v": "n-common-rifleman",
        "n": "Rifleman",
        "clan": "gang",
-       "d": "Fusilero de línea, alto y delgado, rifle de cerrojo con bayoneta. +40% daño."
+       "d": "Tirador de línea con rifle largo.",
+       "hab": "+40% de daño."
       },
       {
        "v": "n-common-sharpshooter",
        "n": "Sharpshooter",
        "clan": "gang",
-       "d": "Francotirador en zancos: rifle antimaterial y plato telemétrico. Cada 3er disparo sale doble."
+       "d": "Francotirador con antena y mira.",
+       "hab": "Cada 3er disparo sale doble."
       }
      ],
      [
@@ -35,27 +38,34 @@
        "v": "n-common-grenadier",
        "n": "Grenadier",
        "clan": "bastion",
-       "d": "Bombardero de trinchera: bajo y el doble de ancho, lanzagranadas de tambor. Sus disparos salpican."
+       "d": "Granadero ancho con lanzagranadas.",
+       "hab": "Sus disparos salpican: los enemigos cerca del objetivo reciben 50%."
       },
       {
        "v": "n-common-demolisher",
        "n": "Demolisher",
        "clan": "bastion",
-       "d": "Búnker andante con batería de morteros y baliza. Sus explosiones marcan a los enemigos."
+       "d": "Demoledor con mortero y faro.",
+       "hab": "Sus explosiones marcan: los enemigos alcanzados reciben +15% de daño por 2 s."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Grit",
+     "d": "+5% de vida por nivel (I a V)."
+    }
    },
    {
     "g": "raro",
     "name": "Raro",
     "colour": "#8fd0c8",
-    "note": "azul acero, ojos cian",
+    "note": "Stalker y Plasma Gunner",
     "base": {
      "v": "g1",
-     "n": "Grunt Raro",
+     "n": "Trooper",
      "clan": null,
-     "d": "Reacondicionado en taller: azul acero, ojos cian y antena."
+     "d": "Reacondicionado: azul acero, ojos cian.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -63,13 +73,15 @@
        "v": "n-rare-stalker-b",
        "n": "Stalker",
        "clan": "reclaim",
-       "d": "Cazador carroñero encapuchado, placas recuperadas, carabina con mira. 30% crítico, ataca 15% más rápido."
+       "d": "Cazador carroñero encapuchado, placas recuperadas, carabina con mira. 30% crítico, ataca 15% más rápido.",
+       "hab": "30% de crítico (doble daño) y ataca 15% más rápido."
       },
       {
        "v": "n-rare-apex-hunter-b",
        "n": "Apex Hunter",
        "clan": "reclaim",
-       "d": "Depredador con rack de trofeos y cuchillas en los antebrazos. Remata a los enemigos con 20% de vida."
+       "d": "Depredador con rack de trofeos y cuchillas en los antebrazos. Remata a los enemigos con 20% de vida.",
+       "hab": "Remata a cualquier enemigo (no jefe) que quede con 20% de vida o menos."
       }
      ],
      [
@@ -77,69 +89,85 @@
        "v": "n-rare-plasma-gunner",
        "n": "Plasma Gunner",
        "clan": "foundry",
-       "d": "Tropa de energía redonda: cilindro de plasma naranja y proyector. +50% daño, más lento, quema."
+       "d": "Tropa de energía redonda: cilindro de plasma naranja y proyector. +50% daño, más lento, quema.",
+       "hab": "+50% de daño, ataca 20% más lento; sus golpes queman 20% extra en 2 s."
       },
       {
        "v": "n-rare-obliterator",
        "n": "Obliterator",
        "clan": "foundry",
-       "d": "Reactor andante: dos cilindros, corona de radiadores y cañón de plasma. Cada 4º disparo, explosión."
+       "d": "Reactor andante: dos cilindros, corona de radiadores y cañón de plasma. Cada 4º disparo, explosión.",
+       "hab": "Cada 4º disparo es una explosión de plasma: 75% de su daño a todos los enemigos a 10 m."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Double Tap",
+     "d": "cada 3er ataque dispara otra vez, con 40% (I) a 100% (V) del daño."
+    }
    },
    {
     "g": "epico",
     "name": "Épico",
     "colour": "#d2a6d6",
-    "note": "mismas clases que el Raro, diseño de fundición, ojos violeta",
+    "note": "clases nuevas: Bloodhound (Reclaimers) y Stoker (Foundry)",
     "base": {
      "v": "g2",
-     "n": "Grunt Épico",
+     "n": "Ironclad",
      "clan": null,
-     "d": "Blindado en la fundición: placas de óxido, hombreras anchas, ojos violeta."
+     "d": "Blindado en la fundición: óxido, hombreras anchas, ojos violeta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
       {
-       "v": "n-epic-stalker",
-       "n": "Stalker",
+       "v": "n-epic-bloodhound",
+       "n": "Bloodhound",
        "clan": "reclaim",
-       "d": "Rastreador de fundición con hocico de sabueso y carabina-arpón con carrete."
+       "d": "Sabueso de fundición: cabeza de hocico, encorvado y de brazos largos.",
+       "hab": "+45% de daño; se cura 15% del daño que hace."
       },
       {
-       "v": "n-epic-apex-hunter",
-       "n": "Apex Hunter",
+       "v": "n-epic-ironjaw",
+       "n": "Ironjaw",
        "clan": "reclaim",
-       "d": "Depredador enorme: espina de placas dentadas, jaula de trofeos y cañón-arpón."
+       "d": "Depredador enorme con espinazo de placas dentadas y cañón-arpón.",
+       "hab": "Cada baja le da +10% de daño el resto de la batalla (hasta 5 bajas)."
       }
      ],
      [
       {
-       "v": "n-epic-plasma-gunner-b",
-       "n": "Plasma Gunner",
+       "v": "n-epic-stoker-b",
+       "n": "Stoker",
        "clan": "foundry",
-       "d": "Tropa-horno: hogar naranja en el pecho, chimeneas y lanza de plasma."
+       "d": "Soldado-horno: casco de alto horno con ventana de fuego y chimeneas.",
+       "hab": "+40% de daño; cada 3er disparo es una bala fundida que aturde 0.6 s (no a jefes)."
       },
       {
-       "v": "n-epic-obliterator",
-       "n": "Obliterator",
+       "v": "n-epic-crucible",
+       "n": "Crucible",
        "clan": "foundry",
-       "d": "Fundición andante: hogar, tres chimeneas, crisol y grietas de metal fundido; mortero de plasma."
+       "d": "Fundición andante: horno enorme, tres chimeneas y grietas de metal fundido.",
+       "hab": "Aura de calor: él y los aliados a 12 m atacan 12% más rápido."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Scuttle Charge",
+     "d": "al caer explota: 60% (I) a 140% (V) de su vida máxima a los enemigos a 8 m."
+    }
    },
    {
     "g": "legendario",
     "name": "Legendario",
     "colour": "#f6d987",
-    "note": "marfil y latón, ojos dorados",
+    "note": "Spec-Ops y Dreadnought",
     "base": {
      "v": "g3",
-     "n": "Grunt Legendario",
+     "n": "Vanguard",
      "clan": null,
-     "d": "As condecorado: marfil y latón, cresta, ojos dorados y doble cañón."
+     "d": "As condecorado: marfil y latón, cresta, ojos dorados.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -147,13 +175,15 @@
        "v": "n-legendary-spec-ops",
        "n": "Spec-Ops",
        "clan": "blackbox",
-       "d": "Operativo encubierto: placas sigilosas, careta con rendija y lanzahumos. +30% daño, esquiva 25%."
+       "d": "Operativo encubierto: placas sigilosas, careta con rendija y lanzahumos. +30% daño, esquiva 25%.",
+       "hab": "+30% de daño; esquiva 25% de los golpes."
       },
       {
        "v": "n-legendary-phantom-prime",
        "n": "Phantom Prime",
        "clan": "blackbox",
-       "d": "Asesino espectral con aletas emisoras violeta. Cada 5º disparo, golpe de sombra al enemigo más débil."
+       "d": "Asesino espectral con aletas emisoras violeta. Cada 5º disparo, golpe de sombra al enemigo más débil.",
+       "hab": "Cada 5º disparo, un golpe sombra al enemigo más débil del campo por 200%."
       }
      ],
      [
@@ -161,58 +191,73 @@
        "v": "n-legendary-dreadnought-b",
        "n": "Dreadnought",
        "clan": "blackbox",
-       "d": "Coloso de asedio: placas en capas, torres en los hombros, cañón rotativo. +50% vida, +35% daño, recibe 15% menos."
+       "d": "Coloso de asedio: placas en capas, torres en los hombros, cañón rotativo. +50% vida, +35% daño, recibe 15% menos.",
+       "hab": "+50% de vida, +35% de daño y recibe 15% menos daño."
       },
       {
        "v": "n-legendary-omega-titan",
        "n": "Omega Titan",
        "clan": "blackbox",
-       "d": "Titán con núcleo de reactor violeta y torres de supresión. Los enemigos cerca pegan 15% menos."
+       "d": "Titán con núcleo de reactor violeta y torres de supresión. Los enemigos cerca pegan 15% menos.",
+       "hab": "Fuego de supresión: los enemigos a 15 m de él hacen 15% menos daño."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Barrage",
+     "d": "12% por ataque: una ráfaga al objetivo y hasta 3 enemigos cerca, con 150% (I) a 300% (V)."
+    }
    },
    {
     "g": "prismatico",
     "name": "Prismático",
     "colour": "#ff7ad9",
-    "note": "antes Prototipo; mismas clases que el Legendario, máquinas nuevas de cristal",
+    "note": "clases nuevas: Refractor y Monolith (Black Box)",
     "base": {
      "v": "g4",
-     "n": "Grunt Prismático",
+     "n": "Paragon",
      "clan": null,
-     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta, cañón de bobinas."
+     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
       {
-       "v": "n-prismatic-spec-ops-b",
-       "n": "Spec-Ops",
+       "v": "n-prismatic-refractor-b",
+       "n": "Refractor",
        "clan": "blackbox",
-       "d": "Infiltrador de espejos: placas facetadas como gema, cabeza de prisma y rifle-aguja de cristal."
+       "d": "Infiltrador de espejos: placas facetadas como gema y rifle-aguja de cristal.",
+       "hab": "+10% de daño; sus disparos se refractan: el enemigo detrás del objetivo recibe 50%."
       },
       {
-       "v": "n-prismatic-phantom-prime-b",
-       "n": "Phantom Prime",
+       "v": "n-prismatic-spectrum-b",
+       "n": "Spectrum",
        "clan": "blackbox",
-       "d": "Espectro de cristal: placas en puntales, halo de esquirlas y lanza-rifle de cristal."
+       "d": "Espectro de cristal: placas en puntales, halo de esquirlas y lanza-rifle.",
+       "hab": "Cada 5º disparo lanza 3 rayos de prisma: el objetivo y los 2 enemigos más cercanos reciben 100% cada uno."
       }
      ],
      [
       {
-       "v": "n-prismatic-dreadnought-b",
-       "n": "Dreadnought",
+       "v": "n-prismatic-monolith-b",
+       "n": "Monolith",
        "clan": "blackbox",
-       "d": "Bastión de cristal: bloques facetados, núcleo de prisma en el pecho y cañón de haz con lente tallada."
+       "d": "Bastión de cristal: bloques facetados y núcleo de prisma en el pecho.",
+       "hab": "+70% de vida y +25% de daño; atrae el fuego enemigo y devuelve 30% del daño cuerpo a cuerpo."
       },
       {
-       "v": "n-prismatic-omega-titan-b",
-       "n": "Omega Titan",
+       "v": "n-prismatic-zenith-b",
+       "n": "Zenith",
        "clan": "blackbox",
-       "d": "Coloso con un reactor de agujas de cristal que parte la luz; doble cañón de haz."
+       "d": "Coloso con un reactor de agujas de cristal que parte la luz.",
+       "hab": "Cada 8 s su siguiente disparo estalla en una nova de prisma: 75% de daño a todos los enemigos a 12 m."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Suppression",
+     "d": "mientras sigue en pie, todos los enemigos atacan 8% (I) a 20% (V) más lento."
+    }
    }
   ]
  },
@@ -436,7 +481,7 @@
  "longshot": {
   "type": "sniper",
   "title": "Longshot",
-  "intro": "Conceptos del Longshot para aprobar antes de hacer los modelos 3D. Cada rareza tiene su base y cada evolución es otra máquina con su silueta y su arma; conservan los tres ojos y el arma de largo alcance. Común: Marksman y Ghost (las clases de hoy). Raro y Épico: Headhunter y Siege Gunner (nuevas). Legendario y Prototipo: Specter y Arc Rifle (nuevas). Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "intro": "Conceptos del Longshot para aprobar antes de hacer los modelos 3D. Como en Slotbound, cada rareza tiene su base con nombre propio (sin habilidad) y sus propias evoluciones de 2★ y 3★: cada una es otra máquina con su silueta, su arma y su habilidad, y todas conservan los tres ojos y el arma de largo alcance. Toca una imagen para verla en grande y dime cuáles cambiar.",
   "grades": [
    {
     "g": "comun",
@@ -447,7 +492,7 @@
      "v": "v1",
      "n": "Longshot",
      "clan": null,
-     "d": "El de siempre: zancos, cañón de riel y capa de red."
+     "d": "El de siempre: zancos, cañón de riel y capa de red. Sin habilidad."
     },
     "forms": [
      [
@@ -487,14 +532,14 @@
     "note": "clases nuevas: Headhunter (Reclaimers) y Siege Gunner (Foundry)",
     "base": {
      "v": "g1",
-     "n": "Longshot Raro",
+     "n": "Spotter",
      "clan": null,
-     "d": "Reacondicionado: azul acero, ojos cian."
+     "d": "Reacondicionado: azul acero, ojos cian. Sin habilidad."
     },
     "forms": [
      [
       {
-       "v": "n-rare-headhunter",
+       "v": "n-rare-headhunter-b",
        "n": "Headhunter",
        "clan": "reclaim",
        "d": "Cazarrecompensas: capucha de ala ancha, rifle con muescas y trofeos de ópticas. Cada baja lo recarga al instante."
@@ -526,40 +571,40 @@
     "g": "epico",
     "name": "Épico",
     "colour": "#d2a6d6",
-    "note": "mismas clases que el Raro, diseño de fundición, ojos violeta",
+    "note": "clases propias: Harpooner (Reclaimers) y Bombard (Foundry)",
     "base": {
      "v": "g2",
-     "n": "Longshot Épico",
+     "n": "Gunwright",
      "clan": null,
-     "d": "Blindado en la fundición: óxido, ojos violeta."
+     "d": "Blindado en la fundición: óxido, ojos violeta. Sin habilidad."
     },
     "forms": [
      [
       {
        "v": "n-epic-headhunter-b",
-       "n": "Headhunter",
+       "n": "Harpooner",
        "clan": "reclaim",
-       "d": "Cazarrecompensas de fundición con rifle-arpón y trofeos en cadenas."
+       "d": "Capucha remachada y rifle-arpón con carrete. Arponea: el objetivo no se mueve 1 s."
       },
       {
-       "v": "n-epic-deadeye",
-       "n": "Deadeye",
+       "v": "n-epic-whaler-b",
+       "n": "Whaler",
        "clan": "reclaim",
-       "d": "Francotirador con cabeza-lente de horno y cañón al rojo vivo."
+       "d": "Ballenero con casco de buzo y malacate. Cada 3er disparo jala al enemigo hacia tu frente."
       }
      ],
      [
       {
-       "v": "n-epic-siege-gunner-b",
-       "n": "Siege Gunner",
+       "v": "n-epic-bombard",
+       "n": "Bombard",
        "clan": "foundry",
-       "d": "Artillero de fundición con mortero de recámara incandescente."
+       "d": "Mortero a la espalda y cañón al rojo. Obuses en arco: área y suelo ardiendo 2 s."
       },
       {
-       "v": "n-epic-howitzer-b",
-       "n": "Howitzer",
+       "v": "n-epic-kiln-b",
+       "n": "Kiln",
        "clan": "foundry",
-       "d": "Batería de asedio andante con obús al rojo y chimeneas."
+       "d": "Horno andante con crisol de metal fundido. Cada 4º disparo, área grande y quemadura."
       }
      ]
     ]
@@ -571,9 +616,9 @@
     "note": "clases nuevas: Specter y Arc Rifle (Black Box)",
     "base": {
      "v": "g3",
-     "n": "Longshot Legendario",
+     "n": "Marshal",
      "clan": null,
-     "d": "As condecorado: marfil y latón, ojos dorados."
+     "d": "As condecorado: marfil y latón, ojos dorados. Sin habilidad."
     },
     "forms": [
      [
@@ -607,43 +652,43 @@
     ]
    },
    {
-    "g": "prototipo",
-    "name": "Prototipo",
+    "g": "prismatico",
+    "name": "Prismático",
     "colour": "#ff7ad9",
-    "note": "mismas clases que el Legendario, acero templado iridiscente, ojos magenta",
+    "note": "antes Prototipo; clases propias con silueta propia, de cristal",
     "base": {
      "v": "g4",
-     "n": "Longshot Prototipo",
+     "n": "Opal",
      "clan": null,
-     "d": "Caja negra experimental: acero templado, ojos magenta."
+     "d": "Caja negra experimental: acero templado, ojos magenta. Sin habilidad."
     },
     "forms": [
      [
       {
-       "v": "n-prototype-specter",
-       "n": "Specter",
+       "v": "n-prismatic-glint-b",
+       "n": "Glint",
        "clan": "blackbox",
-       "d": "Versión Prototipo del asesino."
+       "d": "Manto de placas de cristal y monóculo. Su disparo ciega: el objetivo falla 30% por 2 s."
       },
       {
-       "v": "n-prototype-nightfall",
-       "n": "Nightfall",
+       "v": "n-prismatic-eclipse",
+       "n": "Eclipse",
        "clan": "blackbox",
-       "d": "Versión Prototipo del espectro."
+       "d": "Anillo de cristales a la espalda. Cada 5º disparo, un rayo que atraviesa toda la línea."
       }
      ],
      [
       {
-       "v": "n-prototype-arc-rifle",
-       "n": "Arc Rifle",
+       "v": "n-prismatic-lumen",
+       "n": "Lumen",
        "clan": "blackbox",
-       "d": "Versión Prototipo del tirador eléctrico."
+       "d": "Pecho de linterna y rifle de tres cañones. El haz se divide: 40% a dos enemigos cercanos."
       },
       {
-       "v": "n-prototype-stormcaller",
-       "n": "Stormcaller",
+       "v": "n-prismatic-aurora-b",
+       "n": "Aurora",
        "clan": "blackbox",
-       "d": "Versión Prototipo de la máquina de tormenta."
+       "d": "Faro con abanicos de espejos. Cada 4º disparo cura 10% de vida a los aliados cercanos."
       }
      ]
     ]

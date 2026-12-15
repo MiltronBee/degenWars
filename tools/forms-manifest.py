@@ -51,7 +51,8 @@ def main():
     for t, (tid, bands) in trees().items():
         print(f'\n{tid} ({t}): sheets to bake, by priority')
         n = 0
-        for b, grades in enumerate(BANDS):
+        groups = [[g] for g in GRADES] if len(bands) == 5 else BANDS   # a tree with one band per grade (the Grunt, 2026-12-15)
+        for b, grades in enumerate(groups):
             print(f'\n  {b + 1}. {" / ".join(g.capitalize() for g in grades)}')
             for g in grades:
                 print(f'     {tid}_{g}_base  = assets/units/{t}{BASE[g]}/sheet-v2  (already in the game)')

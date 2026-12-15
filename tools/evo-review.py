@@ -7,7 +7,8 @@ page at share/evoluciones-<troop>/ (https://sol-pkmn.fun/degenwars/share/evoluci
     python3 tools/evo-review.py grunt
 
 Reads   tools/evo-review.json   {troop: {type, title, intro, grades: [{g, name, base, colour, note, forms: [[2★, 3★], [2★, 3★]]}]}}
-        a form: {v: concept variant, n: name, clan, d: one line}; images art/concepts/<type>/<type>-<v>.webp
+        a form: {v: concept variant, n: name, clan, d: one line, hab: its ability (optional)}; a grade: imprint {n, d} (optional)
+        images art/concepts/<type>/<type>-<v>.webp
 Writes  share/evoluciones-<troop>/<v>.webp, <troop>-<grade>.jpg (the WhatsApp images), index.html
 """
 import html, json, pathlib, shutil, sys
@@ -47,9 +48,9 @@ def main():
     src = lambda v: ROOT / 'art/concepts' / t / f'{t}-{v}.webp'
     sections = []
     for G in spec['grades']:
-        base = G['base']; cards = [card(src(base['v']), base['n'], 1, None, base['d'])]
+        base = G['base']; L = lambda f: f.get('hab') or f['d']; cards = [card(src(base['v']), base['n'], 1, None, L(base))]
         for a, b in G['forms']:
-            cards += [card(src(a['v']), a['n'], 2, a['clan'], a['d']), card(src(b['v']), b['n'], 3, b['clan'], b['d'])]
+            cards += [card(src(a['v']), a['n'], 2, a['clan'], L(a)), card(src(b['v']), b['n'], 3, b['clan'], L(b))]
         W = sum(c.width for c in cards) + 16 * (len(cards) + 1); H = cards[0].height + 90
         sheet = Image.new('RGB', (W, H), (20, 17, 13)); d = ImageDraw.Draw(sheet)
         d.text((16, 18), f"{spec['title']} · {G['name']}", font=ImageFont.truetype(BOLD, 34), fill=tuple(int(G['colour'][i:i + 2], 16) for i in (1, 3, 5)))
@@ -67,9 +68,12 @@ def main():
             figs.append(f"<figure><a href=\"{f['v']}.webp\"><img src=\"{f['v']}.webp\" alt=\"{html.escape(f['n'])}\" loading=\"lazy\"></a><figcaption>"
                         f"<h3>{html.escape(f['n'])} <span class=\"st\">{'★' * stars}</span></h3>"
                         + (f"<span class=\"tag\" style=\"color:{cl[1]}\">{cl[0]}</span>" if cl else '')
-                        + f"<p>{html.escape(f['d'])}</p></figcaption></figure>")
+                        + f"<p>{html.escape(f['d'])}</p>"
+                        + (f"<p class=\"hab{' none' if stars == 1 else ''}\"><b>{'Habilidad' if stars == 2 else 'Firma 3★' if stars == 3 else 'Habilidad'}:</b> {html.escape(f['hab'])}</p>" if f.get('hab') else '')
+                        + "</figcaption></figure>")
         sections.append(f"<section><h2 style=\"color:{G['colour']}\">{html.escape(G['name'])} <small>{html.escape(G.get('note', ''))}</small></h2>"
-                        f"<div class=\"row\">{''.join(figs)}</div><p class=\"dl\"><a href=\"{name}\">imagen completa de {html.escape(G['name'])}</a></p></section>")
+                        + (f"<p class=\"imp\"><b>Imprint de esta rareza</b> (lo que da al ser absorbido): <b class=\"in\">{html.escape(G['imprint']['n'])}</b>: {html.escape(G['imprint']['d'])}</p>" if G.get('imprint') else '')
+                        + f"<div class=\"row\">{''.join(figs)}</div><p class=\"dl\"><a href=\"{name}\">imagen completa de {html.escape(G['name'])}</a></p></section>")
     page = f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{html.escape(spec['title'])}: evoluciones por rareza</title><style>
 :root{{color-scheme:dark}}body{{margin:0;background:#14110d;color:#ecdfc6;font:16px/1.5 system-ui,'Segoe UI',sans-serif;padding:24px 16px 40px}}
@@ -78,7 +82,9 @@ h2{{margin:0 0 10px;font-size:22px}}h2 small{{font-size:14px;color:#a8977a;font-
 .row{{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
 figure{{margin:0;background:#211a13;border:1px solid #4d3c29;border-radius:10px;overflow:hidden}}figure img{{display:block;width:100%;height:auto;background:#c8c6c0}}
 figcaption{{padding:10px 12px 12px}}h3{{margin:0;font-size:17px}}.st{{color:#e0b04a;font-size:14px}}.tag{{font-size:12px;letter-spacing:.12em;text-transform:uppercase}}
-figcaption p{{margin:4px 0 0;color:#a8977a;font-size:14px}}.dl{{margin:8px 0 0;font-size:14px}}.dl a{{color:#d9a441}}
+figcaption p{{margin:4px 0 0;color:#a8977a;font-size:14px}}
+figcaption p.hab{{margin-top:8px;color:#ecdfc6;background:#2c2318;border-left:3px solid #e0b04a;padding:6px 8px;border-radius:4px}}figcaption p.hab.none{{border-left-color:#5a4a36;color:#a8977a}}
+.imp{{margin:0 0 10px;color:#a8977a;font-size:14px}}.imp .in{{color:#ff9dd9}}.dl{{margin:8px 0 0;font-size:14px}}.dl a{{color:#d9a441}}
 @media(max-width:900px){{.row{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
 </style></head><body><main><header><h1>{html.escape(spec['title'])}: evoluciones por rareza</h1><p>{html.escape(spec['intro'])}</p></header>
 {''.join(sections)}</main></body></html>"""
