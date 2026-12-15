@@ -51,3 +51,7 @@ out = c + (D / 'codex-over.css').read_text()
 (D / 'codex-v2.css').write_text(out)
 (ROOT / 'codex-v2.css').write_text(out)
 print('ok', len(s), file=sys.stderr)
+
+# the baked evolution-form sheets (assets/units/forms.json; TREES in game.src.html): a freshly baked form shows up on the next build
+import subprocess
+subprocess.run([sys.executable, str(ROOT / 'tools' / 'forms-manifest.py')], check=False)

@@ -11,6 +11,8 @@ window.Codex = (() => {
     cell: 'power-cell', gear: 'reverse-gear', coil: 'nudge-coil', damp: 'cost-dampener', kevlar: 'kevlar-weave',
     over: 'overclock', charge: 'blast-charge', recruit: 'recruit-papers', battery: 'battery-pack' };
   let data = null, st = { u: {}, r: {} }, view = { cat: null, id: null }, queue = [], holdToasts = () => false;
+  // extra: the game's own block for a dossier ({html(e), bind(el)}): the evolution trees of a troop (game.src.html, codexEvo)
+  let extra = null;
   const all = new URLSearchParams(location.search).get('codex') === 'all';
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.u) st = s; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
@@ -122,9 +124,11 @@ window.Codex = (() => {
         <h2>${esc(e.title)}</h2>${e.subtitle ? `<p class="cx-sub">${esc(e.subtitle)}</p>` : ''}
         ${(e.text || []).map(t => `<p>${esc(t)}</p>`).join('')}
         ${stats}
+        ${extra ? extra.html(e) || '' : ''}
         ${e.fieldNotes ? `<aside class="cx-notes"><b>Field notes</b>${esc(e.fieldNotes)}</aside>` : ''}
         ${e.kind === 'primary' ? '<p class="cx-narr">Primary dossier · narration coming</p>' : ''}`;
     }
+    if (extra && extra.bind && isOpen(e)) extra.bind(el);
     el.querySelector('[data-back]').onclick = () => { document.getElementById('codex').classList.remove('reading'); };
     document.querySelectorAll('#cx-list .cx-item').forEach(b => b.classList.toggle('new', !!(st.u[b.dataset.id] && !st.r[b.dataset.id] && !all)));
   }
@@ -144,5 +148,6 @@ window.Codex = (() => {
     ready, open, close, unlock, progress, badge,
     // the game tells the Codex when toasts must wait (e.g. during a battle)
     setHold(fn) { holdToasts = fn; }, flush,
+    setExtra(x) { extra = x; },
   };
 })();

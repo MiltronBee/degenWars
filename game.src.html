@@ -1057,6 +1057,34 @@ body:has(.wrap.ingame) .cx-stamp{right:calc(var(--railw) + 36px)!important}
 .clans .clan{text-transform:none;letter-spacing:.02em;font-weight:600;opacity:.65}.clans .clan b{text-transform:uppercase;letter-spacing:.08em}
 .clans .clan.on{opacity:1;box-shadow:0 0 8px -2px var(--cc)}
 .opt .cldesc{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+/* evolution trees by grade (TREES, owner 2026-12-15): the 2★ class card, the unit panel's tree and the Codex's. Static: no animation */
+.evo{display:grid;gap:5px}
+.evo-root{display:flex}.evo-root .evo-n{flex:0 1 auto;max-width:100%}
+.evo-row{display:flex;align-items:stretch;gap:4px}
+.evo-ar{align-self:center;flex:none;color:#c8a870;font-size:13px}
+.evo-n{flex:1 1 0;min-width:0;display:flex;gap:6px;align-items:center;background:#1d1611;border:1px solid #4d3c29;border-radius:10px;padding:4px 6px;text-align:left;color:var(--ink)}
+.evo-n.on{border-color:#e0b04a;box-shadow:inset 0 0 0 1px rgba(224,176,74,.35)}
+.evo-n.off{opacity:.42}
+.fport{position:relative;flex:none;width:46px;height:52px;overflow:hidden}
+.fport i{position:absolute;left:50%;bottom:-11%;height:124%;transform:translateX(-50%);background-repeat:no-repeat}
+.fport>img{position:absolute;inset:4px;width:38px;height:44px;object-fit:contain}
+.evo-t{min-width:0;font-size:12px;line-height:1.25}
+.evo-t .evo-nm{font-size:13px}.evo-t .stars{font-size:10px}
+.evo-t small{display:block;color:var(--mute);font-size:10.5px;margin-top:1px}
+.evo-t small b{color:var(--ink);font-weight:600}
+.evo-t .evo-s{color:#c8a870;font-variant-numeric:tabular-nums}
+.evo-t .clan{font-size:9px;vertical-align:1px}
+.evo-t em{font-style:normal;opacity:.75}
+.modal.evo-modal{max-width:min(760px,96vw)}
+.opt.evo-opt{display:block;padding:8px}
+.opt.evo-opt .evo-n{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.08)}
+.evo-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.evo-tabs button{font:inherit;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid #4d3c29;background:#1d1611;color:var(--mute);cursor:pointer}
+.evo-tabs button.on{color:var(--ink);border-color:#e0b04a}
+.cx-evo{margin:16px 0}.cx-evo h4{margin:0 0 4px}.cx-evo .evo-note{font-size:12px;opacity:.8;margin:2px 0 8px}
+/* the unit panel's column is narrow: each 3★ form stands under its 2★ form */
+.insp .evo-row{flex-wrap:wrap}.insp .evo-row .evo-n{flex-basis:calc(100% - 18px)}.insp .evo-row .evo-ar:nth-child(3){display:none}.insp .evo-row .evo-n+.evo-ar+.evo-n{margin-left:36px;flex-basis:calc(100% - 36px)}
+@media (max-width:560px){.evo-row{flex-wrap:wrap}.evo-row .evo-n{flex-basis:100%}.evo-row .evo-ar{display:none}.evo-row .evo-n+.evo-ar+.evo-n{margin-left:16px}}
 .stars{color:var(--gold);letter-spacing:-1px}
 .lvup.star b{color:var(--gold);font-size:1.15em}
 .ocard.oitem{border:2px solid var(--rc)}
@@ -1370,6 +1398,27 @@ const PATHS={
  hacker:[{n:'Swarmer',cl:'signal',cl2:'reclaim',t3:'Hivemind',d:'Launches one extra orb',extraOrb:1},{n:'Overseer',cl:'bastion',cl2:'foundry',t3:'Architect',d:'Orbs are twice as strong',orbPow:2}],
  commander:[{n:'Warlord',cl:'bastion',cl2:'foundry',t3:'Warmaster',d:'Aura grows to +35% damage',aura:1.75},{n:'Duelist',cl:'gang',cl2:'reclaim',t3:'Champion',d:'+50% HP and damage',hp:1.5,atk:1.5}],
 };
+// Evolution trees by grade (owner 2026-12-15, after Slotbound, where each grade's base unit has its own 2★ and 3★ forms; docs/design.md
+// "Evolution trees by grade"). A troop listed here takes its two 2★ classes from bands[CLAN_BAND[its grade]]: Common, Rare/Epic,
+// Legendary/Prototype. Each class names its own clan (no cl/cl2 switch) and its 2★ and 3★ form ids. useFullEvolutionSprites: every
+// form is a baked sheet of its own, assets/units/<id>_<grade>_<form>/sheet-v2 (the 1★ "base" is the grade model already in the game,
+// GSKIN), and no star kit is drawn on it (formChain picks the nearest sheet that exists). Troops not listed keep PATHS (the same two
+// classes at every grade) and their kits, exactly as before. The class's stat keys are PATHS's, plus crit, dr and burn (stats()).
+const TREES={
+ soldier:{id:'grunt',codex:'unit.soldier',useFullEvolutionSprites:true,bands:[
+  [{id:'rifleman',n:'Rifleman',clan:'gang',id3:'sharpshooter',t3:'Sharpshooter',d:'+40% damage',atk:1.4},
+   {id:'grenadier',n:'Grenadier',clan:'bastion',id3:'demolisher',t3:'Demolisher',d:'Shots splash nearby enemies',splash:1}],
+  [{id:'stalker',n:'Stalker',clan:'reclaim',id3:'apex-hunter',t3:'Apex Hunter',d:'30% crit chance (double damage), attacks 15% faster',crit:.3,cd:.87},
+   {id:'plasma-gunner',n:'Plasma Gunner',clan:'foundry',id3:'obliterator',t3:'Obliterator',d:'+50% damage, attacks 20% slower; its hits burn for 20% more over 2 s',atk:1.5,cd:1.2,burn:.2}],
+  [{id:'spec-ops',n:'Spec-Ops',clan:'blackbox',id3:'phantom-prime',t3:'Phantom Prime',d:'+30% damage, dodges 25% of hits',atk:1.3,dodge:.25},
+   {id:'dreadnought',n:'Dreadnought',clan:'blackbox',id3:'omega-titan',t3:'Omega Titan',d:'+50% HP, +35% damage, takes 15% less damage',hp:1.5,atk:1.35,dr:.15}]]},
+};
+const GRADE_ID=['common','rare','epic','legendary','prototype'],BAND_NAME=['Common','Rare / Epic','Legendary / Prototype'];
+const isEvo=t=>!!(TREES[t]&&TREES[t].useFullEvolutionSprites);
+// the two 2★ classes a troop of grade g can pick, and the one a unit picked (null before 2★ or before the pick)
+const pathsFor=(t,g=0)=>TREES[t]?TREES[t].bands[CLAN_BAND[g||0]]:PATHS[t];
+const pathsOf=u=>pathsFor(u.type,u.g);
+const pathOf=u=>u.lvl>=2&&u.p&&u.p[0]!=null?pathsOf(u)[u.p[0]]||null:null;
 // The Deployer's orbs (assets/units/orb/sheet-<role>): one model, four role colours.
 const ORBS={
  scout:{n:'Scout orb',c:'#66c8ff',tip:'Reveals the enemy wave before battle and zaps targets.'},
@@ -1698,7 +1747,7 @@ const eKey=t=>SHEETS['e-'+t]?'e-'+t:null;
 // the Deployer's orbs, drawn × this: a 0.4 m ball hovering at the Deployer's head (owner 2026-12-01: they were too huge at × 1.5)
 const OSCALE=.65;
 const sprScale=k=>!k?1:k.startsWith('orb')?OSCALE:k.startsWith('e-')?ESCALE[k.slice(2)]||1:1;
-function addSheet(k,j){j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*sprScale(k);SHEETS[k]=j}
+function addSheet(k,j,url){j.rows=1+Math.max(...Object.values(j.clips).map(c=>c.row));j.url=url||sheetUrl(k)+'.webp';j.w=j.frameWidth/j.ppm/M_FIELD*100*sprScale(k);SHEETS[k]=j}
 const sheetsReady=Promise.all([...TYPES,...ORB_ORDER.map(r=>'orb-'+r),...ESHEETS.map(t=>'e-'+t)].map(k=>fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>{
  addSheet(k,j);new Image().src=j.url}).catch(()=>{})));
 // Grade models (docs/design.md "Grade art", owner 2026-12-11): a troop has its own model at a grade, drawn from
@@ -1711,25 +1760,49 @@ const skinKey=(t,g)=>g&&GSKIN[t]&&GSKIN[t].includes(g)?`${t}-g${g}`:t;
 // name lowercased, spaces as hyphens: Iron Wall -> iron-wall). KSKIN: the troops whose kits are baked (all seven).
 // skin() takes the kit sheet once loaded, else the grade's, else the type's.
 const KSKIN=new Set(['soldier','lancer','sniper','outrider','drone','hacker','commander']);
-const kitOf=(u,lv=u.lvl)=>{const p=u.p&&u.p[0],P=lv>=2&&p!=null&&KSKIN.has(u.type)&&PATHS[u.type]&&PATHS[u.type][p];
+const kitOf=(u,lv=u.lvl)=>{const p=u.p&&u.p[0],P=lv>=2&&p!=null&&KSKIN.has(u.type)&&!isEvo(u.type)&&PATHS[u.type]&&PATHS[u.type][p]; // a troop with full evolution sprites wears no kit
  return P?(lv>=3?P.t3:P.n).toLowerCase().replace(/\s+/g,'-'):null};
 const kitKey=(u,lv)=>{const n=kitOf(u,lv);return n?`${skinKey(u.type,u.g)}/${n}`:null};
-const skin=u=>{const kk=kitKey(u),k=skinKey(u.type,u.g);return kk&&SHEETS[kk]?kk:SHEETS[k]?k:u.type};
+// Full evolution sprites (TREES, useFullEvolutionSprites; owner 2026-12-15): each form of the troop at each grade is a sheet of its own,
+// key "<id>_<grade>_<form>" (grunt_epic_stalker) at assets/units/<key>/sheet-v2, and no kit is drawn. FORMS lists the form sheets
+// baked so far (assets/units/forms.json, written by tools/forms-manifest.py, which the build runs), so a form not baked yet is never
+// fetched: no 404s. formChain: the sheets to try, best first: the form at its grade; the same form at another grade (Common first,
+// then the grades of its band), tinted to this grade ("<key>@g<N>", tintSheet); at 3★ the same for its 2★ form; the grade's model
+// (the "base" form, GSKIN); the troop's Common model.
+let FORMS=new Set();
+const formsReady=fetch('assets/units/forms.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{FORMS=new Set(a)}).catch(()=>{});
+const formId=(u,lv=u.lvl)=>{const P=lv>=2&&u.p&&u.p[0]!=null?pathsOf(u)[u.p[0]]:null;return P?(lv>=3?P.id3:P.id):'base'};
+const formKey=(t,g,f)=>`${TREES[t].id}_${GRADE_ID[g]}_${f}`;
+const formSheet=(t,g,f)=>f==='base'?skinKey(t,g):FORMS.has(formKey(t,g,f))?formKey(t,g,f):null;
+function formChain(t,g,f,f2){g=g||0;const band=CLAN_BAND[g],out=[],add=(k,tint)=>{if(!k)return;k=tint&&g?k+'@g'+g:k;if(!out.includes(k))out.push(k)};
+ for(const x of [f,f2])if(x&&x!=='base'){add(formSheet(t,g,x));for(const h of [0,1,2,3,4])if(h!==g&&(h===0||CLAN_BAND[h]===band))add(formSheet(t,h,x),true)}
+ add(skinKey(t,g));add(t);return out}
+const chainOf=(u,lv=u.lvl)=>formChain(u.type,u.g,formId(u,lv),lv>=3?formId(u,2):null);
+const formWant=(u,lv)=>chainOf(u,lv).find(k=>!sheetFail[k]);
+// a fallback form borrowed from another grade wears this grade's colour, baked into a copy of the sheet once on load (no CSS filter
+// on a fighter: battle-lag rules)
+function tintSheet(im,col){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');
+ x.drawImage(im,0,0);x.globalCompositeOperation='color';x.globalAlpha=.55;x.fillStyle=col;x.fillRect(0,0,c.width,c.height);
+ x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(im,0,0);
+ return new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):null),'image/webp',.92))}
+const skin=u=>{if(isEvo(u.type))return chainOf(u).find(k=>SHEETS[k])||u.type;const kk=kitKey(u),k=skinKey(u.type,u.g);return kk&&SHEETS[kk]?kk:SHEETS[k]?k:u.type};
 // a unit whose grade model is still on its way is drawn hidden (renderField), so the Common art never shows first; it appears
 // when the sheet arrives, or with the type's sheet if it can't load (owner 2026-12-11: an F1 unit showed Common, then its grade)
 // On a slow line it waits at most SKIN_WAIT ms per unit, then shows the type's art until its own comes.
 // A unit new to the field also waits for its star kit (an F1 3★); one already shown that stars up keeps showing, and its kit
 // appears when it arrives (skinShown), so it never vanishes mid-run.
 const SKIN_WAIT=2500,skinSince={},skinShown=new Set();
-const skinWait=u=>{const kk=!skinShown.has(u.id)&&kitKey(u),k=kk&&!sheetFail[kk]?kk:skinKey(u.type,u.g);
+const skinWait=u=>{const kk=!skinShown.has(u.id)&&(isEvo(u.type)?formWant(u):kitKey(u)),k=kk&&!sheetFail[kk]?kk:skinKey(u.type,u.g);
  if(k===u.type||SHEETS[k]||sheetFail[k]){skinShown.add(u.id);return false}const now=performance.now();
  if(!skinSince[u.id]){skinSince[u.id]=now;setTimeout(()=>{if(R&&view==='game'&&R.phase!=='battle'&&R.army.some(v=>v.id===u.id)&&!SHEETS[k])renderField()},SKIN_WAIT+50)}
  const w=now-skinSince[u.id]<SKIN_WAIT;if(!w)skinShown.add(u.id);return w};
 function loadSheet(k){if(SHEETS[k])return Promise.resolve();
  const redraw=()=>{const fl=$('#field'); // only for a unit waiting on it, not mid-fight (fighters keep their sheet) or under a drag
-  if(R&&view==='game'&&R.phase!=='battle'&&fl&&!fl.classList.contains('dragging-on')&&R.army.some(u=>skinKey(u.type,u.g)===k||kitKey(u)===k))renderField()};
- return sheetLoads[k]||(sheetLoads[k]=fetch(sheetUrl(k)+'.json').then(r=>r.json()).then(j=>new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=sheetUrl(k)+'.webp'})
-  .then(()=>{addSheet(k,j);redraw()})).catch(()=>{sheetFail[k]=1;redraw()}))}
+  if(R&&view==='game'&&R.phase!=='battle'&&fl&&!fl.classList.contains('dragging-on')&&R.army.some(u=>skinKey(u.type,u.g)===k||kitKey(u)===k||isEvo(u.type)&&chainOf(u).includes(k)))renderField()};
+ const at=k.indexOf('@g'),src=at<0?k:k.slice(0,at),g=at<0?0:+k.slice(at+2); // "<key>@g<N>": that sheet tinted to grade N (formChain)
+ return sheetLoads[k]||(sheetLoads[k]=fetch(sheetUrl(src)+'.json').then(r=>r.json()).then(j=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=sheetUrl(src)+'.webp'})
+  .then(im=>g?tintSheet(im,GLIT[g]):null).then(url=>{addSheet(k,j,url);redraw();for(const f of sheetSubs)f(k)})).catch(()=>{sheetFail[k]=1;redraw()}))}
+const sheetSubs=new Set(); // portraits waiting on a sheet (the class card, the evolution tree) refresh themselves when it lands
 // every grade model loads in the background once the page's own sheets are in, one at a time, the likeliest grade first, so a
 // unit of any grade (a full board's Prototype at wave 1, an F1 test unit) usually finds its sheet already here. Not on a phone
 // or a data saver: the 28 grade sheets are ~18 MB; there prefetchSkins (the grades the reels can roll) and renderField load them
@@ -1831,9 +1904,10 @@ const theme=l=>THEMES[(l-1)%THEMES.length];
 
 function stats(u){
  const b=UNITS[u.type];let hp=b.hp*LV[u.lvl],atk=b.atk*LV[u.lvl],cd=b.cd,heal=(b.heal||0)*LV[u.lvl],f={};
- const mods=[];if(u.lvl>=2&&u.p[0]!=null)mods.push(PATHS[u.type][u.p[0]]);if(u.lvl>=3)mods.push(STAR3);
+ const mods=[],P=pathOf(u);if(P)mods.push(P);if(u.lvl>=3)mods.push(STAR3);
  for(const k of['shield','charge','fly','orbs','aura'])if(b[k])f[k]=b[k];
- for(const m of mods){hp*=m.hp||1;atk*=m.atk||1;cd*=m.cd||1;heal*=m.heal||1;for(const k of['splash','all','dodge','taunt','charge','aura','extraOrb','orbPow'])if(m[k])f[k]=m[k]}
+ for(const m of mods){hp*=m.hp||1;atk*=m.atk||1;cd*=m.cd||1;heal*=m.heal||1;for(const k of['splash','all','dodge','taunt','charge','aura','extraOrb','orbPow','crit','burn'])if(m[k])f[k]=m[k]
+  if(m.dr)f.dr=1-(1-(f.dr||0))*(1-m.dr)} // crit, burn and dr: only the evolution trees' classes (TREES) carry them
  const vers=hasTrait(u,'versatile'); // Versatile: both role items
  hp*=1+iv('kevlar');atk*=1+iv('over');if(b.role==='melee'||vers)cd/=1+iv('servo');if(b.role!=='melee'||vers)atk*=1+iv('optics');
  if(iv('flak'))f.dr=1-(1-(f.dr||0))*(1-iv('flak'));if(iv('gyro'))f.dodge=1-(1-(f.dodge||0))*(1-iv('gyro'));if(iv('nanites'))f.leech=(f.leech||0)+iv('nanites');
@@ -1846,16 +1920,17 @@ function stats(u){
  const ip=BAL.absorb.ip,IL=impLevels(u);for(const k in IL){const I=IMPRINT[k],l=IL[k]*ip;if(I.hp)hp*=1+I.hp*l;if(I.atk)atk*=1+I.atk*l;if(I.cd)cd*=Math.pow(I.cd,l);
   if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l;
   if(I.fx){f[I.fx]=ival(I,IL[k]);if(I.cnt)f[I.fx+'N']=cntOf(IL[k])}} // the graded imprints, by level
- if(u.lvl>=3&&u.p[0]!=null){f.sg=PATHS[u.type][u.p[0]].t3; // its 3★ class signature (SIG; read in battle as f.sg)
-  if(f.sg==='Iron Wall')f.thorns=(f.thorns||0)+.15;if(f.sg==='Railmaster'){f.pierce=Math.max(f.pierce||0,.6);f.pierceN=(f.pierceN||0)+1}}
+ if(u.lvl>=3&&P){f.sg=P.t3; // its 3★ class signature (SIG; read in battle as f.sg)
+  if(f.sg==='Iron Wall')f.thorns=(f.thorns||0)+.15;if(f.sg==='Railmaster'){f.pierce=Math.max(f.pierce||0,.6);f.pierceN=(f.pierceN||0)+1}
+  if(f.sg==='Apex Hunter')f.exe=Math.max(f.exe||0,.2)} // Apex Hunter: finishes off a non-boss enemy its hit leaves at 20% HP or less (as Executioner)
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role},f);
 }
 // every imprint at work on a unit (its absorbed ones)
 const impLevels=u=>u.imp||{};
-function uname(u){const g=u.gilded?'Gilded ':'',b=UNITS[u.type].n,P=u.lvl>=2&&u.p[0]!=null&&PATHS[u.type][u.p[0]];return g+(!P?b:u.lvl===3?P.t3:P.n)}
+function uname(u){const g=u.gilded?'Gilded ':'',b=UNITS[u.type].n,P=pathOf(u);return g+(!P?b:u.lvl===3?P.t3:P.n)}
 const starOf=ax=>{const S=BAL.absorb.star;return ax>=S[3]?3:ax>=S[2]?2:1}; // stars come from Absorb LV
 const abBonus=u=>Math.max(0,abLv(u)-BAL.absorb.star[u.lvl]); // Absorb LV past the current star: +5% HP and damage each
-const pathClan=(u,k)=>{const P=PATHS[u.type][k],b=CLAN_BAND[u.g||0];return b===2?'blackbox':b?P.cl2:P.cl}; // the clan class k gives this unit, by its grade
+const pathClan=(u,k)=>{const P=pathsOf(u)[k],b=CLAN_BAND[u.g||0];return P.clan||(b===2?'blackbox':b?P.cl2:P.cl)}; // the clan class k gives this unit, by its grade (a TREES class names its own)
 const clanOf=u=>u.lvl>=2&&u.p[0]!=null?pathClan(u,u.p[0]):null;
 function clanCounts(list=R&&R.army||[]){const m={};for(const u of list){const c=clanOf(u);if(c)(m[c]||(m[c]=new Set())).add(u.type+u.p[0])}const o={};for(const k in m)o[k]=m[k].size;
  if(R&&R.sponsor&&list===R.army)o[R.sponsor]=(o[R.sponsor]||0)+1; // the Sponsor counts as one class of its clan
@@ -3274,7 +3349,39 @@ const SIG={Sharpshooter:'Every 3rd shot fires twice.',Demolisher:'Its blasts mar
  Wrecker:'+30% damage to elites and bosses.',Railmaster:'Its shot pierces: the enemy behind takes 60% of it.',Phantom:'After a dodge, its next shot is a sure crit.',
  Drillhead:'A kill recharges its drill charge.',Reaver:'Enemies it hits attack 15% slower for 2 s.',Stinger:'Shoots 2 enemies at once (the second at half damage).',
  Payload:'When it falls it drops a bomb on its target: 3× its damage in an area.',Hivemind:'Its patch orbs heal twice as much.',Architect:'At the start of a battle it shields the 2 nearest allies for 15% of their HP.',
- Warmaster:'Its aura also cuts the damage allies take by 10%.',Champion:'A kill heals it for 10% of its max HP.'};
+ Warmaster:'Its aura also cuts the damage allies take by 10%.',Champion:'A kill heals it for 10% of its max HP.',
+ // the Grunt's evolution tree by grade (TREES): Rare/Epic and Legendary/Prototype forms
+ 'Apex Hunter':'Its hits finish off any non-boss enemy left at 20% HP or less.',Obliterator:'Every 4th shot is a plasma blast: 75% of its damage to every enemy within 10 m of the target.',
+ 'Phantom Prime':'Every 5th shot, a shadow strike hits the weakest enemy on the field for 200% damage.','Omega Titan':'Suppressing fire: enemies within 15 m of it deal 15% less damage.'};
+// ---- Evolution trees in the UI (TREES; owner 2026-12-15, after slotbound.net/units): the 2★ class card, the unit panel's tree and the
+// Codex's, by grade band. A form's portrait is frame 0 of its idle clip from the best sheet of its chain already here (else the
+// troop's vector icon); it asks for the best one and redraws itself when that lands (sheetSubs).
+function formPort(t,g,f,f2){const ch=formChain(t,g,f,f2),want=ch.find(k=>!sheetFail[k]),k=ch.find(k=>SHEETS[k]);if(want&&!SHEETS[want])loadSheet(want);
+ return `<span class="fport" data-fp="${[t,g||0,f,f2||''].join('|')}" data-k="${k||''}">${portBody(k,t)}</span>`}
+function portBody(k,t){const S=k&&SHEETS[k];if(!S)return sprite(t);const c=S.clips.idle||Object.values(S.clips)[0];
+ return `<i style="background-image:url(${S.url});background-size:${S.cols*100}% ${S.rows*100}%;background-position:0 ${S.rows>1?(c.row/(S.rows-1)*100).toFixed(2):0}%;aspect-ratio:${S.frameWidth}/${S.frameHeight}"></i>`}
+sheetSubs.add(()=>{for(const el of document.querySelectorAll('.fport[data-fp]')){const [t,g,f,f2]=el.dataset.fp.split('|'),k=formChain(t,+g,f,f2||null).find(k=>SHEETS[k]);
+ if(k&&el.dataset.k!==k){el.dataset.k=k;el.innerHTML=portBody(k,t)}}});
+// a form's numbers before items, imprints and traits: its troop × stars × class × 3★ upgrade × grade
+const formStats=(t,g,P,lv)=>{const b=UNITS[t],k=BAL.grade.k[g||0]||1,s3=lv>=3;
+ return {hp:Math.round(b.hp*LV[lv]*(P&&P.hp||1)*(s3?STAR3.hp:1)*k),atk:Math.round(b.atk*LV[lv]*(P&&P.atk||1)*(s3?STAR3.atk:1)*k),cd:b.cd*(P&&P.cd||1)}};
+// one form of the tree: portrait, name, stars, clan (2★), numbers, and its effect (1★ base ability, 2★ class effect, 3★ signature).
+// st: 'on' (the unit is or was this form), 'off' (the branch it didn't take), '' (open)
+function evoNode(t,g,P,lv,st=''){const s=formStats(t,g,P,lv),C=P&&CLANS[P.clan],B=BASEAB[t];
+ const txt=!P?`<b>${B.n}</b>: ${B.d}`:lv>=3?`<b>Signature</b>: ${SIG[P.t3]||''} <em>+25% HP, +20% damage</em>`:P.d;
+ return `<div class="evo-n ${st}">${formPort(t,g,P?(lv>=3?P.id3:P.id):'base',P&&lv>=3?P.id:null)}<div class="evo-t"><b class="evo-nm">${P?(lv>=3?P.t3:P.n):UNITS[t].n}</b> <span class="stars">${'★'.repeat(lv)}</span>${C?` <i class="clan" style="--cc:${C.c}">${C.n}</i>`:''}
+  <small class="evo-s">${s.hp} HP · ${s.atk} dmg · ${(s.cd/1000).toFixed(2).replace(/0$/,'')} s</small><small>${txt}</small></div></div>`}
+// the whole tree of a troop at grade g: 1★, then each 2★ class and its 3★ form. cur {p, lv}: a unit's own path, lit
+function evoTree(t,g,cur){const Ps=pathsFor(t,g),st=(k,lv)=>!cur?'':cur.p==null?'':k!==cur.p?'off':lv<=cur.lv?'on':'';
+ return `<div class="evo"><div class="evo-root">${evoNode(t,g,null,1,cur?'on':'')}</div>${Ps.map((P,k)=>`<div class="evo-row"><span class="evo-ar">↳</span>${evoNode(t,g,P,2,st(k,2))}<span class="evo-ar">→</span>${evoNode(t,g,P,3,st(k,3))}</div>`).join('')}</div>`}
+// the Codex: a troop's dossier (TREES[t].codex) shows its trees, one tab per grade band
+const EVO_TAB={};
+function codexEvo(e){const t=Object.keys(TREES).find(k=>TREES[k].codex===e.id);if(!t)return '';const b=EVO_TAB[t]||0,g=[0,1,3][b];
+ return `<div class="cx-evo" data-t="${t}"><h4>Evolution trees</h4><div class="evo-tabs" role="tablist">${BAND_NAME.map((n,k)=>`<button role="tab" aria-selected="${k===b}" class="${k===b?'on':''}" data-b="${k}">${n}</button>`).join('')}</div>
+  <p class="evo-note">A ${UNITS[t].n} keeps the grade it was summoned with, and its grade decides which tree it climbs. Numbers at ${GRADE[g]}${b?` (${GRADE[g+1]} ×${(BAL.grade.k[g+1]/BAL.grade.k[g]).toFixed(2)})`:''}, before items, imprints and traits.</p>${evoTree(t,g,null)}</div>`}
+function codexEvoBind(el){const x=el.querySelector('.cx-evo');if(!x)return;x.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{EVO_TAB[x.dataset.t]=+b.dataset.b;
+ const h=document.createElement('div');h.innerHTML=codexEvo({id:TREES[x.dataset.t].codex});x.replaceWith(h.firstElementChild);codexEvoBind(el)})}
+if(window.Codex&&Codex.setExtra)Codex.setExtra({html:codexEvo,bind:codexEvoBind});
 // an absorbed imprint's row: where it came from (srcTag), what it does at its level, and every level I-V with this one lit
 // (the native tooltip on hover; a tap or A opens it in the row, and IOPEN keeps it open across re-renders)
 const IOPEN=new Set(),attr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -3282,7 +3389,7 @@ function impSlotHTML(k,l){const I=IMPRINT[k],t=IMP_SRC[k],L=[1,2,3,4,5],o=IOPEN.
  const tip=`${I.n}${t?` · from a ${UNITS[t].n}${I.g?` (${GRADE[I.g]})`:''}`:''}\n${L.map(j=>`${j===l?'▶':'   '} ${ROMAN[j]}: ${I.d(j)}`).join('\n')}`;
  return `<div class="islot imp${o?' open':''}" data-imp="${k}" role="button" tabindex="0" aria-expanded="${o}" style="--ic:${I.c}" title="${attr(tip)}">${impIcon(k)}<div class="grow"><b>${I.n} ${ROMAN[l]}${I.g?` <em>${GRADE[I.g]}</em>`:''}${srcTag(k)}</b><small>${I.d(l)}</small>
   <ol class="ladder">${L.map(j=>`<li class="${j===l?'on':j<l?'past':''}"><b>${ROMAN[j]}</b><span>${I.d(j)}</span></li>`).join('')}</ol></div><span class="pips">${L.map(j=>`<i class="${j<=l?'on':''}"></i>`).join('')}</span></div>`}
-function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].dev,P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,C=P&&CLANS[clanOf(u)];
+function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].dev,P=pathOf(u),C=P&&CLANS[clanOf(u)];
  const nx=u.lvl<3?S[u.lvl+1]:0,lo=u.lvl>1?S[u.lvl]:0,pct=nx?Math.max(0,Math.min(100,100*((u.ax||0)-lo)/(nx-lo))):100,ab=abBonus(u);
  const xs=[st.crit?`${Math.round(st.crit*100)}% crit`:'',st.dodge?`${Math.round(st.dodge*100)}% dodge`:'',st.dr?`${Math.round(st.dr*100)}% less damage taken`:'',st.leech?`heals ${Math.round(st.leech*100)}% of damage dealt`:'',st.heal?`heals ${st.heal}`:''].filter(Boolean);
  const head=`<div class="insp-top"><button class="btn speed" id="inspBack" title="Back to the Summoner (Esc)">← Slot Machine</button>${u.lock?`<span class="insp-lock">${LOCK}Locked</span>`:''}</div>
@@ -3295,7 +3402,7 @@ function inspectHTML(u){const st=stats(u),S=BAL.absorb.star,dev=!!UNITS[u.type].
  if(dev)return head+`<div class="plabel"><span>Its own</span></div><div class="insp-own"><button class="itile wide"><b>${BASEAB.tdummy.n}</b><small>${BASEAB.tdummy.d}</small></button></div>`;
  return head+inspBody(u)}
 // the unit panel below its header: absorption slots, traits, abilities (the battle panel, fighterHTML, shows them too)
-function inspBody(u){const P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,n=impSlots(u),ks=Object.keys(u.imp||{});
+function inspBody(u){const P=pathOf(u),n=impSlots(u),ks=Object.keys(u.imp||{});
  const slot=i=>{const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
   return impSlotHTML(k,u.imp[k])};
  const ts=traits(u),own=i=>{const x=ts[i];if(!x)return `<div class="islot own lock">${LOCK}<span>Locked · a new trait at ${'★'.repeat(i+1)}</span></div>`;
@@ -3305,7 +3412,8 @@ function inspBody(u){const P=u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,n
   <div class="plabel"><span>Traits</span><span>${ts.length}/3</span></div><div class="insp-slots">${own(0)}${own(1)}${own(2)}</div>
   <div class="plabel"><span>Abilities</span></div><div class="insp-own">
   <button class="itile" style="--ic:${UNITS[u.type].c}"><i class="dot"></i><b>${B.n}</b><small>Base ability</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>
-  <button class="itile ${u.lvl<3?'locked':''}">${u.lvl<3?LOCK:'<i class="dot sig"></i>'}<b>${t3||'Signature'}</b><small>${u.lvl<3?'Signature · at ★★★':'Class signature'}</small><span class="tip">${t3?`<b>${t3}</b>: ${SIG[t3]}`:'Its 2★ class decides its 3★ form and signature.'}</span></button></div>`}
+  <button class="itile ${u.lvl<3?'locked':''}">${u.lvl<3?LOCK:'<i class="dot sig"></i>'}<b>${t3||'Signature'}</b><small>${u.lvl<3?'Signature · at ★★★':'Class signature'}</small><span class="tip">${t3?`<b>${t3}</b>: ${SIG[t3]}`:'Its 2★ class decides its 3★ form and signature.'}</span></button></div>
+  ${TREES[u.type]?`<div class="plabel"><span>Evolution</span><span>${BAND_NAME[CLAN_BAND[u.g||0]]} tree</span></div>${evoTree(u.type,u.g,{p:u.lvl>=2&&u.p[0]!=null?u.p[0]:null,lv:u.lvl})}`:''}`}
 function renderInspect(u){const sc=$('.slotcol'),box=$('#insp');if(!sc||!box)return;const on=!!u;
  sc.classList.toggle('inspecting',on);$('.game')?.classList.toggle('inspecting',on);
  if(!on){box.innerHTML='';return}
@@ -3490,8 +3598,11 @@ function bindDrag(fl){
 }
 function choosePath(u){if(!u||u.lvl<2||u.p[0]!=null||!R.army.includes(u))return;
  Tut.flag('cls');
- modal(`<h2>${UNITS[u.type].n} reached 2★</h2><p>Pick its class. It sets the unit's clan and its 3★ form, and can't be undone.${u.g?` This ${GRADE[u.g]} unit joins ${CLAN_BAND[u.g]>1?'the Black Box, whatever its class':'the advanced clan of its class'}.`:''}</p><div class="opts">${PATHS[u.type].map((o,k)=>{const C=CLANS[pathClan(u,k)],have=clanCounts()[pathClan(u,k)]||0;return `<button class="opt" data-k="${k}"><span style="width:42px;height:42px">${sprite(u.type)}</span><span class="grow"><b>${o.n} <i class="clan" style="--cc:${C.c}">${C.n}</i></b><small>${o.d}. 3★: ${o.t3} (+25% HP, +20% damage).</small><small class="cldesc">${clanTiers(C)}${have?` · you have ${have}`:''}</small></span></button>`}).join('')}</div>`,
-  m=>m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{u.p[0]=+b.dataset.k;closeModal();const C=CLANS[clanOf(u)];toast(`${uname(u)} joins the ${C.n}`,C.c);bus.emit('class_pick',{unit:u.type,cls:PATHS[u.type][u.p[0]].n,clan:clanOf(u)});render()}));
+ const ev=!!TREES[u.type],g=u.g||0,clanLine=k=>{const C=CLANS[pathClan(u,k)],have=clanCounts()[pathClan(u,k)]||0;return `<small class="cldesc">${clanTiers(C)}${have?` · you have ${have}`:''}</small>`};
+ // a troop with an evolution tree by grade (TREES): each option shows the 2★ form it becomes now and the 3★ form after, with portraits
+ const body=ev?`<h2>${UNITS[u.type].n} reached 2★</h2><p>Pick its class. It sets the unit's clan, its 2★ and 3★ forms and its signature, and can't be undone. ${/^[AEIOU]/.test(GRADE[g])?'An':'A'} ${GRADE[g]} ${UNITS[u.type].n} climbs the ${BAND_NAME[CLAN_BAND[g]]} tree.</p><div class="opts evo-opts">${pathsOf(u).map((o,k)=>`<button class="opt evo-opt" data-k="${k}"><div class="evo-row">${evoNode(u.type,g,o,2)}<span class="evo-ar">→</span>${evoNode(u.type,g,o,3)}</div>${clanLine(k)}</button>`).join('')}</div>`
+  :`<h2>${UNITS[u.type].n} reached 2★</h2><p>Pick its class. It sets the unit's clan and its 3★ form, and can't be undone.${u.g?` This ${GRADE[u.g]} unit joins ${CLAN_BAND[u.g]>1?'the Black Box, whatever its class':'the advanced clan of its class'}.`:''}</p><div class="opts">${PATHS[u.type].map((o,k)=>{const C=CLANS[pathClan(u,k)];return `<button class="opt" data-k="${k}"><span style="width:42px;height:42px">${sprite(u.type)}</span><span class="grow"><b>${o.n} <i class="clan" style="--cc:${C.c}">${C.n}</i></b><small>${o.d}. 3★: ${o.t3} (+25% HP, +20% damage).</small>${clanLine(k)}</span></button>`}).join('')}</div>`;
+ modal(body,m=>{if(ev)m.classList.add('evo-modal');m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{u.p[0]=+b.dataset.k;closeModal();const C=CLANS[clanOf(u)];toast(`${uname(u)} joins the ${C.n}`,C.c);bus.emit('class_pick',{unit:u.type,cls:pathOf(u).n,clan:clanOf(u)});render()})});
 }
 function scrap(){if(R.sel===null)return;const su=R.army.find(u=>u.id===R.sel);if(su&&su.lock){toast(`${uname(su)} is locked`,'#ff8a6b');return}
  const was=overCap();setTimeout(()=>{if(R&&was&&!overCap())toast('Back within the allowance · spin unlocked','#9be07a')},50);R.army=R.army.filter(u=>u.id!==R.sel);R.sel=null;R.credits+=2;toast('Unit scrapped (+2 credits)','#ffd23f');render()}
@@ -3780,6 +3891,7 @@ const closest=(f,l)=>l.reduce((b,x)=>!b||dist(f,x)<dist(f,b)?x:b,null);
 function step(f,dt){
  if(f.still&&f.side==='P'){f.moving=0;return} // your Training Dummy (dev panel) only stands there
  if(f.psn&&F.t<=f.psn.until&&F.t>=f.psn.next){f.psn.next+=1000;hurt(f,f.psn.dps,'P',f.psn.src,0,{dot:1,col:'#9be04a'});if(f.hp<=0)return} // Toxin
+ if(f.brn&&F.t<=f.brn.until&&F.t>=f.brn.next){f.brn.next+=1000;hurt(f,f.brn.dps,f.brn.src.side,f.brn.src,0,{dot:1,col:BURN_C});if(f.hp<=0)return} // Plasma Gunner's burn
  if(f.regrow&&(f.rgT=(f.rgT??5000)-dt)<=0){f.rgT+=5000;regrow(f)} // Regrowth
  if(f.stunT>F.t){f.moving=0;return} // Shield Bash, Stasis Round
  const foes=alive(f.side==='P'?F.E:F.P).filter(a=>!a.hid),friends=alive(f.side==='P'?F.P:F.E);
@@ -3829,6 +3941,7 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  if(f.sg==='Stinger'){const o=foes.filter(a=>a!==tgt&&dist(f,a)<=f.rng&&!hits.some(h=>h[0]===a)).sort((a,b)=>dist(f,a)-dist(f,b))[0];if(o){hits.push([o,.5]);shot(f,o)}} // Stinger: a second target at half damage
  for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);
  if(f.sg==='Demolisher')for(const [a] of hits)if(a.hp>0)a.dmT=F.t+2000; // Demolisher: its blasts mark what they hit
+ if(f.burn&&tgt.hp>0){const dps=f.atk*mul*f.burn/2;if(!(tgt.brn&&F.t<=tgt.brn.until&&tgt.brn.dps>dps)){if(!(tgt.brn&&F.t<=tgt.brn.until))floatTxt(tgt,'BURN',BURN_C);tgt.brn={until:F.t+2050,next:F.t+1000,dps,src:f}}} // Plasma Gunner: burn × the hit over 2 s (the stronger burn holds)
  if(f.u&&!f.orb)procs(f,tgt,foes,f.atk*mul);
  const cor=tsd(f.side).corr;if(cor&&f.u&&!f.orb&&tgt.hp>0)hurt(tgt,tgt.maxHp*cor*(tgt.boss?.25:1),f.side,f,0,{dot:1,col:GLIT[4]}); // Corrosive Swarm
 }
@@ -3839,6 +3952,9 @@ const teamHaste=f=>{const o=tsd(opp(f.side)),m=tsd(f.side);return (o.supp?1-o.su
 function procs(f,tgt,foes,A){
  const sd=f.side;
  if(f.sg==='Sharpshooter'&&f.na%3===0&&tgt.hp>0){shot(f,tgt);hurt(tgt,A,sd,f,0)} // Sharpshooter: every 3rd shot fires twice
+ if(f.sg==='Obliterator'&&f.na%4===0){floatTxt(tgt,'PLASMA BLAST',BURN_C);ringAt(tgt,BURN_C,85);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=10)hurt(a,A*.75,sd,f,0,{dot:1,col:BURN_C})} // Obliterator: every 4th shot
+ if(f.sg==='Phantom Prime'&&f.na%5===0){const o=foes.filter(a=>a.hp>0&&!a.hid).reduce((m,a)=>!m||a.hp<m.hp?a:m,null); // Phantom Prime: every 5th shot, the weakest on the field
+  if(o){floatTxt(o,'SHADOW STRIKE',CLANS.blackbox.c);ringAt(o,CLANS.blackbox.c,50);hurt(o,A*2,sd,f,2)}}
  if(f.dtap&&f.na%3===0&&tgt.hp>0){if(f.rng>12)shot(f,tgt);hurt(tgt,A*f.dtap,sd,f,0)} // Double Tap
  if(f.pierce){const d0=dist(f,tgt);for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,f.pierceN))hurt(a,A*f.pierce,sd,f,0)} // Piercing Round
  if(f.chain){let fr=tgt;const hit=new Set([tgt]);for(let i=0;i<f.chainN;i++){const nx=foes.filter(a=>!hit.has(a)&&a.hp>0&&dist(a,fr)<=14).sort((a,b)=>dist(a,fr)-dist(b,fr))[0];
@@ -3868,10 +3984,12 @@ function traitMul(f,tgt,foes){let m=1;
  if(f.tAdapt&&f.hp>f.maxHp/2)m*=1.2; // Adaptive Armor
  return m}
 const stun=(a,ms,t)=>{a.stunT=Math.max(a.stunT||0,F.t+ms);if(t)floatTxt(a,t,'#9fe8ff')};
+const BURN_C='#ff8a3c'; // the Plasma Gunner's burn and the Obliterator's blast
 // team-wide, once per step: Dread Presence (the strongest standing), Shield Dome (the strongest, every 12 s), Static Field (each)
 function teamFx(dt){for(const sd of F.pvp?['P','E']:['P'])teamFx1(dt,sd)}
 function teamFx1(dt,sd){const P=alive(team(sd)).filter(f=>!f.orb),T=tsd(sd);
  T.wm=P.filter(f=>f.sg==='Warmaster'); // Warmasters standing (hurt)
+ T.om=P.filter(f=>f.sg==='Omega Titan'); // Omega Titans standing (hurt: suppressing fire)
  for(const k of ['supp','aegis','corr','backup'])T[k]=P.reduce((m,f)=>Math.max(m,f[k]||0),0); // Prototype imprints that hold while their unit stands
  T.dread=P.reduce((m,f)=>Math.max(m,f.dread||0),0);
  const dome=P.reduce((m,f)=>Math.max(m,f.dome||0),0);
@@ -3887,7 +4005,7 @@ function scuttle(a){const r=8,dmg=a.maxHp*a.scuttle;floatTxt(a,'SCUTTLE CHARGE',
 function payload(a){const r=8,c=a.tgt&&a.tgt.hp>0?a.tgt:a,dmg=a.atk*3;floatTxt(a,'PAYLOAD','#e0e070');ringAt(c,'#e0e070',95);if(!F.sim)SFX.play('splat',{vol:.6,vary:.08});
  for(const e of alive(team(opp(a.side))))if(!e.hid&&dist(e,c)<=r)hurt(e,dmg*(1-.4*dist(e,c)/r),a.side,a,0,{dot:1,col:'#e0e070'})}
 // a fallen unit stands up again with k × its max HP (the Black Box clan, Backup Core): its sprite leaves the death pose
-function reboot(a,k,txt='REBOOT',col=CLANS.blackbox.c){a.hp=Math.max(1,Math.round(a.maxHp*k));a.tm=0;a.stunT=0;a.psn=null;a.invT=F.t+400;
+function reboot(a,k,txt='REBOOT',col=CLANS.blackbox.c){a.hp=Math.max(1,Math.round(a.maxHp*k));a.tm=0;a.stunT=0;a.psn=null;a.brn=null;a.invT=F.t+400;
  if(a.el&&!F.sim){a.el.classList.remove('dead');const s=sheetOf(a);if(s)play(s,baseClip(a))}floatTxt(a,txt,col);ringAt(a,col,60)}
 // Black Box (clan): once a battle, with one unit left standing, every fallen unit reboots with F.miracle × its max HP
 function blackBox(U,T=F){for(const a of U)if(a.hp<=0)reboot(a,T.miracle);if(!F.sim){callout('Black Box · reboot',CLANS.blackbox.c);SFX.play('phase',{vol:.5})}}
@@ -3909,6 +4027,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.dmT>F.t)raw*=1.15; // a Demolisher's mark
  const aT=tsd(a.side);
  if(a.u&&!a.orb&&aT.wm&&aT.wm.some(c=>c!==a&&dist(c,a)<=AURA_R))raw*=.9; // Warmaster: its aura also guards
+ if(src&&src.side!==a.side&&aT.om&&aT.om.length&&aT.om.some(c=>dist(c,src)<=15))raw*=.85; // Omega Titan: enemies near it hit 15% softer
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
  if(a.u&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(team(a.side)).some(L=>L.shield&&(a.side==='P'?L.x>a.x&&L.x-a.x<14:L.x<a.x&&a.x-L.x<14)&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
  if(src&&src.exec&&a.hp<=a.maxHp*.4)raw*=1+src.exec; // Scrapper Gang: finishing blows
@@ -4170,6 +4289,7 @@ function liveHTML(f){const up=f.hp>0,T=tsd(f.side),O=tsd(opp(f.side)),st=[],add=
   if(f.cast)add('Hatching','#c4a0b8','It stands still while its brood comes out');
   if(f.stunT>F.t)add(`Stunned · ${tleft(f.stunT)}`,'#9fe8ff','It can neither move nor attack');
   if(f.psn&&F.t<=f.psn.until)add(`Poisoned · ${Math.round(f.psn.dps)}/s · ${tleft(f.psn.until)}`,'#9be04a');
+ if(f.brn&&F.t<=f.brn.until)add(`Burning · ${Math.round(f.brn.dps)}/s · ${tleft(f.brn.until)}`,BURN_C);
   if(f.slowT>F.t)add(`Slowed −${pc(f.slowK)} · ${tleft(f.slowT)}`,GLIT[1],'Attacks and moves slower');
   if(f.markT>F.t)add(`Marked · takes +30% · ${tleft(f.markT)}`,'#ff5a5a');
   if(f.dmT>F.t)add(`Demolisher mark · takes +15% · ${tleft(f.dmT)}`,'#ff8a4c');
@@ -4208,7 +4328,7 @@ function foeAbilities(f){const o=[],n=t=>ENEMY[t]?ENEMY[t].n:t,cnt=(k,t)=>`${k>1
  if(f.add)o.push(['Spawned','Came out mid-fight: it drops no energy.']);
  return o}
 function fighterHTML(f){const u=f.u&&!f.orb?f.u:null,E=f.side==='E',col=u?UNITS[u.type].c:f.orb?ORBS[f.orb].c:'#ff6b85';
- const P=u&&u.lvl>=2&&u.p[0]!=null?PATHS[u.type][u.p[0]]:null,C=P&&CLANS[clanOf(u)],ROLE={melee:'Melee',ranged:'Ranged',snipe:'Ranged',splash:'Ranged · splash',heal:'Support'};
+ const P=u?pathOf(u):null,C=P&&CLANS[clanOf(u)],ROLE={melee:'Melee',ranged:'Ranged',snipe:'Ranged',splash:'Ranged · splash',heal:'Support'};
  const sub=u?`${E?'<b class="foe">GARRISON</b> · ':''}${u.g?`<b class="grd" style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()}</b> · `:''}${UNITS[u.type].n}${P?` · ${P.n} class`:''}`
   :f.orb?`${f.owner&&f.owner.u?uname(f.owner.u)+"'s orb · ":''}${ORBS[f.orb].tip}`
   :`${f.boss?'<b class="foe">BOSS</b> · ':f.elite?'<b class="foe">ELITE</b> · ':''}Enemy · ${ROLE[f.role]||f.role}`;
@@ -5044,7 +5164,8 @@ function renderField(){
   info=R.cq&&F.pvp?`<div class="grow"><b>Battle!</b><div class="mute">Your army against the garrison of ${CQ.S.players[CQ.S.own[R.cq.tgt]].name}: ${F.E.filter(e=>!e.orb).length} units. Win and ${cqB().T[R.cq.tgt].name} is yours.</div></div>`:`<div class="grow"><b>Battle!</b><div class="mute">${theme(R.level).n}: ${F.E.length} enemies${isBoss(fw())?', boss included':isElite(fw())?', one elite':''}. Ranged units hold back, melee charges. Speed and Pause are on the rail; tap any unit, yours or theirs, to read it.</div></div>`}
  else{s=R.army.find(u=>u.id===R.sel);
   for(const u of R.army){const k=skinKey(u.type,u.g);if(!SHEETS[k])loadSheet(k);const kk=kitKey(u);if(kk)loadSheet(kk) // its kit, shown once here
-   const nx=u.lvl===2&&kitKey(u,3);if(nx)loadSheet(nx)}   // a 2★ unit's 3★ kit, ahead of the absorb that gives it
+   const nx=u.lvl===2&&kitKey(u,3);if(nx)loadSheet(nx)    // a 2★ unit's 3★ kit, ahead of the absorb that gives it
+   if(isEvo(u.type)){const w=formWant(u);if(w)loadSheet(w);const w3=u.lvl===2&&u.p[0]!=null&&formWant(u,3);if(w3)loadSheet(w3)}} // full evolution sprites: its form, and its 3★ form ahead
   units=R.army.map(u=>fu({id:u.id,k:skin(u),aura:UNITS[u.type].aura,spr:SHEETS[skin(u)]?'':sprite(u.type),lvl:u.lvl,alv:abLv(u),imp:u.imp,own:traits(u),g:u.g,lock:u.lock,x:u.x,y:u.y,pct:100,cls:(u===s?'sel':s&&R.absorb&&u!==s?'target':'')+(u.gilded?' gild':'')+(skinWait(u)?' skinwait':'')})).join('');
   const absBtn=army().length>1||R.absorb?`<button class="btn speed absb ${R.absorb?'on':''}" id="absorbBtn" aria-pressed="${!!R.absorb}" title="Absorb mode: drag a unit onto any other to absorb it">${R.absorb?'Absorb: on':'Absorb'}</button>`:'';
   if(s&&R.absorb){const k=giveOf(s),I=IMPRINT[k];info=`<div class="grow"><b>Absorb ${uname(s)}</b>${s.lock?`<div class="intel" style="color:#ff8a6b">Locked: unlock it to absorb it.</div>`:`<div class="mute">Drag it onto the unit that takes it in. It gives +${absorbGain(s)} Absorb LV and the ${s.g?GRADE[s.g]+' ':''}${UNITS[s.type].n} imprint, <b class="imp" style="--ic:${I.c}">${impIcon(k)}${I.n} ${ROMAN[s.lvl]}</b> (${I.d(s.lvl)})${s.gilded?`, plus ${BAL.absorb.gild} credits`:''}, and salvages ${BAL.absorb.salvage} credit.</div>`}</div><div class="ubtns">${absBtn}</div>`}
@@ -5183,7 +5304,7 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
 // gamepad.js runs outside this block, so it can't see R, view or busy: hand it live getters and the actions it drives
 // devpanel.js (F1) runs outside this block too: the live tables it edits and the hooks it drives
 window.dwDev={get R(){return R},get F(){return F},set blog(v){BLOG=v},gframe,gframe0,get cam(){return {...CAM,tw:!!CAM.tw}},gab,get testing(){return !!TEST},get speed(){return speed},set speed(v){speed=v},
- UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
+ UNITS,UMOVE,ENEMY,EMOVE,THEMES,BAL,PATHS,TREES,pathsFor,TYPES,LV,STAR3,IMPRINT,TYPE_IMP,TRAIT,TCOL,traits,GRADE,GLIT,
  theme,isBoss,isElite,waveMul,waveScale,waveN,hardK,stats,uname,render,renderField,toast,get toasts(){return {cur:TK.cur&&TK.cur.t,q:TK.q.map(x=>x.t)}},test:devTest,kill:devKill,spawn:devSpawn,
  // a sandbox run: level L at wave W, a full bank, credits to spend, and every fight is a test
  sandbox(L=1,W=1){newRun(L,30);R.sandbox=1;R.wave=W;R.energy=bankCap();R.credits=999;R.capBonus=10;makeWave();shownEnergy=R.energy;render()},

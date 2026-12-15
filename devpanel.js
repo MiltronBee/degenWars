@@ -283,7 +283,7 @@
     wire();
   }
   const classes = () => { const t = add.t, s = D.UNITS[t].dev ? 1 : add.s, c = el.querySelector('#dvC'); if (!c) return;
-    c.innerHTML = D.UNITS[t].dev ? '<option value="">stands, never attacks or falls</option>' : s < 2 ? '<option value="">no class at 1★</option>' : D.PATHS[t].map((o, k) => `<option value="${k}" ${add.c === String(k) ? 'selected' : ''}>${esc(s === 3 ? o.t3 : o.n)}</option>`).join(''); c.disabled = s < 2 };
+    c.innerHTML = D.UNITS[t].dev ? '<option value="">stands, never attacks or falls</option>' : s < 2 ? '<option value="">no class at 1★</option>' : (D.pathsFor ? D.pathsFor(t, add.g) : D.PATHS[t]).map((o, k) => `<option value="${k}" ${add.c === String(k) ? 'selected' : ''}>${esc(s === 3 ? o.t3 : o.n)}</option>`).join(''); c.disabled = s < 2 };
   const foesList = () => Object.entries(picks).flatMap(([t, n]) => Array(n).fill(t));
   function wire() {
     const q = s => el.querySelector(s), on = (s, f) => { const b = q(s); if (b) b.onclick = f };
@@ -311,7 +311,7 @@
     on('#dvSand', () => { D.sandbox(Math.max(1, +q('#dvL').value || 1), Math.max(1, +q('#dvW').value || 1)); picks = {}; draw() });
     on('#dvJump', () => { const R = D.R; if (!R || R.phase === 'battle') return; R.level = Math.max(1, +q('#dvL').value || 1); R.wave = Math.max(1, +q('#dvW').value || 1); D.setWave(); draw() });
     if (q('#dvT')) { q('#dvT').onchange = () => { add.t = q('#dvT').value; classes() }; q('#dvS').onchange = () => { add.s = +q('#dvS').value; classes() };
-      q('#dvC').onchange = () => { add.c = q('#dvC').value }; q('#dvO').onchange = () => { add.own = q('#dvO').value }; q('#dvG').onchange = () => { add.g = +q('#dvG').value }; q('#dvN').onchange = () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)) }; classes() }
+      q('#dvC').onchange = () => { add.c = q('#dvC').value }; q('#dvO').onchange = () => { add.own = q('#dvO').value }; q('#dvG').onchange = () => { add.g = +q('#dvG').value; classes() /* a troop with an evolution tree by grade (TREES) has other classes at each grade band */ }; q('#dvN').onchange = () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)) }; classes() }
     on('#dvAdd', () => { add.n = Math.max(1, Math.min(20, +q('#dvN').value || 1)); const t = add.t, s = D.UNITS[t].dev ? 1 : add.s, c = s < 2 ? '' : add.c, n = add.n;
       for (let i = 0; i < n; i++) D.addUnit(t, s, c === '' ? null : +c, { immortal: add.imm, harmless: add.harm }, add.own || null, add.g); draw() });
     if (q('#dvImm')) { q('#dvImm').onchange = () => { add.imm = q('#dvImm').checked }; q('#dvHarm').onchange = () => { add.harm = q('#dvHarm').checked } }

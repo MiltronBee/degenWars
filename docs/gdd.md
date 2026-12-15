@@ -1,6 +1,6 @@
 # degenWars — Game Design Document
 
-Updated 15 Dec 2026 · build aa262fe · first version 3 Dec 2026
+Updated 15 Dec 2026 · first version 3 Dec 2026
 
 *This file is the GDD's source since 15 Dec. The first version was a Claude Doc (3–4 Dec); later changes are written here and sent as a PDF.*
 
@@ -23,6 +23,7 @@ Updated 15 Dec 2026 · build aa262fe · first version 3 Dec 2026
 | 11 Dec | Imprint slots by grade, not stars: Common 1, Rare 2, Epic 3, Legendary 4, Prototype 5 | 5, 7 |
 | 14 Dec | Spins as in Slotbound: up to 6 a turn at 10, 15, 20, 25, 30, 35 energy (was 3 at 10, 15, 23) | 2, 8 |
 | 14 Dec | Difficulty v9: a smooth wave total and gentler waves 2 to 10, fitted on the owner's logged fights | 9 |
+| 15 Dec | Evolution trees by grade, the Grunt first: a Rare/Epic Grunt becomes a Stalker or a Plasma Gunner, a Legendary/Prototype one a Spec-Ops or a Dreadnought, each with its own 3★ form; every form will have its own sprite sheet (no kits); the 2★ card, the unit panel and the Codex show the tree | 4, 5, 10 |
 
 ## 1. Overview
 
@@ -124,7 +125,7 @@ Battles are fully automatic: the player's only inputs are who is in the army and
 
 ## 4. Units and roster
 
-The army is 7 bot types, all summoned by the slot, each with one built-in ability and two class paths.
+The army is 7 bot types, all summoned by the slot, each with one built-in ability and two class paths. Since 15 Dec the Grunt's two paths depend on its grade (Evolution trees by grade, below); the other six troops will follow one at a time.
 
 ### The 7 units at 1★
 
@@ -180,7 +181,22 @@ A unit joins a clan when it picks its class at 2★. Clans follow Slotbound's fa
 | Foundry | Rare and Epic units of the other 7 classes | 2 / 3 | Whole army: the 7 combat items work one level higher / every item does |
 | Black Box | Legendary and Prototype units of any class | 2 / 3 | Whole army: once a battle, with one unit left standing, every fallen unit reboots with 20 / 40% HP |
 
-The first three clans are the originals with Slotbound-style bonuses. The three new ones take their mechanics from Slotbound's Undead, Engineer and Celestial factions. All 14 3★ signatures act in battle since 3 December.
+The first three clans are the originals with Slotbound-style bonuses. The three new ones take their mechanics from Slotbound's Undead, Engineer and Celestial factions. All 14 3★ signatures act in battle since 3 December. The table above is what the six troops other than the Grunt still use at every grade; the Grunt's rows hold for a Common Grunt only.
+
+### Evolution trees by grade (since 15 Dec, the Grunt first)
+
+As on Slotbound's unit pages, where each grade's base unit has its own two 2★ forms and their 3★ forms, the grade a troop is born with now decides its tree. Grades split in three bands, the same split the clans use: Common, Rare / Epic, Legendary / Prototype. Each class keeps the clan its grade gave before, so clan bonuses are unchanged. The numbers were fitted in the simulator so each new class matches the one it replaces at the same grade (within 3 points of HP left at waves 16 and 18; full runs unchanged within noise).
+
+| Band | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+| --- | --- | --- | --- | --- |
+| Common | Rifleman (Scrapper Gang) | +40% damage | Sharpshooter | Every 3rd shot fires twice |
+| Common | Grenadier (Iron Bastion) | Shots splash | Demolisher | Its blasts mark enemies: they take 15% more damage for 2 s |
+| Rare / Epic | Stalker (Reclaimers) | 30% crit chance (double damage), attacks 15% faster | Apex Hunter | Its hits finish off any non-boss enemy left at 20% HP or less |
+| Rare / Epic | Plasma Gunner (Foundry) | +50% damage, attacks 20% slower; its hits burn for 20% more over 2 s | Obliterator | Every 4th shot is a plasma blast: 75% of its damage to every enemy within 10 m of the target |
+| Legendary / Prototype | Spec-Ops (Black Box) | +30% damage, dodges 25% of hits | Phantom Prime | Every 5th shot, a shadow strike hits the weakest enemy on the field for 200% damage |
+| Legendary / Prototype | Dreadnought (Black Box) | +50% HP, +35% damage, takes 15% less damage | Omega Titan | Suppressing fire: enemies within 15 m of it deal 15% less damage |
+
+The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit, and the Grunt's Codex dossier shows all three trees, one tab per band. A saved Rare or Epic Grunt that was a Rifleman is now a Stalker, and a Grenadier a Plasma Gunner (same clan).
 
 ### Sponsor
 
@@ -227,7 +243,9 @@ Since 11 Dec every grade of every troop has its own 3D model, baked to the same 
 | Legendary | Ivory and brass, about 13% bigger, with a new weapon |
 | Prototype | Heat-tinted iridescent steel on the Legendary silhouette, with its own new weapon; it also stands on a rainbow ring |
 
-Stars do not change the model; they add a class kit. At 2★ a unit wears its class's kit, striped in its clan's colour (Scrapper Gang red, Iron Bastion mustard, Signal Corps blue); at 3★ the kit grows and adds a red lamp. The kits are 3D pieces fixed to the model's bones, so they move with it.
+For six troops, stars do not change the model; they add a class kit. At 2★ a unit wears its class's kit, striped in its clan's colour (Scrapper Gang red, Iron Bastion mustard, Signal Corps blue); at 3★ the kit grows and adds a red lamp. The kits are 3D pieces fixed to the model's bones, so they move with it.
+
+Since 15 Dec the Grunt drops the kits: each of its 2★ and 3★ forms at each grade gets a full model and sprite sheet of its own (20 sheets: 4 Common, 8 Rare/Epic, 8 Legendary/Prototype; `tools/forms-manifest.py --check` lists them). Until a form is baked the game shows the nearest sheet that exists: the same form at another grade tinted to this grade, then (at 3★) its 2★ form, then the grade's own model. None are baked yet, so 2★ and 3★ Grunts currently show their grade's 1★ model without a kit.
 
 ### Prototype
 
@@ -519,7 +537,7 @@ The game is one hand-written web page with no engine or framework, which keeps i
 | Area | State |
 | --- | --- |
 | Player units | All 7 units and the Deployer's orbs are 3D models baked to animated sprite sheets (idle, walk, attack, hit, death, win) |
-| Grades and stars | Since 11 Dec: 28 grade models (4 grades above Common for each of the 7 troops), with new Legendary and Prototype weapons, and 140 star-kit sheets (each troop's 2★ and 3★ class kits on all 5 grade models). Grade sheets load in the background on a PC; kit sheets load only when a unit wears one |
+| Grades and stars | Since 11 Dec: 28 grade models (4 grades above Common for each of the 7 troops), with new Legendary and Prototype weapons, and 140 star-kit sheets (each troop's 2★ and 3★ class kits on all 5 grade models). Grade sheets load in the background on a PC; kit sheets load only when a unit wears one. Since 15 Dec the Grunt uses a full sheet per form and grade instead of kits (`assets/units/grunt_<grade>_<form>/`), listed in `assets/units/forms.json` by the build; none baked yet |
 | Enemies | Zombie Horde fully painted and animated (6 enemies). Alien Swarm and Rogue Machines are still vector placeholders |
 | Art pipeline | Concept images, the owner picks and edits one, 3D model (Meshy), rig and animation (Blender), baked sprite sheet. Star kits are built in code from a piece list and fixed to the bones during the bake |
 | Battlefield | Since 8 Dec, on a PC: a painted strip 30 waves long (8 tiles extended from the original field painting), and the army marches a quarter screen forward between waves, with landmarks at the boss waves. A second scene, industrial docks, exists as a preview only. Phones show the original field |
@@ -541,6 +559,7 @@ The playable game went from a first prototype to a full campaign, a first multip
 
 | Date (2026) | What landed |
 | --- | --- |
+| 15 Dec | Evolution trees by grade for the Grunt (6 new classes and 3★ forms), full sprites per form with a fallback chain, the tree in the 2★ card, the unit panel and the Codex |
 | 14 Dec | Spins as in Slotbound (up to 6 a turn, +5 a spin); Difficulty v9 fitted on the owner's logged fights |
 | 11 Dec | Grade models for all 7 troops; new Legendary and Prototype weapons; 3D star kits for every class; imprint slots by grade; the camera kept to phones |
 | 10 Dec | Difficulty v8 (boss phases, harder elite and boss waves, the Pin); the phone camera; notices off the field and slimmer nameplates; the phone fight centred |
@@ -593,6 +612,7 @@ These exist only as a written design and are not part of the playable game.
 | Factions | Faction identity, tech trees and anti-snowball rules |
 | Market layer | Live market "weather" that changes a run, and a Call the Candle prediction mechanic |
 | Forward Base | A deeper permanent base with buildings and research, replacing the 7 simple upgrades |
+| Evolution trees for the other six troops | The Grunt's system (section 4) applied to the Lancer, Longshot, Outrider, Wasp, Deployer and Commander, one at a time |
 | Bigger roster | 29 units including 16 mechs, with chassis and hardpoints |
 | Affixes and item combining | Random stat rolls on units and recipes that fuse items |
 | Extra modes | A daily fixed-seed challenge, a draft mode, a benchmark mode |
