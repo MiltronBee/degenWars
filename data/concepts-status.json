@@ -68,10 +68,30 @@
     "desc": "Demolisher class kit (3 stars), clearly bigger than the Grenadier kit. Make the kit BIG and easy to read from far away, it must change the outline of the machine. Keep the shoulder grenade launcher and the grenade bandoliers, and add a big rack of four mortar tubes on the back rising well above the head and angled forward over the shoulders, a red warning beacon lamp glowing on top of the rack, and heavy satchel charges hanging from both hips. Kit pieces in dark gunmetal with bold faded mustard-yellow and black hazard stripes.  Change nothing else on the machine: the same body, paint, optics and weapon.",
     "png": true,
     "meshy": false
+   },
+   "f-rifleman": {
+    "desc": "This is now the RIFLEMAN, the Grunt's 2-star evolution: one whole refitted machine, not the same body with parts bolted on. Rebuild the hull as a veteran rifle specialist: an extra layer of thick riveted armour plates over the chest and both shoulders, a protective armoured brow over the three amber optics, armoured forearm guards and heavy knee plates, bold cadmium-red stencil stripes painted across the shoulder plates, the chest and the shins. Keep the tall targeting periscope, the ammunition crate backpack and the shell bandolier, now built into the hull. Same height and proportions as before. No shield, no cape, no banner (those belong to the Lancer and the Commander). Keep the same painterly style and the same olive, umber and rust palette, the same three amber optics and the same rifle-autocannon with drum magazine held at its side.",
+    "png": true,
+    "meshy": true
+   },
+   "f-sharpshooter": {
+    "desc": "This is now the SHARPSHOOTER, the Grunt's 3-star evolution and the Rifleman's final form: one whole refitted machine, about 10% taller and more imposing than before, not the same body with parts bolted on. Layered heavy armour plates on the chest, the shoulders and the thighs with bold cadmium-red stencil stripes, a long armoured cowl around the head with the three amber optics deep behind it, armoured greaves on the shins and a row of painted kill tally marks on the chest plate. Keep the large rangefinder dish on its tall mast with the glowing red targeting lamp, the targeting periscope, the ammunition crate backpack with its two tall whip antennas and the shell bandolier, all built into the hull. No shield, no cape, no banner (those belong to the Lancer and the Commander). Keep the same painterly style and the same olive, umber and rust palette, the same three amber optics and the same rifle-autocannon with drum magazine held at its side.",
+    "png": true,
+    "meshy": true
+   },
+   "f-grenadier": {
+    "desc": "This is now the GRENADIER, the Grunt's 2-star evolution: one whole refitted machine, not the same body with parts bolted on. Rebuild the hull as a heavy blast trooper: broader, thicker blast-armour plates over the chest, both shoulders and the thighs, painted with bold mustard-yellow and black hazard stripes, a heavy riveted blast collar rising around the head housing, armoured shin plates and wide armoured feet. Keep the twin-barrel grenade launcher with its drum on the right shoulder and the crossed grenade bandoliers, now built into the hull. Same height, a little bulkier. No shield, no cape, no banner (those belong to the Lancer and the Commander). Keep the same painterly style and the same olive, umber and rust palette, the same three amber optics and the same rifle-autocannon with drum magazine held at its side.",
+    "png": true,
+    "meshy": true
+   },
+   "f-demolisher": {
+    "desc": "This is now the DEMOLISHER, the Grunt's 3-star evolution and the Grenadier's final form: one whole refitted machine, about 10% taller and clearly bulkier than before, not the same body with parts bolted on. The heaviest blast armour: thick layered plates on the chest, huge rounded shoulder plates and armoured thighs, all with bold mustard-yellow and black hazard stripes, a heavy blast collar around the head housing, a short armoured skirt of hanging plates at the hips and reinforced piston legs with broad armoured feet. Keep the four-tube mortar rack rising over the head with the red rotating beacon, and the demolition satchels on the hips, all built into the hull. No shield, no cape, no banner (those belong to the Lancer and the Commander). Keep the same painterly style and the same olive, umber and rust palette, the same three amber optics and the same rifle-autocannon with drum magazine held at its side.",
+    "png": true,
+    "meshy": true
    }
   },
   "approved": "v1",
-  "updated": 1797003456,
+  "updated": 1797348975,
   "model": true,
   "model_approved": true,
   "height": 2.6,
@@ -1141,6 +1161,62 @@
   "model": true,
   "updated": 1797011397,
   "model_approved": true,
+  "rig": true
+ },
+ "grunt_common_rifleman": {
+  "name": "Grunt Rifleman (Common form)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "f-rifleman",
+  "height": 2.73,
+  "grade": 0,
+  "form": "rifleman",
+  "updated": 1797349120,
+  "model": true,
+  "model_approved": true,
+  "height_note": "rig height = total model height, chosen so the body (head top) stands 2.6 m (2\u2605) / 2.75 m (3\u2605) with the pieces above the head on top",
+  "rig": true
+ },
+ "grunt_common_sharpshooter": {
+  "name": "Grunt Sharpshooter (Common form)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "f-sharpshooter",
+  "height": 2.91,
+  "grade": 0,
+  "form": "sharpshooter",
+  "updated": 1797349158,
+  "model": true,
+  "model_approved": true,
+  "height_note": "rig height = total model height, chosen so the body (head top) stands 2.6 m (2\u2605) / 2.75 m (3\u2605) with the pieces above the head on top",
+  "rig": true
+ },
+ "grunt_common_grenadier": {
+  "name": "Grunt Grenadier (Common form)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "f-grenadier",
+  "height": 2.6,
+  "grade": 0,
+  "form": "grenadier",
+  "updated": 1797349130,
+  "model": true,
+  "model_approved": true,
+  "height_note": "rig height = total model height, chosen so the body (head top) stands 2.6 m (2\u2605) / 2.75 m (3\u2605) with the pieces above the head on top",
+  "rig": true
+ },
+ "grunt_common_demolisher": {
+  "name": "Grunt Demolisher (Common form)",
+  "tier": "mech",
+  "source": "soldier",
+  "approved": "f-demolisher",
+  "height": 2.83,
+  "grade": 0,
+  "form": "demolisher",
+  "updated": 1797349136,
+  "model": true,
+  "model_approved": true,
+  "height_note": "rig height = total model height, chosen so the body (head top) stands 2.6 m (2\u2605) / 2.75 m (3\u2605) with the pieces above the head on top",
   "rig": true
  }
 }

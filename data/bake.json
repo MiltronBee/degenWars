@@ -4919,5 +4919,409 @@
    "grime": 0.4
   },
   "tex_sat": 2.3
+ },
+ "grunt_common_rifleman": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 256,
+  "prop": {
+   "file": "/mnt/echostore/frag-arena/_incoming/Rifle/Rifle.glb",
+   "bone": "RightHand",
+   "from": "RightForeArm",
+   "parent": "RightForeArm",
+   "pose": "idle",
+   "length": 0.4,
+   "forward": 0.05,
+   "roll": 90,
+   "flip": 1,
+   "note": "forearm-mounted cannon (owner's pick); a custom Meshy cannon can replace the Quaternius rifle later"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "hit",
+    4,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "shoot": 14,
+   "hit": 12,
+   "death": 10,
+   "win": 8
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0,
+   "note": "tools/retarget.py unit=soldier: align A-pose arm rest to the UAL T-pose; arm_spread swings hanging arms outwards (deg) to clear the hull"
+  },
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "shoot": "Pistol_Shoot",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "win": "Celebration",
+   "note": "Sources: UAL1.glb. Recovered 2026-12-11 by matching the Grunt's anim.glb clip lengths to UAL1 (the Grunt's original command was not kept)."
+  },
+  "eyes": {
+   "front": [
+    [
+     337,
+     227,
+     36
+    ],
+    [
+     321,
+     349,
+     32
+    ],
+    [
+     408,
+     308,
+     24
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "Common form: amber optics as the Grunt; picks on tools/find-lenses.py render"
+  },
+  "form_of": "soldier",
+  "form_note": "a full model per evolution form (TREES, useFullEvolutionSprites): grunt_<grade>_<form>, the Grunt's clips and rifle"
+ },
+ "grunt_common_sharpshooter": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 256,
+  "prop": {
+   "file": "/mnt/echostore/frag-arena/_incoming/Rifle/Rifle.glb",
+   "bone": "RightHand",
+   "from": "RightForeArm",
+   "parent": "RightForeArm",
+   "pose": "idle",
+   "length": 0.4,
+   "forward": 0.05,
+   "roll": 90,
+   "flip": 1,
+   "note": "forearm-mounted cannon (owner's pick); a custom Meshy cannon can replace the Quaternius rifle later"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "hit",
+    4,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "shoot": 14,
+   "hit": 12,
+   "death": 10,
+   "win": 8
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0,
+   "note": "tools/retarget.py unit=soldier: align A-pose arm rest to the UAL T-pose; arm_spread swings hanging arms outwards (deg) to clear the hull"
+  },
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "shoot": "Pistol_Shoot",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "win": "Celebration",
+   "note": "Sources: UAL1.glb. Recovered 2026-12-11 by matching the Grunt's anim.glb clip lengths to UAL1 (the Grunt's original command was not kept)."
+  },
+  "eyes": {
+   "front": [
+    [
+     361,
+     265,
+     28
+    ],
+    [
+     420,
+     332,
+     20
+    ],
+    [
+     330,
+     376,
+     24
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "Common form: amber optics as the Grunt; picks on tools/find-lenses.py render"
+  },
+  "form_of": "soldier",
+  "form_note": "a full model per evolution form (TREES, useFullEvolutionSprites): grunt_<grade>_<form>, the Grunt's clips and rifle"
+ },
+ "grunt_common_grenadier": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 256,
+  "prop": {
+   "file": "/mnt/echostore/frag-arena/_incoming/Rifle/Rifle.glb",
+   "bone": "RightHand",
+   "from": "RightForeArm",
+   "parent": "RightForeArm",
+   "pose": "idle",
+   "length": 0.4,
+   "forward": 0.05,
+   "roll": 90,
+   "flip": 1,
+   "note": "forearm-mounted cannon (owner's pick); a custom Meshy cannon can replace the Quaternius rifle later"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "hit",
+    4,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "shoot": 14,
+   "hit": 12,
+   "death": 10,
+   "win": 8
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0,
+   "note": "tools/retarget.py unit=soldier: align A-pose arm rest to the UAL T-pose; arm_spread swings hanging arms outwards (deg) to clear the hull"
+  },
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "shoot": "Pistol_Shoot",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "win": "Celebration",
+   "note": "Sources: UAL1.glb. Recovered 2026-12-11 by matching the Grunt's anim.glb clip lengths to UAL1 (the Grunt's original command was not kept)."
+  },
+  "eyes": {
+   "front": [
+    [
+     339,
+     118,
+     40
+    ],
+    [
+     403,
+     202,
+     23
+    ],
+    [
+     305,
+     256,
+     30
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "Common form: amber optics as the Grunt; picks on tools/find-lenses.py render"
+  },
+  "form_of": "soldier",
+  "form_note": "a full model per evolution form (TREES, useFullEvolutionSprites): grunt_<grade>_<form>, the Grunt's clips and rifle"
+ },
+ "grunt_common_demolisher": {
+  "yaw": 55,
+  "elev": 12,
+  "frame": 256,
+  "prop": {
+   "file": "/mnt/echostore/frag-arena/_incoming/Rifle/Rifle.glb",
+   "bone": "RightHand",
+   "from": "RightForeArm",
+   "parent": "RightForeArm",
+   "pose": "idle",
+   "length": 0.4,
+   "forward": 0.05,
+   "roll": 90,
+   "flip": 1,
+   "note": "forearm-mounted cannon (owner's pick); a custom Meshy cannon can replace the Quaternius rifle later"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "shoot",
+    6,
+    false
+   ],
+   [
+    "hit",
+    4,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "shoot": 14,
+   "hit": 12,
+   "death": 10,
+   "win": 8
+  },
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0,
+   "note": "tools/retarget.py unit=soldier: align A-pose arm rest to the UAL T-pose; arm_spread swings hanging arms outwards (deg) to clear the hull"
+  },
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "shoot": "Pistol_Shoot",
+   "hit": "Hit_Chest",
+   "death": "Death01",
+   "win": "Celebration",
+   "note": "Sources: UAL1.glb. Recovered 2026-12-11 by matching the Grunt's anim.glb clip lengths to UAL1 (the Grunt's original command was not kept)."
+  },
+  "eyes": {
+   "front": [
+    [
+     367,
+     161,
+     40
+    ],
+    [
+     424,
+     253,
+     23
+    ],
+    [
+     362,
+     289,
+     26
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "Common form: amber optics as the Grunt; picks on tools/find-lenses.py render"
+  },
+  "form_of": "soldier",
+  "form_note": "a full model per evolution form (TREES, useFullEvolutionSprites): grunt_<grade>_<form>, the Grunt's clips and rifle"
  }
 }

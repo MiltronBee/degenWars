@@ -4895,12 +4895,13 @@ const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.
  'soldier-g1':[.9,1.81],'soldier-g2':[.91,2.02],'soldier-g3':[1.15,2.08],'soldier-g4':[.95,1.98],
  'sniper-g1':[1.32,2.06],'sniper-g2':[1.37,2.27],'sniper-g3':[1.5,2.35],'sniper-g4':[1.34,2.35],
  'drone-g1':[.89,1.55],'drone-g2':[.99,1.12],'drone-g3':[1.05,1.21],'drone-g4':[1.06,1.21],
- 'hacker-g1':[.62,.82],'hacker-g2':[.67,1.01],'hacker-g3':[.67,.97],'hacker-g4':[.69,.95]}; // grade models: the gun tip (the Wasp's
+ 'hacker-g1':[.62,.82],'hacker-g2':[.67,1.01],'hacker-g3':[.67,.97],'hacker-g4':[.69,.95],
+ 'grunt_common_rifleman':[.84,1.93],'grunt_common_sharpshooter':[.96,2.06],'grunt_common_grenadier':[.92,1.88],'grunt_common_demolisher':[.88,2.03]}; // grade models: the gun tip (the Wasp's
  // Rare: its nose; Epic up: the stinger gun under it) or the Deployer's hand, found on their shoot/hack frames
 // a fighter's point in viewport px, read off its drawn body (so camera shake and the finale zoom are included): its muzzle
 // (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot
 function fpt(f,gun){const b=bodyOf(f);if(!b)return null;const r=brect(b);if(!r.width)return null;
- const S=f.k&&SHEETS[f.k],M=S&&(MUZZLE[f.orb?'orb':f.k]||MUZZLE[f.k.split('/')[0]]||f.u&&MUZZLE[f.u.type]); // a kit keeps its grade model's gun
+ const S=f.k&&SHEETS[f.k],M=S&&(MUZZLE[f.orb?'orb':f.k]||MUZZLE[f.k.split(/[\/@]/)[0]]||f.u&&MUZZLE[f.u.type]); // a kit keeps its grade model's gun; a tinted borrowed form (key@gN) its source's
  const gy=S?r.top+S.foot[1]*r.height:r.top+r.height*.82; // gy: the ground under it (a lobbed shot's shadow)
  if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:gy-M[1]*u,gy,m:u/sprScale(f.k)}}
  return {x:r.left+r.width/2,y:r.top+r.height*.45,gy,m:S?r.width/S.frameWidth*S.ppm/sprScale(f.k):r.width/ENEMY_M}}

@@ -245,7 +245,7 @@ Since 11 Dec every grade of every troop has its own 3D model, baked to the same 
 
 For six troops, stars do not change the model; they add a class kit. At 2★ a unit wears its class's kit, striped in its clan's colour (Scrapper Gang red, Iron Bastion mustard, Signal Corps blue); at 3★ the kit grows and adds a red lamp. The kits are 3D pieces fixed to the model's bones, so they move with it.
 
-Since 15 Dec the Grunt drops the kits: each of its 2★ and 3★ forms at each grade gets a full model and sprite sheet of its own (20 sheets: 4 Common, 8 Rare/Epic, 8 Legendary/Prototype; `tools/forms-manifest.py --check` lists them). Until a form is baked the game shows the nearest sheet that exists: the same form at another grade tinted to this grade, then (at 3★) its 2★ form, then the grade's own model. None are baked yet, so 2★ and 3★ Grunts currently show their grade's 1★ model without a kit.
+Since 15 Dec the Grunt drops the kits: each of its 2★ and 3★ forms at each grade gets a full model and sprite sheet of its own (20 sheets: 4 Common, 8 Rare/Epic, 8 Legendary/Prototype; `tools/forms-manifest.py --check` lists them). Until a form is baked the game shows the nearest sheet that exists: the same form at another grade tinted to this grade, then (at 3★) its 2★ form, then the grade's own model. The four Common forms (Rifleman, Sharpshooter, Grenadier, Demolisher) are baked since 15 Dec: each is the approved kit concept rebuilt as one armoured machine, the 3★ forms about 10% taller. The 16 Rare-to-Prototype forms are next; until then those Grunts show their grade's 1★ model.
 
 ### Prototype
 
@@ -537,7 +537,7 @@ The game is one hand-written web page with no engine or framework, which keeps i
 | Area | State |
 | --- | --- |
 | Player units | All 7 units and the Deployer's orbs are 3D models baked to animated sprite sheets (idle, walk, attack, hit, death, win) |
-| Grades and stars | Since 11 Dec: 28 grade models (4 grades above Common for each of the 7 troops), with new Legendary and Prototype weapons, and 140 star-kit sheets (each troop's 2★ and 3★ class kits on all 5 grade models). Grade sheets load in the background on a PC; kit sheets load only when a unit wears one. Since 15 Dec the Grunt uses a full sheet per form and grade instead of kits (`assets/units/grunt_<grade>_<form>/`), listed in `assets/units/forms.json` by the build; none baked yet |
+| Grades and stars | Since 11 Dec: 28 grade models (4 grades above Common for each of the 7 troops), with new Legendary and Prototype weapons, and 140 star-kit sheets (each troop's 2★ and 3★ class kits on all 5 grade models). Grade sheets load in the background on a PC; kit sheets load only when a unit wears one. Since 15 Dec the Grunt uses a full sheet per form and grade instead of kits (`assets/units/grunt_<grade>_<form>/`), listed in `assets/units/forms.json` by the build; the 4 Common forms baked, 16 to go |
 | Enemies | Zombie Horde fully painted and animated (6 enemies). Alien Swarm and Rogue Machines are still vector placeholders |
 | Art pipeline | Concept images, the owner picks and edits one, 3D model (Meshy), rig and animation (Blender), baked sprite sheet. Star kits are built in code from a piece list and fixed to the bones during the bake |
 | Battlefield | Since 8 Dec, on a PC: a painted strip 30 waves long (8 tiles extended from the original field painting), and the army marches a quarter screen forward between waves, with landmarks at the boss waves. A second scene, industrial docks, exists as a preview only. Phones show the original field |
