@@ -264,18 +264,19 @@
  "lancer": {
   "type": "lancer",
   "title": "Lancer",
-  "intro": "Conceptos del Lancer para aprobar antes de hacer los modelos 3D. Igual que el Grunt: cada rareza tiene su base y cada evolución es otra máquina, con su silueta y su arma; conservan los tres ojos redondos. Común: Bulwark y Breaker (las clases de hoy). Raro y Épico: Reaper y Pile Driver (nuevas). Legendario y Prismático: Aegis e Impaler (nuevas). Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "intro": "El Lancer completo, igual que el Grunt: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Lancer de 1★ sí tiene habilidad (Muro de escudos: los aliados justo detrás reciben 40% menos daño a distancia); como en Slotbound, la propuesta es quitársela y compensar con algo de vida. Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
     "name": "Común",
     "colour": "#c8b58a",
-    "note": "las clases de hoy, con cuerpo propio en vez de kit",
+    "note": "Bulwark y Breaker (las clases de hoy)",
     "base": {
      "v": "v1",
      "n": "Lancer",
      "clan": null,
-     "d": "El de siempre: pica larga con taladro y escudo-torre."
+     "d": "El de siempre: pica larga con taladro y escudo-torre.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -283,13 +284,15 @@
        "v": "n-common-bulwark",
        "n": "Bulwark",
        "clan": "bastion",
-       "d": "Escudero ancho: escudo-torre enorme con mirilla y lanza corta. +50% vida, atrae el fuego enemigo."
+       "d": "Escudero ancho con escudo-torre enorme y lanza corta.",
+       "hab": "+50% de vida; atrae el fuego enemigo."
       },
       {
        "v": "n-common-iron-wall",
        "n": "Iron Wall",
        "clan": "bastion",
-       "d": "Fortaleza andante: muro de tres placas con almenas y lámpara. Devuelve 15% del daño cuerpo a cuerpo."
+       "d": "Fortaleza andante: muro de tres placas con almenas.",
+       "hab": "Devuelve 15% del daño cuerpo a cuerpo que recibe."
       }
      ],
      [
@@ -297,16 +300,22 @@
        "v": "n-common-breaker",
        "n": "Breaker",
        "clan": "gang",
-       "d": "Brutal sin escudo: martillo-pica a dos manos, hombreras con púas. +60% daño."
+       "d": "Brutal sin escudo: martillo-pica a dos manos.",
+       "hab": "+60% de daño."
       },
       {
        "v": "n-common-wrecker",
        "n": "Wrecker",
        "clan": "gang",
-       "d": "Demoledor gigante: bola de demolición con grúa y puño hidráulico. +30% daño a élites y jefes."
+       "d": "Demoledor gigante: bola de demolición y puño hidráulico.",
+       "hab": "+30% de daño a élites y jefes."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Plating",
+     "d": "recibe 2.5% (I) a 12% (V) menos daño."
+    }
    },
    {
     "g": "raro",
@@ -315,9 +324,10 @@
     "note": "clases nuevas: Reaper (Reclaimers) y Pile Driver (Foundry)",
     "base": {
      "v": "g1",
-     "n": "Lancer Raro",
+     "n": "Halberdier",
      "clan": null,
-     "d": "Reacondicionado: azul acero, ojos cian."
+     "d": "Reacondicionado: azul acero, ojos cian.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -325,13 +335,15 @@
        "v": "n-rare-reaper",
        "n": "Reaper",
        "clan": "reclaim",
-       "d": "Segador alto y flaco con guadaña-glaive. Se cura con parte del daño que hace."
+       "d": "Segador alto y flaco con guadaña-glaive.",
+       "hab": "+25% de daño; se cura 20% del daño que hace."
       },
       {
        "v": "n-rare-grim-harvester",
        "n": "Grim Harvester",
        "clan": "reclaim",
-       "d": "Cosechador con guadaña de sierra y tanque verde de piezas. Cada baja lo cura."
+       "d": "Cosechador con guadaña de sierra y tanque de piezas.",
+       "hab": "Cada baja lo cura 15% de su vida máxima."
       }
      ],
      [
@@ -339,58 +351,73 @@
        "v": "n-rare-pile-driver-b",
        "n": "Pile Driver",
        "clan": "foundry",
-       "d": "Embestidor industrial: lanza-pistón hidráulica y caldera. Cada 3er golpe aturde."
+       "d": "Embestidor industrial: lanza-pistón hidráulica y caldera.",
+       "hab": "+30% de daño, ataca 20% más lento; cada 3er golpe aturde 0.8 s."
       },
       {
        "v": "n-rare-siege-ram",
        "n": "Siege Ram",
        "clan": "foundry",
-       "d": "Ariete andante con dos cilindros de impacto. Cada 4º golpe, onda de choque que aturde alrededor."
+       "d": "Ariete andante con dos cilindros de impacto.",
+       "hab": "Cada 4º golpe, onda de choque: 60% de daño a los enemigos a 8 m y los aturde 0.5 s."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Shield Bash",
+     "d": "18% por golpe: aturde al objetivo 0.6 s (I) a 1.4 s (V)."
+    }
    },
    {
     "g": "epico",
     "name": "Épico",
     "colour": "#d2a6d6",
-    "note": "mismas clases que el Raro, diseño de fundición, ojos violeta",
+    "note": "clases nuevas: Hookblade (Reclaimers) y Steamhammer (Foundry)",
     "base": {
      "v": "g2",
-     "n": "Lancer Épico",
+     "n": "Juggernaut",
      "clan": null,
-     "d": "Blindado en la fundición: óxido, hombreras anchas, ojos violeta."
+     "d": "Blindado en la fundición: óxido, hombreras anchas, ojos violeta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
       {
-       "v": "n-epic-reaper",
-       "n": "Reaper",
+       "v": "n-epic-hookblade",
+       "n": "Hookblade",
        "clan": "reclaim",
-       "d": "Segador de fundición: rejilla de horno en el pecho, glaive de cuchilla y cadenas con ganchos."
+       "d": "Segador de fundición: rejilla de horno en el pecho, glaive y cadenas con ganchos.",
+       "hab": "+35% de daño; sus ganchos marcan: el objetivo recibe 15% más daño por 3 s."
       },
       {
-       "v": "n-epic-grim-harvester-b",
-       "n": "Grim Harvester",
+       "v": "n-epic-butcher-b",
+       "n": "Butcher",
        "clan": "reclaim",
-       "d": "Cosechador enorme: guadaña de doble hoja, jaula de piezas y garras."
+       "d": "Carnicero enorme: guadaña de doble hoja, jaula de piezas y garras.",
+       "hab": "Sus golpes barren: los enemigos a 6 m del objetivo reciben 50%."
       }
      ],
      [
       {
-       "v": "n-epic-pile-driver-b",
-       "n": "Pile Driver",
+       "v": "n-epic-steamhammer-b",
+       "n": "Steamhammer",
        "clan": "foundry",
-       "d": "Embestidor de vapor con cabeza de ariete al rojo vivo."
+       "d": "Martillo de vapor con cabeza de ariete al rojo vivo.",
+       "hab": "+40% de daño, ataca 15% más lento; cada 4º golpe es pesado (×1.8)."
       },
       {
-       "v": "n-epic-siege-ram-b",
-       "n": "Siege Ram",
+       "v": "n-epic-anvil-b",
+       "n": "Anvil",
        "clan": "foundry",
-       "d": "Forja-ariete andante con cabeza incandescente gigante y grietas de metal fundido."
+       "d": "Yunque andante: forja-ariete con cabeza incandescente y grietas de metal fundido.",
+       "hab": "Recibe 20% menos daño; al recibir un golpe cuerpo a cuerpo, 20% de aturdir al atacante 0.5 s."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Reactive Armor",
+     "d": "devuelve 15% (I) a 45% (V) del daño cuerpo a cuerpo que recibe."
+    }
    },
    {
     "g": "legendario",
@@ -399,9 +426,10 @@
     "note": "clases nuevas: Aegis e Impaler (Black Box)",
     "base": {
      "v": "g3",
-     "n": "Lancer Legendario",
+     "n": "Paladin",
      "clan": null,
-     "d": "As condecorado: marfil y latón, cresta, ojos dorados."
+     "d": "As condecorado: marfil y latón, cresta, ojos dorados.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -409,13 +437,15 @@
        "v": "n-legendary-aegis",
        "n": "Aegis",
        "clan": "blackbox",
-       "d": "Guardián noble: escudo de cometa con proyector violeta y lanza. Los aliados cerca reciben menos daño."
+       "d": "Guardián noble: escudo de cometa con proyector violeta y lanza.",
+       "hab": "+40% de vida; los aliados a 10 m reciben 10% menos daño."
       },
       {
        "v": "n-legendary-sentinel-prime-b",
        "n": "Sentinel Prime",
        "clan": "blackbox",
-       "d": "Paladín con escudo de tres cristales y halo. Una vez por batalla se vuelve invulnerable."
+       "d": "Paladín con escudo de tres cristales y halo.",
+       "hab": "Una vez por batalla, al bajar de 40% de vida, se vuelve invulnerable 3 s."
       }
      ],
      [
@@ -423,58 +453,73 @@
        "v": "n-legendary-impaler",
        "n": "Impaler",
        "clan": "blackbox",
-       "d": "Lancero letal sin escudo: arpón-pica con carrete. Su golpe atraviesa al enemigo de atrás."
+       "d": "Lancero letal sin escudo: arpón-pica con carrete.",
+       "hab": "+40% de daño; su golpe atraviesa: el enemigo de atrás recibe 50%."
       },
       {
        "v": "n-legendary-godspear",
        "n": "Godspear",
        "clan": "blackbox",
-       "d": "Campeón con lanza gigante envuelta en energía violeta. Cada 3er golpe empala y clava al objetivo."
+       "d": "Campeón con lanza gigante envuelta en energía violeta.",
+       "hab": "Cada 3er golpe empala: 250% de daño y clava al objetivo 1 s."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Unbreakable",
+     "d": "una vez por batalla, al caer se reinicia con 40% (I) a 80% (V) de vida."
+    }
    },
    {
     "g": "prismatico",
     "name": "Prismático",
     "colour": "#ff7ad9",
-    "note": "antes Prototipo; mismas clases que el Legendario, máquinas nuevas de cristal",
+    "note": "clases nuevas: Shardwarden y Shardblade (Black Box)",
     "base": {
      "v": "g4",
-     "n": "Lancer Prismático",
+     "n": "Prismarch",
      "clan": null,
-     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta."
+     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
       {
-       "v": "n-prismatic-aegis-b",
-       "n": "Aegis",
+       "v": "n-prismatic-shardwarden-b",
+       "n": "Shardwarden",
        "clan": "blackbox",
-       "d": "Guardián de cristal: escudo de prisma translúcido y lanza con punta de cristal."
+       "d": "Guardián alto y delgado: anillo de cristales flotando como barrera y glaive de cristal.",
+       "hab": "Cada 8 s, el aliado con menos vida recibe un escudo de cristal de 15% de su vida máxima."
       },
       {
-       "v": "n-prismatic-sentinel-prime-b",
-       "n": "Sentinel Prime",
+       "v": "n-prismatic-halo-sovereign-b",
+       "n": "Halo Sovereign",
        "clan": "blackbox",
-       "d": "Caballero prisma: escudo de tres cristales, corona de púas y lanza de cristal."
+       "d": "Soberano con halo de cristal a la espalda, faldón de prismas y báculo.",
+       "hab": "Al empezar y cada 15 s, todos los aliados a 12 m reciben un escudo de 10% de su vida máxima."
       }
      ],
      [
       {
-       "v": "n-prismatic-impaler-b",
-       "n": "Impaler",
+       "v": "n-prismatic-shardblade-b",
+       "n": "Shardblade",
        "clan": "blackbox",
-       "d": "Lancero aguja: arpón de cristal que brilla magenta y carcaj de puntas de cristal."
+       "d": "Duelista veloz: cuchillas de cristal en lugar de manos.",
+       "hab": "Ataca 35% más rápido."
       },
       {
-       "v": "n-prismatic-godspear-b",
-       "n": "Godspear",
+       "v": "n-prismatic-seraph-b",
+       "n": "Seraph",
        "clan": "blackbox",
-       "d": "Campeón radiante: lanza con un prisma que abre la luz en abanico y aletas de cristal."
+       "d": "Maestro de espada con cuatro alas de cristal y espadón.",
+       "hab": "Cada 5º golpe, una ola de cristal: 120% de daño a todos los enemigos a 6 m."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Aegis Protocol",
+     "d": "mientras sigue en pie, la primera vez que un aliado caería se queda con 1 de vida, intocable 0.8 s (I) a 2 s (V)."
+    }
    }
   ]
  },
