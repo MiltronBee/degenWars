@@ -326,7 +326,7 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .fu.sp.dead{opacity:0;transform:translate(var(--tx),var(--ty));transition:opacity .6s 1.1s}
 .fu.stow{opacity:0}
 /* orbs: a faint rim glow in their role colour, so you can tell them apart (and from the mud) */
-.fu.orb .sheet{filter:drop-shadow(0 0 2.5px var(--oc))}.fu.orb-scout{--oc:#66c8ff}.fu.orb-mark{--oc:#ff5a5a}.fu.orb-patch{--oc:#7fe08a}.fu.orb-jam{--oc:#ffc23d}
+.fu.orb .sheet{filter:drop-shadow(0 0 2.5px var(--oc))}.fu.orb-scout{--oc:#66c8ff}.fu.orb-mark{--oc:#ff5a5a}.fu.orb-patch{--oc:#7fe08a}.fu.orb-jam{--oc:#ffc23d}.fu.orb-drone{--oc:#66c8ff}.fu.orb-drone .sheet{scale:.6}.fu.orb-turret{--oc:#ff9a3d}.fu.orb-turret .sheet{scale:1.3}.fu.orb-crystal{--oc:#c9a6ff}
 .fu .ring{opacity:0;transition:opacity .3s;position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(183,140,255,.4);background:radial-gradient(closest-side,transparent 80%,rgba(183,140,255,.12));pointer-events:none}
 .fu .ring::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px dashed rgba(183,140,255,.7);opacity:0;animation:aura 2.4s ease-in-out infinite} /* the pulse, as opacity (GPU) */
 #field .fu.sel .ring{opacity:1}#field .fu.sp:not([data-id]) .ring{opacity:.45}
@@ -1862,8 +1862,8 @@ const UNITS={
  sniper:{n:'Longshot',w:15,hp:24,atk:19,cd:1800,role:'snipe',c:'#53d1ff',d:'#1a6f99',row:1,tip:'Backline rail-rifle with the longest reach. Its class abilities start at 2★.'},
  outrider:{n:'Outrider',w:14,hp:58,atk:10,cd:950,role:'melee',charge:1,c:'#ff8a4c',d:'#9a3a0a',row:0,tip:'Fast flanker. Its class abilities start at 2★.'},
  drone:{n:'Wasp',w:12,hp:30,atk:7,cd:900,role:'ranged',fly:1,c:'#e0e070',d:'#6a6a20',row:1,tip:'Flies over the lines and strafes: melee enemies cannot reach it while a ground unit stands, at every star. Its class abilities start at 2★.'},
- hacker:{n:'Deployer',w:11,hp:26,atk:3,cd:1500,role:'ranged',orbs:1,c:'#ff6b9a',d:'#a8204e',row:1,tip:'Launches orbs: scout (reveals the enemy wave), mark, patch, jam. Keep it behind Lancers.'},
- commander:{n:'Commander',w:8,hp:95,atk:20,cd:1300,role:'melee',aura:1,c:'#b78cff',d:'#5a2fa8',row:0,tip:'Leader. Allies within its aura hit 20% harder at every star. Its class abilities start at 2★.'},
+ hacker:{n:'Deployer',w:11,hp:26,atk:3,cd:1500,role:'ranged',orbs:1,c:'#ff6b9a',d:'#a8204e',row:1,tip:'Launches orbs: scout (reveals the enemy wave), mark, patch, jam, at every star. Keep it behind Lancers. Its class abilities start at 2★.'},
+ commander:{n:'Commander',w:8,hp:95,atk:20,cd:1300,role:'melee',aura:.5,c:'#b78cff',d:'#5a2fa8',row:0,tip:'Leader. Allies within its aura hit 50% harder at every star. Its class abilities start at 2★.'},
  // dev panel only (dev:1 keeps it out of TYPES: no slot symbol, summons, shop or sim): a straw target on your side
  tdummy:{n:'Training Dummy',w:0,hp:400,atk:0,cd:1e9,role:'melee',c:'#c9a86a',d:'#6b4a2a',row:0,dev:1,still:1,immortal:1,tip:'Dev panel: it stands still, never attacks and never falls. Put it in front to watch how the enemies hit.'},
 };
@@ -1937,6 +1937,19 @@ const TREES={
    {id:'flicker',n:'Flicker',clan:'blackbox',id3:'mirage',t3:'Mirage',d:'+25% damage, dodges 25% of hits; a dodge ripostes for 50%',atk:1.25,dodge:.25,riposte:.5}]]},
  // the Commander (owner 2026-12-15 approved its page): its Command aura stays at every star (a troop trait, as the Wasp's flight and the
  // Deployer's orbs); noBase drops only its heavy 4th blow; own classes per grade
+ // the Deployer (owner 2026-12-15 approved its page): its orbs stay at every star (its troop trait: it fights through them), own classes
+ // per grade. Micro-drones, sentry turrets and the crystal orb are orb fighters too (ORBS drone/turret/crystal, made in fightInit)
+ hacker:{id:'deployer',codex:'unit.hacker',useFullEvolutionSprites:true,base:['Deployer','Rigger','Dynamo','Savant','Quartz'],trait:'orbs',bands:[
+  [{id:'swarmer',n:'Swarmer',clan:'signal',id3:'hivemind',t3:'Hivemind',d:'Launches one extra orb',extraOrb:1},
+   {id:'overseer',n:'Overseer',clan:'bastion',id3:'architect',t3:'Architect',d:'Its orbs are twice as strong',orbPow:2}],
+  [{id:'tinker',n:'Tinker',clan:'reclaim',id3:'patchwork',t3:'Patchwork',d:'Orbs 60% stronger; every 6 s it repairs 5% HP to the most wounded ally',tinker:.05,orbPow:1.6},
+   {id:'kettle',n:'Kettle',clan:'foundry',id3:'cauldron',t3:'Cauldron',d:'Orbs 60% stronger; they burn whatever they touch: 50% of an orb hit more over 2 s',orbBurn:.5,orbPow:1.6}],
+  [{id:'beekeeper',n:'Beekeeper',clan:'reclaim',id3:'broodmother',t3:'Broodmother',d:'Releases a swarm of 3 micro-drones that sting enemies every second',bees:3},
+   {id:'rivet',n:'Rivet',clan:'foundry',id3:'foreman',t3:'Foreman',d:'Orbs 30% stronger; at the start of a battle it sets down a sentry turret that shoots',turrets:1,orbPow:1.3}],
+  [{id:'conductor',n:'Conductor',clan:'blackbox',id3:'maestro',t3:'Maestro',d:'Orbs 50% stronger; they guard: allies within 12 m of it take 15% less damage from ranged attacks',cond:.15,orbPow:1.5},
+   {id:'cipher',n:'Cipher',clan:'blackbox',id3:'enigma',t3:'Enigma',d:'Orbs twice as strong; its jam orb confuses: the target attacks its own allies for 1 s',cipher:1000,orbPow:2}],
+  [{id:'glimmer',n:'Glimmer',clan:'blackbox',id3:'beacon',t3:'Beacon',d:'Orbs 60% stronger; its mark orb also blinds: the target misses 30% of its attacks for 2 s',glimmer:2000,orbPow:1.6},
+   {id:'orrery',n:'Orrery',clan:'blackbox',id3:'constellation',t3:'Constellation',d:'Orbs 55% stronger; one more crystal orb, whose shot bounces to 2 more enemies (40%)',orrery:.4,orbPow:1.55}]]},
  // the Wasp (owner 2026-12-15 approved its page): Flight stays at every star (its troop trait), own classes per grade
  drone:{id:'wasp',codex:'unit.drone',useFullEvolutionSprites:true,base:['Wasp','Kestrel','Buzzard','Falcon','Prismwing'],trait:'fly',bands:[
   [{id:'hornet',n:'Hornet',clan:'signal',id3:'stinger',t3:'Stinger',d:'+50% damage',atk:1.5},
@@ -1977,8 +1990,14 @@ const ORBS={
  mark:{n:'Mark orb',c:'#ff5a5a',tip:'Marks a target: it takes 30% more damage.'},
  patch:{n:'Patch orb',c:'#7fe08a',tip:'Repairs the most damaged ally.'},
  jam:{n:'Jam orb',c:'#ffc23d',tip:'Jams an enemy: it attacks slower.'},
+ // the Deployer's classes (TREES.hacker): drawn with an orb sheet (k), their own name, colour and shot
+ drone:{n:'Micro-drone',c:'#66c8ff',sk:'scout',tip:'A Beekeeper\'s micro-drone: it stings the nearest enemy.'},
+ turret:{n:'Sentry turret',c:'#ff9a3d',sk:'bolt',tip:'A Rivet\'s sentry turret: it stays where it was set down and shoots.'},
+ crystal:{n:'Crystal orb',c:'#c9a6ff',sk:'scout',tip:'An Orrery\'s crystal orb: its shot bounces to 2 more enemies.'},
 };
 const ORB_ORDER=['scout','mark','patch','jam'];
+// the Deployer's classes (TREES.hacker), fitted in the sim against the old Swarmer and Overseer at each grade (2026-12-15)
+const BEE={atk:1.6,cd:1000},TURRET={hp:.5,atk:4,cd:1200},CAULDRON=.8,PATCHWORK=.1,MAESTRO=.2,ENIGMA=4000,BEACON=.08,CONSTELLATION=.3;
 const STAR3={hp:1.25,atk:1.2}; // 3★ is a fixed upgrade of the 2★ class (Slotbound): +25% HP, +20% damage, and the class's 3★ name
 // Clans (Slotbound's factions; docs/design.md "Clans v2", owner 2026-12-03): every 2★ class (and its 3★ form) belongs to one
 // clan; 1★ units have none. As in Slotbound, where each grade's families lead to other factions, the clan comes from the class
@@ -2481,7 +2500,7 @@ function stats(u){
   if(f.sg==='Lamprey')f.leech=(f.leech||0)+.15; // Lamprey: heals 40% of its damage
   if(f.sg==='Butcher')f.cleave=Math.max(f.cleave||0,.35);if(f.sg==='Anvil')f.dr=1-(1-(f.dr||0))*.85}
  if(P){if(P.leech)f.leech=(f.leech||0)+P.leech;if(P.thorns)f.thorns=(f.thorns||0)+P.thorns;if(P.stun3)f.stun3=P.stun3; // the evolution trees' classes
-  for(const k of['mark','heavy4','ward','shard','reload','splK','splR','harpoon','burnAll','vanish','blind','split','low','ram','vulture','leap','flash','riposte','warcry','chief','steam','grave','crush','regent','crit3','diadem','gemini','weaken','slag','omark','bounce','medusa'])if(P[k])f[k]=P[k];
+  for(const k of['mark','heavy4','ward','shard','reload','splK','splR','harpoon','burnAll','vanish','blind','split','low','ram','vulture','leap','flash','riposte','warcry','chief','steam','grave','crush','regent','crit3','diadem','gemini','weaken','slag','omark','bounce','medusa','tinker','orbBurn','bees','turrets','cond','cipher','glimmer','orrery'])if(P[k])f[k]=P[k];
   if(P.arc){f.chain=Math.max(f.chain||0,P.arc);f.chainN=Math.max(f.chainN||0,2)} // Arc Rifle: Chain Spark's arc
   if(P.pierce){f.pierce=Math.max(f.pierce||0,P.pierce);f.pierceN=(f.pierceN||0)+1}} // Apex Hunter: finishes off a non-boss enemy its hit leaves at 20% HP or less (as Executioner)
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role==='snipe'&&nb.includes('snipe')?'ranged':b.role},f);
@@ -3902,7 +3921,7 @@ const BASEAB={
  outrider:{n:'Drill charge',d:'Its first blow hits double; every 4th blow is heavy (×1.6).'},
  drone:{n:'Flight',d:'Melee enemies cannot reach it while a ground unit still stands.'},
  hacker:{n:'Orbs',d:'Scout and mark orbs at 1★, patch at 2★, jam at 3★.'},
- commander:{n:'Command aura',d:'Allies within its aura hit 20% harder.'},
+ commander:{n:'Command aura',d:'Allies within its aura hit 50% harder.'},
  tdummy:{n:'Straw target',d:'Stands still, never attacks and never falls.'},
 };
 // 3★ class signatures, by 3★ form: stats() sets f.sg, and step, procs, hurt and battleSetup read it
@@ -3911,6 +3930,11 @@ const SIG={Sharpshooter:'Every 3rd shot fires twice.',Demolisher:'Its blasts mar
  Drillhead:'A kill recharges its drill charge.',Reaver:'Enemies it hits attack 15% slower for 2 s.',Stinger:'Shoots 2 enemies at once (the second at half damage).',
  Payload:'When it falls it drops a bomb on its target: 3× its damage in an area.',Hivemind:'Its patch orbs heal twice as much.',Architect:'At the start of a battle it shields the 2 nearest allies for 15% of their HP.',
  Warmaster:'Its aura also cuts the damage allies take by 10%.',
+ // the Deployer's forms (owner 2026-12-15; Hivemind and Architect were already here)
+ Patchwork:'At the start and every 15 s, a pulse repairs 10% HP to every ally within 10 m.',Cauldron:'Every 3rd orb hit boils over: 80% of it to every enemy within 6 m.',
+ Broodmother:'Each enemy that falls lets 2 more micro-drones out (up to 8).',Foreman:'Sets down 2 turrets, and repairs them 10% every 15 s.',
+ Maestro:'Every 10 s, every ally attacks 20% faster for 3 s.',Enigma:'Every 15 s it hacks the strongest enemy: it fights for you for 4 s.',
+ Beacon:'At the start and every 12 s, a flash shields allies within 12 m with 8% of their HP.',Constellation:'Its orbs link with beams: enemies between them take 30% of its damage every second.',
  // the Wasp's forms (owner 2026-12-15; Stinger and Payload were already here)
  Condor:'Every 3rd shot, its magnet stuns the target 1 s.',Leviathan:'Every 4th shot, a bomb rain: 60% to every enemy within 8 m of the target.',
  Lamprey:'Heals 40% of the damage it deals; what it cannot take heals the most wounded ally.',Phoenix:'Once a battle, when it falls, it is reborn with 40% HP and bursts: 100% to every enemy within 8 m.',
@@ -4418,10 +4442,18 @@ function battleSetup(){
  // Foundry works through iv(), the Black Box in battleTick
  const CB=clanBonus();
  for(const f of P){const c=clanOf(f.u),v=c&&CB[c];if(!v)continue;if(c==='bastion')f.sh0=v;else if(c==='gang')f.exec=v;else if(c==='signal')f.sig=v;else if(c==='reclaim')f.reap=v}
- // Each Deployer launches its orbs one by one: Lv1 scout+mark, Lv2 +patch, Lv3 +jam (Swarmer: one more).
+ // Each Deployer launches its orbs one by one: Lv1 scout+mark, Lv2 +patch, Lv3 +jam (Swarmer: one more). Its classes add their own (TREES.hacker).
  for(const h of P.filter(f=>f.orbs)){const L=LV[h.u.lvl],pw=h.orbPow||1,n=Math.min(4,1+h.u.lvl+(h.extraOrb||0));
   ORB_ORDER.slice(0,n).forEach((r,i)=>P.push({orb:r,k:'orb-'+r,owner:h,side:'P',fly:1,launch:500+i*650,x:h.x,y:h.y,
-   maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:Math.round(7*L*pw*(r==='patch'&&h.sg==='Hivemind'?2:1)),cd:1600,role:'orb',rng:28,spd:12}))}
+   maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:Math.round(7*L*pw*(r==='patch'&&h.sg==='Hivemind'?2:1)),cd:1600,role:'orb',rng:28,spd:12}))
+  const ob=(r,k,o)=>Object.assign({orb:r,k:'orb-'+k,owner:h,side:'P',fly:1,launch:500,x:h.x,y:h.y,maxHp:Math.round(12*L*pw),atk:Math.round(3*L*pw),heal:0,cd:1600,role:'orb',rng:28,spd:12},o);
+  // Beekeeper: 3 micro-drones (Broodmother: 8 more wait, 2 come out with each enemy that falls)
+  if(h.bees){for(let i=0;i<h.bees;i++)P.push(ob('drone','scout',{launch:800+i*250,maxHp:Math.round(6*L*pw),atk:Math.round(BEE.atk*L*pw),cd:BEE.cd,rng:14,spd:16}));
+   if(h.sg==='Broodmother')for(let i=0;i<8;i++)P.push(ob('drone','scout',{launch:Infinity,brood:1,hid:1,maxHp:Math.round(6*L*pw),atk:Math.round(BEE.atk*L*pw),cd:BEE.cd,rng:14,spd:16}))}
+  // Rivet: a sentry turret set down in front of it (Foreman: two), on the ground, never moving
+  for(let i=0;i<(h.turrets?h.sg==='Foreman'?2:1:0);i++)P.push(ob('turret','jam',{launch:300+i*300,turret:1,fly:0,spd:0,maxHp:Math.round(h.maxHp*TURRET.hp),atk:Math.round(TURRET.atk*L*pw),cd:TURRET.cd,rng:38}))
+  if(h.orrery)P.push(ob('crystal','scout',{launch:500+n*650,bnc:h.orrery})) // Orrery: the crystal orb
+  if(h.sg==='Constellation')for(const x of P)if(x.owner===h&&x.orb!=='patch')x.rng=12} // Constellation: its orbs close in, so their beams cross the enemy lines
  const E=R.enemies.map(e=>Object.assign({},e,{side:'E',x:e.x+30,k:eKey(e.t),enemy:1}));
  // Prototype imprints that act before the fight: Supreme Command (the army), Weak Point Scan (the wave), Blitz Protocol (its clock)
  const best=k=>P.reduce((m,f)=>Math.max(m,f[k]||0),0),cmd=best('command'),scan=best('scan');
@@ -4484,11 +4516,12 @@ function step(f,dt){
  if(f.brn&&F.t<=f.brn.until&&F.t>=f.brn.next){f.brn.next+=1000;hurt(f,f.brn.dps,f.brn.src.side,f.brn.src,0,{dot:1,col:BURN_C});if(f.hp<=0)return} // Plasma Gunner's burn
  if(f.regrow&&(f.rgT=(f.rgT??5000)-dt)<=0){f.rgT+=5000;regrow(f)} // Regrowth
  if(f.stunT>F.t){f.moving=0;return} // Shield Bash, Stasis Round
- const foes=alive(f.side==='P'?F.E:F.P).filter(a=>!a.hid),friends=alive(f.side==='P'?F.P:F.E);
+ let foes=alive(f.side==='P'?F.E:F.P).filter(a=>!a.hid),friends=alive(f.side==='P'?F.P:F.E);
+ if(f.cfT>F.t)foes=friends.filter(a=>a!==f&&!a.hid&&!a.orb); // Cipher / Enigma: confused, it attacks its own side
 if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationary units stop here
  if(!foes.length)return;
  if(f.orb){if(F.t<f.launch||f.owner.hp<=0&&!f.out){f.x=f.owner.x+1.5;f.y=f.owner.y-1;if(f.owner.hp<=0)f.hp=0;return}
-  if(!f.out){f.out=1;f.el&&f.el.classList.remove('stow');floatTxt(f,f.orb.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
+  if(!f.out){f.out=1;f.hid=0;if(f.turret){f.x=f.owner.x+8;f.y=Math.max(YMIN,Math.min(YMAX,f.owner.y+(F.P.filter(x=>x.turret&&x.owner===f.owner).indexOf(f)?5:-3)))}f.el&&f.el.classList.remove('stow');floatTxt(f,ORBS[f.orb].n.toUpperCase(),ORBS[f.orb].c);orbLaunch(f)}}
  // Jam Rounds slow it; Relentless (hits in a row) and Frenzy (after a kill) hasten it
  const sl=f.slowT>F.t?1-f.slowK:1,hs=(1+(f.relent||0)*(f.relN||0))*(f.frzT>F.t?1+f.frenzy:1)*(f.khT>F.t?1+f.tKH:1)*(f.carT>F.t?1+.25*f.carN:1)*(f.wcT>F.t?1+f.wcK:1); // + Carrion, + War cry // + Kill Haste
  f.tm=Math.min(f.cd,f.tm+dt*(f.sig?1+f.sig*(tsd(f.side).sigDown?.5:1):1)*sl*hs*teamHaste(f)); // Signal Corps: faster, and half of it once one of its units has fallen
@@ -4506,13 +4539,13 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  // melee enemies cannot reach flyers (Wasps, orbs) while any ground unit still stands
  if(!tgt){const pool=(f.enemy||F.pvp)&&f.rng<=12&&foes.some(a=>!a.fly)?foes.filter(a=>!a.fly):foes;tgt=closest(f,pool)}
  const d=dist(f,tgt);f.tgt=tgt;if(Math.abs(tgt.x-f.x)>.5)f.face=tgt.x<f.x?-1:1;
- if(d>f.rng){if(f.orbit||f.tSiege||f.rootT>F.t){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl*(f.leap&&!f.leapt?3:1));if(f.leap&&!f.leapt&&f.x0==null){f.x0=f.x;floatTxt(f,'LEAP',CLANS.blackbox.c)}f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
+ if(d>f.rng){if(f.orbit||f.tSiege||f.turret||f.rootT>F.t){f.moving=0;return}const m=Math.min(d-f.rng+.1,f.spd*dt/1000*sl*(f.leap&&!f.leapt?3:1));if(f.leap&&!f.leapt&&f.x0==null){f.x0=f.x;floatTxt(f,'LEAP',CLANS.blackbox.c)}f.x+=(tgt.x-f.x)/d*m;f.y+=(tgt.y-f.y)/d*m;f.moving=1;return}
  f.moving=0;if(f.leap&&!f.leapt){f.leapt=1;f.invT=Math.max(f.invT||0,F.t+1500)} // Valkyrie: untouchable 1.5 s as it lands
 if(f.tm<f.cd)return;f.tm=0;
  atkAnim(f);
  if(heal){const h=Math.min(f.heal,tgt.maxHp-tgt.hp);tgt.hp+=h;shot(f,tgt,shotKind(f,1));floatTxt(tgt,'+'+h,'#3ddc97');return}
- if(f.orb==='mark'){tgt.markT=F.t+3500;shot(f,tgt);floatTxt(tgt,'MARKED','#ff5a5a');return}
- if(f.orb==='jam'){tgt.tm=Math.min(tgt.tm,-tgt.cd*.6);shot(f,tgt);floatTxt(tgt,'JAMMED','#ffc23d');return}
+ if(f.orb==='mark'){tgt.markT=F.t+3500;shot(f,tgt);floatTxt(tgt,'MARKED','#ff5a5a');orbHit(f,tgt,foes);return}
+ if(f.orb==='jam'){tgt.tm=Math.min(tgt.tm,-tgt.cd*.6);shot(f,tgt);floatTxt(tgt,'JAMMED','#ffc23d');orbHit(f,tgt,foes);return}
  if(f.rng>12)shot(f,tgt);
  // damage bonuses: Outrider charge (first blow), heavy every 4th blow, Commander aura nearby
  // big = the game's "critical" blows (charge and heavy): they get hitstop, camera shake and a big number
@@ -4539,6 +4572,7 @@ if(f.tm<f.cd)return;f.tm=0;
  if(f.cleave)for(const a of foes)if(a!==tgt&&dist(a,tgt)<=6&&!hits.some(h=>h[0]===a))hits.push([a,f.cleave]); // Cleave
  if(f.sg==='Stinger'){const o=foes.filter(a=>a!==tgt&&dist(f,a)<=f.rng&&!hits.some(h=>h[0]===a)).sort((a,b)=>dist(f,a)-dist(f,b))[0];if(o){hits.push([o,.5]);shot(f,o)}} // Stinger: a second target at half damage
  for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);f.penNow=0;
+ if(f.orb){orbHit(f,tgt,foes);return}
  if(f.sg==='Demolisher')for(const [a] of hits)if(a.hp>0)a.dmT=F.t+2000; // Demolisher: its blasts mark what they hit
  if(f.mark&&tgt.hp>0)tgt.dmT=Math.max(tgt.dmT||0,F.t+f.mark); // Hookblade: its hooks mark (the same +15%)
  if(f.weaken&&tgt.hp>0){tgt.wkT=F.t+3000;tgt.wkK=Math.max(tgt.wkT>F.t?tgt.wkK||0:0,f.weaken)} // Magpie: its shots weaken
@@ -4551,8 +4585,15 @@ if(f.tm<f.cd)return;f.tm=0;
  if(f.u&&!f.orb)procs(f,tgt,foes,f.atk*mul);
  const cor=tsd(f.side).corr;if(cor&&f.u&&!f.orb&&tgt.hp>0)hurt(tgt,tgt.maxHp*cor*(tgt.boss?.25:1),f.side,f,0,{dot:1,col:GLIT[4]}); // Corrosive Swarm
 }
+// the Deployer's classes, on each hit of one of its orb fighters (orbs, micro-drones, turrets, the crystal orb)
+function orbHit(f,tgt,foes){const h=f.owner;if(!h)return;
+ if(h.orbBurn&&tgt.hp>0)ignite(tgt,f.atk*h.orbBurn/2,h); // Kettle: its orbs burn
+ if(h.sg==='Cauldron'&&(h.cauN=(h.cauN||0)+1)%3===0){floatTxt(tgt,'BOIL OVER',BURN_C);ringAt(tgt,BURN_C,70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=6)hurt(a,f.atk*CAULDRON,h.side,h,0,{dot:1,col:BURN_C})} // Cauldron: every 3rd orb hit
+ if(f.orb==='mark'&&h.glimmer&&tgt.hp>0){if(!(tgt.blindT>F.t))floatTxt(tgt,'BLINDED',GLIT[4]);tgt.blindT=F.t+h.glimmer} // Glimmer
+ if(f.orb==='jam'&&h.cipher&&tgt.hp>0&&!tgt.boss){tgt.cfT=F.t+h.cipher;floatTxt(tgt,'CONFUSED',CLANS.blackbox.c)} // Cipher
+ if(f.bnc){let p=tgt;const done=[tgt];for(let i=0;i<2;i++){const o=foes.filter(a=>a.hp>0&&!done.includes(a)&&dist(a,p)<=12).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(!o)break;chainFx(p,o);hurt(o,f.atk*f.bnc,h.side,f,0);done.push(o);p=o}}} // Orrery: the crystal orb's shot bounces
 // team-wide attack speed (Prototype imprints, teamFx): Suppression slows every enemy, Blitz Protocol hastens the army's opening
-const teamHaste=f=>{const o=tsd(opp(f.side)),m=tsd(f.side);return (m.cru&&m.cru.length&&m.cru.some(c=>dist(c,f)<=12)?1.12:1)*(m.reg&&m.reg.length?1+m.reg.reduce((x,c)=>dist(c,f)<=12?Math.max(x,c.regent):x,0):1)*(o.neb&&o.neb.length&&o.neb.some(c=>dist(c,f)<=12)?.85:1)*(o.supp?1-o.supp:1)*(m.blitz&&F.t<BLITZ_MS?1+m.blitz:1)*(m.empT>F.t?1-m.empK:1)},BLITZ_MS=8000; // + the Overlord's EMP (v8)
+const teamHaste=f=>{const o=tsd(opp(f.side)),m=tsd(f.side);return (m.cru&&m.cru.length&&m.cru.some(c=>dist(c,f)<=12)?1.12:1)*(m.reg&&m.reg.length?1+m.reg.reduce((x,c)=>dist(c,f)<=12?Math.max(x,c.regent):x,0):1)*(o.neb&&o.neb.length&&o.neb.some(c=>dist(c,f)<=12)?.85:1)*(m.maeT>F.t?1+MAESTRO:1)*(o.supp?1-o.supp:1)*(m.blitz&&F.t<BLITZ_MS?1+m.blitz:1)*(m.empT>F.t?1-m.empK:1)},BLITZ_MS=8000; // + the Overlord's EMP (v8)
 // ---- graded imprints in battle (docs/design.md "Unit grades"). They run live and in the sim; the FX helpers draw only live. ----
 // on an attack: extra blows and area strikes (A: this attack's damage), then the on-hit chances on a target still standing
 function procs(f,tgt,foes,A){
@@ -4633,11 +4674,21 @@ function teamFx1(dt,sd){const P=alive(team(sd)).filter(f=>!f.orb),T=tsd(sd);
  T.om=P.filter(f=>f.sg==='Omega Titan'); // Omega Titans standing (hurt: suppressing fire)
  T.cru=P.filter(f=>f.sg==='Crucible'); // Crucibles standing (teamHaste: heat aura)
  T.ag=P.filter(f=>f.ward);
- T.reg=P.filter(f=>f.regent);T.dia=P.filter(f=>f.diadem);T.neb=P.filter(f=>f.sg==='Nebula'); // Regents (teamHaste), Diadems (hurt) standing
+ T.reg=P.filter(f=>f.regent);T.dia=P.filter(f=>f.diadem);T.neb=P.filter(f=>f.sg==='Nebula');T.cond=P.filter(f=>f.cond); // Regents (teamHaste), Diadems (hurt) standing
  for(const f of P){if(f.warcry&&F.t>=(f.wcN??0)){f.wcN=F.t+10000;for(const a of P)if(dist(a,f)<=AURA_R){a.wcT=F.t+6000;a.wcK=f.warcry}floatTxt(f,'WAR CRY',CLANS.bastion.c);ringAt(f,CLANS.bastion.c,90)} // Warlord
   if(f.gemini&&!f.gemOn){f.gemOn=1;f.gemHp=Math.round(f.maxHp*f.gemini);floatTxt(f,'REFLECTION',GLIT[4]);ringAt(f,GLIT[4],60)} // Gemini
   if(f.sg==='Solaris'&&F.t>=(f.solT??5000)){f.solT=F.t+10000;const E=alive(team(opp(sd))).filter(e=>!e.hid);if(E.length){const e=E.reduce((m,x)=>x.hp>m.hp?x:m);chainFx(f,e);floatTxt(e,'SOLAR BEAM',GLIT[3]);hurt(e,f.atk*1.5,sd,f,0)} // Solaris: every 10 s
-   for(const x of P)if(x.hp<x.maxHp)x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.05))}}
+   for(const x of P)if(x.hp<x.maxHp)x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.05))}
+  // the Deployer's timed classes
+  if(f.tinker&&F.t>=(f.tkT??6000)){f.tkT=F.t+6000;const w=P.filter(x=>x.hp<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(w){const v=Math.min(w.maxHp-w.hp,Math.round(w.maxHp*f.tinker));w.hp+=v;floatTxt(w,'+'+v,'#3ddc97');if(w!==f)shot(f,w,'patch')}} // Tinker
+  if(f.sg==='Patchwork'&&F.t>=(f.pwT??0)){f.pwT=F.t+15000;floatTxt(f,'PATCHWORK',CLANS.reclaim.c);ringAt(f,'#7fe08a',90);for(const x of P)if(x.hp<x.maxHp&&dist(x,f)<=10){const v=Math.min(x.maxHp-x.hp,Math.round(x.maxHp*PATCHWORK));x.hp+=v;floatTxt(x,'+'+v,'#3ddc97')}} // Patchwork: at the start, then every 15 s
+  if(f.sg==='Foreman'&&F.t>=(f.fmT??15000)){f.fmT=F.t+15000;for(const x of alive(team(sd)))if(x.turret&&x.owner===f&&x.hp<x.maxHp){x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.1));floatTxt(x,'REPAIRED','#3ddc97')}} // Foreman: its turrets
+  if(f.sg==='Maestro'&&F.t>=(f.maT??3000)){f.maT=F.t+10000;T.maeT=F.t+3000;floatTxt(f,'CRESCENDO',CLANS.blackbox.c);ringAt(f,CLANS.blackbox.c,90)} // Maestro: every 10 s
+  if(f.sg==='Enigma'&&F.t>=(f.enT??3000)){f.enT=F.t+15000;const E=alive(team(opp(sd))).filter(e=>!e.hid&&!e.boss&&!e.orb);if(E.length){const e=E.reduce((m,x)=>x.maxHp*(x.atk||1)>m.maxHp*(m.atk||1)?x:m);e.cfT=F.t+ENIGMA;chainFx(f,e);floatTxt(e,'HACKED',CLANS.blackbox.c)}} // Enigma: every 15 s
+  if(f.sg==='Beacon'&&F.t>=(f.bcT??0)){f.bcT=F.t+12000;floatTxt(f,'BEACON',GLIT[4]);ringAt(f,GLIT[4],90);for(const x of P)if(dist(x,f)<=12)x.shd=Math.min(Math.round(x.maxHp*.3),(x.shd||0)+Math.round(x.maxHp*BEACON))} // Beacon: at the start, then every 12 s
+  if(f.sg==='Constellation'&&F.t>=(f.csT??2000)){f.csT=F.t+1000;const O=alive(team(sd)).filter(x=>x.orb&&x.owner===f&&x.out&&!x.turret),E=alive(team(opp(sd))).filter(e=>!e.hid); // Constellation: beams between its orbs, every second
+   for(let i=0;i+1<O.length;i++){const a=O[i],b=O[i+1],L2=(b.x-a.x)**2+(b.y-a.y)**2||1;if(i<3)chainFx(a,b);
+    for(const e of E){const u=Math.max(0,Math.min(1,((e.x-a.x)*(b.x-a.x)+(e.y-a.y)*(b.y-a.y))/L2));if(Math.hypot(a.x+u*(b.x-a.x)-e.x,a.y+u*(b.y-a.y)-e.y)<=4)hurt(e,f.atk*CONSTELLATION,sd,f,0,{dot:1,col:GLIT[4]})}}}}
  for(const f of P)if(f.sg==='Mirage'&&!f.mirUsed){f.mirUsed=1;f.mir=2;f.tauntW=f.taunt||0;f.taunt=1;floatTxt(f,'MIRAGE',GLIT[4]);ringAt(f,GLIT[4],60)} // Mirage: 2 reflections that draw fire, each takes one blow // Aegis standing (hurt: allies within 10 m take 10% less)
  const cap=(x,k)=>{x.shd=Math.min(Math.round(x.maxHp*.3),(x.shd||0)+Math.round(x.maxHp*k))}; // crystal shields hold at most 30% of max HP
  for(const f of P){if(f.shard&&F.t>=(f.swT||0)){f.swT=F.t+10000;const w=P.reduce((m,x)=>!m||x.hp/x.maxHp<m.hp/m.maxHp?x:m,null);if(w){cap(w,f.shard);floatTxt(w,'CRYSTAL SHIELD',GLIT[4])}} // Shardwarden
@@ -4686,6 +4737,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.u&&!a.orb&&aT.wm&&aT.wm.some(c=>c!==a&&dist(c,a)<=AURA_R))raw*=.9; // Warmaster: its aura also guards
  if(a.u&&!a.orb&&aT.ag&&aT.ag.length&&aT.ag.some(c=>c!==a&&dist(c,a)<=10))raw*=.9; // Aegis: allies near it
  if(a.u&&!a.orb&&aT.dia&&aT.dia.length&&aT.dia.some(c=>dist(c,a)<=10))raw*=1-aT.dia.reduce((m,c)=>dist(c,a)<=10?Math.max(m,c.diadem):m,0); // Diadem: allies within 10 m
+ if(a.u&&!a.orb&&src&&src.rng>12&&src.side!==a.side&&aT.cond&&aT.cond.length&&aT.cond.some(c=>dist(c,a)<=12))raw*=1-aT.cond.reduce((m,c)=>dist(c,a)<=12?Math.max(m,c.cond):m,0); // Conductor: its orbs guard allies near it
  if(a.sg==='Colossus'&&alive(team(a.side)).some(x=>x!==a&&!x.orb&&dist(x,a)<=10))raw*=.8; // Colossus: with an ally near
  if(src&&src.side!==a.side&&aT.om&&aT.om.length&&aT.om.some(c=>dist(c,src)<=15))raw*=.85; // Omega Titan: enemies near it hit 15% softer
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
@@ -4723,6 +4775,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(kill&&!a.orb)F.falls=(F.falls||0)+1; // Reclaimers count every fall
  if(kill&&!a.orb&&a.hp<=0){for(const c of alive(F.P).concat(alive(F.E)))if(c.chief)for(const x of alive(team(c.side)))if(!x.orb&&x.hp<x.maxHp&&dist(x,c)<=10){const v=Math.min(x.maxHp-x.hp,Math.round(x.maxHp*c.chief));x.hp+=v;floatTxt(x,'+'+v,'#3ddc97')} // Chieftain: any fall
   for(const c of alive(team(a.side)))if(c.sg==='Ferryman'&&(c.ferN||0)<3){c.ferN=(c.ferN||0)+1;floatTxt(c,'+'+c.ferN*10+'%',CLANS.reclaim.c)} // Ferryman: an ally fallen
+  for(const b of alive(team(opp(a.side))))if(b.sg==='Broodmother'){let n=2;for(const x of team(b.side))if(n&&x.brood&&x.owner===b&&x.launch===Infinity&&x.hp>0){x.launch=F.t;n--}} // Broodmother: 2 micro-drones out per enemy fallen
   const oT=tsd(opp(a.side));if((oT.sb||0)<10&&alive(team(opp(a.side))).some(c=>c.sg==='Scrap Baron'))oT.sb=(oT.sb||0)+1} // Scrap Baron: an enemy fallen
  if(kill&&!a.orb)for(const v of alive(team(opp(a.side))))if(v.vulture&&dist(v,a)<=10&&v.hp<v.maxHp){const h=Math.min(v.maxHp-v.hp,Math.round(v.maxHp*v.vulture));v.hp+=h;floatTxt(v,'+'+h,'#3ddc97')} // Vulture
  if(kill&&src&&src.u&&src.side!==a.side)traitKill(src);
@@ -5105,7 +5158,7 @@ function fpt(f,gun){const b=bodyOf(f);if(!b)return null;const r=brect(b);if(!r.w
  if(M&&(gun||f.orb)){const u=r.width/S.frameWidth*S.ppm,dir=f.el.classList.contains('flip')?-1:1;return {x:r.left+S.foot[0]*r.width+dir*M[0]*u,y:gy-M[1]*u,gy,m:u/sprScale(f.k)}}
  return {x:r.left+r.width/2,y:r.top+r.height*.45,gy,m:S?r.width/S.frameWidth*S.ppm/sprScale(f.k):r.width/ENEMY_M}}
 // what a fighter fires: by unit (and its 2★ class: Grenadier and Bomber lob), orb role, or enemy
-function shotKind(f,heal){if(f.orb)return f.orb==='patch'?'patch':f.orb;
+function shotKind(f,heal){if(f.orb)return f.orb==='patch'?'patch':ORBS[f.orb].sk||f.orb;
  if(heal)return 'heal';
  if(f.enemy)return f.t==='spitter'?'acid':f.t==='gunner'?'bullet':'plasma';
  const t=f.u&&f.u.type;return t==='sniper'?'rail':t==='drone'?(f.splash?'bomb':'burst'):t==='hacker'?'zap':f.splash?'grenade':'bolt'}

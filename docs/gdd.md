@@ -31,6 +31,7 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 15 Dec | The Outrider gets its tree by grade (own names, no 1★ drill charge, 10 classes) | 5 |
 | 15 Dec | The Commander gets its tree by grade (own names, the aura stays as its trait, 10 classes); the Longshot's forms get their stilts back | 5 |
 | 15 Dec | The Wasp gets its tree by grade (Flight stays as its trait, 10 classes) | 5 |
+| 15 Dec | The Commander's aura set to +50% (text and code; it gave +100%). The Deployer gets its tree by grade (orbs stay, 10 classes) | 5 |
 
 ## 1. Overview
 
@@ -146,7 +147,7 @@ A line needs 3 matching cells, so a unit's share of lines follows the cube of it
 | Outrider | 14 | 10% | 58 | 10 | 0.95 s | Drill charge: first blow hits double, every 4th blow ×1.6 |
 | Wasp | 12 | 6% | 30 | 7 | 0.9 s | Flight: melee enemies cannot reach it while a ground unit stands |
 | Deployer | 11 | 5% | 26 | 3 | 1.5 s | Orbs: scout and mark at 1★, patch (heal) at 2★, jam (slow) at 3★ |
-| Commander | 8 | 2% | 95 | 20 | 1.3 s | Aura: nearby allies hit 20% harder, every 4th blow ×1.6 |
+| Commander | 8 | 2% | 95 | 20 | 1.3 s | Aura: nearby allies hit 50% harder, every 4th blow ×1.6 |
 
 ### Stars
 
@@ -279,7 +280,7 @@ The numbers were fitted in the simulator: 4 Grunts and 2 Lancers, 300 fights at 
 
 The Gemini's reflection is, for now, a crystal shield plus an echo strike, not a second figure on the field.
 
-Found while fitting: the aura code gives allies +100% damage (`mul*=1+au` with `aura:1`), not the +20% its text says, and has since the first commit; the old Warlord's `aura:1.75` gave +175%. The balance is tuned on that, so it stays until the owner decides.
+Found while fitting: the aura code gives allies +100% damage (`mul*=1+au` with `aura:1`), not the +20% its text says, and has since the first commit; the old Warlord's `aura:1.75` gave +175%. The owner set it to +50%, text and code (15 Dec): `aura:.5`.
 
 **The Wasp, the same way (owner, 15 Dec).** Its bases are Wasp, Kestrel, Buzzard, Falcon and Prismwing. Flight stays at every star (its troop trait). Each class was fitted in fights against the old Hornet and Bomber at the same grade, within 5 points. Full runs with the Commander's and the Wasp's trees: expert 61% → 60% (n=300); novice 8% → 11% over two samples of 300, within noise. Its 20 models are made; its sprites still need their hover bake, so for now each form flies as its grade model.
 
@@ -296,7 +297,20 @@ Found while fitting: the aura code gives allies +100% damage (`mul*=1+au` with `
 | Prismatic (Corrosive Swarm) | Dragonfly (Black Box) | +10% damage; its shot bounces to a second enemy for 60% | Starburst | Every 4th shot, rays at the 4 nearest (70% each) |
 | Prismatic | Medusa (Black Box) | +40% damage; 25% to paralyse its target 0.6 s | Nebula | Enemies within 12 m of it attack 15% slower |
 
-The Deployer's page is approved (its orbs stay as its trait); its code comes next, and its Meshy run waits for credits.
+**The Deployer, the same way (owner, 15 Dec).** Its bases are Deployer, Rigger, Dynamo, Savant and Quartz. Its orbs stay at every star (its troop trait: it fights through them). Several classes also got stronger orbs (`orbPow`), to match the old Swarmer and Overseer. Each class came within 4 points of them in fights at the same grade. Full runs (with the aura at +50%): expert 54% → 55%, novice 5–8% → 7% (n=300). Micro-drones, sentry turrets and the crystal orb are orb fighters. For now they are drawn with the orb sheets: drones at 60% size, turrets at 130%. Its Meshy run waits for credits, so all its forms show the grade models.
+
+| Grade (imprint) | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+| --- | --- | --- | --- | --- |
+| Common (Nanites) | Swarmer (Signal Corps) | One more orb | Hivemind | Its patch orbs heal twice as much |
+| Common | Overseer (Iron Bastion) | Orbs twice as strong | Architect | At the start, shields the 2 nearest allies with 15% of their HP |
+| Rare (Jam Rounds) | Tinker (Reclaimers) | Orbs +60%; every 6 s repairs 5% to the most wounded ally | Patchwork | At the start and every 15 s, a pulse heals 10% within 10 m |
+| Rare | Kettle (Foundry) | Orbs +60%; they burn 50% of an orb hit over 2 s | Cauldron | Every 3rd orb hit boils over: 80% within 6 m |
+| Epic (Regrowth) | Beekeeper (Reclaimers) | 3 micro-drones that sting every second | Broodmother | Each enemy fallen lets 2 more out (up to 8) |
+| Epic | Rivet (Foundry) | Orbs +30%; a sentry turret (half its HP) set down in front | Foreman | 2 turrets, repaired 10% every 15 s |
+| Legendary (Shield Dome) | Conductor (Black Box) | Orbs +50%; allies within 12 m take 15% less ranged damage | Maestro | Every 10 s, every ally attacks 20% faster for 3 s |
+| Legendary | Cipher (Black Box) | Orbs ×2; its jam orb confuses: the target attacks its allies 1 s | Enigma | Every 15 s hacks the strongest non-boss enemy for 4 s |
+| Prismatic (Backup Core) | Glimmer (Black Box) | Orbs +60%; its mark orb blinds: 30% misses for 2 s | Beacon | At the start and every 12 s, shields allies within 12 m with 8% of their HP |
+| Prismatic | Orrery (Black Box) | Orbs +55%; a crystal orb whose shot bounces to 2 more enemies (40%) | Constellation | Its orbs close in and link with beams: 30% of its damage a second to enemies between them |
 
 The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit. The Grunt's Codex dossier shows its five trees, one tab per grade. A saved Epic Grunt keeps its pick: the first class is now a Bloodhound, the second a Stoker, and the same holds for a Prismatic one. The other troops keep the older trees (two classes per troop, a clan by band) until their turn comes.
 
