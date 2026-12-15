@@ -1050,7 +1050,7 @@
  "wasp": {
   "type": "drone",
   "title": "Wasp",
-  "intro": "El Wasp completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina voladora con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Decidido: el vuelo es un rasgo de la tropa, así que todas sus formas vuelan, desde el 1★; las habilidades empiezan en 2★. Toca una imagen para verla en grande.",
+  "intro": "El Wasp completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina voladora con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Decidido: el vuelo es un rasgo de la tropa, así que todas sus formas vuelan, desde el 1★; las habilidades empiezan en 2★. Números finales, calibrados en el simulador contra el Hornet y el Bomber de antes en cada rareza. Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -1126,14 +1126,14 @@
        "n": "Magpie",
        "clan": "reclaim",
        "d": "Carroñero con brazo-grúa y garra, canasta de chatarra.",
-       "hab": "Sus disparos debilitan: el objetivo hace 15% menos daño por 3 s."
+       "hab": "+60% de daño; sus disparos debilitan: el objetivo hace 20% menos daño por 3 s."
       },
       {
        "v": "n-rare-condor-b",
        "n": "Condor",
        "clan": "reclaim",
        "d": "Carguero de chatarra con rotores anchos y un electroimán colgando.",
-       "hab": "Cada 4º disparo, su imán aturde 1 s al objetivo."
+       "hab": "Cada 3er disparo, su imán aturde 1 s al objetivo."
       }
      ],
      [
@@ -1142,7 +1142,7 @@
        "n": "Zeppelin",
        "clan": "foundry",
        "d": "Dirigible blindado con góndola, cañón corto y hélices.",
-       "hab": "+50% de vida; sus disparos queman 20% del daño en 3 s."
+       "hab": "+50% de vida y +15% de daño; sus disparos queman 25% más en 2 s."
       },
       {
        "v": "n-rare-leviathan-b",
@@ -1177,14 +1177,14 @@
        "n": "Mosquito",
        "clan": "reclaim",
        "d": "Dron flaco con patas de insecto, aguja-cañón y tanque de lo que drena.",
-       "hab": "Se cura 30% del daño que hace."
+       "hab": "Se cura 25% del daño que hace."
       },
       {
        "v": "n-epic-lamprey-b",
        "n": "Lamprey",
        "clan": "reclaim",
        "d": "Gusano volador segmentado con boca circular de dientes y mangueras.",
-       "hab": "Se cura 50% del daño que hace; lo que sobra cura al aliado más herido."
+       "hab": "Se cura 40% del daño que hace; lo que sobra cura al aliado más herido."
       }
      ],
      [
@@ -1193,7 +1193,7 @@
        "n": "Cinderfly",
        "clan": "foundry",
        "d": "Dron-horno como luciérnaga: panza al rojo que suelta chispas.",
-       "hab": "Sus disparos dejan escoria ardiente: 30% en 2 s a quien la pise."
+       "hab": "+30% de daño; escoria ardiente: los enemigos a 4 m de su objetivo se queman 30% en 2 s."
       },
       {
        "v": "n-epic-phoenix-b",
@@ -1228,7 +1228,7 @@
        "n": "Oracle",
        "clan": "blackbox",
        "d": "Dron sensor con anillo de lentes y corona de antenas.",
-       "hab": "Marca: el objetivo recibe 20% más daño de todos por 3 s."
+       "hab": "+35% de daño; marca a su objetivo: recibe 20% más daño de todos por 3 s."
       },
       {
        "v": "n-legendary-panopticon-b",
@@ -1279,7 +1279,7 @@
        "n": "Dragonfly",
        "clan": "blackbox",
        "d": "Libélula de cristal con cuatro alas de vidrio y cabeza de gema.",
-       "hab": "Sus disparos se refractan: rebotan a un segundo enemigo con 60%."
+       "hab": "+10% de daño; su disparo se refracta: rebota a un segundo enemigo con 60%."
       },
       {
        "v": "n-prismatic-starburst-b",
@@ -1295,7 +1295,7 @@
        "n": "Medusa",
        "clan": "blackbox",
        "d": "Medusa de cristal: campana de vidrio y tentáculos brillantes.",
-       "hab": "25% por golpe: paraliza al objetivo 0.6 s."
+       "hab": "+40% de daño; cada golpe tiene 25% de paralizar al objetivo 0.6 s."
       },
       {
        "v": "n-prismatic-nebula-b",

@@ -30,6 +30,7 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 15 Dec | The Longshot gets its tree by grade (own names, no 1★ "Picks the weak", 10 classes); the unit panel shows a TREES troop's class ability, not the old base one | 5 |
 | 15 Dec | The Outrider gets its tree by grade (own names, no 1★ drill charge, 10 classes) | 5 |
 | 15 Dec | The Commander gets its tree by grade (own names, the aura stays as its trait, 10 classes); the Longshot's forms get their stilts back | 5 |
+| 15 Dec | The Wasp gets its tree by grade (Flight stays as its trait, 10 classes) | 5 |
 
 ## 1. Overview
 
@@ -280,7 +281,22 @@ The Gemini's reflection is, for now, a crystal shield plus an echo strike, not a
 
 Found while fitting: the aura code gives allies +100% damage (`mul*=1+au` with `aura:1`), not the +20% its text says, and has since the first commit; the old Warlord's `aura:1.75` gave +175%. The balance is tuned on that, so it stays until the owner decides.
 
-The Wasp is approved for Meshy too; its game code (a flyer: Flight stays, as its page proposes) follows once its sprites are baked.
+**The Wasp, the same way (owner, 15 Dec).** Its bases are Wasp, Kestrel, Buzzard, Falcon and Prismwing. Flight stays at every star (its troop trait). Each class was fitted in fights against the old Hornet and Bomber at the same grade, within 5 points. Full runs with the Commander's and the Wasp's trees: expert 61% → 60% (n=300); novice 8% → 11% over two samples of 300, within noise. Its 20 models are made; its sprites still need their hover bake, so for now each form flies as its grade model.
+
+| Grade (imprint) | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+| --- | --- | --- | --- | --- |
+| Common (Evasion) | Hornet (Signal Corps) | +50% damage | Stinger | Shoots a second target at half damage |
+| Common | Bomber (Iron Bastion) | Shots splash nearby enemies | Payload | Falling, it drops a bomb: 3× its damage in an area |
+| Rare (Toxin) | Magpie (Reclaimers) | +60% damage; its target deals 20% less for 3 s | Condor | Every 3rd shot stuns 1 s |
+| Rare | Zeppelin (Foundry) | +50% HP, +15% damage; burns 25% over 2 s | Leviathan | Every 4th shot, a bomb rain: 60% within 8 m |
+| Epic (Chain Spark) | Mosquito (Reclaimers) | Heals 25% of its damage | Lamprey | Heals 40%; the rest heals the most wounded ally |
+| Epic | Cinderfly (Foundry) | +30% damage; slag burns enemies within 4 m of its target 30% over 2 s | Phoenix | Once, reborn with 40% HP and a 100% blast within 8 m |
+| Legendary (Static Field) | Oracle (Black Box) | +35% damage; its target takes 20% more from everyone for 3 s | Panopticon | Its mark lands on 3 enemies |
+| Legendary | Interceptor (Black Box) | Attacks 40% faster | Thunderbolt | Every 5th shot, 6 missiles at random enemies (60% each) |
+| Prismatic (Corrosive Swarm) | Dragonfly (Black Box) | +10% damage; its shot bounces to a second enemy for 60% | Starburst | Every 4th shot, rays at the 4 nearest (70% each) |
+| Prismatic | Medusa (Black Box) | +40% damage; 25% to paralyse its target 0.6 s | Nebula | Enemies within 12 m of it attack 15% slower |
+
+The Deployer's page is approved (its orbs stay as its trait); its code comes next, and its Meshy run waits for credits.
 
 The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit. The Grunt's Codex dossier shows its five trees, one tab per grade. A saved Epic Grunt keeps its pick: the first class is now a Bloodhound, the second a Stoker, and the same holds for a Prismatic one. The other troops keep the older trees (two classes per troop, a clan by band) until their turn comes.
 
