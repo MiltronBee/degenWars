@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""
+Evolution forms of a troop (TREES in game.src.html, docs/design.md "Evolution trees by grade"): one full model and sheet
+per form and grade, assets/units/<id>_<grade>_<form>/sheet-v2. Drives the usual unit pipeline, a stage at a time, for
+many forms at once; every stage skips a form whose output already exists, so a re-run resumes.
+
+    python3 tools/forms-pipeline.py <stage> <unit> [<unit> ...]      e.g. concept grunt_rare_stalker grunt_rare_apex-hunter
+
+Stages, in order:
+  concept   paint the form: an edit of its grade's concept (2★) or of its 2★ form's concept (3★), text in data/concepts.json
+            <troop>.variants["f-<grade>-<form>"] (gen-concept.py --edit, through OpenRouter, retried: the provider fails often)
+  render    the clean 3D-style render of that concept for Meshy (gen-concept.py --meshy)
+  status    its entry in data/concepts-status.json (source = the troop, approved = the variant, grade, form)
+  model     Meshy image-to-3D (15 credits); the forms run in parallel
+  turn      front/side/back turnaround, and the body's share of the model's height (head top / whole, front view):
+            what rises above the head (dishes, racks, beacons) is in the model's height, so the rig height is set to keep
+            the BODY at the form's size: rig height = body / share, body = head target x (troop rig height / troop head)
+  rig       Meshy auto-rig (5 credits) at that height; marks the model approved (the owner: "ya no me preguntes")
+  retarget  the troop's clips (data/bake.json <troop>.clipmap) from UAL1 (+ UAL2)
+  lenses    front close-ups of the heads (tools/find-lenses.py render) into $HEAD_DIR for the lens picks; the picks go into
+            data/bake.json <unit>.eyes.front by hand (a copy of the grade model's entry: weapon, field look, optics colour)
+  bake      tools/bake-unit.py --look field (4 at once)
+  pack      tools/pack-unit.py at the grade model's px per metre, the nameplate at the head target
+  muzzle    the gun tip on the shoot frames, as the grade models' MUZZLE entries were measured
+
+Head targets: a 2★ form stands as its grade model, at least the Common Grunt's height; a 3★ form 6% taller.
+"""
+import json, os, pathlib, re, subprocess, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TROOPS = {'grunt': 'soldier'}                       # TREES id -> unit type (the concept folder and the grade models)
+GRADES = ['common', 'rare', 'epic', 'legendary', 'prototype']
+UAL = '/mnt/echostore/frag-arena/_incoming/UAL1_extracted/Unreal-Godot/UAL1.glb,/home/miltron/EchoSSD/UAL2_Standard.glb'
+HEAD_DIR = os.environ.get('HEAD_DIR', '/tmp')
+# the Meshy render prompt asks for "worn olive paint" (gen-concept.py MESHY_RENDER): a grade's own colours must be restated, or the
+# render turns them olive (it did to the Rare forms' steel blue, and before that to the Rare grade model)
+GRADE_NOTE = {1: 'The paint is steel blue-grey (#485354) and cold ash (#898F8C), NOT olive: keep exactly the blue-grey of the reference.',
+              2: 'The armour is burnt umber (#5C4838) and oxide red (#864F3B) with bare welded steel, NOT olive: keep exactly the colours of the reference.',
+              3: 'The paint is aged ivory and bone white (#D4C9AD, #DDD9CE) with polished brass trim, NOT olive: keep exactly the colours of the reference.',
+              4: 'The bare steel is heat-tinted in iridescent blue, violet and straw-gold bands with ceramic-white plates, NOT olive: keep exactly the colours of the reference.'}
+LOCK = threading.Lock()   # the stages run forms in threads: one writer of the JSON files at a time
+NOTE = 'keep the coloured stencil stripes, glowing parts and markings exactly as painted; the gun stays a separate prop held at the side'
+
+
+def tree(troop):
+    """The troop's TREES entry from game.src.html: [(band, [(2★ id, 3★ id), ...])]."""
+    src = (ROOT / 'game.src.html').read_text()
+    t = TROOPS[troop]; m = re.search(r'\n ' + t + r":\{id:'" + troop + r"'.*?bands:\[(.*?)\]\]\}", src, re.S)
+    return [list(zip(re.findall(r"\bid:'([^']+)'", b), re.findall(r"id3:'([^']+)'", b))) for b in re.split(r'\],\s*\[', m.group(1))]
+
+
+def info(unit):
+    troop, grade, form = unit.split('_', 2); t = TROOPS[troop]; g = GRADES.index(grade)
+    pairs = [p for band in tree(troop) for p in band]
+    star = 3 if form in [b for a, b in pairs] else 2
+    two = next(a for a, b in pairs if form in (a, b))
+    v = f'f-{form}' if g == 0 else f'f-{grade}-{form}'
+    src = (f'f-{two}' if g == 0 else f'f-{grade}-{two}') if star == 3 else ('v1' if g == 0 else f'g{g}')
+    model = t if g == 0 else f'{t}-g{g}'
+    return dict(troop=troop, type=t, g=g, grade=grade, form=form, star=star, variant=v, src=src, model=model, dir=ROOT / 'assets/units' / unit)
+
+
+def run(cmd, log=None, tries=1):
+    for k in range(tries):
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        out = (r.stdout + r.stderr)
+        if log: pathlib.Path(log).write_text(out)
+        if r.returncode == 0 and 'FAILED' not in out: return out
+        time.sleep(10 * (k + 1))
+    raise SystemExit(f'failed: {" ".join(cmd)}\n{out[-800:]}')
+
+
+def sheet(key):
+    return json.loads((ROOT / 'assets/units' / key / 'sheet-v2.json').read_text())
+
+
+def head_m(key):
+    j = sheet(key); return (j['foot'][1] - j['head']) * j['frameHeight'] / j['ppm']
+
+
+def head_target(i):
+    base = max(head_m(i['model']), head_m(i['type']))
+    return round(base * (1.06 if i['star'] == 3 else 1), 2)
+
+
+def status():
+    return json.loads((ROOT / 'data/concepts-status.json').read_text())
+
+
+def set_status(unit, **kv):
+    with LOCK:
+        p = ROOT / 'data/concepts-status.json'; d = json.loads(p.read_text()); d.setdefault(unit, {}).update(kv, updated=int(time.time()))
+        p.write_text(json.dumps(d, indent=1))
+
+
+def body_share(unit):
+    """Front view of the turnaround: (feet - head top) / (feet - top of everything). The head is the top of the centre band,
+    less any glowing red/violet lamp sitting there (a beacon)."""
+    import numpy as np
+    from PIL import Image
+    im = np.asarray(Image.open(ROOT / 'assets/units' / unit / 'turn.webp').convert('RGB')).astype(int)
+    W = im.shape[1] // 3; f = im[:, :W]; m = np.abs(f - f[5, 5]).sum(2) > 30
+    lamp = (f[..., 0] > 140) & (f[..., 1] < 90) & (f[..., 2] < 90)
+    rows = np.where(m.any(1))[0]; top, feet = rows.min(), rows.max()
+    c = (m & ~lamp)[:, W // 2 - int(W * .035):W // 2 + int(W * .035)]
+    ctop = np.where(c.sum(1) > 3)[0].min()
+    return round((feet - ctop) / (feet - top), 3)
+
+
+def muzzle(unit):
+    import numpy as np
+    from PIL import Image
+    j = sheet(unit); im = np.asarray(Image.open(ROOT / 'assets/units' / unit / 'sheet-v2.webp').convert('RGBA'))
+    fw, fh, ppm = j['frameWidth'], j['frameHeight'], j['ppm']; fx, fy = j['foot'][0] * fw, j['foot'][1] * fh
+    cl = j['clips']['shoot']; best = None
+    for i in range(cl['n']):
+        a = im[cl['row'] * fh:(cl['row'] + 1) * fh, i * fw:(i + 1) * fw, 3] > 128
+        sub = a[:int(fy - 1.2 * ppm)]; cols = np.where(sub.any(0))[0]
+        if len(cols) and (best is None or cols.max() > best[0]): best = (cols.max(), np.where(sub[:, cols.max()])[0].mean())
+    return [round((best[0] - fx) / ppm - .04, 2), round((fy - best[1]) / ppm, 2)]
+
+
+def stage(name, unit):
+    i = info(unit); d = i['dir']; t = i['type']
+    if name == 'concept':
+        if (ROOT / f'art/concepts/{t}/{t}-{i["variant"]}.png').exists(): return 'have'
+        return run(['python3', 'tools/gen-concept.py', t, '--edit', i['src'], '--as', i['variant'], '--via', 'openrouter'], tries=6).strip().splitlines()[-1]
+    if name == 'render':
+        if (ROOT / f'art/concepts/{t}/{t}-{i["variant"]}-meshy.png').exists(): return 'have'
+        return run(['python3', 'tools/gen-concept.py', t, '--meshy', i['variant'], '--via', 'openrouter', '--note', (GRADE_NOTE.get(i['g'], '') + ' ' + NOTE).strip()], tries=6).strip().splitlines()[-1]
+    if name == 'status':
+        if unit in status(): return 'have'
+        set_status(unit, name=f'{i["troop"].title()} {i["form"]} ({i["grade"]} form)', tier='mech', source=t, approved=i['variant'],
+                   grade=i['g'], form=i['form'], star=i['star'])
+        return 'added'
+    if name == 'model':
+        if (d / 'model.glb').exists(): return 'have'
+        return run(['python3', 'tools/meshy-unit.py', unit, 'model']).strip().splitlines()[-1]
+    if name == 'turn':
+        if not (d / 'turn.webp').exists(): run(['python3', 'tools/turn-unit.py', unit])
+        share = body_share(unit); ht = head_target(i)
+        rig_t = json.loads((ROOT / 'data/concepts-status.json').read_text())[t].get('height', 2.6)
+        h = round(ht * rig_t / head_m(t) / share, 2)
+        set_status(unit, height=h, body_share=share, head_target=ht)
+        return f'body share {share}, head {ht} m -> rig height {h}'
+    if name == 'rig':
+        if (d / 'rigged.glb').exists(): return 'have'
+        set_status(unit, model=True, model_approved=True)
+        return run(['python3', 'tools/meshy-unit.py', unit, 'rig']).strip().splitlines()[-1]
+    if name == 'retarget':
+        if (d / 'anim.glb').exists(): return 'have'
+        cm = {k: v for k, v in json.loads((ROOT / 'data/bake.json').read_text())[t]['clipmap'].items() if k != 'note'}
+        bake_entry(unit, i)
+        run(['blender', '-b', '--python', 'tools/retarget.py', '--', str(d / 'rigged.glb'), UAL, str(d / 'anim.glb'), f'unit={unit}']
+            + [f'{k}={v}' for k, v in cm.items()], log=f'{HEAD_DIR}/rt-{unit}.log')
+        return 'anim.glb'
+    if name == 'lenses':
+        bake_entry(unit, i)
+        out = f'{HEAD_DIR}/{unit}-head.png'
+        if not pathlib.Path(out).exists():
+            subprocess.run(['blender', '-b', '--python', 'tools/find-lenses.py', '--', unit, 'render'], cwd=ROOT, capture_output=True, env={**os.environ, 'HEAD_DIR': HEAD_DIR})
+        return out
+    if name == 'bake':
+        if (d / 'frames-v2' / 'win_0.png').exists(): return 'have'
+        if not json.loads((ROOT / 'data/bake.json').read_text())[unit].get('eyes', {}).get('front'): return 'no lens picks yet'
+        out = run(['blender', '-b', '--python', 'tools/bake-unit.py', '--', unit, '--look', 'field', '--out', 'frames-v2'], log=f'{HEAD_DIR}/bake-{unit}.log')
+        return [l for l in out.splitlines() if 'LENS' in l][-1:] or 'baked'
+    if name == 'pack':
+        return run(['python3', 'tools/pack-unit.py', unit, '--look', 'field', '--frames', 'frames-v2', '--name', 'sheet-v2',
+                    '--ppm-of', f'{i["model"]}/sheet-v2.json', '--head-m', str(head_target(i))]).strip().splitlines()[-1]
+    if name == 'muzzle':
+        return f"'{unit}':{json.dumps(muzzle(unit)).replace(' ', '').replace('0.', '.')}"
+    raise SystemExit(f'unknown stage {name}')
+
+
+def bake_entry(unit, i):
+    """data/bake.json: a copy of the grade model's entry (weapon, clips, retarget, field look, optics colour), lens picks to come."""
+    with LOCK:
+        _bake_entry(unit, i)
+
+
+def _bake_entry(unit, i):
+    p = ROOT / 'data/bake.json'; b = json.loads(p.read_text())
+    if unit in b: return
+    e = json.loads(json.dumps(b[i['model']])); eyes = e.get('eyes', {})
+    e['eyes'] = {'front': [], 'color': eyes.get('color', [1.0, 0.32, 0.04]), 'disc_strength': eyes.get('disc_strength', .45),
+                 'disc_scale': .9, 'note': f'{i["grade"]} form: the grade model\'s optics colour; picks on tools/find-lenses.py render'}
+    e['form_of'] = i['model']
+    b[unit] = e; p.write_text(json.dumps(b, indent=1))
+
+
+if __name__ == '__main__':
+    name, units = sys.argv[1], sys.argv[2:]
+    par = {'model': 4, 'rig': 4, 'retarget': 4, 'bake': 4, 'lenses': 2}.get(name, 1)
+    with ThreadPoolExecutor(par) as ex:
+        for u, r in zip(units, ex.map(lambda u: stage(name, u), units)):
+            print(f'{u}: {r}', flush=True)

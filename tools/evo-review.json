@@ -1,0 +1,219 @@
+{
+ "grunt": {
+  "type": "soldier",
+  "title": "Grunt",
+  "intro": "Conceptos para aprobar antes de hacer los modelos 3D. Como en Slotbound, cada rareza tiene su propia base y cada evolución es otra máquina, con su silueta y su arma; solo conservan los tres ojos redondos del Grunt. Común: Rifleman y Grenadier. Raro y Épico: Stalker y Plasma Gunner. Legendario y Prototipo: Spec-Ops y Dreadnought. Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "grades": [
+   {
+    "g": "comun",
+    "name": "Común",
+    "colour": "#c8b58a",
+    "note": "reemplazarían a los 4 que ya están en el juego",
+    "base": {
+     "v": "v1",
+     "n": "Grunt",
+     "clan": null,
+     "d": "El de siempre: casco de barril y rifle de tambor."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-common-rifleman",
+       "n": "Rifleman",
+       "clan": "gang",
+       "d": "Fusilero de línea, alto y delgado, rifle de cerrojo con bayoneta. +40% daño."
+      },
+      {
+       "v": "n-common-sharpshooter",
+       "n": "Sharpshooter",
+       "clan": "gang",
+       "d": "Francotirador en zancos: rifle antimaterial y plato telemétrico. Cada 3er disparo sale doble."
+      }
+     ],
+     [
+      {
+       "v": "n-common-grenadier",
+       "n": "Grenadier",
+       "clan": "bastion",
+       "d": "Bombardero de trinchera: bajo y el doble de ancho, lanzagranadas de tambor. Sus disparos salpican."
+      },
+      {
+       "v": "n-common-demolisher",
+       "n": "Demolisher",
+       "clan": "bastion",
+       "d": "Búnker andante con batería de morteros y baliza. Sus explosiones marcan a los enemigos."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "raro",
+    "name": "Raro",
+    "colour": "#8fd0c8",
+    "note": "azul acero, ojos cian",
+    "base": {
+     "v": "g1",
+     "n": "Grunt Raro",
+     "clan": null,
+     "d": "Reacondicionado en taller: azul acero, ojos cian y antena."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-rare-stalker-b",
+       "n": "Stalker",
+       "clan": "reclaim",
+       "d": "Cazador carroñero encapuchado, placas recuperadas, carabina con mira. 30% crítico, ataca 15% más rápido."
+      },
+      {
+       "v": "n-rare-apex-hunter-b",
+       "n": "Apex Hunter",
+       "clan": "reclaim",
+       "d": "Depredador con rack de trofeos y cuchillas en los antebrazos. Remata a los enemigos con 20% de vida."
+      }
+     ],
+     [
+      {
+       "v": "n-rare-plasma-gunner",
+       "n": "Plasma Gunner",
+       "clan": "foundry",
+       "d": "Tropa de energía redonda: cilindro de plasma naranja y proyector. +50% daño, más lento, quema."
+      },
+      {
+       "v": "n-rare-obliterator",
+       "n": "Obliterator",
+       "clan": "foundry",
+       "d": "Reactor andante: dos cilindros, corona de radiadores y cañón de plasma. Cada 4º disparo, explosión."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "epico",
+    "name": "Épico",
+    "colour": "#d2a6d6",
+    "note": "mismas clases que el Raro, diseño de fundición, ojos violeta",
+    "base": {
+     "v": "g2",
+     "n": "Grunt Épico",
+     "clan": null,
+     "d": "Blindado en la fundición: placas de óxido, hombreras anchas, ojos violeta."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-epic-stalker",
+       "n": "Stalker",
+       "clan": "reclaim",
+       "d": "Rastreador de fundición con hocico de sabueso y carabina-arpón con carrete."
+      },
+      {
+       "v": "n-epic-apex-hunter",
+       "n": "Apex Hunter",
+       "clan": "reclaim",
+       "d": "Depredador enorme: espina de placas dentadas, jaula de trofeos y cañón-arpón."
+      }
+     ],
+     [
+      {
+       "v": "n-epic-plasma-gunner-b",
+       "n": "Plasma Gunner",
+       "clan": "foundry",
+       "d": "Tropa-horno: hogar naranja en el pecho, chimeneas y lanza de plasma."
+      },
+      {
+       "v": "n-epic-obliterator",
+       "n": "Obliterator",
+       "clan": "foundry",
+       "d": "Fundición andante: hogar, tres chimeneas, crisol y grietas de metal fundido; mortero de plasma."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "legendario",
+    "name": "Legendario",
+    "colour": "#f6d987",
+    "note": "marfil y latón, ojos dorados",
+    "base": {
+     "v": "g3",
+     "n": "Grunt Legendario",
+     "clan": null,
+     "d": "As condecorado: marfil y latón, cresta, ojos dorados y doble cañón."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-legendary-spec-ops",
+       "n": "Spec-Ops",
+       "clan": "blackbox",
+       "d": "Operativo encubierto: placas sigilosas, careta con rendija y lanzahumos. +30% daño, esquiva 25%."
+      },
+      {
+       "v": "n-legendary-phantom-prime",
+       "n": "Phantom Prime",
+       "clan": "blackbox",
+       "d": "Asesino espectral con aletas emisoras violeta. Cada 5º disparo, golpe de sombra al enemigo más débil."
+      }
+     ],
+     [
+      {
+       "v": "n-legendary-dreadnought-b",
+       "n": "Dreadnought",
+       "clan": "blackbox",
+       "d": "Coloso de asedio: placas en capas, torres en los hombros, cañón rotativo. +50% vida, +35% daño, recibe 15% menos."
+      },
+      {
+       "v": "n-legendary-omega-titan",
+       "n": "Omega Titan",
+       "clan": "blackbox",
+       "d": "Titán con núcleo de reactor violeta y torres de supresión. Los enemigos cerca pegan 15% menos."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "prototipo",
+    "name": "Prototipo",
+    "colour": "#ff7ad9",
+    "note": "mismas clases que el Legendario, acero templado iridiscente, ojos magenta",
+    "base": {
+     "v": "g4",
+     "n": "Grunt Prototipo",
+     "clan": null,
+     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta, cañón de bobinas."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-prototype-spec-ops",
+       "n": "Spec-Ops",
+       "clan": "blackbox",
+       "d": "Versión Prototipo: acero templado, placas cerámicas y bobinas de cobre."
+      },
+      {
+       "v": "n-prototype-phantom-prime",
+       "n": "Phantom Prime",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del asesino espectral."
+      }
+     ],
+     [
+      {
+       "v": "n-prototype-dreadnought",
+       "n": "Dreadnought",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del coloso de asedio."
+      },
+      {
+       "v": "n-prototype-omega-titan",
+       "n": "Omega Titan",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del titán."
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

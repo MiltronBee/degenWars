@@ -6,6 +6,7 @@ Pack a unit's baked frames into a Phaser sprite sheet, with a painterly pass so 
     python3 tools/pack-unit.py soldier [--size 192] [--raw]
     python3 tools/pack-unit.py soldier --look field --frames frames-v2 --name sheet-v2 --size 224
     python3 tools/pack-unit.py soldier-g2 --look field --frames frames-k-rifleman --name kit-rifleman --ppm-of soldier-g2/sheet-v2.json --head-of soldier-g2/sheet-v2.json
+    python3 tools/pack-unit.py grunt_epic_obliterator --look field --frames frames-v2 --name sheet-v2 --ppm-of soldier-g2/sheet-v2.json --head-m 2.88
 
 Options (defaults reproduce the original sheet):
   --look painted|field   'field' = the blend pass (docs/blend.md): fills transparent fringes, a light Kuwahara oil-paint
@@ -217,6 +218,8 @@ def main():
     if opt('--head-of', None):   # a star kit's sheet (tools/kits.py): the nameplate stays at the body's head, from the grade's own sheet,
         g = json.loads((ROOT / 'assets' / 'units' / opt('--head-of')).read_text())   # not on top of the kit's antennas and racks
         out['head'] = round(out['foot'][1] - (g['foot'][1] - g['head']) * g['frameHeight'] / g['ppm'] * out['ppm'] / fh, 4)
+    if opt('--head-m', None):   # an evolution form (tools/forms-pipeline.py): the nameplate at this many metres, its body's head,
+        out['head'] = round(out['foot'][1] - float(opt('--head-m')) * out['ppm'] / fh, 4)   # whatever rises above it (dishes, racks, beacons)
     name = opt('--name', 'sheet-raw' if raw else 'sheet')
     sheet.save(d / f'{name}.webp', 'WEBP', quality=88, method=4, alpha_quality=95)
     if '--name' in sys.argv: out['look'] = 'raw' if raw else look; (d / f'{name}.json').write_text(json.dumps(out, indent=1))
