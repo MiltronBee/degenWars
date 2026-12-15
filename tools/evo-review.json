@@ -526,7 +526,7 @@
  "longshot": {
   "type": "sniper",
   "title": "Longshot",
-  "intro": "El Longshot completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Longshot de 1★ sí tiene habilidad (Elige al débil: dispara al enemigo con menos vida a su alcance); como en Slotbound, la propuesta es quitársela (dispararía al más cercano) y compensar con algo de daño. Toca una imagen para verla en grande.",
+  "intro": "El Longshot completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. El Longshot de 1★ ya no tiene Elige al débil: dispara al más cercano, como en Slotbound (el simulador quedó igual). Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -547,7 +547,7 @@
        "n": "Marksman",
        "clan": "signal",
        "d": "Tirador de precisión: antenas, mira cuadrada y rifle de riel azul y blanco.",
-       "hab": "+50% de daño."
+       "hab": "+65% de daño."
       },
       {
        "v": "n-common-railmaster",
@@ -563,7 +563,7 @@
        "n": "Ghost",
        "clan": "gang",
        "d": "Francotirador escondido en ghillie de trapos, rifle con silenciador.",
-       "hab": "Esquiva 35% de los golpes."
+       "hab": "+20% de daño; esquiva 35% de los golpes."
       },
       {
        "v": "n-common-phantom",
@@ -598,7 +598,7 @@
        "n": "Headhunter",
        "clan": "reclaim",
        "d": "Cazarrecompensas: capucha de ala ancha, rifle y trofeos de ópticas.",
-       "hab": "Cada baja lo recarga al instante."
+       "hab": "+30% de daño; cada baja lo recarga al instante."
       },
       {
        "v": "n-rare-collector",
@@ -614,7 +614,7 @@
        "n": "Siege Gunner",
        "clan": "foundry",
        "d": "Artillero de piernas gruesas con cañón de campaña y rack de obuses.",
-       "hab": "Sus disparos salpican: 40% a los enemigos a 5 m."
+       "hab": "+40% de daño; sus disparos salpican: 40% a los enemigos a 5 m."
       },
       {
        "v": "n-rare-howitzer",
@@ -649,14 +649,14 @@
        "n": "Harpooner",
        "clan": "reclaim",
        "d": "Capucha remachada y rifle-arpón con carrete.",
-       "hab": "Arponea: el objetivo no se mueve 1 s y recibe 20% más daño."
+       "hab": "+30% de daño; arponea: el objetivo no se mueve 1 s y recibe 20% más daño."
       },
       {
        "v": "n-epic-whaler-b",
        "n": "Whaler",
        "clan": "reclaim",
        "d": "Ballenero con casco de buzo, malacate y cañón-arpón.",
-       "hab": "Cada 3er disparo jala al enemigo hacia tu línea del frente."
+       "hab": "Cada 3er disparo jala al enemigo hacia tu línea del frente (aturdido 0.5 s)."
       }
      ],
      [
@@ -665,14 +665,14 @@
        "n": "Bombard",
        "clan": "foundry",
        "d": "Mortero a la espalda y cañón con recámara al rojo.",
-       "hab": "Obuses en arco: 50% en área y suelo ardiendo 2 s."
+       "hab": "Obuses en arco: 50% a 6 m, y lo que golpean arde 20% más en 2 s."
       },
       {
        "v": "n-epic-kiln-b",
        "n": "Kiln",
        "clan": "foundry",
        "d": "Horno andante con crisol de metal fundido a la espalda.",
-       "hab": "Cada 4º disparo, metal fundido: 120% a 8 m y quemadura fuerte."
+       "hab": "Cada 4º disparo, metal fundido: 100% a 8 m y quemadura fuerte."
       }
      ]
     ],
@@ -700,14 +700,14 @@
        "n": "Specter",
        "clan": "blackbox",
        "d": "Asesino elegante con red de luz violeta y rifle silenciado.",
-       "hab": "Tras cada baja se vuelve intocable 2 s."
+       "hab": "+55% de daño; tras cada baja se vuelve intocable 2 s."
       },
       {
        "v": "n-legendary-nightfall",
        "n": "Nightfall",
        "clan": "blackbox",
        "d": "Espectro alto con aletas violeta y rifle de riel.",
-       "hab": "Sus disparos desde el sigilo hacen triple daño."
+       "hab": "Su primer disparo, y cada disparo al salir del sigilo, hace triple daño."
       }
      ],
      [
@@ -716,14 +716,14 @@
        "n": "Arc Rifle",
        "clan": "blackbox",
        "d": "Tirador eléctrico: rifle con bobinas y arco violeta.",
-       "hab": "Su disparo salta a 2 enemigos más (50%)."
+       "hab": "Su disparo salta a 2 enemigos más (40%)."
       },
       {
        "v": "n-legendary-stormcaller",
        "n": "Stormcaller",
        "clan": "blackbox",
        "d": "Máquina de tormenta con pararrayos y cañón de arco.",
-       "hab": "Cada 4º disparo, rayos a todos los enemigos a 10 m (80%)."
+       "hab": "Cada 4º disparo, rayos a todos los enemigos a 10 m (60%)."
       }
      ]
     ],
@@ -751,7 +751,7 @@
        "n": "Glint",
        "clan": "blackbox",
        "d": "Manto de placas de cristal, gran monóculo y rifle con lentes de prisma.",
-       "hab": "Su disparo ciega: el objetivo falla 30% de sus golpes por 2 s."
+       "hab": "+50% de daño; su disparo ciega: el objetivo falla 30% de sus golpes por 2 s."
       },
       {
        "v": "n-prismatic-eclipse",
@@ -767,14 +767,14 @@
        "n": "Lumen",
        "clan": "blackbox",
        "d": "Pecho de linterna de cristal y rifle de tres cañones de cristal.",
-       "hab": "El haz se divide: 40% a dos enemigos cercanos."
+       "hab": "El haz se divide: 30% a los dos enemigos más cercanos."
       },
       {
        "v": "n-prismatic-aurora-b",
        "n": "Aurora",
        "clan": "blackbox",
        "d": "Faro andante: lámpara de prisma en un mástil y abanicos de espejos.",
-       "hab": "Cada 4º disparo cura 10% de vida a los aliados a 10 m."
+       "hab": "Cada 4º disparo cura 10% de vida a él y a los aliados a 10 m."
       }
      ]
     ],
@@ -1041,6 +1041,268 @@
        "clan": "blackbox",
        "d": "Tres espejos flotando a su alrededor y capa de placas de espejo.",
        "hab": "Al empezar la batalla crea 2 reflejos de cristal que atraen los golpes (30% de su vida)."
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "wasp": {
+  "type": "drone",
+  "title": "Wasp",
+  "intro": "El Wasp completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina voladora con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Wasp de 1★ tiene Vuelo (los enemigos cuerpo a cuerpo no lo alcanzan mientras quede una tropa en tierra). Como es la forma en que se mueve y no un truco, la propuesta es que todas sus formas sigan volando como rasgo de la tropa, no como habilidad; si prefieres quitarlo del 1★, dímelo. Toca una imagen para verla en grande.",
+  "grades": [
+   {
+    "g": "comun",
+    "name": "Común",
+    "colour": "#c8b58a",
+    "note": "Hornet y Bomber (las clases de hoy), con cuerpo propio en vez de kit",
+    "base": {
+     "v": "v2",
+     "n": "Wasp",
+     "clan": null,
+     "d": "El de siempre: dron-abeja de dos rotores, patas finas y cañón bajo la nariz.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Evasion",
+     "d": "esquiva 5% (I) a 25% (V) de los golpes."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-common-hornet",
+       "n": "Hornet",
+       "clan": "signal",
+       "d": "Dron de ataque delgado como avispón, cañón doble largo.",
+       "hab": "+50% de daño."
+      },
+      {
+       "v": "n-common-stinger",
+       "n": "Stinger",
+       "clan": "signal",
+       "d": "Cañonera de abdomen segmentado que termina en un aguijón-cañón.",
+       "hab": "Dispara a 2 enemigos a la vez (el segundo a la mitad)."
+      }
+     ],
+     [
+      {
+       "v": "n-common-bomber",
+       "n": "Bomber",
+       "clan": "bastion",
+       "d": "Bombardero redondo con bahía de bombas abierta.",
+       "hab": "Sus disparos salpican a los enemigos cercanos."
+      },
+      {
+       "v": "n-common-payload",
+       "n": "Payload",
+       "clan": "bastion",
+       "d": "Camión-bomba volador con una bomba enorme colgada y seis ventiladores.",
+       "hab": "Al caer suelta una bomba sobre su objetivo: 3× su daño en área."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "raro",
+    "name": "Raro",
+    "colour": "#8fd0c8",
+    "note": "clases nuevas: Magpie (Reclaimers) y Zeppelin (Foundry)",
+    "base": {
+     "v": "g1",
+     "n": "Kestrel",
+     "clan": null,
+     "d": "Reacondicionado: azul acero, ojos cian.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Toxin",
+     "d": "25% por golpe: envenena al objetivo 3 s, 30% (I) a 80% (V) de su daño cada segundo."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-rare-magpie-b",
+       "n": "Magpie",
+       "clan": "reclaim",
+       "d": "Carroñero con brazo-grúa y garra, canasta de chatarra.",
+       "hab": "Sus disparos debilitan: el objetivo hace 15% menos daño por 3 s."
+      },
+      {
+       "v": "n-rare-condor-b",
+       "n": "Condor",
+       "clan": "reclaim",
+       "d": "Carguero de chatarra con rotores anchos y un electroimán colgando.",
+       "hab": "Cada 4º disparo, su imán aturde 1 s al objetivo."
+      }
+     ],
+     [
+      {
+       "v": "n-rare-zeppelin-b",
+       "n": "Zeppelin",
+       "clan": "foundry",
+       "d": "Dirigible blindado con góndola, cañón corto y hélices.",
+       "hab": "+50% de vida; sus disparos queman 20% del daño en 3 s."
+      },
+      {
+       "v": "n-rare-leviathan-b",
+       "n": "Leviathan",
+       "clan": "foundry",
+       "d": "Aeronave enorme blindada con dos góndolas y rack de bombas.",
+       "hab": "Cada 4º disparo, lluvia de bombas: 60% a todos a 8 m del objetivo."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "epico",
+    "name": "Épico",
+    "colour": "#d2a6d6",
+    "note": "clases nuevas: Mosquito (Reclaimers) y Cinderfly (Foundry)",
+    "base": {
+     "v": "g2",
+     "n": "Buzzard",
+     "clan": null,
+     "d": "Blindado en la fundición: óxido, ojos violeta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Chain Spark",
+     "d": "cada golpe salta a 1 (I) a 3 (V) enemigos cercanos con 50% (I) a 70% (V) del daño."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-epic-mosquito-b",
+       "n": "Mosquito",
+       "clan": "reclaim",
+       "d": "Dron flaco con patas de insecto, aguja-cañón y tanque de lo que drena.",
+       "hab": "Se cura 30% del daño que hace."
+      },
+      {
+       "v": "n-epic-lamprey-b",
+       "n": "Lamprey",
+       "clan": "reclaim",
+       "d": "Gusano volador segmentado con boca circular de dientes y mangueras.",
+       "hab": "Se cura 50% del daño que hace; lo que sobra cura al aliado más herido."
+      }
+     ],
+     [
+      {
+       "v": "n-epic-cinderfly-b",
+       "n": "Cinderfly",
+       "clan": "foundry",
+       "d": "Dron-horno como luciérnaga: panza al rojo que suelta chispas.",
+       "hab": "Sus disparos dejan escoria ardiente: 30% en 2 s a quien la pise."
+      },
+      {
+       "v": "n-epic-phoenix-b",
+       "n": "Phoenix",
+       "clan": "foundry",
+       "d": "Ave de fuego de metal en vuelo, alas de láminas al rojo.",
+       "hab": "Una vez por batalla, al caer renace con 40% de vida y explota: 100% a 8 m."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "legendario",
+    "name": "Legendario",
+    "colour": "#f6d987",
+    "note": "clases nuevas: Oracle e Interceptor (Black Box)",
+    "base": {
+     "v": "g3",
+     "n": "Falcon",
+     "clan": null,
+     "d": "As condecorado: marfil y latón, ojos dorados.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Static Field",
+     "d": "mientras siga en pie, todos los enemigos reciben 15% (I) a 35% (V) de su daño cada segundo."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-legendary-oracle-b",
+       "n": "Oracle",
+       "clan": "blackbox",
+       "d": "Dron sensor con anillo de lentes y corona de antenas.",
+       "hab": "Marca: el objetivo recibe 20% más daño de todos por 3 s."
+      },
+      {
+       "v": "n-legendary-panopticon-b",
+       "n": "Panopticon",
+       "clan": "blackbox",
+       "d": "Observatorio flotante: esfera con cuatro cápsulas de lentes en anillo.",
+       "hab": "Marca a 3 enemigos a la vez."
+      }
+     ],
+     [
+      {
+       "v": "n-legendary-interceptor",
+       "n": "Interceptor",
+       "clan": "blackbox",
+       "d": "Caza a reacción: alas delta, dos turbinas y cañones largos.",
+       "hab": "Ataca 40% más rápido."
+      },
+      {
+       "v": "n-legendary-thunderbolt",
+       "n": "Thunderbolt",
+       "clan": "blackbox",
+       "d": "Cañonera a reacción con alas llenas de misiles.",
+       "hab": "Cada 5º disparo, salva de 6 misiles a enemigos al azar (60% cada uno)."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "prismatico",
+    "name": "Prismático",
+    "colour": "#ff7ad9",
+    "note": "clases nuevas: Dragonfly y Medusa (Black Box), siluetas propias de cristal",
+    "base": {
+     "v": "g4",
+     "n": "Prismwing",
+     "clan": null,
+     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Corrosive Swarm",
+     "d": "mientras siga en pie, cada golpe aliado quema además 0.5% (I) a 1.5% (V) de la vida máxima del objetivo (un cuarto en jefes)."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-prismatic-dragonfly",
+       "n": "Dragonfly",
+       "clan": "blackbox",
+       "d": "Libélula de cristal con cuatro alas de vidrio y cabeza de gema.",
+       "hab": "Sus disparos se refractan: rebotan a un segundo enemigo con 60%."
+      },
+      {
+       "v": "n-prismatic-starburst-b",
+       "n": "Starburst",
+       "clan": "blackbox",
+       "d": "Estrella flotante: núcleo con docenas de púas de cristal.",
+       "hab": "Cada 4º disparo, rayos a 4 enemigos (70%)."
+      }
+     ],
+     [
+      {
+       "v": "n-prismatic-medusa-b",
+       "n": "Medusa",
+       "clan": "blackbox",
+       "d": "Medusa de cristal: campana de vidrio y tentáculos brillantes.",
+       "hab": "25% por golpe: paraliza al objetivo 0.6 s."
+      },
+      {
+       "v": "n-prismatic-nebula-b",
+       "n": "Nebula",
+       "clan": "blackbox",
+       "d": "Núcleo de prisma rodeado de una nube de esquirlas en órbita.",
+       "hab": "Mientras siga en pie, los enemigos a 12 m atacan 15% más lento."
       }
      ]
     ]

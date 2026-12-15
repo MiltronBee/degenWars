@@ -27,6 +27,7 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 15 Dec | The top grade is renamed Prismatic (was Prototype), as Slotbound's Prism; its evolution forms are new machines of their own (crystal and prism), not repainted Legendaries | 5 |
 | 15 Dec | The Grunt gets one tree per grade (owner: as in Slotbound): own 1★ names (Grunt, Trooper, Ironclad, Vanguard, Paragon) with no ability, and new Epic (Bloodhound → Ironjaw, Stoker → Crucible) and Prismatic (Refractor → Spectrum, Monolith → Zenith) classes; sim-fitted | 5 |
 | 15 Dec | The Grunt's 20 forms baked as full sprites from the approved concepts; the Lancer gets its tree by grade (own names, no 1★ shield wall, 10 classes) | 5 |
+| 15 Dec | The Longshot gets its tree by grade (own names, no 1★ "Picks the weak", 10 classes); the unit panel shows a TREES troop's class ability, not the old base one | 5 |
 
 ## 1. Overview
 
@@ -228,7 +229,22 @@ The numbers were fitted in the simulator: 4 Grunts and 2 Lancers, 300 fights at 
 | Prismatic (Aegis Protocol) | Shardwarden (Black Box) | +15% HP; every 10 s, a 12% crystal shield on the ally with the least HP | Halo Sovereign | At the start and every 30 s, a 8% shield on it and every ally within 12 m |
 | Prismatic | Shardblade (Black Box) | +10% damage, attacks 45% faster | Seraph | Every 5th blow, a crystal wave: 120% within 6 m of the target |
 
-The Longshot and the Outrider have approved pages too (share/evoluciones-longshot, share/evoluciones-outrider), and their forms are in Meshy. Their code follows once their sprites are baked.
+**The Longshot, the same way (owner, 15 Dec).** Its bases are Longshot, Spotter, Gunwright, Marshal and Opal. Its 1★ no longer has "Picks the weak" and shoots the nearest enemy. That cost nothing at 1★ in the simulator, but it weakened the old 2★ classes, so the Common classes got a little more damage. Full runs did not move (expert 64% → 67%, novice 6.5% → 6%, n=200).
+
+| Grade (imprint) | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+| --- | --- | --- | --- | --- |
+| Common (Deadeye) | Marksman (Signal Corps) | +65% damage | Railmaster | Its shot pierces: 60% to the enemy behind |
+| Common | Ghost (Scrapper Gang) | +20% damage, dodges 35% | Phantom | After a dodge, its next shot is a sure crit |
+| Rare (Piercing Round) | Headhunter (Reclaimers) | +30% damage; a kill reloads it at once | Collector | A sure crit on any enemy under half HP |
+| Rare | Siege Gunner (Foundry) | +40% damage; splash 40% within 5 m | Howitzer | Every 3rd shot stuns enemies within 6 m for 0.6 s |
+| Epic (Executioner) | Harpooner (Reclaimers) | +30% damage; its harpoon pins the target 1 s (+20% damage taken) | Whaler | Every 3rd shot reels its target to your front line |
+| Epic | Bombard (Foundry) | Shells: 50% within 6 m, and they burn (+20% over 2 s) | Kiln | Every 4th shot, molten metal: 100% within 8 m, and a burn |
+| Legendary (Stasis Round) | Specter (Black Box) | +55% damage; untouchable 2 s after each kill | Nightfall | Its first shot, and each out of a vanish, deals triple |
+| Legendary | Arc Rifle (Black Box) | Its shot arcs on to 2 more enemies (40%) | Stormcaller | Every 4th shot, lightning: 60% within 10 m |
+| Prismatic (Weak Point Scan) | Glint (Black Box) | +50% damage; blinds: the target misses 30% for 2 s | Eclipse | Every 5th shot, a beam down the whole line: 150% |
+| Prismatic | Lumen (Black Box) | Its beam splits: 30% to the 2 enemies nearest the target | Aurora | Every 4th shot heals it and allies within 10 m by 10% |
+
+The Outrider and the Wasp have pages too (share/evoluciones-outrider, -wasp). The Outrider is approved and in Meshy; its code follows the same pattern.
 
 The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit. The Grunt's Codex dossier shows its five trees, one tab per grade. A saved Epic Grunt keeps its pick: the first class is now a Bloodhound, the second a Stoker, and the same holds for a Prismatic one. The other troops keep the older trees (two classes per troop, a clan by band) until their turn comes.
 
