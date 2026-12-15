@@ -264,7 +264,7 @@
  "lancer": {
   "type": "lancer",
   "title": "Lancer",
-  "intro": "El Lancer completo, igual que el Grunt: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Lancer de 1★ sí tiene habilidad (Muro de escudos: los aliados justo detrás reciben 40% menos daño a distancia); como en Slotbound, la propuesta es quitársela y compensar con algo de vida. Toca una imagen para verla en grande.",
+  "intro": "El Lancer completo, igual que el Grunt: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. El Lancer de 1★ ya no tiene Muro de escudos, como en Slotbound (el simulador no cambió con eso). Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -336,7 +336,7 @@
        "n": "Reaper",
        "clan": "reclaim",
        "d": "Segador alto y flaco con guadaña-glaive.",
-       "hab": "+25% de daño; se cura 20% del daño que hace."
+       "hab": "+10% de daño; se cura 10% del daño que hace."
       },
       {
        "v": "n-rare-grim-harvester",
@@ -375,7 +375,7 @@
     "note": "clases nuevas: Hookblade (Reclaimers) y Steamhammer (Foundry)",
     "base": {
      "v": "g2",
-     "n": "Juggernaut",
+     "n": "Rampart",
      "clan": null,
      "d": "Blindado en la fundición: óxido, hombreras anchas, ojos violeta.",
      "hab": "Ninguna: las habilidades empiezan en 2★."
@@ -387,14 +387,14 @@
        "n": "Hookblade",
        "clan": "reclaim",
        "d": "Segador de fundición: rejilla de horno en el pecho, glaive y cadenas con ganchos.",
-       "hab": "+35% de daño; sus ganchos marcan: el objetivo recibe 15% más daño por 3 s."
+       "hab": "+15% de daño; sus ganchos marcan: el objetivo recibe 15% más daño por 2 s."
       },
       {
        "v": "n-epic-butcher-b",
        "n": "Butcher",
        "clan": "reclaim",
        "d": "Carnicero enorme: guadaña de doble hoja, jaula de piezas y garras.",
-       "hab": "Sus golpes barren: los enemigos a 6 m del objetivo reciben 50%."
+       "hab": "Sus golpes barren: los enemigos a 6 m del objetivo reciben 35%."
       }
      ],
      [
@@ -410,7 +410,7 @@
        "n": "Anvil",
        "clan": "foundry",
        "d": "Yunque andante: forja-ariete con cabeza incandescente y grietas de metal fundido.",
-       "hab": "Recibe 20% menos daño; al recibir un golpe cuerpo a cuerpo, 20% de aturdir al atacante 0.5 s."
+       "hab": "Recibe 15% menos daño; al recibir un golpe cuerpo a cuerpo, 20% de aturdir al atacante 0.5 s."
       }
      ]
     ],
@@ -438,14 +438,14 @@
        "n": "Aegis",
        "clan": "blackbox",
        "d": "Guardián noble: escudo de cometa con proyector violeta y lanza.",
-       "hab": "+40% de vida; los aliados a 10 m reciben 10% menos daño."
+       "hab": "+50% de vida; los aliados a 10 m reciben 10% menos daño."
       },
       {
        "v": "n-legendary-sentinel-prime-b",
        "n": "Sentinel Prime",
        "clan": "blackbox",
        "d": "Paladín con escudo de tres cristales y halo.",
-       "hab": "Una vez por batalla, al bajar de 40% de vida, se vuelve invulnerable 3 s."
+       "hab": "Una vez por batalla, al bajar de 40% de vida, se vuelve intocable 3 s."
       }
      ],
      [
@@ -454,14 +454,14 @@
        "n": "Impaler",
        "clan": "blackbox",
        "d": "Lancero letal sin escudo: arpón-pica con carrete.",
-       "hab": "+40% de daño; su golpe atraviesa: el enemigo de atrás recibe 50%."
+       "hab": "+20% de daño; su golpe atraviesa: el enemigo de atrás recibe 50%."
       },
       {
        "v": "n-legendary-godspear",
        "n": "Godspear",
        "clan": "blackbox",
        "d": "Campeón con lanza gigante envuelta en energía violeta.",
-       "hab": "Cada 3er golpe empala: 250% de daño y clava al objetivo 1 s."
+       "hab": "Cada 4º golpe empala: 200% de daño y clava al objetivo 1 s."
       }
      ]
     ],
@@ -489,14 +489,14 @@
        "n": "Shardwarden",
        "clan": "blackbox",
        "d": "Guardián alto y delgado: anillo de cristales flotando como barrera y glaive de cristal.",
-       "hab": "Cada 8 s, el aliado con menos vida recibe un escudo de cristal de 15% de su vida máxima."
+       "hab": "+15% de vida; cada 10 s, el aliado con menos vida recibe un escudo de cristal de 12% de su vida máxima."
       },
       {
        "v": "n-prismatic-halo-sovereign-b",
        "n": "Halo Sovereign",
        "clan": "blackbox",
        "d": "Soberano con halo de cristal a la espalda, faldón de prismas y báculo.",
-       "hab": "Al empezar y cada 15 s, todos los aliados a 12 m reciben un escudo de 10% de su vida máxima."
+       "hab": "Al empezar y cada 30 s, él y los aliados a 12 m reciben un escudo de 8% de su vida máxima."
       }
      ],
      [
@@ -505,7 +505,7 @@
        "n": "Shardblade",
        "clan": "blackbox",
        "d": "Duelista veloz: cuchillas de cristal en lugar de manos.",
-       "hab": "Ataca 35% más rápido."
+       "hab": "+10% de daño y ataca 45% más rápido."
       },
       {
        "v": "n-prismatic-seraph-b",
@@ -526,7 +526,7 @@
  "longshot": {
   "type": "sniper",
   "title": "Longshot",
-  "intro": "Conceptos del Longshot para aprobar antes de hacer los modelos 3D. Como en Slotbound, cada rareza tiene su base con nombre propio (sin habilidad) y sus propias evoluciones de 2★ y 3★: cada una es otra máquina con su silueta, su arma y su habilidad, y todas conservan los tres ojos y el arma de largo alcance. Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "intro": "El Longshot completo, igual que el Grunt y el Lancer: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Longshot de 1★ sí tiene habilidad (Elige al débil: dispara al enemigo con menos vida a su alcance); como en Slotbound, la propuesta es quitársela (dispararía al más cercano) y compensar con algo de daño. Toca una imagen para verla en grande.",
   "grades": [
    {
     "g": "comun",
@@ -537,7 +537,8 @@
      "v": "v1",
      "n": "Longshot",
      "clan": null,
-     "d": "El de siempre: zancos, cañón de riel y capa de red. Sin habilidad."
+     "d": "El de siempre: zancos, cañón de riel y capa de red.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -545,13 +546,15 @@
        "v": "n-common-marksman",
        "n": "Marksman",
        "clan": "signal",
-       "d": "Tirador de precisión: antenas, mira cuadrada, rifle de riel azul y blanco. +50% daño."
+       "d": "Tirador de precisión: antenas, mira cuadrada y rifle de riel azul y blanco.",
+       "hab": "+50% de daño."
       },
       {
        "v": "n-common-railmaster",
        "n": "Railmaster",
        "clan": "signal",
-       "d": "Cañón de doble riel, capacitores azules y radar. Su disparo atraviesa al enemigo de atrás."
+       "d": "Cañón de doble riel, capacitores azules y radar.",
+       "hab": "Su disparo atraviesa: el enemigo de atrás recibe 60%."
       }
      ],
      [
@@ -559,16 +562,22 @@
        "v": "n-common-ghost",
        "n": "Ghost",
        "clan": "gang",
-       "d": "Francotirador escondido en ghillie de trapos, rifle con silenciador. Esquiva 35% de los golpes."
+       "d": "Francotirador escondido en ghillie de trapos, rifle con silenciador.",
+       "hab": "Esquiva 35% de los golpes."
       },
       {
        "v": "n-common-phantom",
        "n": "Phantom",
        "clan": "gang",
-       "d": "Espectro alto envuelto en ghillie, aletas y lámpara. Tras esquivar, su siguiente disparo es crítico."
+       "d": "Espectro alto envuelto en ghillie, aletas y lámpara.",
+       "hab": "Tras esquivar, su siguiente disparo es crítico seguro."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Deadeye",
+     "d": "10% (I) a 50% (V) de probabilidad de crítico (doble daño)."
+    }
    },
    {
     "g": "raro",
@@ -579,7 +588,8 @@
      "v": "g1",
      "n": "Spotter",
      "clan": null,
-     "d": "Reacondicionado: azul acero, ojos cian. Sin habilidad."
+     "d": "Reacondicionado: azul acero, ojos cian.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -587,13 +597,15 @@
        "v": "n-rare-headhunter-b",
        "n": "Headhunter",
        "clan": "reclaim",
-       "d": "Cazarrecompensas: capucha de ala ancha, rifle con muescas y trofeos de ópticas. Cada baja lo recarga al instante."
+       "d": "Cazarrecompensas: capucha de ala ancha, rifle y trofeos de ópticas.",
+       "hab": "Cada baja lo recarga al instante."
       },
       {
-       "v": "n-rare-deadeye",
-       "n": "Deadeye",
+       "v": "n-rare-collector",
+       "n": "Collector",
        "clan": "reclaim",
-       "d": "Francotirador frío con mira fundida a la cabeza y rifle antimaterial. Crítico seguro contra enemigos a media vida."
+       "d": "Coleccionista frío con mira fundida a la cabeza y rifle antimaterial.",
+       "hab": "Crítico seguro contra enemigos con menos de la mitad de vida."
       }
      ],
      [
@@ -601,16 +613,22 @@
        "v": "n-rare-siege-gunner",
        "n": "Siege Gunner",
        "clan": "foundry",
-       "d": "Artillero de piernas gruesas con cañón de campaña y rack de obuses. Sus disparos salpican."
+       "d": "Artillero de piernas gruesas con cañón de campaña y rack de obuses.",
+       "hab": "Sus disparos salpican: 40% a los enemigos a 5 m."
       },
       {
        "v": "n-rare-howitzer",
        "n": "Howitzer",
        "clan": "foundry",
-       "d": "Pieza de artillería andante con obús al hombro y patas estabilizadoras. Cada 3er disparo aturde en área."
+       "d": "Artillería andante con obús al hombro y patas estabilizadoras.",
+       "hab": "Cada 3er disparo aturde 0.6 s a los enemigos a 6 m."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Piercing Round",
+     "d": "sus disparos atraviesan a 1 (I) a 3 (V) enemigos detrás del objetivo con 30% (I) a 60% (V) del daño."
+    }
    },
    {
     "g": "epico",
@@ -621,7 +639,8 @@
      "v": "g2",
      "n": "Gunwright",
      "clan": null,
-     "d": "Blindado en la fundición: óxido, ojos violeta. Sin habilidad."
+     "d": "Blindado en la fundición: óxido, ojos violeta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -629,13 +648,15 @@
        "v": "n-epic-headhunter-b",
        "n": "Harpooner",
        "clan": "reclaim",
-       "d": "Capucha remachada y rifle-arpón con carrete. Arponea: el objetivo no se mueve 1 s."
+       "d": "Capucha remachada y rifle-arpón con carrete.",
+       "hab": "Arponea: el objetivo no se mueve 1 s y recibe 20% más daño."
       },
       {
        "v": "n-epic-whaler-b",
        "n": "Whaler",
        "clan": "reclaim",
-       "d": "Ballenero con casco de buzo y malacate. Cada 3er disparo jala al enemigo hacia tu frente."
+       "d": "Ballenero con casco de buzo, malacate y cañón-arpón.",
+       "hab": "Cada 3er disparo jala al enemigo hacia tu línea del frente."
       }
      ],
      [
@@ -643,16 +664,22 @@
        "v": "n-epic-bombard",
        "n": "Bombard",
        "clan": "foundry",
-       "d": "Mortero a la espalda y cañón al rojo. Obuses en arco: área y suelo ardiendo 2 s."
+       "d": "Mortero a la espalda y cañón con recámara al rojo.",
+       "hab": "Obuses en arco: 50% en área y suelo ardiendo 2 s."
       },
       {
        "v": "n-epic-kiln-b",
        "n": "Kiln",
        "clan": "foundry",
-       "d": "Horno andante con crisol de metal fundido. Cada 4º disparo, área grande y quemadura."
+       "d": "Horno andante con crisol de metal fundido a la espalda.",
+       "hab": "Cada 4º disparo, metal fundido: 120% a 8 m y quemadura fuerte."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Executioner",
+     "d": "remata a un enemigo (no jefe) que su golpe deja con 8% (I) a 20% (V) de vida o menos."
+    }
    },
    {
     "g": "legendario",
@@ -663,7 +690,8 @@
      "v": "g3",
      "n": "Marshal",
      "clan": null,
-     "d": "As condecorado: marfil y latón, ojos dorados. Sin habilidad."
+     "d": "As condecorado: marfil y latón, ojos dorados.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -671,13 +699,15 @@
        "v": "n-legendary-specter-b",
        "n": "Specter",
        "clan": "blackbox",
-       "d": "Asesino elegante con red de luz violeta y rifle silenciado. Tras cada baja se vuelve intocable 2 s."
+       "d": "Asesino elegante con red de luz violeta y rifle silenciado.",
+       "hab": "Tras cada baja se vuelve intocable 2 s."
       },
       {
        "v": "n-legendary-nightfall",
        "n": "Nightfall",
        "clan": "blackbox",
-       "d": "Espectro alto con aletas violeta y rifle de riel. Disparos desde el sigilo hacen triple daño."
+       "d": "Espectro alto con aletas violeta y rifle de riel.",
+       "hab": "Sus disparos desde el sigilo hacen triple daño."
       }
      ],
      [
@@ -685,16 +715,22 @@
        "v": "n-legendary-arc-rifle",
        "n": "Arc Rifle",
        "clan": "blackbox",
-       "d": "Tirador electrificado: rifle con bobinas y arco violeta. Su disparo salta a 2 enemigos más."
+       "d": "Tirador eléctrico: rifle con bobinas y arco violeta.",
+       "hab": "Su disparo salta a 2 enemigos más (50%)."
       },
       {
        "v": "n-legendary-stormcaller",
        "n": "Stormcaller",
        "clan": "blackbox",
-       "d": "Máquina de tormenta con pararrayos y cañón de arco. Cada 4º disparo, rayos a todos alrededor."
+       "d": "Máquina de tormenta con pararrayos y cañón de arco.",
+       "hab": "Cada 4º disparo, rayos a todos los enemigos a 10 m (80%)."
       }
      ]
-    ]
+    ],
+    "imprint": {
+     "n": "Stasis Round",
+     "d": "15% por golpe: congela al objetivo y a los enemigos a 8 m por 1.2 s (I) a 2.8 s (V)."
+    }
    },
    {
     "g": "prismatico",
@@ -705,7 +741,8 @@
      "v": "g4",
      "n": "Opal",
      "clan": null,
-     "d": "Caja negra experimental: acero templado, ojos magenta. Sin habilidad."
+     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
     },
     "forms": [
      [
@@ -713,13 +750,15 @@
        "v": "n-prismatic-glint-b",
        "n": "Glint",
        "clan": "blackbox",
-       "d": "Manto de placas de cristal y monóculo. Su disparo ciega: el objetivo falla 30% por 2 s."
+       "d": "Manto de placas de cristal, gran monóculo y rifle con lentes de prisma.",
+       "hab": "Su disparo ciega: el objetivo falla 30% de sus golpes por 2 s."
       },
       {
        "v": "n-prismatic-eclipse",
        "n": "Eclipse",
        "clan": "blackbox",
-       "d": "Anillo de cristales a la espalda. Cada 5º disparo, un rayo que atraviesa toda la línea."
+       "d": "Francotirador esbelto con un anillo de cristales a la espalda.",
+       "hab": "Cada 5º disparo, un rayo que atraviesa toda la línea (150%)."
       }
      ],
      [
@@ -727,13 +766,281 @@
        "v": "n-prismatic-lumen",
        "n": "Lumen",
        "clan": "blackbox",
-       "d": "Pecho de linterna y rifle de tres cañones. El haz se divide: 40% a dos enemigos cercanos."
+       "d": "Pecho de linterna de cristal y rifle de tres cañones de cristal.",
+       "hab": "El haz se divide: 40% a dos enemigos cercanos."
       },
       {
        "v": "n-prismatic-aurora-b",
        "n": "Aurora",
        "clan": "blackbox",
-       "d": "Faro con abanicos de espejos. Cada 4º disparo cura 10% de vida a los aliados cercanos."
+       "d": "Faro andante: lámpara de prisma en un mástil y abanicos de espejos.",
+       "hab": "Cada 4º disparo cura 10% de vida a los aliados a 10 m."
+      }
+     ]
+    ],
+    "imprint": {
+     "n": "Weak Point Scan",
+     "d": "todos los enemigos entran a la batalla con 8% (I) a 20% (V) menos vida."
+    }
+   }
+  ]
+ },
+ "outrider": {
+  "type": "outrider",
+  "title": "Outrider",
+  "intro": "El Outrider completo, igual que el Grunt: cada rareza con su base de 1★ con nombre propio y sin habilidad, y cada evolución es otra máquina con su nombre y su habilidad. El 3★ es la evolución de su 2★: +25% de vida y +20% de daño, más su firma. Cada rareza da su propio imprint al ser absorbida. Ojo: hoy el Outrider de 1★ sí tiene habilidad (Carga de taladro: su primer golpe pega doble y cada 4º golpe es pesado, ×1.6); como en Slotbound, la propuesta es quitársela y compensar con algo de vida. Toca una imagen para verla en grande.",
+  "grades": [
+   {
+    "g": "comun",
+    "name": "Común",
+    "colour": "#c8b58a",
+    "note": "Lancehead y Raider (las clases de hoy), con cuerpo propio en vez de kit",
+    "base": {
+     "v": "v1",
+     "n": "Outrider",
+     "clan": null,
+     "d": "El de siempre: patas de avestruz, ariete en el brazo y turbina.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Overdrive",
+     "d": "ataca 6% (I) a 36% (V) más rápido."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-common-lancehead",
+       "n": "Lancehead",
+       "clan": "gang",
+       "d": "Embestidor con casco de carnero y lanza-taladro.",
+       "hab": "Su primer golpe es una carga de taladro que pega triple."
+      },
+      {
+       "v": "n-common-drillhead",
+       "n": "Drillhead",
+       "clan": "gang",
+       "d": "Taladro gigante en el brazo, sirena roja y aleta.",
+       "hab": "Cada baja recarga su carga de taladro."
+      }
+     ],
+     [
+      {
+       "v": "n-common-raider-b",
+       "n": "Raider",
+       "clan": "signal",
+       "d": "Corredor de carreras: carenado de moto con parabrisas, faro y dos cohetes altos.",
+       "hab": "Ataca 35% más rápido."
+      },
+      {
+       "v": "n-common-reaver",
+       "n": "Reaver",
+       "clan": "signal",
+       "d": "Cazador-jet: cabeza de cono con aletas, abanico de cuatro cohetes y guadañas.",
+       "hab": "Los enemigos que golpea atacan 15% más lento por 2 s."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "raro",
+    "name": "Raro",
+    "colour": "#8fd0c8",
+    "note": "clases nuevas: Jackal (Reclaimers) y Steamrunner (Foundry)",
+    "base": {
+     "v": "g1",
+     "n": "Courser",
+     "clan": null,
+     "d": "Reacondicionado: azul acero, ojos cian.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Relentless",
+     "d": "+4% (I) a +8% (V) de velocidad de ataque por cada golpe seguido al mismo objetivo (hasta 5)."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-rare-jackal",
+       "n": "Jackal",
+       "clan": "reclaim",
+       "d": "Carroñero agachado con hocico largo, garras-gancho y saco de chatarra.",
+       "hab": "+30% de daño a enemigos con menos de la mitad de vida."
+      },
+      {
+       "v": "n-rare-ripper",
+       "n": "Ripper",
+       "clan": "reclaim",
+       "d": "Sierra circular en un brazo, garra en el otro y cola con púas.",
+       "hab": "Sus golpes desgarran: el objetivo pierde 30% del golpe extra en 3 s."
+      }
+     ],
+     [
+      {
+       "v": "n-rare-steamrunner",
+       "n": "Steamrunner",
+       "clan": "foundry",
+       "d": "Corredor de vapor: torso de caldera, chimenea y quitapiedras.",
+       "hab": "Su primer golpe es una embestida que aturde 1 s."
+      },
+      {
+       "v": "n-rare-locomotive",
+       "n": "Locomotive",
+       "clan": "foundry",
+       "d": "Locomotora andante con quitapiedras gigante, faro y dos chimeneas.",
+       "hab": "Cada 4º golpe, embestida: 150% al objetivo y 60% a los que estén detrás."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "epico",
+    "name": "Épico",
+    "colour": "#d2a6d6",
+    "note": "clases nuevas: Vulture (Reclaimers) y Firebrand (Foundry)",
+    "base": {
+     "v": "g2",
+     "n": "Charger",
+     "clan": null,
+     "d": "Blindado en la fundición: óxido, ojos violeta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Frenzy",
+     "d": "tras una baja, ataca 30% (I) a 70% (V) más rápido por 4 s."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-epic-vulture-b",
+       "n": "Vulture",
+       "clan": "reclaim",
+       "d": "Buitre encorvado con pico, alas de chatarra plegadas y garras.",
+       "hab": "Cuando cae un enemigo a 10 m, se cura 10% de su vida."
+      },
+      {
+       "v": "n-epic-carrion-b",
+       "n": "Carrion",
+       "clan": "reclaim",
+       "d": "Alas de chatarra abiertas, cabeza de calavera con pico y trofeos.",
+       "hab": "Cada baja le da +25% de velocidad de ataque por 4 s (hasta 3 veces)."
+      }
+     ],
+     [
+      {
+       "v": "n-epic-firebrand-b",
+       "n": "Firebrand",
+       "clan": "foundry",
+       "d": "Lanzallamas-lanza más largo que su cuerpo, tanque de buzo y visor de soldador.",
+       "hab": "Sus golpes queman: 25% del daño extra en 3 s."
+      },
+      {
+       "v": "n-epic-meteor-b",
+       "n": "Meteor",
+       "clan": "foundry",
+       "d": "Puño gigante de magma y grietas de metal fundido en la armadura.",
+       "hab": "Su primer golpe es un impacto de meteoro: 200% a todos a 8 m."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "legendario",
+    "name": "Legendario",
+    "colour": "#f6d987",
+    "note": "clases nuevas: Valkyrie y Cyclone (Black Box)",
+    "base": {
+     "v": "g3",
+     "n": "Cavalier",
+     "clan": null,
+     "d": "As condecorado: marfil y latón, cresta, ojos dorados.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Drill Storm",
+     "d": "12% por ataque: gira y golpea a todos los enemigos a 10 m con 120% (I) a 250% (V) de daño."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-legendary-valkyrie-b",
+       "n": "Valkyrie",
+       "clan": "blackbox",
+       "d": "Saltadora elegante con alas de propulsión y lanza de energía violeta.",
+       "hab": "Salta por encima de la línea al enemigo de más atrás; su primer golpe pega doble."
+      },
+      {
+       "v": "n-legendary-skyfall",
+       "n": "Skyfall",
+       "clan": "blackbox",
+       "d": "Alas de propulsión abiertas, patas de aterrizaje y martillo-lanza.",
+       "hab": "Cada 5º golpe vuelve a saltar y cae: 180% a todos a 8 m."
+      }
+     ],
+     [
+      {
+       "v": "n-legendary-cyclone-b",
+       "n": "Cyclone",
+       "clan": "blackbox",
+       "d": "Peleador ágil con una lanza-taladro en cada brazo y turbina violeta.",
+       "hab": "Ataca 30% más rápido."
+      },
+      {
+       "v": "n-legendary-tempest",
+       "n": "Tempest",
+       "clan": "blackbox",
+       "d": "Hojas curvas en ambos brazos y un anillo-turbina de viento violeta.",
+       "hab": "Cada 5º golpe, torbellino: 100% a todos los enemigos a 8 m."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "prismatico",
+    "name": "Prismático",
+    "colour": "#ff7ad9",
+    "note": "clases nuevas: Facet y Flicker (Black Box), siluetas propias de cristal",
+    "base": {
+     "v": "g4",
+     "n": "Iris",
+     "clan": null,
+     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta.",
+     "hab": "Ninguna: las habilidades empiezan en 2★."
+    },
+    "imprint": {
+     "n": "Blitz Protocol",
+     "d": "los primeros 8 s de la batalla, todo el ejército ataca 15% (I) a 35% (V) más rápido."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-prismatic-facet-b",
+       "n": "Facet",
+       "clan": "blackbox",
+       "d": "Velocista de cristal: brazos y espinillas de hojas facetadas, cabeza de diamante.",
+       "hab": "Cada 6 s, su siguiente golpe es un destello: pega doble e ignora armadura."
+      },
+      {
+       "v": "n-prismatic-comet-b",
+       "n": "Comet",
+       "clan": "blackbox",
+       "d": "Cometa de cristal: estela de esquirlas a la espalda y núcleo de prisma.",
+       "hab": "Su carga deja una estela de cristal: 60% a cada enemigo que cruza."
+      }
+     ],
+     [
+      {
+       "v": "n-prismatic-flicker-b",
+       "n": "Flicker",
+       "clan": "blackbox",
+       "d": "Bailarín de espejos con máscara facetada y dos hojas de cristal.",
+       "hab": "Esquiva 25% de los golpes; al esquivar, contraataca con 80%."
+      },
+      {
+       "v": "n-prismatic-mirage-b",
+       "n": "Mirage",
+       "clan": "blackbox",
+       "d": "Tres espejos flotando a su alrededor y capa de placas de espejo.",
+       "hab": "Al empezar la batalla crea 2 reflejos de cristal que atraen los golpes (30% de su vida)."
       }
      ]
     ]

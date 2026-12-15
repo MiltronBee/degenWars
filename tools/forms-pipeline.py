@@ -29,7 +29,7 @@ import fcntl, json, os, pathlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TROOPS = {'grunt': 'soldier'}                       # TREES id -> unit type (the concept folder and the grade models)
+TROOPS = {'grunt': 'soldier', 'lancer': 'lancer', 'longshot': 'sniper', 'outrider': 'outrider'}   # TREES id -> unit type (the concept folder and the grade models)
 GRADES = ['common', 'rare', 'epic', 'legendary', 'prismatic']   # the top grade was 'prototype' until 2026-12-15
 UAL = '/mnt/echostore/frag-arena/_incoming/UAL1_extracted/Unreal-Godot/UAL1.glb,/home/miltron/EchoSSD/UAL2_Standard.glb'
 HEAD_DIR = os.environ.get('HEAD_DIR', '/tmp')
@@ -47,7 +47,22 @@ def tree(troop):
     """The troop's TREES entry from game.src.html: [(band, [(2★ id, 3★ id), ...])]."""
     src = (ROOT / 'game.src.html').read_text()
     t = TROOPS[troop]; m = re.search(r'\n ' + t + r":\{id:'" + troop + r"'.*?bands:\[(.*?)\]\]\}", src, re.S)
+    if not m:   # not in the game yet: the owner-approved review page (tools/evo-review.json, review title = troop) lists its forms
+        spec = next(v for v in json.loads((ROOT / 'tools/evo-review.json').read_text()).values() if v['type'] == t)
+        fid = lambda f: f['n'].lower().replace(' ', '-')
+        return [[(fid(a), fid(b)) for a, b in G['forms']] for G in spec['grades']]
     return [list(zip(re.findall(r"\bid:'([^']+)'", b), re.findall(r"id3:'([^']+)'", b))) for b in re.split(r'\],\s*\[', m.group(1))]
+
+
+def page_variant(t, g, form):
+    """The concept the owner approved for this form on its review page (tools/evo-review.json), when the page names one:
+    a page may reuse a drawing under a new name (the Longshot's Epic Harpooner is n-epic-headhunter-b)."""
+    spec = next((v for v in json.loads((ROOT / 'tools/evo-review.json').read_text()).values() if v['type'] == t), None)
+    if not spec: return None
+    for pair in spec['grades'][g]['forms']:
+        for f in pair:
+            if f['n'].lower().replace(' ', '-') == form: return f['v']
+    return None
 
 
 def info(unit):
@@ -56,8 +71,8 @@ def info(unit):
     star = 3 if form in [b for a, b in pairs] else 2
     two = next(a for a, b in pairs if form in (a, b))
     # the owner-approved concept (2026-12-15): n-<grade>-<form>, or its corrected repaint n-<grade>-<form>-b when there is one
-    cdir = ROOT / 'art/concepts' / t; v = f'n-{grade}-{form}'
-    if (cdir / f'{t}-{v}-b.png').exists(): v += '-b'
+    cdir = ROOT / 'art/concepts' / t; v = page_variant(t, g, form) or f'n-{grade}-{form}'
+    if not v.endswith('-b') and (cdir / f'{t}-{v}-b.png').exists(): v += '-b'
     src = None   # the n- concepts are painted from text, not edits
     model = t if g == 0 else f'{t}-g{g}'
     return dict(troop=troop, type=t, g=g, grade=grade, form=form, star=star, variant=v, src=src, model=model, dir=ROOT / 'assets/units' / unit)

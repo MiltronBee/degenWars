@@ -1858,7 +1858,7 @@ b,strong{font-weight:700}
 // row: 0 front line, 1 back line. The Deployer's orbs are not slot symbols: they launch in battle.
 const UNITS={
  soldier:{n:'Grunt',w:24,hp:40,atk:7,cd:1000,role:'ranged',c:'#7fcf4a',d:'#3f6e22',row:0,tip:'Line infantry with a forearm cannon. Cheap and numerous.'},
- lancer:{n:'Lancer',w:16,hp:115,atk:9,cd:1400,role:'melee',shield:1,c:'#ffc23d',d:'#8a5c00',row:0,tip:'Shield wall. Allies right behind it take 40% less ranged damage.'},
+ lancer:{n:'Lancer',w:16,hp:115,atk:9,cd:1400,role:'melee',shield:1,c:'#ffc23d',d:'#8a5c00',row:0,tip:'Holds the front line. Its class abilities start at 2★.'},
  sniper:{n:'Longshot',w:15,hp:24,atk:19,cd:1800,role:'snipe',c:'#53d1ff',d:'#1a6f99',row:1,tip:'Backline rail-rifle. Picks off the weakest enemy in range.'},
  outrider:{n:'Outrider',w:14,hp:58,atk:10,cd:950,role:'melee',charge:1,c:'#ff8a4c',d:'#9a3a0a',row:0,tip:'Flanker. Its first blow is a drill charge for double damage.'},
  drone:{n:'Wasp',w:12,hp:30,atk:7,cd:900,role:'ranged',fly:1,c:'#e0e070',d:'#6a6a20',row:1,tip:'Flies over the lines and strafes. Melee enemies cannot reach it until it lands.'},
@@ -1899,6 +1899,18 @@ const TREES={
    {id:'dreadnought',n:'Dreadnought',clan:'blackbox',id3:'omega-titan',t3:'Omega Titan',d:'+50% HP, +35% damage, takes 15% less damage',hp:1.5,atk:1.35,dr:.15}],
   [{id:'refractor',n:'Refractor',clan:'blackbox',id3:'spectrum',t3:'Spectrum',d:'+10% damage; its shots refract: the enemy behind the target takes 50%',atk:1.1,pierce:.5},
    {id:'monolith',n:'Monolith',clan:'blackbox',id3:'zenith',t3:'Zenith',d:'+70% HP, +25% damage; draws enemy fire and returns 30% of the melee damage it takes',hp:1.7,atk:1.25,taunt:1,thorns:.3}]]},
+ // the Lancer, the same way (owner 2026-12-15 approved its page): no 1★ ability (noBase drops its shield wall), own classes per grade
+ lancer:{id:'lancer',codex:'unit.lancer',useFullEvolutionSprites:true,base:['Lancer','Halberdier','Rampart','Paladin','Prismarch'],noBase:['shield'],bands:[
+  [{id:'bulwark',n:'Bulwark',clan:'bastion',id3:'iron-wall',t3:'Iron Wall',d:'+50% HP, draws enemy fire',hp:1.5,taunt:1},
+   {id:'breaker',n:'Breaker',clan:'gang',id3:'wrecker',t3:'Wrecker',d:'+60% damage',atk:1.6}],
+  [{id:'reaper',n:'Reaper',clan:'reclaim',id3:'grim-harvester',t3:'Grim Harvester',d:'+10% damage; heals for 10% of the damage it deals',atk:1.1,leech:.1},
+   {id:'pile-driver',n:'Pile Driver',clan:'foundry',id3:'siege-ram',t3:'Siege Ram',d:'+30% damage, attacks 20% slower; every 3rd blow stuns its target for 0.8 s',atk:1.3,cd:1.2,stun3:800}],
+  [{id:'hookblade',n:'Hookblade',clan:'reclaim',id3:'butcher',t3:'Butcher',d:'+15% damage; its hooks mark: the target takes 15% more damage for 2 s',atk:1.15,mark:2000},
+   {id:'steamhammer',n:'Steamhammer',clan:'foundry',id3:'anvil',t3:'Anvil',d:'+40% damage, attacks 15% slower; every 4th blow is heavy (×1.8)',atk:1.4,cd:1.15,heavy4:1.8}],
+  [{id:'aegis',n:'Aegis',clan:'blackbox',id3:'sentinel-prime',t3:'Sentinel Prime',d:'+50% HP; allies within 10 m take 10% less damage',hp:1.5,ward:1},
+   {id:'impaler',n:'Impaler',clan:'blackbox',id3:'godspear',t3:'Godspear',d:'+20% damage; its blow goes through: the enemy behind takes 50%',atk:1.2,pierce:.5}],
+  [{id:'shardwarden',n:'Shardwarden',clan:'blackbox',id3:'halo-sovereign',t3:'Halo Sovereign',d:'+15% HP; every 10 s, the ally with the least HP gets a crystal shield of 12% of its max HP',hp:1.15,shard:.12},
+   {id:'shardblade',n:'Shardblade',clan:'blackbox',id3:'seraph',t3:'Seraph',d:'+10% damage, attacks 45% faster',atk:1.1,cd:.69}]]},
 };
 const GRADE_ID=['common','rare','epic','legendary','prismatic'],BAND_NAME=['Common','Rare / Epic','Legendary / Prismatic'];
 const isEvo=t=>!!(TREES[t]&&TREES[t].useFullEvolutionSprites);
@@ -2397,7 +2409,7 @@ const theme=l=>THEMES[(l-1)%THEMES.length];
 function stats(u){
  const b=UNITS[u.type];let hp=b.hp*LV[u.lvl],atk=b.atk*LV[u.lvl],cd=b.cd,heal=(b.heal||0)*LV[u.lvl],f={};
  const mods=[],P=pathOf(u);if(P)mods.push(P);if(u.lvl>=3)mods.push(STAR3);
- for(const k of['shield','charge','fly','orbs','aura'])if(b[k])f[k]=b[k];
+ const nb=TREES[u.type]&&TREES[u.type].noBase||[];for(const k of['shield','charge','fly','orbs','aura'])if(b[k]&&!nb.includes(k))f[k]=b[k]; // noBase: no 1★ ability (Slotbound)
  for(const m of mods){hp*=m.hp||1;atk*=m.atk||1;cd*=m.cd||1;heal*=m.heal||1;for(const k of['splash','all','dodge','taunt','charge','aura','extraOrb','orbPow','crit','burn'])if(m[k])f[k]=m[k]
   if(m.dr)f.dr=1-(1-(f.dr||0))*(1-m.dr)} // crit, burn and dr: only the evolution trees' classes (TREES) carry them
  const vers=hasTrait(u,'versatile'); // Versatile: both role items
@@ -2414,8 +2426,10 @@ function stats(u){
   if(I.fx){f[I.fx]=ival(I,IL[k]);if(I.cnt)f[I.fx+'N']=cntOf(IL[k])}} // the graded imprints, by level
  if(u.lvl>=3&&P){f.sg=P.t3; // its 3★ class signature (SIG; read in battle as f.sg)
   if(f.sg==='Iron Wall')f.thorns=(f.thorns||0)+.15;if(f.sg==='Railmaster'){f.pierce=Math.max(f.pierce||0,.6);f.pierceN=(f.pierceN||0)+1}
-  if(f.sg==='Apex Hunter')f.exe=Math.max(f.exe||0,.2)}
- if(P){if(P.leech)f.leech=(f.leech||0)+P.leech;if(P.thorns)f.thorns=(f.thorns||0)+P.thorns;if(P.stun3)f.stun3=P.stun3; // the Grunt's Epic and Prismatic classes
+  if(f.sg==='Apex Hunter')f.exe=Math.max(f.exe||0,.2);
+  if(f.sg==='Butcher')f.cleave=Math.max(f.cleave||0,.35);if(f.sg==='Anvil')f.dr=1-(1-(f.dr||0))*.85}
+ if(P){if(P.leech)f.leech=(f.leech||0)+P.leech;if(P.thorns)f.thorns=(f.thorns||0)+P.thorns;if(P.stun3)f.stun3=P.stun3; // the evolution trees' classes
+  for(const k of['mark','heavy4','ward','shard'])if(P[k])f[k]=P[k];
   if(P.pierce){f.pierce=Math.max(f.pierce||0,P.pierce);f.pierceN=(f.pierceN||0)+1}} // Apex Hunter: finishes off a non-boss enemy its hit leaves at 20% HP or less (as Executioner)
  return Object.assign({maxHp:Math.round(hp),atk:Math.round(atk),cd,heal:Math.round(heal),role:b.role},f);
 }
@@ -3849,6 +3863,11 @@ const SIG={Sharpshooter:'Every 3rd shot fires twice.',Demolisher:'Its blasts mar
  'Phantom Prime':'Every 5th shot, a shadow strike hits the weakest enemy on the field for 200% damage.','Omega Titan':'Suppressing fire: enemies within 15 m of it deal 15% less damage.',
  // its Epic and Prismatic forms (owner 2026-12-15: every grade its own classes)
  Ironjaw:'Each kill makes it hit 10% harder for the rest of the battle (up to 5 kills).',Crucible:'Heat aura: it and every ally within 12 m attack 12% faster.',
+ // the Lancer's forms (owner 2026-12-15)
+ 'Grim Harvester':'Each kill heals it for 15% of its max HP.','Siege Ram':'Every 4th blow sends a shockwave: 60% damage to every enemy within 8 m of the target, stunned 0.5 s.',
+ Butcher:'Its blows cleave: enemies within 6 m of the target take 35%.',Anvil:'Takes 15% less damage; a melee attacker that hits it has a 20% chance to be stunned 0.5 s.',
+ 'Sentinel Prime':'Once a battle, when it drops below 40% HP, it turns untouchable for 3 s.',Godspear:'Every 4th blow impales: 200% damage and the target is pinned 1 s.',
+ 'Halo Sovereign':'At the start and every 30 s, it and every ally within 12 m get a shield of 8% of their max HP.',Seraph:'Every 5th blow sends a crystal wave: 120% damage to every enemy within 6 m of the target.',
  Spectrum:'Every 5th shot also fires 3 prism rays: the target and the 2 enemies nearest it take 100% damage each.',Zenith:'Every 8 s, its next shot bursts into a prism nova: 75% damage to every enemy within 12 m of the target.'};
 // ---- Evolution trees in the UI (TREES; owner 2026-12-15, after slotbound.net/units): the 2★ class card, the unit panel's tree and the
 // Codex's, by grade band. A form's portrait is frame 0 of its idle clip from the best sheet of its chain already here (else the
@@ -4425,6 +4444,7 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  if(f.sureCrit||f.crit&&Math.random()<f.crit){f.sureCrit=0;mul*=CRIT_MUL;big=2} // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
  if(f.charge&&!f.charged){f.charged=1;mul*=f.charge;big=1;floatTxt(f,'CHARGE!','#ff8a4c')}
  else if((t==='outrider'||t==='commander')&&f.na%4===0){mul*=1.6;big=1}
+ else if(f.heavy4&&f.na%4===0){mul*=f.heavy4;big=1} // Steamhammer
  if(f.u&&!f.orb){const au=alive(team(f.side)).filter(c=>c.aura&&c!==f&&dist(c,f)<=AURA_R).reduce((m,c)=>Math.max(m,c.aura),0),T=tsd(f.side);mul*=1+au;if(T.inspT>F.t)mul*=1+T.inspV} // + Inspire
  if(f.relent){f.relN=f.relTg===tgt?Math.min(5,(f.relN||0)+1):0;f.relTg=tgt} // Relentless stacks
  if(f.u&&!f.orb)mul*=traitMul(f,tgt,foes);
@@ -4439,6 +4459,7 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  if(f.sg==='Stinger'){const o=foes.filter(a=>a!==tgt&&dist(f,a)<=f.rng&&!hits.some(h=>h[0]===a)).sort((a,b)=>dist(f,a)-dist(f,b))[0];if(o){hits.push([o,.5]);shot(f,o)}} // Stinger: a second target at half damage
  for(const [a,k] of hits)hurt(a,f.atk*k*mul,f.side,f,big);
  if(f.sg==='Demolisher')for(const [a] of hits)if(a.hp>0)a.dmT=F.t+2000; // Demolisher: its blasts mark what they hit
+ if(f.mark&&tgt.hp>0)tgt.dmT=Math.max(tgt.dmT||0,F.t+f.mark); // Hookblade: its hooks mark (the same +15%)
  if(f.burn&&tgt.hp>0){const dps=f.atk*mul*f.burn/2;if(!(tgt.brn&&F.t<=tgt.brn.until&&tgt.brn.dps>dps)){if(!(tgt.brn&&F.t<=tgt.brn.until))floatTxt(tgt,'BURN',BURN_C);tgt.brn={until:F.t+2050,next:F.t+1000,dps,src:f}}} // Plasma Gunner: burn × the hit over 2 s (the stronger burn holds)
  if(f.u&&!f.orb)procs(f,tgt,foes,f.atk*mul);
  const cor=tsd(f.side).corr;if(cor&&f.u&&!f.orb&&tgt.hp>0)hurt(tgt,tgt.maxHp*cor*(tgt.boss?.25:1),f.side,f,0,{dot:1,col:GLIT[4]}); // Corrosive Swarm
@@ -4456,7 +4477,10 @@ function procs(f,tgt,foes,A){
  if(f.sg==='Spectrum'&&f.na%5===0){floatTxt(tgt,'SPECTRUM',GLIT[4]); // Spectrum: every 5th shot, 3 prism rays
   for(const a of [tgt,...foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,2)])if(a.hp>0){ringAt(a,GLIT[4],45);hurt(a,A,sd,f,0)}}
  if(f.sg==='Zenith'&&F.t>=(f.zenT||0)){f.zenT=F.t+8000;floatTxt(tgt,'PRISM NOVA',GLIT[4]);ringAt(tgt,GLIT[4],100);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=12)hurt(a,A*.75,sd,f,0)} // Zenith: every 8 s
- if(f.stun3&&f.na%3===0&&tgt.hp>0&&!tgt.boss)stun(tgt,f.stun3,'STUN'); // Stoker: every 3rd shot stuns (not a boss)
+ if(f.stun3&&f.na%3===0&&tgt.hp>0&&!tgt.boss)stun(tgt,f.stun3,'STUN');
+ if(f.sg==='Siege Ram'&&f.na%4===0){floatTxt(tgt,'SHOCKWAVE','#ffb347');ringAt(tgt,'#ffb347',70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8){hurt(a,A*.6,sd,f,0);if(a.hp>0&&!a.boss)stun(a,500)}} // Siege Ram
+ if(f.sg==='Godspear'&&f.na%4===0&&tgt.hp>0){floatTxt(tgt,'IMPALE',CLANS.blackbox.c);hurt(tgt,A,sd,f,2);if(tgt.hp>0&&!tgt.boss)stun(tgt,1000)} // Godspear: 200% in all
+ if(f.sg==='Seraph'&&f.na%5===0){floatTxt(tgt,'CRYSTAL WAVE',GLIT[4]);ringAt(tgt,GLIT[4],70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=6)hurt(a,A*1.2,sd,f,0)} // Seraph // Stoker: every 3rd shot stuns (not a boss)
  if(f.dtap&&f.na%3===0&&tgt.hp>0){if(f.rng>12)shot(f,tgt);hurt(tgt,A*f.dtap,sd,f,0)} // Double Tap
  if(f.pierce){const d0=dist(f,tgt);for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,f.pierceN))hurt(a,A*f.pierce,sd,f,0)} // Piercing Round
  if(f.chain){let fr=tgt;const hit=new Set([tgt]);for(let i=0;i<f.chainN;i++){const nx=foes.filter(a=>!hit.has(a)&&a.hp>0&&dist(a,fr)<=14).sort((a,b)=>dist(a,fr)-dist(b,fr))[0];
@@ -4493,6 +4517,10 @@ function teamFx1(dt,sd){const P=alive(team(sd)).filter(f=>!f.orb),T=tsd(sd);
  T.wm=P.filter(f=>f.sg==='Warmaster'); // Warmasters standing (hurt)
  T.om=P.filter(f=>f.sg==='Omega Titan'); // Omega Titans standing (hurt: suppressing fire)
  T.cru=P.filter(f=>f.sg==='Crucible'); // Crucibles standing (teamHaste: heat aura)
+ T.ag=P.filter(f=>f.ward); // Aegis standing (hurt: allies within 10 m take 10% less)
+ const cap=(x,k)=>{x.shd=Math.min(Math.round(x.maxHp*.3),(x.shd||0)+Math.round(x.maxHp*k))}; // crystal shields hold at most 30% of max HP
+ for(const f of P){if(f.shard&&F.t>=(f.swT||0)){f.swT=F.t+10000;const w=P.reduce((m,x)=>!m||x.hp/x.maxHp<m.hp/m.maxHp?x:m,null);if(w){cap(w,f.shard);floatTxt(w,'CRYSTAL SHIELD',GLIT[4])}} // Shardwarden
+  if(f.sg==='Halo Sovereign'&&F.t>=(f.hsT||0)){f.hsT=F.t+30000;for(const x of P)if(dist(x,f)<=12)cap(x,.08);ringAt(f,GLIT[4],90);floatTxt(f,'HALO',GLIT[4])}} // Halo Sovereign
  for(const k of ['supp','aegis','corr','backup'])T[k]=P.reduce((m,f)=>Math.max(m,f[k]||0),0); // Prototype imprints that hold while their unit stands
  T.dread=P.reduce((m,f)=>Math.max(m,f.dread||0),0);
  const dome=P.reduce((m,f)=>Math.max(m,f.dome||0),0);
@@ -4530,6 +4558,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.dmT>F.t)raw*=1.15; // a Demolisher's mark
  const aT=tsd(a.side);
  if(a.u&&!a.orb&&aT.wm&&aT.wm.some(c=>c!==a&&dist(c,a)<=AURA_R))raw*=.9; // Warmaster: its aura also guards
+ if(a.u&&!a.orb&&aT.ag&&aT.ag.length&&aT.ag.some(c=>c!==a&&dist(c,a)<=10))raw*=.9; // Aegis: allies near it
  if(src&&src.side!==a.side&&aT.om&&aT.om.length&&aT.om.some(c=>dist(c,src)<=15))raw*=.85; // Omega Titan: enemies near it hit 15% softer
  // Lancer shield wall: ranged fire on an ally standing just behind a Lancer is cut by 40%
  if(a.u&&src&&src.rng>12&&!a.shield&&!a.fly&&alive(team(a.side)).some(L=>L.shield&&(a.side==='P'?L.x>a.x&&L.x-a.x<14:L.x<a.x&&a.x-L.x<14)&&Math.abs(L.y-a.y)<8)){raw*=.6;floatTxt(a,'BLOCK','#ffc23d')}
@@ -4547,6 +4576,7 @@ function hurt(a,raw,side,src,big,o={}){
  a.hp=Math.max(0,a.hp-dmg);
  if(a.immortal){a.dmgIn=(a.dmgIn||0)+dmg;a.hp=a.maxHp} // dev panel: "infinite HP" (the hit shows, the bar stays full)
  if(a.tFail&&!a.fsUsed&&was>0&&a.hp<=0){a.fsUsed=1;a.hp=1;a.invT=F.t+1000;floatTxt(a,'FAILSAFE',TCOL[0])} // Failsafe
+ if(a.sg==='Sentinel Prime'&&!a.spUsed&&a.hp>0&&a.hp<=a.maxHp*.4){a.spUsed=1;a.invT=F.t+3000;floatTxt(a,'SENTINEL',CLANS.blackbox.c);ringAt(a,CLANS.blackbox.c,55)} // Sentinel Prime
  if(a.revive&&!a.rev&&was>0&&a.hp<=0){a.rev=1;a.hp=Math.max(1,Math.round(a.maxHp*a.revive));floatTxt(a,'REBOOT',GLIT[3]);ringAt(a,GLIT[3],55)} // Unbreakable
  if(a.u&&!a.orb&&was>0&&a.hp<=0){ // Prototype imprints: Aegis Protocol (each unit once), then Backup Core (the first to fall)
   if(aT.aegis&&!a.agUsed){a.agUsed=1;a.hp=1;a.invT=F.t+aT.aegis*1000;floatTxt(a,'AEGIS',GLIT[4])}
@@ -4555,6 +4585,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.boss&&was>0)eArena(a); // v8: the wave-20/30 boss phases
  if(a.sig&&was>0&&a.hp<=0&&!aT.sigDown){aT.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
+ if(!o.dot&&a.sg==='Anvil'&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12&&!src.boss&&Math.random()<.2)stun(src,500,'STUN'); // Anvil
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
  if(BLOG)BLOG.hit(a,dmg,was,src,o,kill); // battle log (F1): what landed
  if(kill&&!a.orb)F.falls=(F.falls||0)+1; // Reclaimers count every fall
@@ -4562,6 +4593,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(kill&&src&&src.u&&src.side!==a.side){if(src.frenzy)src.frzT=F.t+4000; // Frenzy; Inspire (the strongest running counts)
   if(src.sg==='Drillhead')src.charged=0; // Drillhead: a kill recharges its drill charge
   if(src.sg==='Ironjaw'&&(src.jaw||0)<5){src.jaw=(src.jaw||0)+1;floatTxt(src,'+'+src.jaw*10+'%','#9bd36a')} // Ironjaw: a kill, +10% damage
+  if(src.sg==='Grim Harvester'&&src.hp>0){const v=Math.min(src.maxHp-src.hp,Math.round(src.maxHp*.15));if(v>0){src.hp+=v;floatTxt(src,'+'+v,'#3ddc97')}} // Grim Harvester
   if(src.sg==='Champion'&&src.hp>0){const v=Math.min(src.maxHp-src.hp,Math.round(src.maxHp*.1));if(v>0){src.hp+=v;floatTxt(src,'+'+v,'#3ddc97')}} // Champion
   const sT=tsd(src.side);if(src.inspire&&src.hp>0){if(!(sT.inspT>F.t)||src.inspire>sT.inspV)sT.inspV=src.inspire;sT.inspT=F.t+4000;floatTxt(src,'INSPIRE',GLIT[2])}}
  if(kill&&a.u&&a.scuttle)scuttle(a); // Scuttle Charge
@@ -4796,7 +4828,7 @@ function liveHTML(f){const up=f.hp>0,T=tsd(f.side),O=tsd(opp(f.side)),st=[],add=
  if(f.brn&&F.t<=f.brn.until)add(`Burning · ${Math.round(f.brn.dps)}/s · ${tleft(f.brn.until)}`,BURN_C);
   if(f.slowT>F.t)add(`Slowed −${pc(f.slowK)} · ${tleft(f.slowT)}`,GLIT[1],'Attacks and moves slower');
   if(f.markT>F.t)add(`Marked · takes +30% · ${tleft(f.markT)}`,'#ff5a5a');
-  if(f.dmT>F.t)add(`Demolisher mark · takes +15% · ${tleft(f.dmT)}`,'#ff8a4c');
+  if(f.dmT>F.t)add(`Marked · takes +15% · ${tleft(f.dmT)}`,'#ff8a4c');
   if(f.invT>F.t)add(`Untouchable · ${tleft(f.invT)}`,GLIT[4]);
   if(f.shd>0)add(`Shield ${Math.round(f.shd)}`,'#9fd8ff','Soaks this much damage before its HP');
   if(f.khT>F.t)add(`Kill Haste +${pc(f.tKH)} · ${tleft(f.khT)}`,TCOL[1]);
@@ -4919,7 +4951,9 @@ const MUZZLE={soldier:[.88,1.86],sniper:[1.35,2.1],drone:[.89,1.55],hacker:[.5,.
  'sniper-g1':[1.32,2.06],'sniper-g2':[1.37,2.27],'sniper-g3':[1.5,2.35],'sniper-g4':[1.34,2.35],
  'drone-g1':[.89,1.55],'drone-g2':[.99,1.12],'drone-g3':[1.05,1.21],'drone-g4':[1.06,1.21],
  'hacker-g1':[.62,.82],'hacker-g2':[.67,1.01],'hacker-g3':[.67,.97],'hacker-g4':[.69,.95],
- 'grunt_common_rifleman':[.84,1.93],'grunt_common_sharpshooter':[.96,2.06],'grunt_common_grenadier':[.92,1.88],'grunt_common_demolisher':[.88,2.03]}; // grade models: the gun tip (the Wasp's
+ 
+ // the Grunt's 20 forms (2026-12-15, baked from the owner-approved concepts; forms-pipeline.py muzzle)
+ 'grunt_common_rifleman':[.86,1.87],'grunt_common_sharpshooter':[.91,1.99],'grunt_common_grenadier':[1.01,1.69],'grunt_common_demolisher':[.99,1.88],'grunt_rare_stalker':[.89,1.87],'grunt_rare_apex-hunter':[.88,1.93],'grunt_rare_plasma-gunner':[.85,1.69],'grunt_rare_obliterator':[.88,1.94],'grunt_epic_bloodhound':[1.17,1.91],'grunt_epic_ironjaw':[1.05,2.0],'grunt_epic_stoker':[.87,1.8],'grunt_epic_crucible':[1.03,1.92],'grunt_legendary_spec-ops':[1.03,2.08],'grunt_legendary_phantom-prime':[1.25,2.21],'grunt_legendary_dreadnought':[1.15,2.09],'grunt_legendary_omega-titan':[1.28,2.24],'grunt_prismatic_refractor':[.95,1.97],'grunt_prismatic_spectrum':[1.06,1.99],'grunt_prismatic_monolith':[1.18,1.97],'grunt_prismatic_zenith':[1.09,1.92]}; // grade models: the gun tip (the Wasp's
  // Rare: its nose; Epic up: the stinger gun under it) or the Deployer's hand, found on their shoot/hack frames
 // a fighter's point in viewport px, read off its drawn body (so camera shake and the finale zoom are included): its muzzle
 // (gun=1, if it has one) or the middle of its body, where hitFx's sparks land; m: px per metre there, to size the shot

@@ -26,6 +26,7 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 15 Dec | Evolution trees by grade, the Grunt first: a Rare/Epic Grunt becomes a Stalker or a Plasma Gunner, a Legendary/Prismatic one a Spec-Ops or a Dreadnought, each with its own 3★ form; every form will have its own sprite sheet (no kits); the 2★ card, the unit panel and the Codex show the tree | 4, 5, 10 |
 | 15 Dec | The top grade is renamed Prismatic (was Prototype), as Slotbound's Prism; its evolution forms are new machines of their own (crystal and prism), not repainted Legendaries | 5 |
 | 15 Dec | The Grunt gets one tree per grade (owner: as in Slotbound): own 1★ names (Grunt, Trooper, Ironclad, Vanguard, Paragon) with no ability, and new Epic (Bloodhound → Ironjaw, Stoker → Crucible) and Prismatic (Refractor → Spectrum, Monolith → Zenith) classes; sim-fitted | 5 |
+| 15 Dec | The Grunt's 20 forms baked as full sprites from the approved concepts; the Lancer gets its tree by grade (own names, no 1★ shield wall, 10 classes) | 5 |
 
 ## 1. Overview
 
@@ -211,6 +212,23 @@ The numbers were fitted in the simulator: 4 Grunts and 2 Lancers, 300 fights at 
 | Legendary | Dreadnought (Black Box) | +50% HP, +35% damage, takes 15% less damage | Omega Titan | Suppressing fire: enemies within 15 m of it deal 15% less damage |
 | Prismatic (Suppression) | Refractor (Black Box) | +10% damage; its shots refract: the enemy behind the target takes 50% | Spectrum | Every 5th shot, 3 prism rays: the target and the 2 enemies nearest it take 100% each |
 | Prismatic | Monolith (Black Box) | +70% HP, +25% damage; draws enemy fire, returns 30% of melee damage | Zenith | Every 8 s its next shot bursts into a prism nova: 75% damage to every enemy within 12 m |
+
+**The Lancer, the same way (owner, 15 Dec).** Its bases are Lancer, Halberdier, Rampart, Paladin and Prismarch. Its 1★ no longer has its shield wall: Slotbound's 1★ have no ability, and the simulator did not move without it (full runs: expert 62.5% → 65.5%, novice 6% → 7.5%, n=200). Each class was fitted against the Bulwark or Breaker it replaces at that grade.
+
+| Grade (imprint) | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
+| --- | --- | --- | --- | --- |
+| Common (Plating) | Bulwark (Iron Bastion) | +50% HP, draws enemy fire | Iron Wall | Returns 15% of the melee damage it takes |
+| Common | Breaker (Scrapper Gang) | +60% damage | Wrecker | +30% damage to elites and bosses |
+| Rare (Shield Bash) | Reaper (Reclaimers) | +10% damage, heals 10% of the damage it deals | Grim Harvester | Each kill heals it 15% of its max HP |
+| Rare | Pile Driver (Foundry) | +30% damage, 20% slower; every 3rd blow stuns 0.8 s | Siege Ram | Every 4th blow, a shockwave: 60% within 8 m, stunned 0.5 s |
+| Epic (Reactive Armor) | Hookblade (Reclaimers) | +15% damage; its hooks mark the target (+15% damage taken, 2 s) | Butcher | Its blows cleave: 35% within 6 m of the target |
+| Epic | Steamhammer (Foundry) | +40% damage, 15% slower; every 4th blow is heavy (×1.8) | Anvil | Takes 15% less damage; a melee attacker has a 20% chance to be stunned 0.5 s |
+| Legendary (Unbreakable) | Aegis (Black Box) | +50% HP; allies within 10 m take 10% less damage | Sentinel Prime | Once a battle, below 40% HP, untouchable 3 s |
+| Legendary | Impaler (Black Box) | +20% damage; its blow goes through: 50% to the enemy behind | Godspear | Every 4th blow impales: 200% and a 1 s pin |
+| Prismatic (Aegis Protocol) | Shardwarden (Black Box) | +15% HP; every 10 s, a 12% crystal shield on the ally with the least HP | Halo Sovereign | At the start and every 30 s, a 8% shield on it and every ally within 12 m |
+| Prismatic | Shardblade (Black Box) | +10% damage, attacks 45% faster | Seraph | Every 5th blow, a crystal wave: 120% within 6 m of the target |
+
+The Longshot and the Outrider have approved pages too (share/evoluciones-longshot, share/evoluciones-outrider), and their forms are in Meshy. Their code follows once their sprites are baked.
 
 The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit. The Grunt's Codex dossier shows its five trees, one tab per grade. A saved Epic Grunt keeps its pick: the first class is now a Bloodhound, the second a Stoker, and the same holds for a Prismatic one. The other troops keep the older trees (two classes per troop, a clan by band) until their turn comes.
 

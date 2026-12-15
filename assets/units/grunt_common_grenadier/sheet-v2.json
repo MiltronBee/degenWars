@@ -1,10 +1,10 @@
 {
- "frameWidth": 203,
- "frameHeight": 234,
+ "frameWidth": 202,
+ "frameHeight": 195,
  "cols": 10,
  "foot": [
-  0.5818,
-  0.8483
+  0.5344,
+  0.9309
  ],
  "clips": {
   "idle": {
@@ -45,6 +45,6 @@
   }
  },
  "ppm": 67.405,
- "head": 0.1072,
+ "head": 0.0875,
  "look": "field"
 }
