@@ -1413,7 +1413,7 @@ const TREES={
   [{id:'spec-ops',n:'Spec-Ops',clan:'blackbox',id3:'phantom-prime',t3:'Phantom Prime',d:'+30% damage, dodges 25% of hits',atk:1.3,dodge:.25},
    {id:'dreadnought',n:'Dreadnought',clan:'blackbox',id3:'omega-titan',t3:'Omega Titan',d:'+50% HP, +35% damage, takes 15% less damage',hp:1.5,atk:1.35,dr:.15}]]},
 };
-const GRADE_ID=['common','rare','epic','legendary','prototype'],BAND_NAME=['Common','Rare / Epic','Legendary / Prototype'];
+const GRADE_ID=['common','rare','epic','legendary','prismatic'],BAND_NAME=['Common','Rare / Epic','Legendary / Prismatic'];
 const isEvo=t=>!!(TREES[t]&&TREES[t].useFullEvolutionSprites);
 // the two 2★ classes a troop of grade g can pick, and the one a unit picked (null before 2★ or before the pick)
 const pathsFor=(t,g=0)=>TREES[t]?TREES[t].bands[CLAN_BAND[g||0]]:PATHS[t];
@@ -1470,7 +1470,8 @@ for(const k in IMPRINT){const f=IMPRINT[k].d;IMPRINT[k].d=l=>f(l*BAL.absorb.ip)}
 // damage, and a different imprint when absorbed (TYPE_IMP). Converting an imprint pays conv Absorb LV per level, by its grade.
 // Prototype (owner 2026-12-03, Slotbound's Prism): the top grade. A full board (all 8 lines) makes its last unit one, and
 // late waves roll it rarely. Five absorption slots (the most), the Black Box clan, and a team-wide imprint when absorbed.
-const GRADE=['Common','Rare','Epic','Legendary','Prototype'],GLIT=['#ece4cf','#8fd0c8','#d2a6d6','#f6d987','#ff7ad9'];
+const GRADE=['Common','Rare','Epic','Legendary','Prismatic'], // the top grade was 'Prototype' until 2026-12-15 (owner: Prismatic, as Slotbound's Prism)
+ GLIT=['#ece4cf','#8fd0c8','#d2a6d6','#f6d987','#ff7ad9'];
 function rollGrade(w=R?R.wave:1){const O=BAL.grade.odds;let row=O[0];for(const o of O)if(w>=o[0])row=o;let r=Math.random()*100;for(let g=0;g<GRADE.length;g++){r-=row[g+1]||0;if(r<0)return g}return 0}
 const gk=u=>BAL.grade.k[u.g||0]||1.5,convOf=k=>BAL.grade.conv[IMPRINT[k].g||0]||8; // the fallbacks: a saved dev-panel table from before the Prototype grade
 // The Rare, Epic and Legendary imprints: fx is the stats() field it sets (read in battle: procs, hurt, teamFx, step), v its value
@@ -2233,7 +2234,7 @@ const Tut=(()=>{
    await say(`A clan pays when you field <b>different classes</b> of it. The count is here, and your Sponsor already counts as one.`,{at:'.clans .clan'});
    await say(`Tap any unit to open its file: its stats, the <b>traits</b> it was born with and the <b>imprints</b> it has absorbed.`,{at:'#field .zone'})}},
   {id:'slots',when:()=>flags.slots&&!busy&&!!$('#ovl [data-conv]'),async run(){flags.slots=0;
-   await say(`Its imprint slots are full. The <b>grade</b> sets how many: a Common holds 1, a Rare 2, up to 5 on a Prototype. It gains Absorb LV either way. <b>Replace</b> the old imprint with the new one, or <b>convert</b> the new one into extra Absorb LV. Nothing is wasted.`,{pos:'top',at:'#ovl .modal'})}},
+   await say(`Its imprint slots are full. The <b>grade</b> sets how many: a Common holds 1, a Rare 2, up to 5 on a Prismatic. It gains Absorb LV either way. <b>Replace</b> the old imprint with the new one, or <b>convert</b> the new one into extra Absorb LV. Nothing is wasted.`,{pos:'top',at:'#ovl .modal'})}},
   {id:'cores',when:()=>flags.cache&&!busy&&!!$('#ovl').innerHTML,async run(t){flags.cache=0;await sleep(900);chk(t);
    await say(`A core cache. <b>Cores</b> plug into the Summoner and change how the machine itself behaves. Pick one.`,{pos:'top',at:'#ovl .modal'})}},
   {id:'lost',when:()=>flags.lost&&calmNow(),async run(){flags.lost=0;
@@ -3063,7 +3064,7 @@ async function celebrate(pay,src){
   shake(.1+.05*k+.03*chain);buzz(12+4*k);await wait(gap)}
  const label=tier===4?'FULL HOUSE':tier===3?`COMBO ×${n}`:tier===2?'DOUBLE':'LINE';
  const over=Math.max(0,used()+n-cap()),units=[...new Set(syms)].map(t=>'+ '+UNITS[t].n).join(' ');
- const rally=n>=2&&hasCore('rally'),gild=!!R.gildNow,proto=n>=8?n-1:-1; // a full board (all 8 lines, however it was completed): its last unit is a Prototype
+ const rally=n>=2&&hasCore('rally'),gild=!!R.gildNow,proto=n>=8?n-1:-1; // a full board (all 8 lines, however it was completed): its last unit is a Prismatic (grade 4)
  stamp(label,{cls:'t'+tier,sub:units+(n>=8?' · 1 PROTOTYPE':''),size:[1,.9,1.05,1.2,1.4][tier],hold:HOLD[tier]+250});
  if(chain>=2){stamp(`CHAIN ×${chain}`,{cls:'chain',sub:src==='nudge'?'nudge paid':src==='blast'?'blast paid':src==='cascade'?'cascade':'',hold:HOLD[tier]+150});bus.emit('chain_'+Math.min(chain,6),{chain})}
  shake([0,.2,.32,.5,.9][tier]+Math.min(.25,(chain-1)*.08));

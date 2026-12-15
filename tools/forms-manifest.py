@@ -16,9 +16,9 @@ import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UNITS = ROOT / 'assets' / 'units'
-GRADES = ['common', 'rare', 'epic', 'legendary', 'prototype']
-BANDS = [['common'], ['rare', 'epic'], ['legendary', 'prototype']]          # CLAN_BAND in game.src.html
-BASE = {'common': '', 'rare': '-g1', 'epic': '-g2', 'legendary': '-g3', 'prototype': '-g4'}
+GRADES = ['common', 'rare', 'epic', 'legendary', 'prismatic']   # 'prototype' until 2026-12-15
+BANDS = [['common'], ['rare', 'epic'], ['legendary', 'prismatic']]          # CLAN_BAND in game.src.html
+BASE = {'common': '', 'rare': '-g1', 'epic': '-g2', 'legendary': '-g3', 'prismatic': '-g4'}
 KEY = re.compile(r'^[a-z0-9]+_(' + '|'.join(GRADES) + r')_[a-z0-9-]+$')
 
 

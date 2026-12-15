@@ -19,11 +19,12 @@ Updated 15 Dec 2026 · first version 3 Dec 2026
 | 10 Dec | Difficulty v8: wave-20 and wave-30 bosses get their own phase; elite waves ×1.15 and boss waves ×1.2; the Pin (hold one reel cell through the next spin) from the first turn | 2, 8, 9 |
 | 10 Dec | Phone camera: your side while deploying, the whole fight on BATTLE!, drag to pan (phones only since 11 Dec) | 10 |
 | 10 Dec | Notices off the field, one at a time; nameplates show only stars, Lv and HP | 3, 10 |
-| 11 Dec | Each grade has its own 3D model for all 7 troops, with new Legendary and Prototype weapons; 3D star kits at 2★ and 3★ | 5, 10 |
-| 11 Dec | Imprint slots by grade, not stars: Common 1, Rare 2, Epic 3, Legendary 4, Prototype 5 | 5, 7 |
+| 11 Dec | Each grade has its own 3D model for all 7 troops, with new Legendary and Prismatic weapons; 3D star kits at 2★ and 3★ | 5, 10 |
+| 11 Dec | Imprint slots by grade, not stars: Common 1, Rare 2, Epic 3, Legendary 4, Prismatic 5 | 5, 7 |
 | 14 Dec | Spins as in Slotbound: up to 6 a turn at 10, 15, 20, 25, 30, 35 energy (was 3 at 10, 15, 23) | 2, 8 |
 | 14 Dec | Difficulty v9: a smooth wave total and gentler waves 2 to 10, fitted on the owner's logged fights | 9 |
-| 15 Dec | Evolution trees by grade, the Grunt first: a Rare/Epic Grunt becomes a Stalker or a Plasma Gunner, a Legendary/Prototype one a Spec-Ops or a Dreadnought, each with its own 3★ form; every form will have its own sprite sheet (no kits); the 2★ card, the unit panel and the Codex show the tree | 4, 5, 10 |
+| 15 Dec | Evolution trees by grade, the Grunt first: a Rare/Epic Grunt becomes a Stalker or a Plasma Gunner, a Legendary/Prismatic one a Spec-Ops or a Dreadnought, each with its own 3★ form; every form will have its own sprite sheet (no kits); the 2★ card, the unit panel and the Codex show the tree | 4, 5, 10 |
+| 15 Dec | The top grade is renamed Prismatic (was Prototype), as Slotbound's Prism; its evolution forms are new machines of their own (crystal and prism), not repainted Legendaries | 5 |
 
 ## 1. Overview
 
@@ -153,7 +154,7 @@ Stars come only from absorbing (section 7): 2★ at Absorb LV 2, 3★ at Absorb 
 
 ### Classes and clans
 
-A unit joins a clan when it picks its class at 2★. Clans follow Slotbound's factions: a bonus switches on with enough **different classes** of one clan in the army (two units of the same class count once). Since 3 December the unit's **grade** decides which clan a class leads to: a Common unit joins the class's core clan, a Rare or Epic unit its advanced clan, and a Legendary or Prototype unit the Black Box, whatever its class. The class-pick card shows the exact clan before the choice is made.
+A unit joins a clan when it picks its class at 2★. Clans follow Slotbound's factions: a bonus switches on with enough **different classes** of one clan in the army (two units of the same class count once). Since 3 December the unit's **grade** decides which clan a class leads to: a Common unit joins the class's core clan, a Rare or Epic unit its advanced clan, and a Legendary or Prismatic unit the Black Box, whatever its class. The class-pick card shows the exact clan before the choice is made.
 
 | Unit | Class → 3★ form | Class effect | Core clan | Advanced clan | 3★ signature |
 | --- | --- | --- | --- | --- | --- |
@@ -179,13 +180,13 @@ A unit joins a clan when it picks its class at 2★. Clans follow Slotbound's fa
 | Signal Corps | Common units of its 4 classes | 2 / 3 / 4 | Its units attack 8 / 14 / 20% faster; half of that once a Signal Corps unit has fallen |
 | Reclaimers | Rare and Epic units of 7 classes | 2 / 3 / 4 | Its units gain +3 / 4 / 5% damage each time any unit falls, friend or foe, up to 10 times a battle |
 | Foundry | Rare and Epic units of the other 7 classes | 2 / 3 | Whole army: the 7 combat items work one level higher / every item does |
-| Black Box | Legendary and Prototype units of any class | 2 / 3 | Whole army: once a battle, with one unit left standing, every fallen unit reboots with 20 / 40% HP |
+| Black Box | Legendary and Prismatic units of any class | 2 / 3 | Whole army: once a battle, with one unit left standing, every fallen unit reboots with 20 / 40% HP |
 
 The first three clans are the originals with Slotbound-style bonuses. The three new ones take their mechanics from Slotbound's Undead, Engineer and Celestial factions. All 14 3★ signatures act in battle since 3 December. The table above is what the six troops other than the Grunt still use at every grade; the Grunt's rows hold for a Common Grunt only.
 
 ### Evolution trees by grade (since 15 Dec, the Grunt first)
 
-As on Slotbound's unit pages, where each grade's base unit has its own two 2★ forms and their 3★ forms, the grade a troop is born with now decides its tree. Grades split in three bands, the same split the clans use: Common, Rare / Epic, Legendary / Prototype. Each class keeps the clan its grade gave before, so clan bonuses are unchanged. The numbers were fitted in the simulator so each new class matches the one it replaces at the same grade (within 3 points of HP left at waves 16 and 18; full runs unchanged within noise).
+As on Slotbound's unit pages, where each grade's base unit has its own two 2★ forms and their 3★ forms, the grade a troop is born with now decides its tree. Grades split in three bands, the same split the clans use: Common, Rare / Epic, Legendary / Prismatic. Each class keeps the clan its grade gave before, so clan bonuses are unchanged. The numbers were fitted in the simulator so each new class matches the one it replaces at the same grade (within 3 points of HP left at waves 16 and 18; full runs unchanged within noise).
 
 | Band | 2★ class (clan) | 2★ effect | 3★ form | 3★ signature |
 | --- | --- | --- | --- | --- |
@@ -193,8 +194,8 @@ As on Slotbound's unit pages, where each grade's base unit has its own two 2★ 
 | Common | Grenadier (Iron Bastion) | Shots splash | Demolisher | Its blasts mark enemies: they take 15% more damage for 2 s |
 | Rare / Epic | Stalker (Reclaimers) | 30% crit chance (double damage), attacks 15% faster | Apex Hunter | Its hits finish off any non-boss enemy left at 20% HP or less |
 | Rare / Epic | Plasma Gunner (Foundry) | +50% damage, attacks 20% slower; its hits burn for 20% more over 2 s | Obliterator | Every 4th shot is a plasma blast: 75% of its damage to every enemy within 10 m of the target |
-| Legendary / Prototype | Spec-Ops (Black Box) | +30% damage, dodges 25% of hits | Phantom Prime | Every 5th shot, a shadow strike hits the weakest enemy on the field for 200% damage |
-| Legendary / Prototype | Dreadnought (Black Box) | +50% HP, +35% damage, takes 15% less damage | Omega Titan | Suppressing fire: enemies within 15 m of it deal 15% less damage |
+| Legendary / Prismatic | Spec-Ops (Black Box) | +30% damage, dodges 25% of hits | Phantom Prime | Every 5th shot, a shadow strike hits the weakest enemy on the field for 200% damage |
+| Legendary / Prismatic | Dreadnought (Black Box) | +50% HP, +35% damage, takes 15% less damage | Omega Titan | Suppressing fire: enemies within 15 m of it deal 15% less damage |
 
 The 2★ card shows each choice as its 2★ form and the 3★ form it leads to, with portraits, clan, numbers, effect and signature. The unit panel shows the unit's tree with its own path lit, and the Grunt's Codex dossier shows all three trees, one tab per band. A saved Rare or Epic Grunt that was a Rifleman is now a Stalker, and a Grenadier a Plasma Gunner (same clan).
 
@@ -218,13 +219,13 @@ Every summoned unit rolls one of 5 grades that never changes. A higher grade is 
 | Rare | ×1.10 | 2 | 2 | The class's advanced clan | One chevron |
 | Epic | ×1.20 | 3 | 3 | The class's advanced clan | Two chevrons |
 | Legendary | ×1.35 | 4 | 5 | Black Box | A star |
-| Prototype | ×1.50 | 5 | 8 | Black Box | A prism gem |
+| Prismatic | ×1.50 | 5 | 8 | Black Box | A prism gem |
 
 Imprint slots follow the grade since 11 Dec, as in Slotbound (they used to open with stars: 1 / 2 / 3).
 
 Higher grades appear later in a run:
 
-| Waves | Common | Rare | Epic | Legendary | Prototype |
+| Waves | Common | Rare | Epic | Legendary | Prismatic |
 | --- | --- | --- | --- | --- | --- |
 | 1 to 4 | 100% | | | | |
 | 5 to 10 | 90% | 10% | | | |
@@ -241,15 +242,15 @@ Since 11 Dec every grade of every troop has its own 3D model, baked to the same 
 | Rare | Steel blue with cyan optics (the Wasp, already blue, is deep navy) |
 | Epic | Foundry oxide armour with violet arc lamps |
 | Legendary | Ivory and brass, about 13% bigger, with a new weapon |
-| Prototype | Heat-tinted iridescent steel on the Legendary silhouette, with its own new weapon; it also stands on a rainbow ring |
+| Prismatic | Heat-tinted iridescent steel on the Legendary silhouette, with its own new weapon; it also stands on a rainbow ring |
 
 For six troops, stars do not change the model; they add a class kit. At 2★ a unit wears its class's kit, striped in its clan's colour (Scrapper Gang red, Iron Bastion mustard, Signal Corps blue); at 3★ the kit grows and adds a red lamp. The kits are 3D pieces fixed to the model's bones, so they move with it.
 
-Since 15 Dec the Grunt drops the kits: each of its 2★ and 3★ forms at each grade gets a full model and sprite sheet of its own (20 sheets: 4 Common, 8 Rare/Epic, 8 Legendary/Prototype; `tools/forms-manifest.py --check` lists them). Until a form is baked the game shows the nearest sheet that exists: the same form at another grade tinted to this grade, then (at 3★) its 2★ form, then the grade's own model. The four Common forms (Rifleman, Sharpshooter, Grenadier, Demolisher) are baked since 15 Dec: each is the approved kit concept rebuilt as one armoured machine, the 3★ forms about 10% taller. The 16 Rare-to-Prototype forms are next; until then those Grunts show their grade's 1★ model.
+Since 15 Dec the Grunt drops the kits: each of its 2★ and 3★ forms at each grade gets a full model and sprite sheet of its own (20 sheets: 4 Common, 8 Rare/Epic, 8 Legendary/Prismatic; `tools/forms-manifest.py --check` lists them). Until a form is baked the game shows the nearest sheet that exists: the same form at another grade tinted to this grade, then (at 3★) its 2★ form, then the grade's own model. The four Common forms (Rifleman, Sharpshooter, Grenadier, Demolisher) are baked since 15 Dec: each is the approved kit concept rebuilt as one armoured machine, the 3★ forms about 10% taller. The 16 Rare-to-Prismatic forms are next; until then those Grunts show their grade's 1★ model.
 
-### Prototype
+### Prismatic
 
-Prototype is the top grade, modelled on Slotbound's Prism units. The slot is the main way to get one: a full board (all 8 lines at once) turns the last unit it pays into a Prototype. Late waves also roll one very rarely. A Prototype has 5 imprint slots, joins the Black Box, and when absorbed gives an imprint that works for the whole army (the last 7 rows of the imprint table in section 7).
+Prismatic is the top grade, modelled on Slotbound's Prism units. The slot is the main way to get one: a full board (all 8 lines at once) turns the last unit it pays into a Prismatic. Late waves also roll one very rarely. A Prismatic has 5 imprint slots, joins the Black Box, and when absorbed gives an imprint that works for the whole army (the last 7 rows of the imprint table in section 7).
 
 ## 6. Traits
 
@@ -310,7 +311,7 @@ In Absorb mode the player drags one unit onto another. The donor is gone for goo
 
 ### Absorption slots
 
-A unit holds 1 to 5 imprints by its grade: Common 1, Rare 2, Epic 3, Legendary 4, Prototype 5 (since 11 Dec; stars used to open the slots). Absorbing the same imprint again levels it up, to a maximum of V. With the slots full, the player either replaces an imprint or converts the new one. A replaced or converted imprint turns into Absorb LV at 1 / 2 / 3 / 5 / 8 per level by its grade, so nothing absorbed is wasted.
+A unit holds 1 to 5 imprints by its grade: Common 1, Rare 2, Epic 3, Legendary 4, Prismatic 5 (since 11 Dec; stars used to open the slots). Absorbing the same imprint again levels it up, to a maximum of V. With the slots full, the player either replaces an imprint or converts the new one. A replaced or converted imprint turns into Absorb LV at 1 / 2 / 3 / 5 / 8 per level by its grade, so nothing absorbed is wasted.
 
 Helpers: Lock protects a unit from being absorbed or scrapped; Hold to absorb feeds unlocked units in one by one; absorbing a 2★ or 3★ donor asks first; dragging shows a preview of the result.
 
@@ -348,13 +349,13 @@ Effects are shown at level I and at level V.
 | Commander | Rare | Cleave | Attacks also hit enemies next to the target for 30% → 70% damage |
 | Commander | Epic | Inspire | A kill gives all allies +10% → 25% damage for 4 s |
 | Commander | Legendary | Dread Presence | While it stands, all enemies deal 6% → 16% less damage |
-| Grunt | Prototype | Suppression | While it stands, every enemy attacks 8% → 20% slower |
-| Lancer | Prototype | Aegis Protocol | While it stands, the first time each ally would fall it holds at 1 HP, untouchable for 0.8 s → 2.0 s |
-| Longshot | Prototype | Weak Point Scan | Every enemy enters the battle with 8% → 20% less HP |
-| Outrider | Prototype | Blitz Protocol | For the first 8 s of a battle the whole army attacks 15% → 35% faster |
-| Wasp | Prototype | Corrosive Swarm | While it stands, every allied hit also burns 0.5% → 1.5% of the target's max HP (a quarter on bosses) |
-| Deployer | Prototype | Backup Core | While it stands, the first unit to fall each battle reboots with 30% → 70% HP |
-| Commander | Prototype | Supreme Command | The whole army starts each battle with +8% → 20% HP and damage |
+| Grunt | Prismatic | Suppression | While it stands, every enemy attacks 8% → 20% slower |
+| Lancer | Prismatic | Aegis Protocol | While it stands, the first time each ally would fall it holds at 1 HP, untouchable for 0.8 s → 2.0 s |
+| Longshot | Prismatic | Weak Point Scan | Every enemy enters the battle with 8% → 20% less HP |
+| Outrider | Prismatic | Blitz Protocol | For the first 8 s of a battle the whole army attacks 15% → 35% faster |
+| Wasp | Prismatic | Corrosive Swarm | While it stands, every allied hit also burns 0.5% → 1.5% of the target's max HP (a quarter on bosses) |
+| Deployer | Prismatic | Backup Core | While it stands, the first unit to fall each battle reboots with 30% → 70% HP |
+| Commander | Prismatic | Supreme Command | The whole army starts each battle with +8% → 20% HP and damage |
 
 Selecting a unit swaps the slot machine column for an inspection panel with its stats, Absorb LV bar, slots, traits, base ability and class. Since 8 Dec each imprint in it carries a tag with the troop it came from (Grunt, Lancer...), also in the "slots full" choice, and opens to its five levels I to V with the current one lit.
 
@@ -537,7 +538,7 @@ The game is one hand-written web page with no engine or framework, which keeps i
 | Area | State |
 | --- | --- |
 | Player units | All 7 units and the Deployer's orbs are 3D models baked to animated sprite sheets (idle, walk, attack, hit, death, win) |
-| Grades and stars | Since 11 Dec: 28 grade models (4 grades above Common for each of the 7 troops), with new Legendary and Prototype weapons, and 140 star-kit sheets (each troop's 2★ and 3★ class kits on all 5 grade models). Grade sheets load in the background on a PC; kit sheets load only when a unit wears one. Since 15 Dec the Grunt uses a full sheet per form and grade instead of kits (`assets/units/grunt_<grade>_<form>/`), listed in `assets/units/forms.json` by the build; the 4 Common forms baked, 16 to go |
+| Grades and stars | Since 11 Dec: 28 grade models (4 grades above Common for each of the 7 troops), with new Legendary and Prismatic weapons, and 140 star-kit sheets (each troop's 2★ and 3★ class kits on all 5 grade models). Grade sheets load in the background on a PC; kit sheets load only when a unit wears one. Since 15 Dec the Grunt uses a full sheet per form and grade instead of kits (`assets/units/grunt_<grade>_<form>/`), listed in `assets/units/forms.json` by the build; the 4 Common forms baked, 16 to go |
 | Enemies | Zombie Horde fully painted and animated (6 enemies). Alien Swarm and Rogue Machines are still vector placeholders |
 | Art pipeline | Concept images, the owner picks and edits one, 3D model (Meshy), rig and animation (Blender), baked sprite sheet. Star kits are built in code from a piece list and fixed to the bones during the bake |
 | Battlefield | Since 8 Dec, on a PC: a painted strip 30 waves long (8 tiles extended from the original field painting), and the army marches a quarter screen forward between waves, with landmarks at the boss waves. A second scene, industrial docks, exists as a preview only. Phones show the original field |
@@ -561,18 +562,18 @@ The playable game went from a first prototype to a full campaign, a first multip
 | --- | --- |
 | 15 Dec | Evolution trees by grade for the Grunt (6 new classes and 3★ forms), full sprites per form with a fallback chain, the tree in the 2★ card, the unit panel and the Codex |
 | 14 Dec | Spins as in Slotbound (up to 6 a turn, +5 a spin); Difficulty v9 fitted on the owner's logged fights |
-| 11 Dec | Grade models for all 7 troops; new Legendary and Prototype weapons; 3D star kits for every class; imprint slots by grade; the camera kept to phones |
+| 11 Dec | Grade models for all 7 troops; new Legendary and Prismatic weapons; 3D star kits for every class; imprint slots by grade; the camera kept to phones |
 | 10 Dec | Difficulty v8 (boss phases, harder elite and boss waves, the Pin); the phone camera; notices off the field and slimmer nameplates; the phone fight centred |
 | 8 Dec | Readability pass (imprint origins, grade emblems, 22 traits, tactical pause and battle panel); the walking battlefield; the docks scene preview |
 | 4 Dec | Battle log; Conquest 1v1 against a bot; Difficulty v7 (fewer, sturdier enemies); taps only select; no sure last spin; random hidden sure spin; Mother Rot fights on |
-| 3 Dec | Clans v2: six clans decided by class and grade, with Slotbound-style bonuses; the Prototype grade from full boards, with 7 army-wide imprints; the Sponsor pick before a run; all 14 3★ signatures working in battle; General Kessel's tutorial for new players |
+| 3 Dec | Clans v2: six clans decided by class and grade, with Slotbound-style bonuses; the Prismatic grade from full boards, with 7 army-wide imprints; the Sponsor pick before a run; all 14 3★ signatures working in battle; General Kessel's tutorial for new players |
 | 2 Dec | Unit grades with 21 new graded imprints; 25 traits; two passes of battle-lag fixes |
 | 1 Dec | Difficulty v5 and v6; dev panel; the whole Zombie Horde painted and animated; per-weapon shot effects and sounds; imprints v2 with absorption slots and the unit inspection panel |
 | 30 Nov | Enemy variety: 6 special enemies and a mechanic for each boss |
 | 29 Nov | Black Market rebuilt with rarities and item levels; merging replaced by absorbing; clans; 3 new cores; units beam in; new reel sounds |
 | 27 Nov | Overcapacity and absorption; the allowance lock; softer bosses; final-kill slow motion and multi-kill callouts; hidden assist limited to waves 1 to 5 |
 | 26 Nov | First commit of the playable game; hit feedback and sound; music; Difficulty v3; hearts and energy drops; public build; gamepad support |
-| 24 to 25 Nov | Prototype before version control: the 7-unit roster, screen layout, first cores and shop, 2.5D ground, Difficulty v2 |
+| 24 to 25 Nov | Prismatic before version control: the 7-unit roster, screen layout, first cores and shop, 2.5D ground, Difficulty v2 |
 
 ## 12. Open questions, gaps and what is not built
 
@@ -593,7 +594,7 @@ Feedback is most useful on the questions below; each maps to a system that can b
 
 ### Known gaps in the build
 
-- The owner's logged runs so far ended between waves 8 and 15, so waves 15 to 30, the v8 boss phases, Clans v2, the Prototype grade and the 3★ signatures have been checked in the simulator and in test fights far more than by a person.
+- The owner's logged runs so far ended between waves 8 and 15, so waves 15 to 30, the v8 boss phases, Clans v2, the Prismatic grade and the 3★ signatures have been checked in the simulator and in test fights far more than by a person.
 - Wave 5 is an elite wave, so the v8 elite bonus (×1.15) reaches new players inside the early waves.
 - Most of the expert script's losses at wave 30 are the 90-second fight limit, not a wiped army.
 - In the simulator the Pin adds choice more than power: holding one cell does not raise the expert's results; Sticky Center's two cells do.

@@ -2,7 +2,7 @@
  "grunt": {
   "type": "soldier",
   "title": "Grunt",
-  "intro": "Conceptos para aprobar antes de hacer los modelos 3D. Como en Slotbound, cada rareza tiene su propia base y cada evolución es otra máquina, con su silueta y su arma; solo conservan los tres ojos redondos del Grunt. Común: Rifleman y Grenadier. Raro y Épico: Stalker y Plasma Gunner. Legendario y Prototipo: Spec-Ops y Dreadnought. Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "intro": "Conceptos para aprobar antes de hacer los modelos 3D. Como en Slotbound, cada rareza tiene su propia base y cada evolución es otra máquina, con su silueta y su arma; solo conservan los tres ojos redondos del Grunt. Común: Rifleman y Grenadier. Raro y Épico: Stalker y Plasma Gunner. Legendario y Prismático: Spec-Ops y Dreadnought. Toca una imagen para verla en grande y dime cuáles cambiar.",
   "grades": [
    {
     "g": "comun",
@@ -173,43 +173,43 @@
     ]
    },
    {
-    "g": "prototipo",
-    "name": "Prototipo",
+    "g": "prismatico",
+    "name": "Prismático",
     "colour": "#ff7ad9",
-    "note": "mismas clases que el Legendario, acero templado iridiscente, ojos magenta",
+    "note": "antes Prototipo; mismas clases que el Legendario, máquinas nuevas de cristal",
     "base": {
      "v": "g4",
-     "n": "Grunt Prototipo",
+     "n": "Grunt Prismático",
      "clan": null,
      "d": "Caja negra experimental: acero templado iridiscente, ojos magenta, cañón de bobinas."
     },
     "forms": [
      [
       {
-       "v": "n-prototype-spec-ops",
+       "v": "n-prismatic-spec-ops-b",
        "n": "Spec-Ops",
        "clan": "blackbox",
-       "d": "Versión Prototipo: acero templado, placas cerámicas y bobinas de cobre."
+       "d": "Infiltrador de espejos: placas facetadas como gema, cabeza de prisma y rifle-aguja de cristal."
       },
       {
-       "v": "n-prototype-phantom-prime",
+       "v": "n-prismatic-phantom-prime-b",
        "n": "Phantom Prime",
        "clan": "blackbox",
-       "d": "Versión Prototipo del asesino espectral."
+       "d": "Espectro de cristal: placas en puntales, halo de esquirlas y lanza-rifle de cristal."
       }
      ],
      [
       {
-       "v": "n-prototype-dreadnought",
+       "v": "n-prismatic-dreadnought-b",
        "n": "Dreadnought",
        "clan": "blackbox",
-       "d": "Versión Prototipo del coloso de asedio."
+       "d": "Bastión de cristal: bloques facetados, núcleo de prisma en el pecho y cañón de haz con lente tallada."
       },
       {
-       "v": "n-prototype-omega-titan",
+       "v": "n-prismatic-omega-titan-b",
        "n": "Omega Titan",
        "clan": "blackbox",
-       "d": "Versión Prototipo del titán."
+       "d": "Coloso con un reactor de agujas de cristal que parte la luz; doble cañón de haz."
       }
      ]
     ]
@@ -219,7 +219,7 @@
  "lancer": {
   "type": "lancer",
   "title": "Lancer",
-  "intro": "Conceptos del Lancer para aprobar antes de hacer los modelos 3D. Igual que el Grunt: cada rareza tiene su base y cada evolución es otra máquina, con su silueta y su arma; conservan los tres ojos redondos. Común: Bulwark y Breaker (las clases de hoy). Raro y Épico: Reaper y Pile Driver (nuevas). Legendario y Prototipo: Aegis e Impaler (nuevas). Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "intro": "Conceptos del Lancer para aprobar antes de hacer los modelos 3D. Igual que el Grunt: cada rareza tiene su base y cada evolución es otra máquina, con su silueta y su arma; conservan los tres ojos redondos. Común: Bulwark y Breaker (las clases de hoy). Raro y Épico: Reaper y Pile Driver (nuevas). Legendario y Prismático: Aegis e Impaler (nuevas). Toca una imagen para verla en grande y dime cuáles cambiar.",
   "grades": [
    {
     "g": "comun",
@@ -390,43 +390,260 @@
     ]
    },
    {
-    "g": "prototipo",
-    "name": "Prototipo",
+    "g": "prismatico",
+    "name": "Prismático",
     "colour": "#ff7ad9",
-    "note": "mismas clases que el Legendario, acero templado iridiscente, ojos magenta",
+    "note": "antes Prototipo; mismas clases que el Legendario, máquinas nuevas de cristal",
     "base": {
      "v": "g4",
-     "n": "Lancer Prototipo",
+     "n": "Lancer Prismático",
      "clan": null,
      "d": "Caja negra experimental: acero templado iridiscente, ojos magenta."
     },
     "forms": [
      [
       {
-       "v": "n-prototype-aegis",
+       "v": "n-prismatic-aegis-b",
        "n": "Aegis",
        "clan": "blackbox",
-       "d": "Versión Prototipo del guardián."
+       "d": "Guardián de cristal: escudo de prisma translúcido y lanza con punta de cristal."
       },
       {
-       "v": "n-prototype-sentinel-prime",
+       "v": "n-prismatic-sentinel-prime-b",
        "n": "Sentinel Prime",
        "clan": "blackbox",
-       "d": "Versión Prototipo del paladín."
+       "d": "Caballero prisma: escudo de tres cristales, corona de púas y lanza de cristal."
       }
      ],
      [
       {
-       "v": "n-prototype-impaler",
+       "v": "n-prismatic-impaler-b",
        "n": "Impaler",
        "clan": "blackbox",
-       "d": "Versión Prototipo del lancero."
+       "d": "Lancero aguja: arpón de cristal que brilla magenta y carcaj de puntas de cristal."
       },
       {
-       "v": "n-prototype-godspear",
+       "v": "n-prismatic-godspear-b",
        "n": "Godspear",
        "clan": "blackbox",
-       "d": "Versión Prototipo del campeón."
+       "d": "Campeón radiante: lanza con un prisma que abre la luz en abanico y aletas de cristal."
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "longshot": {
+  "type": "sniper",
+  "title": "Longshot",
+  "intro": "Conceptos del Longshot para aprobar antes de hacer los modelos 3D. Cada rareza tiene su base y cada evolución es otra máquina con su silueta y su arma; conservan los tres ojos y el arma de largo alcance. Común: Marksman y Ghost (las clases de hoy). Raro y Épico: Headhunter y Siege Gunner (nuevas). Legendario y Prototipo: Specter y Arc Rifle (nuevas). Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "grades": [
+   {
+    "g": "comun",
+    "name": "Común",
+    "colour": "#c8b58a",
+    "note": "las clases de hoy, con cuerpo propio en vez de kit",
+    "base": {
+     "v": "v1",
+     "n": "Longshot",
+     "clan": null,
+     "d": "El de siempre: zancos, cañón de riel y capa de red."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-common-marksman",
+       "n": "Marksman",
+       "clan": "signal",
+       "d": "Tirador de precisión: antenas, mira cuadrada, rifle de riel azul y blanco. +50% daño."
+      },
+      {
+       "v": "n-common-railmaster",
+       "n": "Railmaster",
+       "clan": "signal",
+       "d": "Cañón de doble riel, capacitores azules y radar. Su disparo atraviesa al enemigo de atrás."
+      }
+     ],
+     [
+      {
+       "v": "n-common-ghost",
+       "n": "Ghost",
+       "clan": "gang",
+       "d": "Francotirador escondido en ghillie de trapos, rifle con silenciador. Esquiva 35% de los golpes."
+      },
+      {
+       "v": "n-common-phantom",
+       "n": "Phantom",
+       "clan": "gang",
+       "d": "Espectro alto envuelto en ghillie, aletas y lámpara. Tras esquivar, su siguiente disparo es crítico."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "raro",
+    "name": "Raro",
+    "colour": "#8fd0c8",
+    "note": "clases nuevas: Headhunter (Reclaimers) y Siege Gunner (Foundry)",
+    "base": {
+     "v": "g1",
+     "n": "Longshot Raro",
+     "clan": null,
+     "d": "Reacondicionado: azul acero, ojos cian."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-rare-headhunter",
+       "n": "Headhunter",
+       "clan": "reclaim",
+       "d": "Cazarrecompensas: capucha de ala ancha, rifle con muescas y trofeos de ópticas. Cada baja lo recarga al instante."
+      },
+      {
+       "v": "n-rare-deadeye",
+       "n": "Deadeye",
+       "clan": "reclaim",
+       "d": "Francotirador frío con mira fundida a la cabeza y rifle antimaterial. Crítico seguro contra enemigos a media vida."
+      }
+     ],
+     [
+      {
+       "v": "n-rare-siege-gunner",
+       "n": "Siege Gunner",
+       "clan": "foundry",
+       "d": "Artillero de piernas gruesas con cañón de campaña y rack de obuses. Sus disparos salpican."
+      },
+      {
+       "v": "n-rare-howitzer",
+       "n": "Howitzer",
+       "clan": "foundry",
+       "d": "Pieza de artillería andante con obús al hombro y patas estabilizadoras. Cada 3er disparo aturde en área."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "epico",
+    "name": "Épico",
+    "colour": "#d2a6d6",
+    "note": "mismas clases que el Raro, diseño de fundición, ojos violeta",
+    "base": {
+     "v": "g2",
+     "n": "Longshot Épico",
+     "clan": null,
+     "d": "Blindado en la fundición: óxido, ojos violeta."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-epic-headhunter-b",
+       "n": "Headhunter",
+       "clan": "reclaim",
+       "d": "Cazarrecompensas de fundición con rifle-arpón y trofeos en cadenas."
+      },
+      {
+       "v": "n-epic-deadeye",
+       "n": "Deadeye",
+       "clan": "reclaim",
+       "d": "Francotirador con cabeza-lente de horno y cañón al rojo vivo."
+      }
+     ],
+     [
+      {
+       "v": "n-epic-siege-gunner-b",
+       "n": "Siege Gunner",
+       "clan": "foundry",
+       "d": "Artillero de fundición con mortero de recámara incandescente."
+      },
+      {
+       "v": "n-epic-howitzer-b",
+       "n": "Howitzer",
+       "clan": "foundry",
+       "d": "Batería de asedio andante con obús al rojo y chimeneas."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "legendario",
+    "name": "Legendario",
+    "colour": "#f6d987",
+    "note": "clases nuevas: Specter y Arc Rifle (Black Box)",
+    "base": {
+     "v": "g3",
+     "n": "Longshot Legendario",
+     "clan": null,
+     "d": "As condecorado: marfil y latón, ojos dorados."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-legendary-specter-b",
+       "n": "Specter",
+       "clan": "blackbox",
+       "d": "Asesino elegante con red de luz violeta y rifle silenciado. Tras cada baja se vuelve intocable 2 s."
+      },
+      {
+       "v": "n-legendary-nightfall",
+       "n": "Nightfall",
+       "clan": "blackbox",
+       "d": "Espectro alto con aletas violeta y rifle de riel. Disparos desde el sigilo hacen triple daño."
+      }
+     ],
+     [
+      {
+       "v": "n-legendary-arc-rifle",
+       "n": "Arc Rifle",
+       "clan": "blackbox",
+       "d": "Tirador electrificado: rifle con bobinas y arco violeta. Su disparo salta a 2 enemigos más."
+      },
+      {
+       "v": "n-legendary-stormcaller",
+       "n": "Stormcaller",
+       "clan": "blackbox",
+       "d": "Máquina de tormenta con pararrayos y cañón de arco. Cada 4º disparo, rayos a todos alrededor."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "prototipo",
+    "name": "Prototipo",
+    "colour": "#ff7ad9",
+    "note": "mismas clases que el Legendario, acero templado iridiscente, ojos magenta",
+    "base": {
+     "v": "g4",
+     "n": "Longshot Prototipo",
+     "clan": null,
+     "d": "Caja negra experimental: acero templado, ojos magenta."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-prototype-specter",
+       "n": "Specter",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del asesino."
+      },
+      {
+       "v": "n-prototype-nightfall",
+       "n": "Nightfall",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del espectro."
+      }
+     ],
+     [
+      {
+       "v": "n-prototype-arc-rifle",
+       "n": "Arc Rifle",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del tirador eléctrico."
+      },
+      {
+       "v": "n-prototype-stormcaller",
+       "n": "Stormcaller",
+       "clan": "blackbox",
+       "d": "Versión Prototipo de la máquina de tormenta."
       }
      ]
     ]

@@ -30,7 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TROOPS = {'grunt': 'soldier'}                       # TREES id -> unit type (the concept folder and the grade models)
-GRADES = ['common', 'rare', 'epic', 'legendary', 'prototype']
+GRADES = ['common', 'rare', 'epic', 'legendary', 'prismatic']   # the top grade was 'prototype' until 2026-12-15
 UAL = '/mnt/echostore/frag-arena/_incoming/UAL1_extracted/Unreal-Godot/UAL1.glb,/home/miltron/EchoSSD/UAL2_Standard.glb'
 HEAD_DIR = os.environ.get('HEAD_DIR', '/tmp')
 # the Meshy render prompt asks for "worn olive paint" (gen-concept.py MESHY_RENDER): a grade's own colours must be restated, or the
@@ -55,8 +55,10 @@ def info(unit):
     pairs = [p for band in tree(troop) for p in band]
     star = 3 if form in [b for a, b in pairs] else 2
     two = next(a for a, b in pairs if form in (a, b))
-    v = f'f-{form}' if g == 0 else f'f-{grade}-{form}'
-    src = (f'f-{two}' if g == 0 else f'f-{grade}-{two}') if star == 3 else ('v1' if g == 0 else f'g{g}')
+    # the owner-approved concept (2026-12-15): n-<grade>-<form>, or its corrected repaint n-<grade>-<form>-b when there is one
+    cdir = ROOT / 'art/concepts' / t; v = f'n-{grade}-{form}'
+    if (cdir / f'{t}-{v}-b.png').exists(): v += '-b'
+    src = None   # the n- concepts are painted from text, not edits
     model = t if g == 0 else f'{t}-g{g}'
     return dict(troop=troop, type=t, g=g, grade=grade, form=form, star=star, variant=v, src=src, model=model, dir=ROOT / 'assets/units' / unit)
 
@@ -79,9 +81,12 @@ def head_m(key):
     j = sheet(key); return (j['foot'][1] - j['head']) * j['frameHeight'] / j['ppm']
 
 
+SIZE = {'grenadier': .95, 'plasma-gunner': .95}   # forms drawn shorter than their grade's body (squat, broad designs)
+
+
 def head_target(i):
     base = max(head_m(i['model']), head_m(i['type']))
-    return round(base * (1.06 if i['star'] == 3 else 1), 2)
+    return round(base * (1.06 if i['star'] == 3 else 1) * SIZE.get(i['form'], 1), 2)
 
 
 def status():
@@ -125,6 +130,7 @@ def stage(name, unit):
     i = info(unit); d = i['dir']; t = i['type']
     if name == 'concept':
         if (ROOT / f'art/concepts/{t}/{t}-{i["variant"]}.png').exists(): return 'have'
+        if not i['src']: return 'paint n- concepts with gen-concept.py <troop> (text) first'
         return run(['python3', 'tools/gen-concept.py', t, '--edit', i['src'], '--as', i['variant'], '--via', 'openrouter'], tries=6).strip().splitlines()[-1]
     if name == 'render':
         if (ROOT / f'art/concepts/{t}/{t}-{i["variant"]}-meshy.png').exists(): return 'have'
