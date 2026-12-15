@@ -215,5 +215,222 @@
     ]
    }
   ]
+ },
+ "lancer": {
+  "type": "lancer",
+  "title": "Lancer",
+  "intro": "Conceptos del Lancer para aprobar antes de hacer los modelos 3D. Igual que el Grunt: cada rareza tiene su base y cada evolución es otra máquina, con su silueta y su arma; conservan los tres ojos redondos. Común: Bulwark y Breaker (las clases de hoy). Raro y Épico: Reaper y Pile Driver (nuevas). Legendario y Prototipo: Aegis e Impaler (nuevas). Toca una imagen para verla en grande y dime cuáles cambiar.",
+  "grades": [
+   {
+    "g": "comun",
+    "name": "Común",
+    "colour": "#c8b58a",
+    "note": "las clases de hoy, con cuerpo propio en vez de kit",
+    "base": {
+     "v": "v1",
+     "n": "Lancer",
+     "clan": null,
+     "d": "El de siempre: pica larga con taladro y escudo-torre."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-common-bulwark",
+       "n": "Bulwark",
+       "clan": "bastion",
+       "d": "Escudero ancho: escudo-torre enorme con mirilla y lanza corta. +50% vida, atrae el fuego enemigo."
+      },
+      {
+       "v": "n-common-iron-wall",
+       "n": "Iron Wall",
+       "clan": "bastion",
+       "d": "Fortaleza andante: muro de tres placas con almenas y lámpara. Devuelve 15% del daño cuerpo a cuerpo."
+      }
+     ],
+     [
+      {
+       "v": "n-common-breaker",
+       "n": "Breaker",
+       "clan": "gang",
+       "d": "Brutal sin escudo: martillo-pica a dos manos, hombreras con púas. +60% daño."
+      },
+      {
+       "v": "n-common-wrecker",
+       "n": "Wrecker",
+       "clan": "gang",
+       "d": "Demoledor gigante: bola de demolición con grúa y puño hidráulico. +30% daño a élites y jefes."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "raro",
+    "name": "Raro",
+    "colour": "#8fd0c8",
+    "note": "clases nuevas: Reaper (Reclaimers) y Pile Driver (Foundry)",
+    "base": {
+     "v": "g1",
+     "n": "Lancer Raro",
+     "clan": null,
+     "d": "Reacondicionado: azul acero, ojos cian."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-rare-reaper",
+       "n": "Reaper",
+       "clan": "reclaim",
+       "d": "Segador alto y flaco con guadaña-glaive. Se cura con parte del daño que hace."
+      },
+      {
+       "v": "n-rare-grim-harvester",
+       "n": "Grim Harvester",
+       "clan": "reclaim",
+       "d": "Cosechador con guadaña de sierra y tanque verde de piezas. Cada baja lo cura."
+      }
+     ],
+     [
+      {
+       "v": "n-rare-pile-driver-b",
+       "n": "Pile Driver",
+       "clan": "foundry",
+       "d": "Embestidor industrial: lanza-pistón hidráulica y caldera. Cada 3er golpe aturde."
+      },
+      {
+       "v": "n-rare-siege-ram",
+       "n": "Siege Ram",
+       "clan": "foundry",
+       "d": "Ariete andante con dos cilindros de impacto. Cada 4º golpe, onda de choque que aturde alrededor."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "epico",
+    "name": "Épico",
+    "colour": "#d2a6d6",
+    "note": "mismas clases que el Raro, diseño de fundición, ojos violeta",
+    "base": {
+     "v": "g2",
+     "n": "Lancer Épico",
+     "clan": null,
+     "d": "Blindado en la fundición: óxido, hombreras anchas, ojos violeta."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-epic-reaper",
+       "n": "Reaper",
+       "clan": "reclaim",
+       "d": "Segador de fundición: rejilla de horno en el pecho, glaive de cuchilla y cadenas con ganchos."
+      },
+      {
+       "v": "n-epic-grim-harvester-b",
+       "n": "Grim Harvester",
+       "clan": "reclaim",
+       "d": "Cosechador enorme: guadaña de doble hoja, jaula de piezas y garras."
+      }
+     ],
+     [
+      {
+       "v": "n-epic-pile-driver-b",
+       "n": "Pile Driver",
+       "clan": "foundry",
+       "d": "Embestidor de vapor con cabeza de ariete al rojo vivo."
+      },
+      {
+       "v": "n-epic-siege-ram-b",
+       "n": "Siege Ram",
+       "clan": "foundry",
+       "d": "Forja-ariete andante con cabeza incandescente gigante y grietas de metal fundido."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "legendario",
+    "name": "Legendario",
+    "colour": "#f6d987",
+    "note": "clases nuevas: Aegis e Impaler (Black Box)",
+    "base": {
+     "v": "g3",
+     "n": "Lancer Legendario",
+     "clan": null,
+     "d": "As condecorado: marfil y latón, cresta, ojos dorados."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-legendary-aegis",
+       "n": "Aegis",
+       "clan": "blackbox",
+       "d": "Guardián noble: escudo de cometa con proyector violeta y lanza. Los aliados cerca reciben menos daño."
+      },
+      {
+       "v": "n-legendary-sentinel-prime-b",
+       "n": "Sentinel Prime",
+       "clan": "blackbox",
+       "d": "Paladín con escudo de tres cristales y halo. Una vez por batalla se vuelve invulnerable."
+      }
+     ],
+     [
+      {
+       "v": "n-legendary-impaler",
+       "n": "Impaler",
+       "clan": "blackbox",
+       "d": "Lancero letal sin escudo: arpón-pica con carrete. Su golpe atraviesa al enemigo de atrás."
+      },
+      {
+       "v": "n-legendary-godspear",
+       "n": "Godspear",
+       "clan": "blackbox",
+       "d": "Campeón con lanza gigante envuelta en energía violeta. Cada 3er golpe empala y clava al objetivo."
+      }
+     ]
+    ]
+   },
+   {
+    "g": "prototipo",
+    "name": "Prototipo",
+    "colour": "#ff7ad9",
+    "note": "mismas clases que el Legendario, acero templado iridiscente, ojos magenta",
+    "base": {
+     "v": "g4",
+     "n": "Lancer Prototipo",
+     "clan": null,
+     "d": "Caja negra experimental: acero templado iridiscente, ojos magenta."
+    },
+    "forms": [
+     [
+      {
+       "v": "n-prototype-aegis",
+       "n": "Aegis",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del guardián."
+      },
+      {
+       "v": "n-prototype-sentinel-prime",
+       "n": "Sentinel Prime",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del paladín."
+      }
+     ],
+     [
+      {
+       "v": "n-prototype-impaler",
+       "n": "Impaler",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del lancero."
+      },
+      {
+       "v": "n-prototype-godspear",
+       "n": "Godspear",
+       "clan": "blackbox",
+       "d": "Versión Prototipo del campeón."
+      }
+     ]
+    ]
+   }
+  ]
  }
 }
