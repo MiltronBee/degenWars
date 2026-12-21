@@ -279,6 +279,7 @@ h1,h2,h3,.disp{font-family:var(--f-disp);font-weight:400;letter-spacing:.01em;ma
 .fu.sp{transform:translate(var(--tx),var(--ty))}
 .fu.sp .body{position:relative}
 .fu.sp .sheet{position:absolute;inset:0;background-repeat:no-repeat}
+.fu.sp .sheet>.scv{position:absolute;inset:0;width:100%;height:100%;display:block} /* the frame is drawn in the canvas (sprFrame) */
 .fu.sp::before{content:"";position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--fy) * 100%);width:var(--sw);aspect-ratio:3.2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,4,.55),rgba(12,8,4,.25) 65%,transparent);pointer-events:none}
 .fu.sp.walk .body,.fu.sp .body.atk{animation:none}
 /* unit grades: a glow on the ground at its feet and a soft light rising through it, in the grade's colour (--gc); Common has none */
@@ -2389,11 +2390,42 @@ function sheetBox(k){const S=SHEETS[k];if(!S)return null;const sw=(k.startsWith(
  return {style:`width:calc(var(--uz,1) * ${S.w.toFixed(2)}%);aspect-ratio:${S.frameWidth}/${S.frameHeight};--tx:${(-S.foot[0]*100).toFixed(1)}%;--ty:${(-S.foot[1]*100).toFixed(1)}%;--fx:${S.foot[0]};--fy:${S.foot[1]};--hy:${S.head??.1};--sw:${sw.toFixed(1)}%`,
   body:`<div class="sheet" data-k="${k}" style="background-image:url(${S.url});background-size:${S.cols*100}% ${S.rows*100}%"></div>`}}
 const anims=new Set();
+// ---- sprite bitmaps (owner 2026-12-21: fights lagged once more than 6 troops fought) ----
+// A sheet shown as a CSS background is decoded by the browser's raster image cache, which holds only a few of our sheets
+// (20-90 MB each once decoded, an evolution form has its own). With ~10 different models in a fight the cache threw them out
+// and decoded them again frame after frame: ~10 s of WebP decoding in 6 s of fight, 10 fps with 10 troops (CDP trace, GPU on,
+// CPU ×4 slower). So a unit on the field (.fu.sp) draws its frames into a small canvas of its own, from bitmaps decoded once:
+// one per clip row, cut to the frames that row holds (a third less memory than the whole grid), at 0.85 scale on a phone. The
+// element drops its CSS background once the canvas draws. Until a sheet's bitmaps are ready (they start when the sheet first
+// plays on the field, or with makeWave for the enemies), and wherever createImageBitmap is missing, the CSS background shows the
+// frame as before. Same trace after: no decoding in the fight, 10 troops ~35 fps, 14 troops ~21 fps (were ~10 and ~7).
+const SIMPAGE=/[?&]sim=1/.test(location.search),BMP={},BMP_ON=typeof createImageBitmap==='function',BMP_S=innerWidth<980?.85:1,BMP_CAP=(innerWidth<980?220:600)*1e6;let bmpBytes=0;
+function sheetBmp(k){const S=SHEETS[k];if(!S||!BMP_ON||BMP[k])return;const b=BMP[k]={rows:null,bytes:0,t:performance.now()};
+ const fw=Math.round(S.frameWidth*BMP_S),fh=Math.round(S.frameHeight*BMP_S),w={};for(const c of Object.values(S.clips))w[c.row]=Math.max(w[c.row]||0,c.n);
+ fetch(S.url).then(r=>r.blob()).then(bl=>createImageBitmap(bl,BMP_S<1?{resizeWidth:fw*S.cols,resizeHeight:fh*S.rows,resizeQuality:'high'}:{}))
+  .then(full=>Promise.all(Object.entries(w).map(([r,n])=>createImageBitmap(full,0,r*fh,Math.min(n*fw,full.width),fh))).then(rs=>{full.close();return rs}))
+  .then(rs=>{const rows=[];Object.keys(w).forEach((r,j)=>{rows[r]=rs[j]});
+   if(BMP[k]!==b){rs.forEach(x=>x.close());return}
+   Object.assign(b,{rows,fw,fh,bytes:rs.reduce((s,x)=>s+x.width*x.height*4,0)});bmpBytes+=b.bytes;bmpTrim()})
+  .catch(()=>{if(BMP[k]===b)b.fail=1})}
+function bmpTrim(){if(bmpBytes<=BMP_CAP)return;const used=new Set();for(const el of anims)if(el.isConnected)used.add(el.dataset.k);
+ for(const [k,b] of Object.entries(BMP).filter(([k,b])=>b.rows&&!used.has(k)).sort((x,y)=>x[1].t-y[1].t)){if(bmpBytes<=BMP_CAP)break;
+  b.rows.forEach(x=>x&&x.close());bmpBytes-=b.bytes;delete BMP[k]}}
+// frame i of clip row `row` into el's canvas (made on first use, remade if the unit's sheet changed); false: not ready, use the CSS
+function sprFrame(el,row,i){const k=el.dataset.k,b=BMP[k];if(!b||!b.rows){sheetBmp(k);return false}
+ const bm=b.rows[row];if(!bm)return false;b.t=performance.now();
+ if(el._ck!==k){let cv=el._cv;if(!cv){cv=el._cv=document.createElement('canvas');cv.className='scv'}cv.width=b.fw;cv.height=b.fh;
+  el._cx=cv.getContext('2d',{willReadFrequently:true});el._ck=k;if(!cv.isConnected)el.appendChild(cv);el.classList.add('cv');el.style.background='none'} // willReadFrequently: a CPU canvas, so drawing a frame is a small copy, never a GPU upload of the whole row
+ el._cx.clearRect(0,0,b.fw,b.fh);el._cx.drawImage(bm,i*b.fw,0,b.fw,b.fh,0,0,b.fw,b.fh);return true}
 // TS: cosmetic time scale (the final kill's slow motion, see SLO). sprT: the sprite clock, real ms × TS, stopped during hitstop.
 let TS=1,sprT=performance.now(),sprLast=sprT;
+const spEl=el=>el._sp??(el.isConnected?(el._sp=!!el.closest('.fu.sp')):false); // a unit on the field: drawn from bitmaps (sprFrame)
 function play(el,clip,o={}){
  const S=el&&SHEETS[el.dataset.k],c=S&&S.clips[clip];if(!c)return 0;
- el._a={c,clip,t0:sprT-(o.off||0),loop:c.loop&&!o.once,then:o.then||null,hold:!!o.hold,i:-1};anims.add(el);return c.n/c.fps*1000;
+ el._a={c,clip,t0:sprT-(o.off||0),loop:c.loop&&!o.once,then:o.then||null,hold:!!o.hold,i:-1};anims.add(el);
+ // a unit on the field shows its frame from the canvas at once, so a freshly drawn field never paints (and decodes) the CSS sheet
+ if(spEl(el)){let i=Math.floor((o.off||0)/1000*c.fps*(F?speed:1));i=el._a.loop?i%c.n:Math.min(i,c.n-1);if(sprFrame(el,c.row,i))el._a.i=i}
+ return c.n/c.fps*1000;
 }
 function tick(now){
  if(F&&!F.sim&&R&&R.phase==='battle')snapRects();else RCS=null; // read before this frame writes anything (see snapRects)
@@ -2403,7 +2435,7 @@ function tick(now){
  for(const el of anims){if(!el.isConnected){anims.delete(el);continue}const a=el._a,c=a.c,S=SHEETS[el.dataset.k];
   let i=Math.floor((sprT-a.t0)/1000*c.fps*k);
   if(i>=c.n){if(a.loop)i%=c.n;else if(a.hold)i=c.n-1;else{play(el,a.then||el._base||'idle');continue}}
-  if(i!==a.i){a.i=i;el.style.backgroundPosition=`${S.cols>1?i/(S.cols-1)*100:0}% ${S.rows>1?c.row/(S.rows-1)*100:0}%`}}
+  if(i!==a.i){a.i=i;if(!(spEl(el)&&sprFrame(el,c.row,i)))el.style.backgroundPosition=`${S.cols>1?i/(S.cols-1)*100:0}% ${S.rows>1?c.row/(S.rows-1)*100:0}%`}}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 const sheetOf=f=>f.el?(f.sh||(f.sh=f.el.querySelector('.sheet'))):null;
@@ -2666,6 +2698,7 @@ function makeWave(L=R.level,w=R.wave){
   if(d.heal)e.heal=Math.round(d.heal*s*(el?BAL.elite.atk:1));
   if(!isBoss&&!el){e.eg=Math.floor(pot/regs)+(ri<pot%regs?1:0);ri++}
   e.x=isBoss?72:d.still?44+rnd(8):d.role==='ranged'||d.heal?82+rnd(10):60+rnd(14);e.y=isBoss?FH/2:9+(slots[k]+.5)*(FH-14)/list.length+rnd(5)-2;return e});
+ if(!SIMPAGE)for(const e of R.enemies){const k=eKey(e.t);if(k)sheetBmp(k)} // their sprite bitmaps decode now, before the fight (sprFrame)
 }
 // Shop offers: {k:'item'|'core',id,lock,sold}. Locked offers stay (in place) through rerolls and into the next wave.
 // 3 item offers; each offer slot has a 5% chance to bring a core, shown as a 4th card (Common 60/Rare 30/Epic 10).
@@ -3817,8 +3850,9 @@ function place(el,x,y,k,G=gframe()){if(!el||!G)return;const [a,b]=gab(x,y),bb=Ma
  if(el._b0){const B=el._b0,z=10+Math.round(bb*900),sc=(wpx/(B.w*G.W/100)).toFixed(4);el._mv=[sx-B.l*G.W/100,sy-B.t*G.H/100];fightMove(el);
   if(el._sc!==sc){el._sc=sc;el.style.scale=sc}if(el._z!==z){el._z=z;el.style.zIndex=z}}
  else{el.style.left=(sx/G.W*100)+'%';el.style.top=(sy/G.H*100)+'%';el.style.width=(wpx/G.W*100)+'%';el.style.zIndex=10+Math.round(bb*900);el._lw={l:sx/G.W*100,t:sy/G.H*100,w:wpx/G.W*100}}
- const ring=el.querySelector('.ring');if(ring){const da=AURA_R/FW,db=AURA_R/(YMAX-YMIN),p0=G.toScreen(a-da,bb),p1=G.toScreen(a+da,bb),p2=G.toScreen(a,bb-db),p3=G.toScreen(a,bb+db);
-  const rw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),rh=Math.max(4,Math.abs(p3[1]-p2[1]));ring.style.width=(rw/wpx*100)+'%';ring.style.aspectRatio=(rw/rh).toFixed(3)}}
+ const ring=el._ring!==undefined?el._ring:(el._ring=el.querySelector('.ring'));if(ring){const da=AURA_R/FW,db=AURA_R/(YMAX-YMIN),p0=G.toScreen(a-da,bb),p1=G.toScreen(a+da,bb),p2=G.toScreen(a,bb-db),p3=G.toScreen(a,bb+db);
+  const rw=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),rh=Math.max(4,Math.abs(p3[1]-p2[1])),w=(rw/wpx*100).toFixed(1)+'%',ar=(rw/rh).toFixed(2); // written only when it changes: a resized ring is laid out and repainted
+  if(ring._w!==w){ring._w=w;ring.style.width=w}if(ring._ar!==ar){ring._ar=ar;ring.style.aspectRatio=ar}}}
 function placeUnits(G=gframe()){if(!R||view!=='game'||!G)return;
  if(R.phase==='battle'&&F){for(const f of [...F.P,...F.E])place(f.el,f.x,f.y,f.k,G)}
  else document.querySelectorAll('#field .fu[data-id]').forEach(el=>{if(DR&&DR.on&&DR.el===el)return;const u=R.army.find(x=>x.id===+el.dataset.id);if(u)place(el,u.x,u.y,u.type,G)})}
@@ -5130,7 +5164,9 @@ function drawFighters(){const G=gframe();for(const f of [...F.P,...F.E]){const e
   if(f.face)e.classList.toggle('flip',f.face!==(f.enemy?-1:1))}if(f.side==='E'&&!f.seen&&f.x<FW+3){f.seen=1;e.classList.add('emerge')}if(f.hp<=0)e.classList.add('dead')}
  // the boss bar; once Mother Rot has fallen it follows the Rotlings that burst out of her
  const bh=$('#bossHp'),bo=bh&&F.E.find(e=>e.boss);if(bo){const ps=bo.hp>0?[]:F.E.filter(e=>e.part);bh.style.transform=`scaleX(${ps.length?ps.reduce((s,e)=>s+e.hp,0)/ps.reduce((s,e)=>s+e.maxHp,0):bo.hp/bo.maxHp})`}
- const cp=$('#ucP'),ce=$('#ucE');if(cp)cp.textContent=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length;if(ce)ce.textContent=F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length}
+ // the unit counts, written only when they change: a new text node every frame laid out and repainted the whole field (2026-12-21)
+ const cp=$('#ucP'),ce=$('#ucE'),tp=F.P.filter(f=>f.hp>0&&!f.orb).length+'/'+F.P.filter(f=>!f.orb).length,te=''+F.E.filter(f=>f.hp>0&&f.seen&&!f.orb).length;
+ if(cp&&cp.textContent!==tp)cp.textContent=tp;if(ce&&ce.textContent!==te)ce.textContent=te}
 // restarted on the next frame rather than by reading offsetWidth, which would lay the page out again (see snapRects)
 function fx(f,c){if(c==='atk'&&f.k)return;const b=bodyOf(f);if(!b)return;b.classList.remove('atk','hit');requestAnimationFrame(()=>b.classList.add(c))}
 // labels that land together (a damage number, MARKED, JAMMED) stack up instead of covering each other
