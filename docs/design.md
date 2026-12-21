@@ -13,7 +13,7 @@ These are the live values in `~/degenWars/index.html` and `server.mjs` that this
 | Symbol weights | Soldier 34, Medic 20, Sniper 16, Tank 13, Artillery 10, Mech 7 (sum 100) |
 | Base stats (HP / dmg / cooldown ms) | Soldier 42/8/1000, Medic 30/4/1200 (heal 11), Sniper 24/19/1800, Tank 120/11/1500, Artillery 32/11/2000 (splash), Mech 100/24/1300 |
 | Level multipliers | Lv1 ×1.0, Lv2 ×1.7, Lv3 ×2.8 |
-| Spin cost | 10 + 5 a spin (10, 15, 20, 25, 30, 35 = 135), resets each turn; up to 6 spins a turn, unused ones lost (owner 2026-12-14, Slotbound's 100 +50, 6 a wave; `BAL.econ.spins`). Lever Arm levels raise the 6 (one more spin a turn, at the climbing price, for turns you saved for; v10 2026-12-21); the Fusion Reactor item (+2) gives spins at 10 before the price climbs |
+| Spin cost | 10 + 8 a spin (10, 18, 26, 34, 42, 50 = 180), resets each turn; up to 6 spins a turn, unused ones lost (`BAL.econ.spins`, grow 1.8 since 2026-12-21; was +5 after Slotbound's 100 +50). Income 28 a turn, start 54. Lever Arm levels raise the 6 and the energy bank (+40 each, so the extra spin can be paid for); the Fusion Reactor item (+2) gives spins at 10 before the price climbs |
 | Energy | Start 48, +25/turn, bank cap 150 |
 | Credits | Start 5; win = 5 + 3×wave; over-cap summon scrapped = +3; manual scrap = +2; shop 3 offers, reroll 2 |
 | Run | "Level" of 3 waves, wave 3 is a boss; losing ends the run |
@@ -2064,6 +2064,21 @@ The owner said: about 3 spins a turn at the start, more only after saving or wit
 | Novice, no base upgrades | 16% | 50% | — | — |
 
 Levels 2 and 3 are as even as level 1: a novice with items wins wave 20 78-80% and wave 30 44%.
+
+**v10b, the same day (owner: "I can still spin a lot; check the price and how it climbs").** The sim's energy trace, on the owner's base: income is 40 a turn and 3 spins cost 45. From wave 6, kill drops (+9 to +26 a wave) and merge refunds (+6 to +20) brought 60-75 a turn, so a 4th spin at 25 was there most turns.
+- **New economy.** `BAL.econ` {start 54, turn 28, grow 1.8}; it was {48, 25, 1.5}. Spins cost 10, 18, 26, 34, 42, 50.
+- **Lever Arm.** It also adds +40 energy bank a level, since 6 spins (180) no longer fit in the 150 bank.
+- **Text.** The Cost Dampener's text now reads "instead of 80%".
+- **Spins a turn (sim):**
+
+  | Profile | Spins a turn |
+  |---|---|
+  | Owner profile | 3.0-3.3 (3 on 75% of turns) |
+  | Novice with items | 3.5-3.9 |
+  | Expert with a money build | 4.1-4.8 |
+  | No base upgrades | 2-3 |
+
+- **Curve.** The armies came out ~8% weaker, so `ease` came down to {k .66, k2 .57, end .78}. That puts the odds back on the v10 table: novice with items clears 38%, without items 8%, expert 99%, expert without items 66%. Levels 2-3: a novice with items wins wave 20 76-81% and wave 30 45%.
 
 **The owner's own armies, replayed (200 fights each):** waves 1-14 are still won 100%. Waves 6-10 end with 96-100% HP left, against 94-100% under v9: the owner's real armies are far stronger than the owner sim profile (that profile is 52-79% on waves 6-14). Wave 15 goes from 54% to ~64%. Their next runs will have fewer spins, so smaller armies at waves 6-10. If waves 1-12 still feel free, the next step is the early and mid curve; it would cost newer players.
 
