@@ -1734,7 +1734,7 @@ const idesc=(id,L=1)=>{const it=ITEM[id];return it.v?it.d.replace('{v}',ifmt(it.
 const UPS=[
  {id:'cap',n:'Barracks',d:'+1 unit allowance',costs:[10,22,40]},
  {id:'energy',n:'Reactor',d:'+5 energy per turn',costs:[8,15,24,36,50]},
- {id:'spins',n:'Lever Arm',d:'+1 spin per turn at the starting price, before it climbs',costs:[15,32,55]},
+ {id:'spins',n:'Lever Arm',d:'+1 spin per turn past the usual 6, at the climbing price: for turns you saved energy for',costs:[15,32,55]},
  {id:'slots',n:'Item Rack',d:'+1 item slot',costs:[12,26,44]},
  {id:'nudge',n:'Reel Motor',d:'+1 nudge per turn',costs:[20,42]},
  {id:'start',n:'Supply Drop',d:'+10 starting energy',costs:[10,20,35]},
@@ -1989,8 +1989,11 @@ const has=id=>!R||!R.items.includes(id)?0:(R.ilv&&R.ilv[id])||1; // an owned ite
 const iv=id=>{const L=has(id),it=ITEM[id];if(!L||!it.v)return 0;const f=clanBonus().foundry||0,n=it.v.length,x=L+(f>1||f&&BATTLE_ITEMS.has(id)?1:0);
  return x<=n?it.v[x-1]:it.v[n-1]+(x-n)*(it.v[n-1]-it.v[n-2])};
 const hasCore=id=>!!R&&!!R.cores&&R.cores.includes(id); // socketed only; the bag is inactive
-const cap=()=>5+UP().cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+UP().slots, spinCap=()=>BAL.econ.spins,
- flatSpins=()=>UP().spins+2*has('reactor'); // spins a turn at the starting price before it climbs (Lever Arm, Fusion Reactor)
+// Lever Arm raises the spins a turn past BAL.econ.spins; only the Fusion Reactor (an item, a money build) gives spins at the starting
+// price. Owner 2026-12-21: with Lever Arm as cheap spins a base of Reactor 3 + Lever 1 spun 4-5 times a turn from wave 2 with
+// no money build; now that base spins 3 a turn, more when it saves, merges or builds for it.
+const cap=()=>5+UP().cap+(R&&R.capBonus||0)+has('uplink'), slotsMax=()=>2+UP().slots, spinCap=()=>BAL.econ.spins+UP().spins,
+ flatSpins=()=>2*has('reactor'); // spins a turn at the starting price before it climbs (Fusion Reactor)
 // energy income for the turn at wave w (BAL.econ.wave: income grows as the run goes deeper)
 const perTurn=(w=R.wave)=>BAL.econ.turn+Math.round(BAL.econ.wave*(w-1))+5*UP().energy+iv('cell')+(R&&R.cq?R.cq.inc||0:0);
 const bankCap=()=>BANK+(hasCore('vault')?40:0);
@@ -2089,8 +2092,8 @@ const fw=()=>R&&R.cq&&R.cq.tw?R.cq.tw:R.wave; // the wave being fought: in Conqu
 // Every enemy's HP and attack are multiplied by
 //   m(L,w) = curve(t,w) · spike(t,w) · lvlStep^(L−1) · threat(w)          t = theme of level L, w = wave
 //   curve  = early[t][w−1] on the first waves (4 on Zombie Horde, 2 elsewhere), else (a + b·w + c·w²) · theme[t] · ease
-//            ease: starts at 70% on level 1 (75% on later levels) and reaches 100% by wave 26, so players learn a roster
-//            before the curve bites
+//            ease: starts at BAL.ease.k on level 1 (k2 on later levels) and reaches BAL.ease.end by wave `until` (v10: .72/.62 to .84
+//            by wave 30), so players learn a roster before the curve bites
 //            a + b·w + c·w² tracks the measured strength of a scripted army as it merges up, so no wave goes soft
 //            once the army is built: normal waves sit at ~96–99% survival, never a free 100%.
 //   theme  = normalises the rosters: at equal stats an Alien wave hits ~1.7x and a Machine wave ~2x a Zombie wave
@@ -2115,7 +2118,9 @@ const BAL={
                                                    // v5: Alien and Machine wave 2 were the hardest of their run (.68/1.75, .45/1.55; novice 41-56%)
                                                    // v7: Zombie waves 2 and 4 1.9 -> 1.7 and 3.7 -> 3.2: two or three big enemies hit a 2-4 unit army harder than five small ones
  theme:[1,.58,.49],                                // Zombie Horde, Alien Swarm, Rogue Machines
- boss:[[.44,.9,1],[.75,1,.9],[.65,.9,.85]],      // boss-wave spike per theme at waves 10/20/30. v9 (2026-12-14): Zombie wave 10 .66 -> .44: the owner's
+ boss:[[.5,.72,.75],[.75,.85,.78],[.65,.78,.75]], // boss-wave spike per theme at waves 10/20/30. v10 (2026-12-21, was [.44,.9,1],[.75,1,.9],[.65,.9,.85]):
+                                                   // with the higher ease the wave-10 boss rose to .5, and the wave-20/30 bosses came down from walls to tests
+                                                   // (level 1 novice with items: wave 20 50% -> 85%, wave 30 2% -> ~45%). v9 (2026-12-14): Zombie wave 10 .66 -> .44: the owner's
                                                    // own wave-9 army (9 units, two 2★) won 0% against Mother Rot; now ~20%, ~40% with a sturdier one. v6: Zombie wave 10 .95 -> .8 with Mother Rot's
                                                    // HP .6 -> .5 and a Walker every 12 s (was 9): an army that cruised waves 1-9 could not take her
                                                    // to half (owner); a typical item-less wave-9 army won 38%, then 77%. Then wave 10 became
@@ -2123,7 +2128,8 @@ const BAL={
                                                    // [.54,.53,.45], [.6,.7,.62]: with the v5 curve the Alien bosses had become free wins)
                                                    // v7 (was [.95,1,1.1],[.95,1,.9],[.75,.9,.85]): Mother Rot fights on after her brood bursts out, and fewer enemies give a boss wave
                                                    // a larger scale; refit on the owner's own logged armies: the stronger one wins wave 10 with ~60% HP left (83% at .6), the novice ~90%
- eliteWave:[1,.95,.9],                             // elite-wave spike at waves 5/15/25 (v6: wave 5 1.25 → 1; it was the hardest early wave off level 1)
+ eliteWave:[1.05,.88,.82],                         // elite-wave spike at waves 5/15/25 (v10 2026-12-21, was [1,.95,.9]: the owner's wave-15 army won 54%, now ~64%;
+                                                   // v6: wave 5 1.25 → 1; it was the hardest early wave off level 1)
  hard:{elite:1.15,boss:1.2},                       // v8 (2026-12-08): every enemy of an elite wave (5/15/25) and a boss wave (10/20/30), adds included, × these on HP
                                                    // AND damage, applied after the tilt so both rise by exactly this much (raising boss/eliteWave instead would
                                                    // move s, which the tilt splits into ~+21% HP / +9% damage). Normal waves 1-9 keep their curve.
@@ -2137,7 +2143,11 @@ const BAL={
                                                    // (sim: 25/19/14% novice levels 1-3, rookie 12%, expert 89%, as before). queue .6 eased it more.                                    // every enemy's HP and attack × these (dev panel levers; 1 = as tuned here)
                                                    // v7: k .85 (was 1.04) holds the normal waves near the earlier difficulty with fewer, sturdier enemies (sim: owner and novice profiles)
  ramp:10,                                          // v6: level step and base threat reach full strength at this wave (rampK)
- ease:{k:.48,until:30,k2:.53},                      // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself, full by wave `until`.
+ ease:{k:.72,until:30,k2:.62,end:.84},            // a learning ramp: the curve starts at k (level 1) or k2 (later levels) of itself and reaches `end` by wave `until`.
+                                                   // v10 (2026-12-21, owner: 'waves 1-14 were free, then a wall at 15; a player should win on merit and their build, not
+                                                   // always'; was .48/.53 up to 1): a flatter ramp, enemies +33% at wave 5, +18% at 10, +6% at 15, -7% at 25, -16% at 30. With the
+                                                   // v10 spikes (level 1, 400-run sims, Bastion, base B≈9): a novice who buys items clears depth 30 40% of runs (was 4%), without
+                                                   // items 8% (0%); the scripted expert 98% (53%), 66% without items (2%). Fit on the shop in use; items are not required
                                                    // v9 (2026-12-14, owner: 'enemy HP scales too much and we fall behind in damage, even merging'; was .56/.6):
                                                    // by itself an enemy's HP -15% (wave 5) to -12% (wave 9), -8% at 15, -5% at 20, as before at 30. Fit on the owner's 17 logged fights of that day (dwSim.fight replays):
                                                    // their better army wins waves 4-7 ~95-100%, wave 8 ~84%, wave 9 ~58% (were 52/16/4/12%); owner: 'not super easy'
@@ -2177,7 +2187,7 @@ const rampK=w=>Math.min(1,Math.max(0,(w-1)/(BAL.ramp-1)));
 const threatPct=w=>Math.round(BAL.threat*baseLevels()*(1+BAL.tw*(w-1))*rampK(w)*100); // the threat bonus at wave w, in %
 function waveMul(L,w){
  if(SIM.probe)return SIM.probe;
- const t=(L-1)%3,k=Math.min(2,Math.floor(w/10)),k0=L>1?BAL.ease.k2:BAL.ease.k,ez=k0+(1-k0)*Math.min(1,Math.max(0,(w-1)/(BAL.ease.until-1))),
+ const t=(L-1)%3,k=Math.min(2,Math.floor(w/10)),k0=L>1?BAL.ease.k2:BAL.ease.k,ez=k0+((BAL.ease.end??1)-k0)*Math.min(1,Math.max(0,(w-1)/(BAL.ease.until-1))),
   curve=w<=BAL.early[t].length?BAL.early[t][w-1]:(BAL.a+BAL.b*w+BAL.c*w*w)*BAL.theme[t]*ez,
   spike=isBoss(w)?BAL.boss[t][Math.min(2,w/10-1)]:isElite(w)?BAL.eliteWave[k]:1;
  const lv=Math.pow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)));
@@ -4922,7 +4932,7 @@ function simBuy(k){const o=R.offers[k];R.credits-=offerPrice(o);o.sold=1;o.lock=
  if(o.k==='core'){const d=freeCoreSlot();coreList(d.w).splice(d.k,0,o.id);if(o.id==='nudgemotor'&&d.w==='s')R.nudges++;return}
  const it=ITEM[o.id];if(it.id==='charge')R.blasts++;else if(it.id==='recruit')simSummon(TYPES[rnd(TYPES.length)]);else if(it.id==='battery')R.energy=Math.min(bankCap(),R.energy+20);
  else if(it.id==='heart')R.lives=Math.min(BAL.lives,R.lives+1);else gainItem(it.id,offerPrice(o))}
-function simShop(){if(SIM.owner)return; // the owner's log: no item bought in 2 runs
+function simShop(){if(SIM.owner||SIM.noshop)return; // the owner's log: no item bought in 2 runs (noshop: any profile, to measure what items add)
  if(SIM.novice){const ok=R.offers.map((o,k)=>[o,k]).filter(([o])=>offerState(o)==='ok'&&o.k==='item');if(ok.length&&Math.random()<.5)simBuy(ok[rnd(ok.length)][1]);return}
  for(let rr=0;rr<3;rr++){
  for(;;){let best=-1,bv=0;R.offers.forEach((o,k)=>{if(offerState(o)!=='ok')return;
@@ -5012,7 +5022,7 @@ function simBattle(real=true){
 const SIM={dt:40,lines:0,novice:false,rookie:false,owner:false,cont:false,mergeP:.35,ap:2,sponsor:null,pin:true}; // pin: false = the scripted player never pins (to measure the v8 Pin) // cont: a lost wave counts but the run goes on (per-wave odds for every wave)
 function simRun(level,depth){
  R=freshRun(level,depth,SIM.sponsor);makeWave();rollShop();const log=[];
- for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,won:b.won,hp:b.hp,pw,army:R.army.length,stars:R.army.reduce((s,u)=>s+u.lvl,0)/Math.max(1,R.army.length),q:b.q,k:b.k,t:b.t,ph:b.ph});
+ for(;;){simManage();const pw=simPower(),b=simBattle();log.push({w:R.wave,sp:R.spinsUsed,won:b.won,hp:b.hp,pw,army:R.army.length,stars:R.army.reduce((s,u)=>s+u.lvl,0)/Math.max(1,R.army.length),q:b.q,k:b.k,t:b.t,ph:b.ph});
   if(!b.won&&!SIM.cont){if(R.lives>1&&!isBoss(R.wave)&&!isElite(R.wave)){R.lives--;turnAdvance();makeWave();restock();continue}return {died:R.wave,log}}
   R.credits+=waveCredits(R.wave);if(b.won&&isBoss(R.wave)&&hasCore('merc'))R.merc=Math.min(4,mercLeft()+1); // Mercenary Terminal: a boss beaten is one more contract
   if(R.wave>=R.depth)return {died:0,log};
@@ -5023,13 +5033,13 @@ function simRun(level,depth){
 function simFoes(foes){if(!foes)return ()=>{};const keep={},mrg=(o,v)=>{for(const k in v)if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k]))mrg(o[k]=Object.assign({},o[k]),v[k]);else o[k]=v[k]};
  for(const t in foes){keep[t]=JSON.parse(JSON.stringify(ENEMY[t]));mrg(ENEMY[t],foes[t])}
  return ()=>{for(const t in keep){for(const k in ENEMY[t])delete ENEMY[t][k];Object.assign(ENEMY[t],keep[t])}}}
-if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1,sponsor=null,cont=false,pin=true}={}){
- SIM.dt=dt;SIM.cont=cont;SIM.ap=ap;SIM.sponsor=sponsor;SIM.pin=pin;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.owner=skill==='owner';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
- const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),au=Array(depth+1).fill(0),as=Array(depth+1).fill(0),arn=Array(depth+1).fill(0),cll=Array(depth+1).fill(0),death={};let clear=0;
+if(/[?&]sim=1/.test(location.search))window.dwSim={run({level=1,depth=10,up={},n=100,dt=40,bal=null,foes=null,skill='expert',mergeP=.35,ap=skill==='expert'?2:1,sponsor=null,cont=false,pin=true,shop=true}={}){
+ SIM.noshop=!shop;SIM.dt=dt;SIM.cont=cont;SIM.ap=ap;SIM.sponsor=sponsor;SIM.pin=pin;SIM.novice=skill==='novice'||skill==='rookie';SIM.rookie=skill==='rookie';SIM.owner=skill==='owner';SIM.mergeP=mergeP;const bal0=JSON.stringify(BAL),unfoe=simFoes(foes);if(bal)for(const k in bal)BAL[k]=typeof bal[k]==='object'&&!Array.isArray(bal[k])?Object.assign({},BAL[k],bal[k]):bal[k];const keep=meta,t0=performance.now();meta={chips:0,maxLevel:99,up:Object.assign({cap:0,energy:0,spins:0,slots:0,nudge:0,start:0,cores:0},up)};
+ const att=Array(depth+1).fill(0),win=Array(depth+1).fill(0),hp=Array(depth+1).fill(0),pw=Array(depth+1).fill(0),qs=Array(depth+1).fill(0),ks=Array(depth+1).fill(0),to=Array(depth+1).fill(0),secs=Array(depth+1).fill(0),au=Array(depth+1).fill(0),as=Array(depth+1).fill(0),arn=Array(depth+1).fill(0),cll=Array(depth+1).fill(0),spn=Array(depth+1).fill(0),death={};let clear=0;
  try{for(let k=0;k<n;k++){const r=simRun(level,depth);if(!r.died)clear++;else death[r.died]=(death[r.died]||0)+1;
-  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>BAL.fightMax)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;if(e.ph&1)arn[e.w]++;if(e.ph&2)cll[e.w]++;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
- finally{SIM.cont=false;SIM.pin=true;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
- return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),units:au.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),stars:as.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),arena:arn,call:cll,ms:Math.round(performance.now()-t0)}}, // arena, call: fights where the v8 boss phases fired
+  for(const e of r.log){att[e.w]++;if(e.won){win[e.w]++;hp[e.w]+=e.hp}else if(e.t>BAL.fightMax)to[e.w]++;secs[e.w]+=e.t/1000;pw[e.w]+=e.pw;au[e.w]+=e.army;as[e.w]+=e.stars;if(e.ph&1)arn[e.w]++;if(e.ph&2)cll[e.w]++;spn[e.w]+=e.sp||0;qs[e.w]+=Math.log(e.q);ks[e.w]+=e.k}}}
+ finally{SIM.cont=false;SIM.pin=true;SIM.noshop=false;meta=keep;R=null;F=null;Object.assign(BAL,JSON.parse(bal0));unfoe()}
+ return {level,depth,up,n,clear:clear/n,death,att,win,hpLeft:hp.map((h,w)=>win[w]?+(h/win[w]).toFixed(2):null),power:pw.map((p,w)=>att[w]?Math.round(p/att[w]*1000):null),q:qs.map((x,w)=>att[w]?+Math.exp(x/att[w]).toFixed(2):null),assist:ks.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),timeout:to,secs:secs.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),units:au.map((x,w)=>att[w]?+(x/att[w]).toFixed(1):null),stars:as.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),arena:arn,call:cll,spins:spn.map((x,w)=>att[w]?+(x/att[w]).toFixed(2):null),ms:Math.round(performance.now()-t0)}}, // arena, call: fights where the v8 boss phases fired
  BAL:()=>BAL,
  // fight: a FIXED army (e.g. what a player really has at wave 4) against fresh rolls of one wave, n times.
  // army: [{type,lvl,p}] (p: the 2★ class index), form: 'land' (where summons land, as a novice leaves them) or 'line' (simPlace)
@@ -5531,7 +5541,7 @@ function renderHome(){
   <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 50% more. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Absorb</b> one unit into another to gain stars. At 2★ it picks a class, and the class sets its <b>clan</b>: different classes of one clan switch on its bonus. Your <b>Sponsor</b> counts as one.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
   <div class="panel parts"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="font-size:22px">Upgrades</h2><span class="stat"><span class="dot" style="background:var(--blue)"></span>${meta.chips} <i>chips</i></span></div>
   <div class="opts">${UPS.map(u=>{const n=meta.up[u.id],max=u.costs.length,c=u.costs[n];return `<button class="opt" data-u="${u.id}" ${n<max&&meta.chips>=c?'':'disabled'}><span class="grow"><b>${u.n}</b><span class="pips">${u.costs.map((_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</span><small>${u.d}</small></span><span class="price">${n<max?c+' chips':'MAX'}</span></button>`}).join('')}</div>
-  <p style="color:var(--mute);font-size:13px;margin:12px 0 0">Army ${cap()} units · ${BAL.econ.spins} spins/turn · ${25+5*meta.up.energy} energy/turn · ${2+meta.up.slots} item slots · ${1+meta.up.cores} core socket${meta.up.cores?'s':''} · each upgrade level adds ${(BAL.threat*100).toFixed(1)}% threat</p></div></div>`;
+  <p style="color:var(--mute);font-size:13px;margin:12px 0 0">Army ${cap()} units · ${BAL.econ.spins+meta.up.spins} spins/turn · ${25+5*meta.up.energy} energy/turn · ${2+meta.up.slots} item slots · ${1+meta.up.cores} core socket${meta.up.cores?'s':''} · each upgrade level adds ${(BAL.threat*100).toFixed(1)}% threat</p></div></div>`;
  document.querySelectorAll('.lvl[data-l]').forEach(b=>b.onclick=()=>{pickLevel=+b.dataset.l;renderHome()});
  document.querySelectorAll('.lvl[data-d]').forEach(b=>b.onclick=()=>{pickDepth=+b.dataset.d;renderHome()});
  document.querySelectorAll('.lvl[data-s]').forEach(b=>b.onclick=()=>{pickSponsor=b.dataset.s;renderHome()});

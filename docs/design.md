@@ -13,7 +13,7 @@ These are the live values in `~/degenWars/index.html` and `server.mjs` that this
 | Symbol weights | Soldier 34, Medic 20, Sniper 16, Tank 13, Artillery 10, Mech 7 (sum 100) |
 | Base stats (HP / dmg / cooldown ms) | Soldier 42/8/1000, Medic 30/4/1200 (heal 11), Sniper 24/19/1800, Tank 120/11/1500, Artillery 32/11/2000 (splash), Mech 100/24/1300 |
 | Level multipliers | Lv1 ×1.0, Lv2 ×1.7, Lv3 ×2.8 |
-| Spin cost | 10 + 5 a spin (10, 15, 20, 25, 30, 35 = 135), resets each turn; up to 6 spins a turn, unused ones lost (owner 2026-12-14, Slotbound's 100 +50, 6 a wave; `BAL.econ.spins`). Lever Arm levels and the Fusion Reactor (+2) are spins at 10 before the price climbs |
+| Spin cost | 10 + 5 a spin (10, 15, 20, 25, 30, 35 = 135), resets each turn; up to 6 spins a turn, unused ones lost (owner 2026-12-14, Slotbound's 100 +50, 6 a wave; `BAL.econ.spins`). Lever Arm levels raise the 6 (one more spin a turn, at the climbing price, for turns you saved for; v10 2026-12-21); the Fusion Reactor item (+2) gives spins at 10 before the price climbs |
 | Energy | Start 48, +25/turn, bank cap 150 |
 | Credits | Start 5; win = 5 + 3×wave; over-cap summon scrapped = +3; manual scrap = +2; shop 3 offers, reroll 2 |
 | Run | "Level" of 3 waves, wave 3 is a boss; losing ends the run |
@@ -2029,6 +2029,43 @@ The owner's two runs of 2026-12-14 (logs/degenwars-battles-20261214-0907.json, l
 - Rookie wave 10, level 1: 81% (20%).
 
 Not changed, worth a look if it still feels hard: `BAL.threat`. The owner's base has ~9 upgrade levels, which make their enemies +26% at wave 9 and +55% at 30. Slotbound's upgrades don't raise enemy stats.
+
+## Difficulty v10: about 3 spins a turn, an even curve with items in play (owner, 2026-12-21)
+
+**Trigger.** The owner's log of 2026-12-21 (`logs/degenwars-battles-20261221-1004.json`, run `mxxdqyhc`: level 1, Bastion, base Supply 1, Reactor 3, Lever 1). The spins by wave were 3, 4, 4, 3, 1, 6, 5, 4, 4, 2, 6, 1, 6, 5, 4. Waves 1-14 were won with **no troop lost** in any fight; the wave-10 boss landed no hit. The wave-15 elite then wiped all 8 troops in 47 s. From wave 9 to 15 the enemies grew 5.8× and the army +18%. 420 credits were unspent and no item was bought.
+
+The owner said: about 3 spins a turn at the start, more only after saving or with a money build. A player should feel they won on merit and their build, not always, and with effort. Balance assuming items are used, but don't make them strictly required.
+
+**Changes:**
+- **Lever Arm** is no longer flat spins at 10. That made 4 spins cost 55 energy, and the owner's +40-a-turn base spun 4-5 times a turn from wave 2. It now raises the spin cap: 6 + its level, at the climbing price. Only the Fusion Reactor item gives spins at 10.
+- **Ease ramp.** `BAL.ease` {k .72, k2 .62, end .84}; it was .48 / .53 up to 1 at wave 30. A new `end` key sets the ramp's last value. On level 1 the enemies are +33% at wave 5, +18% at 10, +6% at 15, -7% at 25 and -16% at 30.
+- **Elite and boss spikes.** `eliteWave` [1.05, .88, .82] (was [1, .95, .9]). `boss` [[.5, .72, .75], [.75, .85, .78], [.65, .78, .75]] (was [[.44, .9, 1], [.75, 1, .9], [.65, .9, .85]]).
+- **Sim.** `dwSim.run` reports spins a wave (`spins`) and takes `shop:false`, which plays any profile without buying.
+
+**Tested and dropped.** Item prices ×1.5 and ×2 (level steps +50% / +67%, +1 credit every 5 or 4 waves): a novice who buys items did just as well. Credits are not what limits the shop; the items' power is. They stay as they are.
+
+**Spins a turn (sim, owner's base, level 1):**
+
+| Profile | Waves 1-5 | Wave 6 on |
+|---|---|---|
+| Owner profile, no shop | 3.0 | 3.3-4.1 (kill drops and merge refunds) |
+| Novice with items | 3.1-3.8 | ~4 |
+| Expert (buys the energy items) | 3.3-4.3 | ~5 |
+| No base upgrades | 2-3 | — |
+
+**Results.** Level 1, Bastion, base B≈9, 200 runs a profile. The first two columns are the share of runs that clear depth 30; the last two are the per-wave odds with v10.
+
+| Profile | Clear, v9 | Clear, v10 | Waves 5-14, v10 | Spike waves 15 / 20 / 25 / 30, v10 |
+|---|---|---|---|---|
+| Novice with items | 4% | 40% | 93-99%, 63-82% HP left | 89 / 85 / 84 / 44% |
+| Novice, no items | 0% | 8% | 76-96% | 61 / 50 / 45 / 11% |
+| Expert with items | 53% | 98% | 100% | ~100 / 100 / 100 / 99% |
+| Expert, no items | 2% | 66% | ~100% | 99 / 96 / 97 / 65% |
+| Novice, no base upgrades | 16% | 50% | — | — |
+
+Levels 2 and 3 are as even as level 1: a novice with items wins wave 20 78-80% and wave 30 44%.
+
+**The owner's own armies, replayed (200 fights each):** waves 1-14 are still won 100%. Waves 6-10 end with 96-100% HP left, against 94-100% under v9: the owner's real armies are far stronger than the owner sim profile (that profile is 52-79% on waves 6-14). Wave 15 goes from 54% to ~64%. Their next runs will have fewer spins, so smaller armies at waves 6-10. If waves 1-12 still feel free, the next step is the early and mid curve; it would cost newer players.
 
 ## Battlefield camera: pan and zoom by phase (owner, 2026-12-10)
 On a phone the arena was cut at both sides: rear units (a Longshot, a Wasp) stood off screen and could not be dragged or absorbed. On a 16:10 desktop the field (about 1000×740) also cropped world x 0..12 on the left. Cause: `field-tall.webp`'s ground ran 2.2× wider than the screen at the front row (front-row x 8 / 13 / 20 drew at −42% / −31% / −16% of the screen), and the wide painting, cover-fitted, crops whatever does not fit the box.

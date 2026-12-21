@@ -61,7 +61,7 @@
     ['Enemies', [['ehp', 'Enemy HP ×'], ['eatk', 'Enemy damage ×'], ['nPer', 'Enemies added per wave'], ['n0', 'Enemies at wave 0'], ['nMax', 'Most enemies in a wave'],
       ['elite.hp', 'Elite HP ×'], ['elite.atk', 'Elite damage ×'], ['bossUnit.hp', 'Boss HP ×'], ['bossUnit.atk', 'Boss damage ×'], ['bossUnit.minus', 'Boss wave: escorts fewer by'], ['hard.elite', 'Elite waves 5/15/25: HP and damage ×'], ['hard.boss', 'Boss waves 10/20/30: HP and damage ×'], ['tilt', 'HP vs attack tilt (0 = off)'], ['fightMax', 'Fight time limit (ms)']]],
     ['Curve (enemy stats × this per wave)', [['a', 'a  (a + b·w + c·w²)'], ['b', 'b'], ['c', 'c'], ['early.0', 'Zombie waves 1-4'], ['early.1', 'Alien waves 1-2'], ['early.2', 'Machine waves 1-2'],
-      ['theme', 'Theme strength Z / A / M'], ['ease.k', 'Level 1 starts at (×)'], ['ease.k2', 'Later levels start at (×)'], ['ease.until', 'Ease gone by wave'],
+      ['theme', 'Theme strength Z / A / M'], ['ease.k', 'Level 1 starts at (×)'], ['ease.k2', 'Later levels start at (×)'], ['ease.until', 'Ease gone by wave'], ['ease.end', 'Ease ends at (×)'],
       ['boss.0', 'Boss spikes Zombie W10/20/30'], ['boss.1', 'Boss spikes Alien'], ['boss.2', 'Boss spikes Machines'], ['eliteWave', 'Elite spikes W5/15/25'],
       ['lvlStep', 'Each level ×'], ['ramp', 'Level + threat full by wave'], ['threat', 'Threat per base upgrade'], ['tw', 'Threat growth per wave']]],
     ['Help and economy', [['assist.fade', 'Hidden help ends at wave (level 1)'], ['assist.min', 'Hidden help: enemies at least ×'], ['lives', 'Hearts per run'],
