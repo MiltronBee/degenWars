@@ -2095,6 +2095,13 @@ Levels 2 and 3 are as even as level 1: a novice with items wins wave 20 78-80% a
 
 **Results.** Replays of the owner's armies (60 a wave): the unlucky run's wave 6 goes from 53% to 98% and wave 7 from 56% to 100%; the morning run's wave 15 from 92% to 100%, ending with 59% HP. Depth-30 clears on level 1, with hearts (120 runs a profile): novice with items 73%, without items 23%, no base upgrades 22%. The novice with items was 38% on v10b, so this is easier for players who buy items. Odds at wave 30: 75 / 24 / 23% (were 42 / 15 / 62%: with no base upgrades the late waves are harder than before, since the threat cut only helps an upgraded base).
 
+## Absorbing and getting stronger: effects in three steps (owner, 2026-12-22)
+The owner asked for sound and effects when a troop absorbs another, gets better or evolves. Each step is bigger than the one before:
+- **Absorb** (`absorbFx`, 0.44 s): the donor turns white, swells and comes apart into energy in its imprint's colour (`FX.motes`), which is sucked into the receiver. Sound `absorb`.
+- **Stronger** (`upFx`): a flash, two rings and sparks on the receiver, and bands of light that climb its body (`.upband`; three and small crosses when an imprint goes up a level). Sounds `gulp` (the hit), `levelup` (`upNote`: the note climbs a pentatonic scale with the unit's Absorb LV) and `impup` (an imprint's level).
+- **Evolve** (`evolveFx`, 2026-12-21): plays after these when the troop takes a new form.
+- Hold to absorb plays lighter, shorter versions. With reduced motion there are no effects and the absorb is instant; only the hit and level sounds play.
+
 ## Battlefield camera: pan and zoom by phase (owner, 2026-12-10)
 On a phone the arena was cut at both sides: rear units (a Longshot, a Wasp) stood off screen and could not be dragged or absorbed. On a 16:10 desktop the field (about 1000×740) also cropped world x 0..12 on the left. Cause: `field-tall.webp`'s ground ran 2.2× wider than the screen at the front row (front-row x 8 / 13 / 20 drew at −42% / −31% / −16% of the screen), and the wide painting, cover-fitted, crops whatever does not fit the box.
 

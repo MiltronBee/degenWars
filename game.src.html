@@ -1194,6 +1194,9 @@ body:has(#ovl .cc) .cx-stamp,body:has(#ovl .bm) .cx-stamp{visibility:hidden}
 .fu.mergepop .body{animation:mpop .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mpop{0%{transform:scale(.6);filter:brightness(3) saturate(0)}40%{filter:brightness(1.8)}100%{transform:scale(1);filter:none}}
 .fu.landed .body{animation:land .22s ease-out}
+/* it got stronger (upFx): a band of light in the imprint's colour climbs the body, on its own layer (transform and opacity only) */
+.fu .upband{position:absolute;pointer-events:none;left:calc(var(--fx,.5) * 100%);top:calc(var(--fy,.92) * 100%);width:78%;aspect-ratio:2.6;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px var(--bc),inset 0 0 12px var(--bc);transform:translate(-50%,-50%);opacity:0;animation:upband .55s ease-out var(--ud,0ms) both}
+@keyframes upband{0%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,calc(-50% - var(--uh,90px))) scale(.6)}}
 /* a troop evolves (evolveFx, owner 2026-12-21): a white silhouette swells, a column of light hits it, and the new form bursts out oversized. --ed: how far in (a re-render resumes it) */
 .fu.evolving{z-index:900!important}
 .fu.evolving .body{transform-origin:calc(var(--fx,.5) * 100%) calc(var(--fy,.92) * 100%);animation:evobody 1.5s ease-out var(--ed,0ms) both}
@@ -2449,7 +2452,7 @@ const saveSettings=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(settings
 // The reel tick and clack are always synthesized (SFX.synth).
 // Every sound has a category (SFX.cat, unlisted = sfx). Each category is a gain bus under the master bus:
 //   music: looped tracks from audio/music/<name>.mp3 (SFX.music)  ·  sfx: game sounds  ·  ui: interface sounds (none yet)
-const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,tick:42,clack:25,hatch:120,splat:60,warp:80,
+const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,explode:50,coin:40,click:40,button:40,multik:60,absorb:40,gulp:40,levelup:40,tick:42,clack:25,hatch:120,splat:60,warp:80,
   sh_bolt:80,sh_rail:110,sh_burst:120,sh_grenade:100,sh_pop:85,sh_zap:130,sh_scout:120,sh_mark:160,sh_jam:180,sh_patch:180,sh_launch:140,sh_acid:100,sh_acidhit:90,sh_plasma:85,sh_bullet:75}, // gap: min ms between two plays of one sound (shots: × more at 2x/3x, see play())
  cat:{lever:'sfx',tick:'sfx',clack:'sfx',win:'sfx',hit:'sfx',crit:'sfx',explode:'sfx',coin:'sfx',heart:'sfx',beat:'sfx',multik:'sfx',slowmo:'sfx',absorb:'sfx',click:'ui',button:'ui'},
  CATS:[['music','Music'],['sfx','Effects'],['ui','Interface']], // category id, settings label
@@ -2519,7 +2522,11 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   else if(name==='coin'){tone('square',1320,1320,.05,.12);tone('square',1760,1760,.09,.12,.05)}
   else if(name==='beat'){tone('sine',95,45,.16,1);tone('sine',90,42,.16,.85,.22)} // thump, thump (the heart before it breaks)
   else if(name==='multik'){tone('sine',150,55,.14,.9);hiss(1600,.8,.05,.3);tone('triangle',660,660,.16,.42,.02);tone('triangle',990,990,.34,.38,.09);tone('sine',1980,1980,.4,.08,.09)} // stamp thunk + rising bell (rate = tier)
-  else if(name==='absorb'){tone('sine',240,860,.2,.55);hiss(2600,1.1,.12,.22,'bandpass',.03);tone('triangle',1290,1290,.2,.16,.15)} // drawn in, then a ping
+  else if(name==='absorb'){tone('sawtooth',90,420,.34,.1);tone('sine',200,1150,.36,.38);hiss(700,.8,.3,.22);hiss(2800,1.2,.2,.2,'bandpass',.16)} // the donor comes apart and is sucked in
+  else if(name==='gulp'){tone('sine',170,38,.32,1);hiss(620,.6,.2,.6,'lowpass');tone('triangle',880,440,.12,.22)} // it lands in the receiver
+  // stronger: two rising notes over a shimmer. rate = the new level's note (upNote), so a unit climbs a scale as it grows
+  else if(name==='levelup'){tone('triangle',392,392,.16,.34);tone('triangle',587,587,.4,.34,.08);tone('sine',1174,1174,.45,.12,.1);hiss(5200,1.5,.22,.07,'bandpass',.08)}
+  else if(name==='impup'){[784,988,1175].forEach((f,k)=>tone('square',f,f,.09,.07,.18+k*.06));tone('triangle',1568,1568,.4,.2,.36)} // an imprint went up a level
   else if(name==='evolve'){tone('sawtooth',110,520,.6,.12);tone('sine',180,1100,.62,.3);tone('sine',120,30,.6,1,.64);hiss(900,.6,.5,.6,'lowpass',.64);[523,659,784,1047,1319].forEach((f,k)=>tone('triangle',f,f,.55,.22,.68+k*.07))} // a rising charge, the blast, a fanfare
   else if(name==='slowmo'){tone('sine',210,38,.95,.9);tone('triangle',105,30,.8,.3,.02);hiss(380,.7,.8,.5,'lowpass')} // the world drops into slow motion
   else if(name==='heart'){hiss(2600,.7,.18,.7);tone('sine',70,30,.5,.8);tone('triangle',520,90,.55,.3)} // the crack (audio/heart.mp3 replaces it)
@@ -2713,6 +2720,10 @@ const FX=(()=>{
    if(p.type==='reticle'){const e=1-Math.pow(1-Math.min(1,k*2.4),3),r=p.r0+(p.r1-p.r0)*e,rot=.8+k*1.4;ctx.globalAlpha=k>.7?(1-k)/.3:1;ctx.strokeStyle=p.c;ctx.lineWidth=1.5;
     for(let j=0;j<4;j++){const a=rot+j*Math.PI/2;ctx.beginPath();ctx.arc(p.x,p.y,r,a-.4,a+.4);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x+Math.cos(a+Math.PI/4)*r*.55,p.y+Math.sin(a+Math.PI/4)*r*.55);ctx.lineTo(p.x+Math.cos(a+Math.PI/4)*r*1.25,p.y+Math.sin(a+Math.PI/4)*r*1.25);ctx.stroke()}
     ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2,0,7);ctx.fill();continue}
+   // mote (absorbFx): energy leaves (x0,y0), swings out through (cx,cy) and is sucked into (x2,y2), speeding up, with a short tail
+   if(p.type==='mote'){const at=u=>{const v=1-u;return [v*v*p.x0+2*v*u*p.cx+u*u*p.x2,v*v*p.y0+2*v*u*p.cy+u*u*p.y2]},e=k*k,[x,y]=at(e),[a,b]=at(Math.max(0,e-.05-.13*k)),sz=p.s*(1-k*.35);p.x=x;p.y=y;
+    ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.globalAlpha=.55;ctx.strokeStyle=p.c;ctx.lineWidth=sz*.3;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(x,y);ctx.stroke();
+    ctx.globalAlpha=Math.min(1,k*8);ctx.drawImage(glowC(p.c),x-sz,y-sz,sz*2,sz*2);ctx.globalCompositeOperation='source-over';continue}
    if(p.type==='drop'){ctx.globalAlpha=1-k;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(1-k*.5),0,7);ctx.fill();continue}
    if(p.type==='plus'){const s=p.s;ctx.globalAlpha=k<.2?k*5:1-k;ctx.fillStyle=p.c;ctx.fillRect(p.x-s/2,p.y-s/6,s,s/3);ctx.fillRect(p.x-s/6,p.y-s/2,s/3,s);continue}
    // coin: bursts out like a token, then homes on its target (ease-in, slight arc) and pays on arrival
@@ -2756,9 +2767,12 @@ const FX=(()=>{
  const spray=(x,y,c,n,v,o={})=>{for(let i=0;i<n;i++){const a=rr(0,Math.PI*2),sp=rr(.4,1)*v;add(Object.assign({type:'spark',x,y,c,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-v*.3,g:600,s:rr(1,2),life:rr(.12,.28),drag:.94},o))}};
  const drops=(x,y,c,n,s,o={})=>{for(let i=0;i<n;i++){const a=rr(-Math.PI*.95,-Math.PI*.05),v=rr(80,240);add(Object.assign({type:'drop',x,y,c,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:900,s:rr(.5,1)*s,life:rr(.35,.6)},o))}};
  const reticle=(x,y,c,r)=>add({type:'reticle',x,y,c,r0:r*2.3,r1:r,life:.5});
+ // n motes from a body (x,y, w×h px) into (x2,y2); the last lands about T s in
+ const motes=(x,y,w,h,x2,y2,c,n,T)=>{const L=Math.hypot(x2-x,y2-y)||1,nx=-(y2-y)/L,ny=(x2-x)/L;for(let i=0;i<n;i++){const x0=x+rr(-.32,.32)*w,y0=y+rr(-.38,.38)*h,o=rr(-1,1)*Math.max(40,L*.35),d=T*rr(0,.4);
+  add({type:'mote',x:x0,y:y0,x0,y0,cx:x0+(x2-x0)*.2+nx*o,cy:y0+(y2-y0)*.2+ny*o-rr(10,40),x2,y2,c,s:rr(9,17),delay:d,life:(T-d)*rr(.85,1)})}};
  const pluses=(x,y,c,s)=>{for(let i=0;i<3;i++)add({type:'plus',x:x+rr(-s,s),y:y+rr(-s*.5,s*.5),c,s:rr(.7,1)*s*.6,vy:rr(-70,-40),life:rr(.5,.7),delay:i*.07})};
  const puffAt=(x,y,s,a=.35,o={})=>add(Object.assign({type:'smoke',x,y,vx:rr(-12,12),vy:rr(-40,-18),s,grow:1.3,a,life:rr(.4,.6),drag:.97},o));
- return {add,tokens,sparks,smoke,dust,explode,hit,boom,collect,shards,ring,flash,tracer,beam,glob,glow,ringC,spray,drops,reticle,pluses,puffAt};
+ return {add,tokens,sparks,smoke,dust,explode,hit,boom,collect,shards,ring,flash,tracer,beam,glob,glow,ringC,spray,drops,reticle,pluses,puffAt,motes};
 })();
 // ---- juice primitives ----
 // trauma shake (Eiserloh, GDC 2016): offset = max * trauma^2 * noise, applied to the cabinet only
@@ -3668,6 +3682,20 @@ function applyEvo(){const now=performance.now();for(const id in EVO){const E=EVO
  setTimeout(()=>{if(EVO[id]!==E)return;const e=unitEl(id);if(e){e.classList.remove('evolving');e.querySelectorAll('.beam,.bring').forEach(n=>n.remove())}},Math.max(0,1500-dt));
  setTimeout(()=>{if(EVO[id]!==E)return;delete EVO[id];unitEl(id)?.querySelector('.lvup.evo')?.remove()},end-dt)}}
 // the live absorb: the donor dives into the receiver, which pops with what it gained. o.quick: Hold to absorb (short, no busy)
+// Absorbing in three beats, each bigger than the last (owner 2026-12-22): the donor breaks up into energy of its imprint's colour
+// (absorbFx), the receiver takes the hit and a band of light climbs it, with a note that rises with its Absorb LV (upFx); a new
+// form then gets evolveFx. Holding to absorb (quick) plays a lighter version of the first two.
+const bodyRc=el=>rc(el.querySelector('.body')||el);
+const upNote=lv=>{const N=[0,2,4,7,9],i=Math.min(12,Math.max(0,lv-1));return Math.pow(2,(N[i%5]+12*Math.floor(i/5))/12)}; // a pentatonic step per level, 2.4 octaves at most
+function absorbFx(se,ue,c,T,quick){const a=bodyRc(se),b=bodyRc(ue);FX.motes(a.x,a.y,a.w,a.h,b.x,b.y,c,quick?8:26,T/1000);
+ FX.glow(a.x,a.y,c,a.h*(quick?.8:1.3),.3,{a:quick?.4:.7});if(!quick){FX.ringC(a.x,a.y,c,a.h*.6,6,4,.26);FX.dust(a.x,a.y+a.h*.4,3)}}
+function upFx(el,r,lv,quick){const b=bodyRc(el),c=IMPRINT[r.imp].c,big=quick?.6:1,up=r.res==='level';
+ FX.glow(b.x,b.y,c,b.h*1.7*big,.32,{a:.8});FX.ringC(b.x,b.y,'#ffffff',6,b.h*.55*big,5*big,.3);FX.ringC(b.x,b.y,c,6,b.h*.95*big,6*big,.48);
+ FX.spray(b.x,b.y,c,Math.round(22*big),b.h*3.6*big,{life:.42,s:2.2});FX.dust(b.x,b.y+b.h*.4,3);
+ if(!r.star&&!RM()){for(let i=0,n=quick?1:up?3:2;i<n;i++){const e=document.createElement('i');e.className='upband';e.style.cssText=`--bc:${c};--ud:${90+i*110}ms;--uh:${Math.round(b.h*.95)}px`;el.appendChild(e);setTimeout(()=>e.remove(),760+i*110)}
+  if(up&&!quick)FX.pluses(b.x,b.y-b.h*.2,c,b.h*.24)}
+ if(!quick){shake(.16);camShake(.22)}
+ SFX.play('gulp',{vol:quick?.3:.6,vary:.05});if(!r.star){SFX.play('levelup',{vol:quick?.45:.9,rate:upNote(lv),vary:0});if(up)SFX.play('impup',{vol:quick?.45:.9,vary:0})}}
 function absorbInto(s,u,choice,o={}){
  if(!R||R.phase==='battle'||(busy&&!o.quick)||!s||!u||s===u||!R.army.includes(s)||!R.army.includes(u))return false;
  if(UNITS[s.type].dev||UNITS[u.type].dev){toast('The Training Dummy takes no part in absorbing','#ff8a6b');R.sel=null;renderField();return false}
@@ -3677,7 +3705,7 @@ function absorbInto(s,u,choice,o={}){
  const wasOver=overCap(),se=unitEl(s.id),ue=unitEl(u.id);
  const fin=()=>{const r=absorbState(s,u,choice||{convert:1});if(!o.quick)busy=false;
   bus.emit('absorb',{unit:u.type,donor:s.type,gain:r.gain,res:r.res,army:used(),cap:cap()});renderField();renderControls();bumpArmy('');if(r.credits)showCredits(R.credits);
-  const ne=unitEl(u.id);if(ne){const c=rc(ne);ne.classList.remove('mergepop');void ne.offsetWidth;ne.classList.add('mergepop');FX.sparks(c.x,c.y,o.quick?7:14,.8);FX.dust(c.x,c.y+c.h*.35,2);
+  const ne=unitEl(u.id);if(ne){const c=rc(ne);ne.classList.remove('mergepop');void ne.offsetWidth;ne.classList.add('mergepop');upFx(ne,r,abLv(u),o.quick);
    ne.querySelector('.lvup')?.remove();const t=document.createElement('div'),I=IMPRINT[r.imp];t.className='lvup abs';
    // the imprint it took on, in its colour: IMPRINT GAINED · Deadeye I / Deadeye II ▲ with what it does now. A new star also
    // says which new trait it rolled.
@@ -3686,16 +3714,18 @@ function absorbInto(s,u,choice,o={}){
    if(r.star){t.classList.add('star');shake(.18);FX.tokens(c.x,c.y,10,.9)}
    const ed=r.star&&u.p[0]!=null&&!RM()?2300:0;if(ed)Object.assign(t.style,{animationDelay:ed+'ms',animationFillMode:'both'}); // after its evolution's own name (evolveFx)
    ne.appendChild(t);setTimeout(()=>t.remove(),ed+(o.quick?900:2000))}
-  SFX.play('absorb',{vol:o.quick?.45:.7,rate:1+Math.min(.5,(o.k||0)*.05)});buzz(o.quick?6:[8,20,12]);
+  buzz(o.quick?6:[8,30,24]);
   if(r.star){bus.emit('star_up',{unit:u.type,star:r.star});if(r.energy)shownEnergy=R.energy;
    if(u.p[0]==null){if(o.quick)holdEnd();setTimeout(()=>choosePath(u),RM()?0:700)}else{toast(`${uname(u)} · ${'★'.repeat(u.lvl)}`,'#ffd23f');evolveFx(u)}}
   if(wasOver&&!overCap()){toast('Back within the allowance · spin unlocked','#9be07a');bus.emit('army_ok',{army:used(),cap:cap()});const sp=$('#spin');if(sp&&!RM())sp.animate([{transform:'scale(1)'},{transform:'scale(1.08)',filter:'brightness(1.4)'},{transform:'scale(1)'}],{duration:380})}};
  R.sel=null;if(!se||!ue||RM()){fin();return true}
  if(!o.quick)busy=true;
- const a=se.getBoundingClientRect(),b=ue.getBoundingClientRect();
- se.animate([{transform:getComputedStyle(se).transform,opacity:1,filter:'brightness(1)'},
-  {transform:`translate(${b.left-a.left+(b.width-a.width)/2}px,${b.top-a.top+(b.height-a.height)/2}px) translate(${se.style.getPropertyValue('--tx')||'-50%'},${se.style.getPropertyValue('--ty')||'-82%'}) scale(.2)`,opacity:.15,filter:'brightness(2.6) saturate(0)'}],
-  {duration:o.quick?190:340,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}).finished.then(fin,fin);
+ const a=se.getBoundingClientRect(),b=ue.getBoundingClientRect(),T=o.quick?190:440,X=b.left-a.left+(b.width-a.width)/2,Y=b.top-a.top+(b.height-a.height)/2,
+  tf=(k,sc)=>`translate(${X*k}px,${Y*k}px) translate(${se.style.getPropertyValue('--tx')||'-50%'},${se.style.getPropertyValue('--ty')||'-82%'}) scale(${sc})`;
+ absorbFx(se,ue,IMPRINT[giveOf(s)].c,T,o.quick);SFX.play('absorb',{vol:o.quick?.35:.6,rate:(o.quick?1.25:1)+Math.min(.5,(o.k||0)*.05)});
+ // it whitens and swells where it stands, then comes apart as the energy leaves; only a sliver of it is still there to fly
+ se.animate([{transform:getComputedStyle(se).transform,opacity:1,filter:'brightness(1)'},{transform:tf(0,1.12),opacity:1,filter:'brightness(3) saturate(0)',offset:.3},
+  {transform:tf(.25,.7),opacity:.6,filter:'brightness(4) saturate(0)',offset:.65},{transform:tf(1,.08),opacity:0,filter:'brightness(4) saturate(0)'}],{duration:T,easing:'ease-in',fill:'forwards'}).finished.then(fin,fin);
  return true}
 // a merged donor (Lv2+) is 2 or 4 units' worth on the field. Absorbing one just to spin again is the trap the sim found
 // (expert depth-30 clear 20% -> 0%), so the game asks first and says what is lost and what is gained.
