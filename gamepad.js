@@ -312,7 +312,7 @@ function rumble(m, ms) {
   for (const p of pads) { const a = p.vibrationActuator; if (a && a.playEffect) a.playEffect('dual-rumble', { duration: ms, weakMagnitude: Math.min(1, m), strongMagnitude: Math.min(1, m * .8) }).catch(() => {}); }
 }
 const RUMBLE = { lever_release: d => [.3 + .5 * (d.power || 0), 90], lever_denied: () => [.35, 60], slam_stop: () => [.4, 50], line_win: () => [.35, 70],
-  jackpot: () => [1, 450], merge: () => [.7, 160], star_up: () => [.7, 160], life_lost: () => [.9, 300], absorb: () => [.35, 60], army_ok: () => [.5, 90], army_over: () => [.45, 120], final_kill: d => [d.boss ? 1 : .7, d.boss ? 420 : 260],
+  jackpot: () => [1, 450], merge: () => [.7, 160], star_up: () => [.7, 160], evolve: () => [1, 300], life_lost: () => [.9, 300], absorb: () => [.35, 60], army_ok: () => [.5, 90], army_over: () => [.45, 120], final_kill: d => [d.boss ? 1 : .7, d.boss ? 420 : 260],
   multikill: d => [Math.min(1, .2 + .12 * d.n), 50 + 15 * Math.min(6, d.n)], nudge_clunk: () => [.3, 45], lever_ratchet: () => [.12, 25], unit_drop: () => [.25, 40] };
 window.degenCues?.on('*', (e, d) => { const f = RUMBLE[e]; if (f) rumble(...f(d || {})); });
 

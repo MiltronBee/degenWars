@@ -1194,6 +1194,14 @@ body:has(#ovl .cc) .cx-stamp,body:has(#ovl .bm) .cx-stamp{visibility:hidden}
 .fu.mergepop .body{animation:mpop .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mpop{0%{transform:scale(.6);filter:brightness(3) saturate(0)}40%{filter:brightness(1.8)}100%{transform:scale(1);filter:none}}
 .fu.landed .body{animation:land .22s ease-out}
+/* a troop evolves (evolveFx, owner 2026-12-21): a white silhouette swells, a column of light hits it, and the new form bursts out oversized. --ed: how far in (a re-render resumes it) */
+.fu.evolving{z-index:900!important}
+.fu.evolving .body{transform-origin:calc(var(--fx,.5) * 100%) calc(var(--fy,.92) * 100%);animation:evobody 1.5s ease-out var(--ed,0ms) both}
+@keyframes evobody{0%{transform:scale(1);filter:brightness(1)}10%{filter:brightness(0) invert(1)}20%{transform:scale(1.12,.9)}38%{transform:scale(.72,1.4);filter:brightness(0) invert(1)}46%{transform:scale(1.75);filter:brightness(0) invert(1)}62%{transform:scale(1.6);filter:brightness(1.7)}82%{transform:scale(1.5);filter:brightness(1.1)}100%{transform:scale(1);filter:brightness(1)}}
+.fu.evolving .beam{width:90%;animation-duration:1s;animation-delay:calc(var(--ed,0ms) + 420ms);animation-fill-mode:both}
+.fu.evolving .bring{animation-duration:.8s;animation-delay:calc(var(--ed,0ms) + 620ms)}
+.fu.evolving .hp,.fu.evolving .lv,.fu.evolving .gbadge{opacity:0}
+.lvup.evo{color:#fff;font-size:24px;text-shadow:0 2px 0 #000,0 0 14px var(--bc),0 0 5px var(--bc);z-index:9;animation:lvup 1.9s ease-out calc(var(--ed,0ms) + 650ms) both}
 @keyframes land{40%{transform:scaleY(.92) scaleX(1.04)}}
 .lvup{position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--hy) * 100% - 10px);transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none;z-index:5;
  font:400 22px/1 'Russo One',sans-serif;color:#ffe08a;text-shadow:0 2px 0 #3a2208,0 0 12px rgba(255,190,80,.8);white-space:nowrap;animation:lvup 1.5s ease-out forwards}
@@ -1320,7 +1328,7 @@ b.imp .ii{margin-right:3px}
 .lvup.abs{color:#e6d6ff;text-shadow:0 2px 0 #24123a,0 0 12px rgba(160,110,255,.8);font-size:18px;text-transform:uppercase;animation-duration:2s}
 .lvup.abs small{color:#f2d08a;text-transform:none}
 @keyframes lvup{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}15%{opacity:1;transform:translate(-50%,-100%) scale(1.15)}30%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%)}}
-@media(prefers-reduced-motion:reduce){.fu.glide{transition:none}.fu.mergepop .body,.fu.landed .body,.lvup,.fu.target::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.fu.glide{transition:none}.fu.mergepop .body,.fu.landed .body,.lvup,.fu.target::after,.fu.evolving .body{animation:none}}
 
 /* tri-lens bot topper replaces the logo marquee (owner, 2026-11-25): its lenses are the machine's mood lights */
 .marquee.botmq{background:none;aspect-ratio:auto;width:auto!important;display:flex;flex-direction:column;align-items:center;gap:4px;filter:none;margin:0 auto 6px}
@@ -2505,6 +2513,7 @@ const SFX={ctx:null,buf:{},nz:{},bus:{},track:null,last:{},gap:{hit:45,crit:60,e
   else if(name==='beat'){tone('sine',95,45,.16,1);tone('sine',90,42,.16,.85,.22)} // thump, thump (the heart before it breaks)
   else if(name==='multik'){tone('sine',150,55,.14,.9);hiss(1600,.8,.05,.3);tone('triangle',660,660,.16,.42,.02);tone('triangle',990,990,.34,.38,.09);tone('sine',1980,1980,.4,.08,.09)} // stamp thunk + rising bell (rate = tier)
   else if(name==='absorb'){tone('sine',240,860,.2,.55);hiss(2600,1.1,.12,.22,'bandpass',.03);tone('triangle',1290,1290,.2,.16,.15)} // drawn in, then a ping
+  else if(name==='evolve'){tone('sawtooth',110,520,.6,.12);tone('sine',180,1100,.62,.3);tone('sine',120,30,.6,1,.64);hiss(900,.6,.5,.6,'lowpass',.64);[523,659,784,1047,1319].forEach((f,k)=>tone('triangle',f,f,.55,.22,.68+k*.07))} // a rising charge, the blast, a fanfare
   else if(name==='slowmo'){tone('sine',210,38,.95,.9);tone('triangle',105,30,.8,.3,.02);hiss(380,.7,.8,.5,'lowpass')} // the world drops into slow motion
   else if(name==='heart'){hiss(2600,.7,.18,.7);tone('sine',70,30,.5,.8);tone('triangle',520,90,.55,.3)} // the crack (audio/heart.mp3 replaces it)
   else if(name==='tick'){hiss(2800,1,.008,.85);tone('triangle',1350,420,.016,.65);tone('sine',520,220,.02,.4)} // reel ratchet, one per cell that passes: flapper snap + hollow body
@@ -3632,6 +3641,25 @@ function applyOwnTags(){const now=performance.now();for(const id in OT){const dt
  const u=R.army.find(x=>x.id===+id),el=unitEl(id);if(!u||!el||el.querySelector('.owntag'))continue;const x=traits(u)[0];if(!x)continue;const T=TRAIT[x.id];
  el.insertAdjacentHTML('beforeend',`<div class="owntag" style="--ic:${TCOL[T.t]};--od:${-Math.round(dt)}ms">${u.g?`<b style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()} ${UNITS[u.type].n.toUpperCase()}</b> · `:''}<i class="tgem"></i>${T.n}</div>`);
  setTimeout(()=>unitEl(id)?.querySelector('.owntag')?.remove(),2200-dt)}}
+// a troop takes a new form (its class at 2★, its 3★ form): the owner (2026-12-21) saw the model change with no effect at all.
+// It waits (1.5 s at most) for the new form's sheet, then plays on its spot; renderField re-applies it, like the beams.
+const EVO={};
+async function evolveFx(u){if(RM())return;const k=isEvo(u.type)&&formWant(u);if(k&&!SHEETS[k])await Promise.race([loadSheet(k),sleep(1500)]);
+ if(!R||!R.army.includes(u)||R.phase==='battle')return;
+ const c=u.g?GLIT[u.g]:(CLANS[clanOf(u)]||{}).c||'#ffd23f',big=u.lvl>=3?1.35:1;EVO[u.id]={t:performance.now(),c};applyEvo();
+ SFX.play('evolve',{vol:.7,rate:u.lvl>=3?.9:1,vary:.02});
+ setTimeout(()=>{const el=R&&R.phase!=='battle'&&view==='game'&&fieldShown()&&unitEl(u.id);if(!el)return; // the burst, as the new form shows
+  const b=rc(el.querySelector('.body')||el),x=b.x,y=b.y;bus.emit('evolve',{unit:u.type,star:u.lvl});
+  FX.glow(x,y,c,190*big,.45,{a:.9});FX.ringC(x,y,'#ffffff',8,95*big,6,.45);FX.ringC(x,y,c,8,165*big,8,.7);if(u.lvl>=3)FX.ringC(x,y,c,8,240,5,.85,{delay:.14});
+  FX.spray(x,y,c,Math.round(34*big),620*big,{life:.6,s:2.6});FX.sparks(x,y,14,1);FX.dust(x,y+b.h*.35,5);
+  shake(.35*big);camShake(.35*big);buzz([20,30,50])},660)}
+function applyEvo(){const now=performance.now();for(const id in EVO){const E=EVO[id],dt=now-E.t,end=2600;if(dt>end){delete EVO[id];continue}
+ const u=R.army.find(x=>x.id===+id),el=unitEl(id);if(!u||!el||el.querySelector('.lvup.evo'))continue;
+ el.style.setProperty('--bc',E.c);el.style.setProperty('--ed',-Math.round(dt)+'ms');
+ if(dt<1500){el.classList.remove('mergepop');el.classList.add('evolving');el.insertAdjacentHTML('beforeend','<i class="beam"></i><i class="bring"></i>')}
+ el.insertAdjacentHTML('beforeend',`<div class="lvup evo"><b>${uname(u)}</b><small>${'★'.repeat(u.lvl)}</small></div>`);
+ setTimeout(()=>{if(EVO[id]!==E)return;const e=unitEl(id);if(e){e.classList.remove('evolving');e.querySelectorAll('.beam,.bring').forEach(n=>n.remove())}},Math.max(0,1500-dt));
+ setTimeout(()=>{if(EVO[id]!==E)return;delete EVO[id];unitEl(id)?.querySelector('.lvup.evo')?.remove()},end-dt)}}
 // the live absorb: the donor dives into the receiver, which pops with what it gained. o.quick: Hold to absorb (short, no busy)
 function absorbInto(s,u,choice,o={}){
  if(!R||R.phase==='battle'||(busy&&!o.quick)||!s||!u||s===u||!R.army.includes(s)||!R.army.includes(u))return false;
@@ -3649,10 +3677,11 @@ function absorbInto(s,u,choice,o={}){
    const ig=r.res==='convert'?`${impIcon(r.imp)}${I.n} → Absorb LV`:`<em>${r.res==='level'?'IMPRINT UP':'IMPRINT GAINED'}</em>${impIcon(r.imp)}${I.n} ${ROMAN[r.lv]}${r.res==='level'?' ▲':''} <i>${I.d(r.lv)}</i>`;
    t.innerHTML=`<b>${r.star?`${'★'.repeat(r.star)} ${r.star}-STAR`:`Absorb LV ${abLv(u)}`}</b><span class="impg" style="--ic:${I.c}">${ig}</span>${r.star&&r.tr.length?`<span class="impg">${r.tr.map(x=>`New trait <b style="color:${TCOL[TRAIT[x.id].t]}">${TRAIT[x.id].n}</b>`).join(' · ')}</span>`:''}<small>+${r.gain} Absorb LV${r.credits?` · +${r.credits} credits`:''}${r.energy?` · +${r.energy} energy`:''}</small>`;
    if(r.star){t.classList.add('star');shake(.18);FX.tokens(c.x,c.y,10,.9)}
-   ne.appendChild(t);setTimeout(()=>t.remove(),o.quick?900:2000)}
+   const ed=r.star&&u.p[0]!=null&&!RM()?2300:0;if(ed)Object.assign(t.style,{animationDelay:ed+'ms',animationFillMode:'both'}); // after its evolution's own name (evolveFx)
+   ne.appendChild(t);setTimeout(()=>t.remove(),ed+(o.quick?900:2000))}
   SFX.play('absorb',{vol:o.quick?.45:.7,rate:1+Math.min(.5,(o.k||0)*.05)});buzz(o.quick?6:[8,20,12]);
   if(r.star){bus.emit('star_up',{unit:u.type,star:r.star});if(r.energy)shownEnergy=R.energy;
-   if(u.p[0]==null){if(o.quick)holdEnd();setTimeout(()=>choosePath(u),RM()?0:700)}else toast(`${uname(u)} · ${'★'.repeat(u.lvl)}`,'#ffd23f')}
+   if(u.p[0]==null){if(o.quick)holdEnd();setTimeout(()=>choosePath(u),RM()?0:700)}else{toast(`${uname(u)} · ${'★'.repeat(u.lvl)}`,'#ffd23f');evolveFx(u)}}
   if(wasOver&&!overCap()){toast('Back within the allowance · spin unlocked','#9be07a');bus.emit('army_ok',{army:used(),cap:cap()});const sp=$('#spin');if(sp&&!RM())sp.animate([{transform:'scale(1)'},{transform:'scale(1.08)',filter:'brightness(1.4)'},{transform:'scale(1)'}],{duration:380})}};
  R.sel=null;if(!se||!ue||RM()){fin();return true}
  if(!o.quick)busy=true;
@@ -3783,7 +3812,7 @@ function choosePath(u){if(!u||u.lvl<2||u.p[0]!=null||!R.army.includes(u))return;
  // a troop with an evolution tree by grade (TREES): each option shows the 2★ form it becomes now and the 3★ form after, with portraits
  const body=ev?`<h2>${baseName(u.type,g)} reached 2★</h2><p>Pick its class. It sets the unit's clan, its 2★ and 3★ forms and its signature, and can't be undone. ${/^[AEIOU]/.test(GRADE[g])?'An':'A'} ${GRADE[g]} ${baseName(u.type,g)} climbs the ${treeName(u.type,g)} tree.</p><div class="opts evo-opts">${pathsOf(u).map((o,k)=>`<button class="opt evo-opt" data-k="${k}"><div class="evo-row">${evoNode(u.type,g,o,2)}<span class="evo-ar">→</span>${evoNode(u.type,g,o,3)}</div>${clanLine(k)}</button>`).join('')}</div>`
   :`<h2>${UNITS[u.type].n} reached 2★</h2><p>Pick its class. It sets the unit's clan and its 3★ form, and can't be undone.${u.g?` This ${GRADE[u.g]} unit joins ${CLAN_BAND[u.g]>1?'the Black Box, whatever its class':'the advanced clan of its class'}.`:''}</p><div class="opts">${PATHS[u.type].map((o,k)=>{const C=CLANS[pathClan(u,k)];return `<button class="opt" data-k="${k}"><span style="width:42px;height:42px">${sprite(u.type)}</span><span class="grow"><b>${o.n} <i class="clan" style="--cc:${C.c}">${C.n}</i></b><small>${o.d}. 3★: ${o.t3} (+25% HP, +20% damage).</small>${clanLine(k)}</span></button>`}).join('')}</div>`;
- modal(body,m=>{if(ev)m.classList.add('evo-modal');m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{u.p[0]=+b.dataset.k;closeModal();const C=CLANS[clanOf(u)];toast(`${uname(u)} joins the ${C.n}`,C.c);bus.emit('class_pick',{unit:u.type,cls:pathOf(u).n,clan:clanOf(u)});render()})});
+ modal(body,m=>{if(ev)m.classList.add('evo-modal');m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{u.p[0]=+b.dataset.k;closeModal();const C=CLANS[clanOf(u)];toast(`${uname(u)} joins the ${C.n}`,C.c);bus.emit('class_pick',{unit:u.type,cls:pathOf(u).n,clan:clanOf(u)});render();evolveFx(u)})});
 }
 function scrap(){if(R.sel===null)return;const su=R.army.find(u=>u.id===R.sel);if(su&&su.lock){toast(`${uname(su)} is locked`,'#ff8a6b');return}
  const was=overCap();setTimeout(()=>{if(R&&was&&!overCap())toast('Back within the allowance · spin unlocked','#9be07a')},50);R.army=R.army.filter(u=>u.id!==R.sel);R.sel=null;R.credits+=2;toast('Unit scrapped (+2 credits)','#ffd23f');render()}
@@ -5501,7 +5530,7 @@ function renderField(){
   const hb=$('#holdAbs');if(hb){hb.onpointerdown=e=>{e.preventDefault();holdStart(+hb.dataset.hold)};hb.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();holdStart(+hb.dataset.hold)}};hb.onclick=e=>e.preventDefault()}}
  placeAll();camAim();requestAnimationFrame(placeAll); // camAim after the units are in: a new phase eases there, a first frame snaps
  if(FRO){FRO.disconnect();FRO.observe($('#field'))}
- if(!battle){applyBeams();applyOwnTags()} // a summon beam (and its imprint tag) still running survives the re-render
+ if(!battle){applyBeams();applyOwnTags();applyEvo()} // a summon beam (and its imprint tag) still running survives the re-render
  renderToasts();
 }
 // Incursion progress line: one notch per wave, elite (5/15/25) and boss (10/20/30) markers, the current wave lit.
