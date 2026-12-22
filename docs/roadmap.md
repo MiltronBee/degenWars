@@ -14,7 +14,7 @@ Orden propuesto el 22 de diciembre de 2026. 🔹 = no lo pidió Hugo, es un huec
 - [ ] Quitar el Sponsor (elección al inicio, 30% extra en la ruleta, clase gratis del clan)
 - [ ] Decidir: 10 facciones o mejorar las 6 actuales
 - [ ] Decidir: todas abiertas o por desbloquear
-- [ ] Tabla de qué evolución va en cada facción, aprobada por Hugo antes de programar
+- [ ] Hugo aprueba la tabla de qué evolución va en cada facción ([facciones.md](facciones.md))
 - [ ] Programar los bonos y volver a medir la dificultad
 
 ## 4. Cerrar la dificultad (después de las facciones)
