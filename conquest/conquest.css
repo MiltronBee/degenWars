@@ -69,6 +69,15 @@
 .cq-track .tlab b{color:#fff1c8}
 .cq-mini{display:flex;gap:12px;font-size:13px}.cq-mini span{display:flex;align-items:center;gap:5px}.cq-mini i{width:9px;height:9px;border-radius:2px;background:var(--cc)}
 .cq-intel{color:#e6c47e}
+/* The Front (persistent map) */
+.ft-bot{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;padding:0 4px;border-radius:3px;background:#5c4838;color:#f0e4c8;vertical-align:1px}
+.ft-att{display:flex;align-items:center;justify-content:center;gap:4px}.ft-att svg{width:20px;height:20px;color:#e6c47e}.ft-att small{font-size:14px;color:var(--mute,#a6a79f)}
+.ft-rep{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.ft-rep li{padding:7px 10px;border-left:4px solid #8a6a3c;background:#1a130d}
+.ft-rep .k-lost{border-left-color:#c2553e}.ft-rep .k-held{border-left-color:#8a9f5e}
+.rb.ft-sup.on{border-color:#ffd23f}.rb.ft-sup.on small{color:#ffd23f}
+/* the action bar has one button more here than the screen fits: on phones the Codex stays on the home page */
+@media (max-width:760px){.game.infront #hudCodex{display:none}.ft-bar .cq-side:not(.me) b{display:none}.ft-bar .cq-acts .btn{white-space:nowrap}}
+.ft-duel{border-top:1px solid #4d3c29;margin-top:8px;padding-top:8px}
 @media (max-width:760px){
  .cqbar{flex-wrap:nowrap;gap:6px;padding:6px 8px 14px}
  .cq-brand,.cq-vs,.cq-me,.cq-side small{display:none}

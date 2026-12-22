@@ -71,3 +71,33 @@ A bot turn costs 15–40 ms of the main thread (9 headless battles at most).
 - Phase 2 server: real 1v1 between two people (matchmaking, accounts or match codes, the server running `match.js`).
 - Balance: the story game is currently easy (see the balance pass), so garrisons and high waves fall fast.
 - The owner's reference screenshot (Screenshot 2026-12-04 084808.png) hasn't arrived yet.
+
+# The Front (persistent map, step 1)
+
+Owner, 2026-12-22: the multiplayer becomes a persistent map with players on it. You prepare your own army beforehand and attack a
+territory straight with it; base upgrades don't count; the faction isn't chosen. This is step 1 of the plan: it runs on one device,
+with bots in the other seats (always marked BOT), to find out whether attacking saved armies is fun before building the server.
+Base → DEPLOY → The Front. Conquest 1v1 stays as the quick match.
+
+## Rules (tuning in `FRONT`, conquest/match.js)
+- 3 factions, 4 commanders each. You get a random one (on the server: the one with the fewest people).
+- Every 8 h: one attack (stock of 6, 3 to start) and one camp supply (a turn's energy, spins, nudges, shop). Equal for everyone.
+  Supplies are taken with the rail's SUPPLY button and pile up, so a newcomer also gets those of the days already played.
+- An attack is one fight with the army as it stands, next to ground your faction holds. It is spent as the fight starts.
+- Win: a copy of your army guards it under your flag; you keep yours, plus the wave's credits (and the cache on enemy elite or boss
+  ground). Lose: only the attack.
+- 8 h of protection after a capture. A garrison fights at 100% for 2 days, fades to 40% and leaves on day 6.
+- A faction over 40% of the map is stretched thin: its garrisons age faster, in step with its share.
+- The enemy always keeps at least 20% of the map: below that it overruns the oldest garrisons (never one under a day old).
+- A season is 14 days. Most points wins. No chips or prizes yet.
+
+My proposals, for the owner to confirm: the supply rule, keeping your army on a win or a loss, the newcomer's supplies, and the
+last two map rules. Those two came from simulated seasons: without them the enemy was gone by day 8 and one faction reached 33 of
+35 territories; with them, 4 seasons of bots ended between 11 and 17 points per faction, with 4 to 6 territories still the enemy's.
+
+## Trial tools
+The map's ☰ menu skips 8 hours or 1 day, or starts a new map. `?front=1` enters at once, `?front=new` starts over. Saved under
+`degenWars.front.v1`. All of it is `ft*` in game.src.html, on Conquest's map, camp and fights.
+
+## Next (not built)
+Repeatable fights (same seed, same result on server and browser), then the server with 5 to 10 invited people.

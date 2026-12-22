@@ -4613,6 +4613,7 @@ function startBattle(){
  if(busy)return;if(R.cq&&!cqPreBattle())return;if(!army().length){toast('You have no units. Spin first!','#ff4d6d');return}
  const nc=R.army.find(u=>u.lvl>=2&&u.p[0]==null);if(nc){choosePath(nc);return} // a 2★ without a class picks one first
  if(TEST_NEXT||R.sandbox){TEST={snap:TEST_NEXT||testSnap()};TEST_NEXT=null} // a test fight (dev panel): the run is put back afterwards
+ if(R.cq&&CQ.front){CQ.me$.att--;cqSave()} // spent as the fight starts, so leaving mid-fight doesn't give it back
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
  R.sel=null;INSP=null;giveCard(null);PAUSE=false;BI=null;toastClear(); // the unit panel gives the Summoner back for the fight; BATTLE! clears the notices
@@ -5759,7 +5760,7 @@ const cqB=()=>CQM.board(CQ.S.seed);
 const cqName=pi=>pi===CQ.me?'You':CQ.S.players[pi].name;
 const cqCol=pi=>CQ_FAC[CQ.S.players[pi].fi].c;
 const cqClock=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
-function cqSave(){if(!CQ||CQ.done)return;const r=R&&R.cq?R:CQ.meR;if(!r)return;try{localStorage.setItem(CQ_KEY,JSON.stringify({v:1,cq:Object.assign({},CQ,{meR:null}),R:Object.assign({},r,{phase:'manage',sel:null})}))}catch(e){}}
+function cqSave(){if(!CQ||CQ.done)return;const KEY=CQ.front?FT_KEY:CQ_KEY;const r=R&&R.cq?R:CQ.meR;if(!r)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,cq:Object.assign({},CQ,{meR:null}),R:Object.assign({},r,{phase:'manage',sel:null})}))}catch(e){}}
 const cqSaved=()=>{try{const j=JSON.parse(localStorage.getItem(CQ_KEY));return j&&j.v===1&&j.cq&&j.R?j:null}catch(e){return null}};
 // a fresh run for the mode: no base upgrades
 function cqNewRun(){const keep=R;R=freshRun(1,999);R.cq={tgt:null,tw:0,inc:0,gar:null,prev:{}};R.energy=BAL.econ.start;R.nudges=nudgesPerTurn();R.grid=Array.from({length:9},()=>randSym());R.enemies=[];rollShop();const r=R;R=keep;return r}
@@ -5771,14 +5772,15 @@ function cqGhost(g){const keep=R;let D=null;
  try{R=Object.assign(freshRun(1,999),JSON.parse(JSON.stringify(g)),{cq:{},enemies:[]});D=battleSetup()}finally{R=keep}
  return D}
 function cqArm(o){const D=cqGhost(R.cq.gar);if(!D)return;const X=FW+35;
- for(const f of D.P){f.side='E';f.x=X-f.x;f.face=-1}
+ const wk=R.cq.gk||1; // The Front: an old garrison is weaker
+ for(const f of D.P){f.side='E';f.x=X-f.x;f.face=-1;if(wk<1){f.maxHp=Math.max(1,Math.round(f.maxHp*wk));f.hp=Math.min(f.hp,f.maxHp);f.atk*=wk}}
  o.E=D.P;o.pvp=1;o.ts.E={miracle:D.miracle,blitz:D.blitz,relief:D.relief};o.q=1;o.assist=1;
  if(D.scan)for(const f of o.P)if(!f.orb){f.maxHp=Math.max(1,Math.round(f.maxHp*(1-D.scan)));f.hp=f.maxHp} // Weak Point Scan works both ways
  if(o.scan)for(const e of o.E)if(!e.orb){e.maxHp=Math.max(1,Math.round(e.maxHp*(1-o.scan)));e.hp=e.maxHp}}
 // the wave a territory sends (rolled once a turn, so looking again doesn't reroll it)
 function cqPrev(t){const T=cqB().T[t];R.cq.prev=R.cq.prev||{};if(!R.cq.prev[t]){const keep=R.enemies;makeWave(T.level,T.wave);R.cq.prev[t]=R.enemies;R.enemies=keep}return R.cq.prev[t]}
 // aim the run at t: its roster and wave (neutral) or its garrison (a rival's)
-function cqAim(t){const B=cqB(),S=CQ.S,T=B.T[t],g=S.own[t]>=0?S.gar[t]:null;R.cq.tgt=t;R.level=T.level;
+function cqAim(t,at){const B=cqB(),S=CQ.S,T=B.T[t],g=S.own[t]>=0?S.gar[t]:null;R.cq.tgt=t;R.cq.gk=CQ.front&&g?CQM.strength(S,t,at||ftNow()):1;R.level=T.level;
  if(g){R.cq.gar=g;R.enemies=[];const w=Math.max(1,Math.min(29,g.wave||g.turn||1));R.cq.tw=w%5?w:w+1}
  else{R.cq.gar=null;R.cq.tw=T.wave;R.enemies=cqPrev(t)}}
 // A failed attack cost one random unit (owner's rule on 2026-12-04, "para que sienta el castigo"); the owner switched it off
@@ -5813,7 +5815,7 @@ function cqBotTurn(){const b=CQ.bot,S=CQ.S,B=cqB(),pi=b.pi,keep={R,F,sim:Object.
  else if(ev.won){cqNews(`<b>${who}</b> took <b>${tname}</b>.`,'rival');if(R&&R.cq&&R.cq.tgt===ev.t)cqAim(ev.t)}
  else cqNews(`<b>${who}</b> failed to take <b>${tname}</b>.`,'rival');
  CQ.flash=ev.t;CQ.flashT=performance.now()}
-function cqTick(){if(!CQ||CQ.done)return;const now=Date.now(),S=CQ.S,left=CQM.timeLeft(S,now);
+function cqTick(){if(!CQ||CQ.done)return;if(CQ.front)return ftTick();const now=Date.now(),S=CQ.S,left=CQM.timeLeft(S,now);
  for(const id of ['cqClock','cqClock2','cqClock3']){const el=document.getElementById(id);if(el){el.textContent=cqClock(left);el.classList.toggle('low',left<5*60000)}}
  if(!F&&!busy){let n=0;while(CQ.bot&&now>=CQ.bot.next&&CQ.bot.next<S.ends&&n<3){cqBotTurn();CQ.bot.next+=CQ.bot.every;n++}
   if(n){cqSave();if(view==='map')cqDraw();else if(view==='game'&&R&&R.cq&&R.phase!=='battle')refresh()}}
@@ -5854,7 +5856,7 @@ function cqSetup(){const sv=cqSaved();let o={fi:0,bot:'rookie',minutes:60};
   m.querySelector('#cqX').onclick=()=>{closeModal();if(view==='home')modeChooser()};m.querySelector('#cqGo').onclick=()=>{closeModal();try{localStorage.removeItem(CQ_KEY)}catch(e){}newConquest(o)}};
  modal('',m=>{m.classList.add('cq-setup');draw(m)})}
 // ---- the map view ----
-function cqView(){const S=CQ.S;return {own:S.own,fac:S.players.map(p=>p.fi),me:CQ.me,sel:cqSel,targets:CQ.done?[]:CQM.targets(cqB(),S,CQ.me),gar:S.gar.map(g=>g?g.army.length:0),flash:CQ.flash??-1,flashT:CQ.flashT}}
+function cqView(){const S=CQ.S;return {own:S.own,fac:S.players.map(p=>p.fi),me:CQ.me,sel:cqSel,targets:CQ.done?[]:CQM.targets(cqB(),S,CQ.me),gar:S.gar.map(g=>g?g.army.length:0),flash:CQ.flash??-1,flashT:CQ.flashT,flag:CQ.front?S.gar.map(g=>!!g&&g.by.id==='me'):null}}
 function renderMap(){
  $('#app').classList.add('ingame');
  $('#app').innerHTML=`<div class="cqmap"><canvas id="cqcv" aria-label="Conquest map"></canvas><header class="cqbar" id="cqbar"></header>
@@ -5865,7 +5867,7 @@ function renderMap(){
  $('.cqzoom').onclick=e=>{const z=e.target.dataset.z;if(z==='fit')cqBoard.fit();else if(z)cqBoard.zoom(z==='in'?1.5:1/1.5)};
  cqDraw()}
 function cqDraw(){if(view!=='map'||!CQ)return;cqBoard&&cqBoard.set(cqView());cqBar();cqCard();cqFeed();renderToasts()}
-function cqBar(){const el=$('#cqbar');if(!el)return;const B=cqB(),S=CQ.S,sc=CQM.score(B,S),left=CQM.timeLeft(S,Date.now());
+function cqBar(){const el=$('#cqbar');if(!el)return;if(CQ.front)return ftBar(el);const B=cqB(),S=CQ.S,sc=CQM.score(B,S),left=CQM.timeLeft(S,Date.now());
  el.innerHTML=`<span class="cq-brand">CONQUEST</span>
   <span class="cq-score">${S.players.map((p,i)=>`<span class="cq-side ${i===CQ.me?'me':''}" style="--cc:${cqCol(i)}"><i></i><b>${i===CQ.me?'You':p.name}</b><em>${sc[i]}</em><small>${CQM.count(S,i)} terr.</small></span>`).join('<span class="cq-vs">vs</span>')}</span>
   <span class="cq-clock ${left<5*60000?'low':''}" id="cqClock" title="Time left in the match">${cqClock(left)}</span>
@@ -5877,33 +5879,37 @@ function cqBar(){const el=$('#cqbar');if(!el)return;const B=cqB(),S=CQ.S,sc=CQM.
   m.querySelector('#cqQuit').onclick=()=>{closeModal();S.ends=Date.now();S.forfeit=CQ.me;for(const t in S.own)if(S.own[t]===CQ.me&&+t!==S.players[CQ.me].home)S.own[t]=-1;cqFinish()}})}
 function cqUnits(g){return `<div class="cq-units">${g.army.map(u=>`<span class="cq-u" title="${uname(u)} ${'★'.repeat(u.lvl)}" style="--gc:${GLIT[u.g||0]||'#888'}">${sprite(u.type)}<i>${'★'.repeat(u.lvl)}</i></span>`).join('')}</div>`}
 function cqFoes(list){const c={};for(const e of list)c[e.boss?e.n+' (boss)':e.elite?e.n:e.n]=(c[e.boss?e.n+' (boss)':e.elite?e.n:e.n]||0)+1;return Object.entries(c).map(([n,k])=>`${k>1?k+' × ':''}${n}`).join(' · ')}
+const cqCan=t=>CQ.front?CQM.canAttackFront(cqB(),CQ.S,CQ.me,t,ftNow(),CQ.me$.att):CQM.canAttack(cqB(),CQ.S,CQ.me,t);
 function cqCard(){const el=$('#cqcard');if(!el)return;const B=cqB(),S=CQ.S,t=cqSel;
+ if(t<0&&CQ.front){el.innerHTML=ftTip();return}
  if(t<0){el.innerHTML=`<div class="cq-tip"><b>Your move</b><p>Gold borders pulse on what you can attack: territories next to yours along a road. Tap one to see what holds it, then attack from here or prepare in the camp.</p><p>Win and it's yours: a copy of your army stays to guard it. Lose and your army falls back${CQ_LOSS_UNIT?', one unit short':''}: try again next turn.</p><p class="mute">Each attack is a turn. Every 4 territories held add +1 army allowance; each one adds +1 energy a turn.</p></div>`;return}
- const T=B.T[t],o=S.own[t],ok=CQ.done?{ok:false,why:'The match is over.'}:CQM.canAttack(B,S,CQ.me,t),kind={hq:'Faction HQ',exchange:'The centre',lair:'Lair',lmk:'Landmark',pass:'Mountain pass',land:'Territory'}[T.kind],biome=['Rotlands','Crash Site','Foundry'][T.biome||0];
+ const T=B.T[t],o=S.own[t],ok=CQ.done?{ok:false,why:'The match is over.'}:cqCan(t),kind={hq:'Faction HQ',exchange:'The centre',lair:'Lair',lmk:'Landmark',pass:'Mountain pass',land:'Territory'}[T.kind],biome=['Rotlands','Crash Site','Foundry'][T.biome||0];
  let body='';
  if(o<0){const L=cqPrev(t),th=theme(T.level);body=`<div class="cq-own neutral">Held by the <b>${th.n}</b> · ${isBoss(T.wave)?'BOSS':isElite(T.wave)?'ELITE':'wave'} ${T.wave}</div><div class="cq-foes">${L.length} enemies: ${cqFoes(L)}</div>`}
+ else if(CQ.front)body=ftHeld(t);
  else{const g=S.gar[t];body=`<div class="cq-own" style="--cc:${cqCol(o)}">${o===CQ.me?'Yours':`Held by <b>${S.players[o].name}</b>`}${t===S.players[o].home?' · HQ':''}</div>${g?`<div class="cq-gl">${o===CQ.me?'Your garrison':'Its garrison'}: the army that took it on turn ${g.turn} (${g.army.length} units)</div>${cqUnits(g)}`:''}`}
  const prep=R.cq.tgt===t;
  el.innerHTML=`<div class="cq-head"><b>${T.name}</b><small>${kind} · ${biome} · ${T.pts} pt${T.pts>1?'s':''}</small><button class="cq-x" id="cqX" aria-label="Close">×</button></div>${body}
-  ${ok.ok?`<div class="cq-btns"><button class="btn" id="cqPrep">${prep?'Targeted · Camp':'Prepare in camp'}</button><button class="btn red" id="cqGo" ${R.army.length?'':'disabled'}>Attack!</button></div>${R.army.length?'':'<p class="cq-warn">No units: spin in the camp first.</p>'}`:`<p class="cq-why">${o===CQ.me?(t===S.players[o].home?'Your HQ. It cannot be attacked.':'Yours. Rivals who attack it fight the garrison above.'):ok.why}</p>`}`;
+  ${ok.ok?`<div class="cq-btns"><button class="btn" id="cqPrep">${prep?'Targeted · Camp':'Prepare in camp'}</button><button class="btn red" id="cqGo" ${R.army.length?'':'disabled'}>Attack!</button></div>${R.army.length?'':'<p class="cq-warn">No units: spin in the camp first.</p>'}`:`<p class="cq-why">${CQ.front?ok.why:o===CQ.me?(t===S.players[o].home?'Your HQ. It cannot be attacked.':'Yours. Rivals who attack it fight the garrison above.'):ok.why}</p>`}`;
  $('#cqX').onclick=()=>{cqSel=-1;cqDraw()};
  if(ok.ok){$('#cqPrep').onclick=()=>{cqAim(t);view='game';mtab='field';render()};$('#cqGo').onclick=()=>{cqAim(t);view='game';mtab='field';render();setTimeout(startBattle,350)}}}
 function cqFeed(){const el=$('#cqfeed');if(!el)return;el.innerHTML=CQ.news.slice(0,5).map(n=>`<div class="cq-n k-${n.kind}">${n.html}</div>`).join('')}
 // ---- the camp: what the HUD and the field show in this mode ----
 function cqHudBits(){const B=cqB(),t=R.cq.tgt,T=t!=null?B.T[t]:null,o=T?CQ.S.own[t]:-1;
- return `<div class="hg hg-lvl"><button class="hud-gear" id="hudSet" aria-label="Settings" title="Settings">${IC.gear}</button><span class="lvtag">CQ</span><span class="thm">Turn ${R.turn}</span></div>`}
+ return `<div class="hg hg-lvl"><button class="hud-gear" id="hudSet" aria-label="Settings" title="Settings">${IC.gear}</button><span class="lvtag">CQ</span><span class="thm">${CQ.front?'The Front':'Turn '+R.turn}</span></div>`}
 function cqHudTarget(){const B=cqB(),t=R.cq.tgt,T=t!=null?B.T[t]:null,o=T?CQ.S.own[t]:-1;
- return `<div class="hg hg-wave"><span class="stat" title="Your target">${IC.wave}<b>${T?T.name:'No target'}</b><i>${T?(o>=0?'garrison of '+CQ.S.players[o].name:theme(T.level).n+' · '+(isBoss(T.wave)?'boss ':isElite(T.wave)?'elite ':'wave ')+T.wave):'pick one on the map'}</i></span><span class="stat hide-s" title="Time left in the match"><b id="cqClock2">${cqClock(CQM.timeLeft(CQ.S,Date.now()))}</b><i>left</i></span></div>`}
+ return `<div class="hg hg-wave"><span class="stat" title="Your target">${IC.wave}<b>${T?T.name:'No target'}</b><i>${T?(o>=0?'garrison of '+(CQ.front?CQ.S.players[o].name.split(' ')[1]:CQ.S.players[o].name):theme(T.level).n+' · '+(isBoss(T.wave)?'boss ':isElite(T.wave)?'elite ':'wave ')+T.wave):'pick one on the map'}</i></span>${CQ.front?`<span class="stat hide-s" title="Attacks left"><b>${CQ.me$.att}/${CQM.FRONT.atkMax}</b><i>attacks</i></span>`:`<span class="stat hide-s" title="Time left in the match"><b id="cqClock2">${cqClock(CQM.timeLeft(CQ.S,Date.now()))}</b><i>left</i></span>`}</div>`}
 function cqTrack(battle){const B=cqB(),S=CQ.S,sc=CQM.score(B,S),t=R.cq.tgt,T=t!=null?B.T[t]:null;
- return `<div class="track cq-track"><div class="tlab"><span>${T?`${battle?'Attacking':'Target'}: <b>${T.name}</b>`:'No target: pick one on the map'}</span></div><div class="cq-mini">${S.players.map((p,i)=>`<span style="--cc:${cqCol(i)}"><i></i>${i===CQ.me?'You':p.name} <b>${sc[i]}</b></span>`).join('')}</div></div>`}
+ return `<div class="track cq-track"><div class="tlab"><span>${T?`${battle?'Attacking':'Target'}: <b>${T.name}</b>`:'No target: pick one on the map'}</span></div><div class="cq-mini">${S.players.map((p,i)=>`<span style="--cc:${cqCol(i)}"><i></i>${i===CQ.me&&!CQ.front?'You':p.name} <b>${sc[i]}</b></span>`).join('')}</div></div>`}
 function cqIntel(){const t=R.cq.tgt;if(t==null)return '';const o=CQ.S.own[t];
  return `<div class="intel cq-intel">${o>=0?`Garrison: ${R.cq.gar?R.cq.gar.army.map(u=>uname(u)+' '+'★'.repeat(u.lvl)).join(' · '):'none'}`:`Waiting for you: ${cqFoes(R.enemies)}`}</div>`}
 // before a fight: a target, still in reach, set up as it stands now (it may have changed hands since you aimed)
 function cqPreBattle(){const t=R.cq.tgt;if(t==null){view='map';render();return false}
- const ok=CQM.canAttack(cqB(),CQ.S,CQ.me,t);if(!ok.ok){toast(ok.why,'#ff8a6b');R.cq.tgt=null;view='map';cqSel=t;render();return false}
- const g=CQ.S.own[t]>=0?CQ.S.gar[t]:null;if(g!==R.cq.gar||(!g&&!R.enemies.length))cqAim(t);return true}
+ const ok=cqCan(t);if(!ok.ok){toast(ok.why,'#ff8a6b');R.cq.tgt=null;view='map';cqSel=t;render();return false}
+ const g=CQ.S.own[t]>=0?CQ.S.gar[t]:null;if(CQ.front||g!==R.cq.gar||(!g&&!R.enemies.length))cqAim(t);return true}
 function cqEnd(won,f,fin){
  sloAfter(()=>setTimeout(()=>{
+  if(CQ.front)return ftEnd(won,f);
   const B=cqB(),S=CQ.S,t=R.cq.tgt,T=B.T[t],was=S.own[t],tw=R.cq.tw,now=Date.now();let lost=null;
   if(won){R.credits+=Math.max(0,waveCredits(tw)-(f.paid||0));CQM.resolve(B,S,CQ.me,t,true,cqSnap(),now);
    cqNews(`You took <b>${T.name}</b>${was>=0?` from <b>${S.players[was].name}</b>`:''}.`,'win')}
@@ -5915,11 +5921,91 @@ function cqEnd(won,f,fin){
   else if(!won)modal(`<h2 style="color:var(--red)">Attack failed</h2><p>${T.name} held. Your army falls back whole: build it up in the camp and try again.</p><div class="mrow"><button class="btn gold" id="cqOk">Back to the map</button></div>`,m=>m.querySelector('#cqOk').onclick=go);
   else if(tier)openCache(tier,go);else go();
  },fin?650:900))}
+// ---------- THE FRONT (owner 2026-12-22: a persistent map; you prepare one army beforehand and attack territories with it) ----------
+// Step 1 of the plan: on this device, no server. Rules in conquest/match.js (FRONT, pure); this is the flow, on Conquest's map, camp
+// and fights (CQ.front). S.players are the 3 factions, yours is assigned. Every 8 h: one attack and one camp supply, for everyone
+// alike. A won attack leaves a copy of the army as garrison; it fades after 2 days and leaves on day 6. The other commanders are
+// bots, always marked BOT, on the same clock with the balance sim's player. CQ.skew: the test tool that skips time.
+const FT_KEY='degenWars.front.v1',FT_BOTS=['Gen. Rugpull','Marshal Dump','Col. Exit Liquidity','Adm. Paperhands','Maj. Margin Call','Capt. Bagholder','Sgt. Slippage','Col. Copium','Lt. Wick','Maj. Mempool','Adm. Airdrop'];
+const ftNow=()=>Date.now()+(CQ&&CQ.skew||0),ftSaved=()=>{try{const j=JSON.parse(localStorage.getItem(FT_KEY));return j&&j.v===1&&j.cq&&j.R?j:null}catch(e){return null}};
+const ftTime=ms=>{const m=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(m/60);return h>=48?`${Math.floor(h/24)}d ${h%24}h`:h?`${h}h ${m%60}m`:`${m}m`};
+const ftNext=()=>ftTime(CQ.me$.t+CQM.FRONT.tick-ftNow());
+const ftWho=by=>by.id==='me'?'<b>You</b>':`<b>${by.n}</b>${by.bot?' <i class="ft-bot">BOT</i>':''}`;
+async function ftStart(){await cqReady();const now=Date.now(),D=2*864e5,me=rnd(3); // the map is 2 days old when you arrive: ground to fight over, and the supplies of those days for you too
+ const S=CQM.newFront({seed:'front-'+now.toString(36)+rnd(1296).toString(36),now:now-D,names:CQ_FAC.map(f=>f.n)});
+ CQ={front:1,S,me,skew:0,me$:{att:CQM.FRONT.atkStart,sup:D/CQM.FRONT.tick,t:now},bots:[],k:0,news:[],rep:[],flash:-1,done:0};
+ let q=0;for(let seat=0;seat<CQM.FRONT.seats;seat++)for(let fi=0;fi<3;fi++){if(fi===me&&!seat)continue;const id='b'+q;CQ.bots.push({by:{id,n:FT_BOTS[q%FT_BOTS.length],bot:1},pi:fi,skill:q%4===3?'expert':'novice',R:cqNewRun()});q++}
+ R=cqNewRun();await ftCatch('Raising the front');cqNews(`You march with the <b>${CQ_FAC[me].n}</b>. Prepare your army in the camp, then pick a territory.`,'info');
+ cqSel=-1;view='map';mtab='slot';CQ.rep=[];render();cqSave();cqStart()}
+async function ftResume(){const j=ftSaved();if(!j)return;await cqReady();CQ=j.cq;CQ.flash=-1;R=j.R;
+ uid=1+Math.max(0,...[R.army,...CQ.bots.map(b=>b.R.army),...CQ.S.gar.filter(Boolean).map(g=>g.army)].flat().map(u=>u.id||0));
+ await ftCatch('Reports from the front');shownEnergy=R.energy;cqSel=-1;view='map';mtab='slot';render();cqSave();cqStart();cqTick();if(!CQ.done)ftReport()}
+// play what happened while nobody was looking, a slice at a time so the page never freezes
+async function ftCatch(title){let shown=0;const t0=performance.now();CQ.busy=1;while(ftRun(60)){if(!shown&&performance.now()-t0>250){shown=1;modal(`<h2>${title}…</h2><p>The other commanders are making their moves.</p>`)}await new Promise(r=>setTimeout(r,0))}CQ.busy=0;if(shown)closeModal()}
+// the bots' turns due by now, each at its own time (spread over the 8 h); true: more to do
+function ftRun(ms){const S=CQ.S,gap=CQM.FRONT.tick/CQ.bots.length,t0=performance.now(),end=Math.min(ftNow(),S.ends);
+ for(;;){const at=S.created+(CQ.k+1)*gap;if(at>end)break;if(performance.now()-t0>ms)return true;ftExpire(at);ftBotTurn(CQ.bots[CQ.k%CQ.bots.length],at);CQ.k++}
+ ftExpire(end);return false}
+function ftExpire(at){for(const x of CQM.expire(CQ.S,at)){const n=cqB().T[x.t].name;if(x.by.id==='me')CQ.rep.push({k:x.why,n});cqNews(x.why==='overrun'?`The enemy overran <b>${n}</b>.`:`The garrison of <b>${n}</b> went home: the enemy is back.`,'rival')}}
+function ftBotTurn(b,at){const S=CQ.S,B=cqB(),pi=b.pi,keep={R,F,sim:Object.assign({},SIM),mtab,se:shownEnergy};
+ try{R=b.R;F=null;SIM.novice=b.skill!=='expert';SIM.rookie=false;SIM.owner=false;SIM.ap=b.skill==='expert'?2:1;SIM.mergeP=.35;SIM.dt=40;simManage();
+  const tg=CQM.targets(B,S,pi).filter(t=>CQM.canAttackFront(B,S,pi,t,at,1).ok),hard=t=>S.own[t]>=0?(S.gar[t].wave||9)*CQM.strength(S,t,at):B.T[t].wave;
+  if(tg.length){let best=null;const cand=tg.sort((a,c)=>hard(a)-hard(c)).slice(0,b.skill==='expert'?3:2);
+   for(const t of cand){cqAim(t,at);const e=R.energy,c=R.credits,w=simBattle(false).won;R.energy=e;R.credits=c;const v=w?10+B.T[t].pts+Math.random()*2:0;if(!best||v>best.v)best={t,v}}
+   const t=best.t,was=S.own[t],old=S.gar[t]&&S.gar[t].by,n=B.T[t].name;cqAim(t,at);const tw=R.cq.tw,won=simBattle(true).won;
+   if(won){R.credits+=waveCredits(tw);const tier=was<0&&dropTier(tw);if(tier)simCache(tier)}
+   CQM.resolve(B,S,pi,t,won,won?Object.assign(cqSnap(),{by:b.by}):null,at);if(won)S.took[t]=at;
+   if(old&&old.id==='me')CQ.rep.push({k:won?'lost':'held',n,by:b.by});
+   if(won)cqNews(`${ftWho(b.by)} took <b>${n}</b>${was>=0?` from ${old&&old.id==='me'?'you':'the '+S.players[was].name}`:''}.`,old&&old.id==='me'?'loss':'rival');
+   else if(old&&old.id==='me')cqNews(`${ftWho(b.by)} attacked <b>${n}</b>: your garrison held.`,'win');
+   CQ.flash=t;CQ.flashT=performance.now()}
+  cqTurn(pi)
+ }finally{b.R=R;R=keep.R;F=keep.F;Object.assign(SIM,keep.sim);mtab=keep.mtab;shownEnergy=keep.se}}
+function ftReport(){const L=CQ.rep;if(!L.length||view!=='map'||$('#ovl').innerHTML)return;CQ.rep=[];cqSave();
+ const T={lost:x=>`<b>${x.n}</b> fell to ${ftWho(x.by)}`,held:x=>`<b>${x.n}</b> held against ${ftWho(x.by)}`,overrun:x=>`The enemy overran <b>${x.n}</b>`,gone:x=>`Your garrison left <b>${x.n}</b>: its time was up`};
+ modal(`<h2>While you were away</h2><ul class="ft-rep">${L.slice(-8).map(x=>`<li class="k-${x.k}">${T[x.k](x)}</li>`).join('')}</ul>${L.length>8?`<p class="mute">And ${L.length-8} more.</p>`:''}<div class="mrow"><button class="btn gold" id="ftOk">To the map</button></div>`,m=>m.querySelector('#ftOk').onclick=closeModal)}
+// one camp supply: a turn's energy, spins, nudges and shop. It doesn't touch the target or the map
+function ftSupply(){const p=CQ.me$;if(busy||!R||R.phase==='battle')return;if(p.sup<1){toast(`Next supply in ${ftNext()}`,'#d8c6a2');return}
+ if(R.energy+perTurn()>bankCap()&&canSpin()){toast('Your bank is nearly full: spin first, or part of this supply is lost.','#ff8a6b');return}
+ p.sup--;const e=R.energy;turnAdvance();restock();cqSave();render();toast(`Supply in: +${R.energy-e} energy, fresh spins`,'#ffd23f')}
+function ftTick(){if(CQ.done||CQ.busy)return;const now=ftNow(),p=CQ.me$,S=CQ.S;
+ const got=now<S.ends?CQM.accrue(p,now):0;let more=false,k=CQ.k;if(!F&&!busy)more=ftRun(60);
+ if(got||k!==CQ.k){cqSave();if(!F&&!$('#ovl').innerHTML){if(view==='map')cqDraw();else if(R&&!busy)renderTabs()}}
+ for(const el of document.querySelectorAll('.ft-next'))el.textContent=ftNext();
+ if(more)setTimeout(ftTick,30); // behind the clock: go on right away
+ if(!more&&now>=S.ends&&!F)ftFinish();else if(view==='map'&&!more)ftReport()}
+function ftFinish(){if(CQ.done)return;CQ.done=1;clearInterval(cqTimer);const B=cqB(),S=CQ.S,sc=CQM.score(B,S),w=CQM.winner(B,S),n=CQM.flags(S,'me');try{localStorage.removeItem(FT_KEY)}catch(e){}
+ view='map';render();modal(`<h2>${w<0?'The season ends in a draw':w===CQ.me?'Your faction won the season':'The season is over'}</h2><p>${S.players.map((p,i)=>`<b style="color:${cqCol(i)}">${p.name}</b> ${sc[i]}`).join(' · ')}</p><p>Your flag stands on <b>${n}</b> ${n===1?'territory':'territories'}.</p><div class="mrow"><button class="btn" id="cqHome">Base</button><button class="btn gold" id="cqAgain">New season</button></div>`,m=>{
+  m.querySelector('#cqHome').onclick=()=>{closeModal();cqLeave()};m.querySelector('#cqAgain').onclick=()=>{closeModal();ftStart()}})}
+function ftMenu(){modal(`<h2>The Front</h2><p>The map keeps moving while you're away. Season ends in ${ftTime(CQ.S.ends-ftNow())}.</p><div class="mrow"><button class="btn" id="cqBase">Back to base</button><button class="btn gold" id="cqStay">Keep playing</button></div>
+  <h3 class="cq-h">Test tools</h3><p class="mute" style="font-size:13px">Only in this trial version: move the clock without waiting, or throw this map away.</p><div class="mrow"><button class="btn" id="ftSkip">Skip 8 hours</button><button class="btn" id="ftSkip3">Skip 1 day</button><button class="btn red" id="ftNew">New map</button></div>`,m=>{
+  const skip=async n=>{closeModal();CQ.skew+=n*CQM.FRONT.tick;await ftCatch('Time passes');ftTick();if(!CQ.done){cqSave();cqDraw();ftReport()}};
+  m.querySelector('#cqStay').onclick=closeModal;m.querySelector('#cqBase').onclick=()=>{closeModal();cqLeave()};
+  m.querySelector('#ftSkip').onclick=()=>skip(1);m.querySelector('#ftSkip3').onclick=()=>skip(3);
+  m.querySelector('#ftNew').onclick=()=>{closeModal();clearInterval(cqTimer);ftStart()}})}
+function ftBar(el){el.classList.add('ft-bar');const S=CQ.S,sc=CQM.score(cqB(),S),p=CQ.me$;
+ el.innerHTML=`<span class="cq-brand">THE FRONT</span><span class="cq-score">${S.players.map((f,i)=>`<span class="cq-side ${i===CQ.me?'me':''}" style="--cc:${cqCol(i)}" title="${f.name}${i===CQ.me?': your faction':''}"><i></i><b>${f.name.split(' ')[1]}</b><em>${sc[i]}</em><small>${i===CQ.me?'yours':CQM.count(S,i)+' terr.'}</small></span>`).join('')}</span>
+  <span class="cq-clock ft-att" title="Attacks left. One more every 8 hours, up to ${CQM.FRONT.atkMax}">${IC.swords}${p.att}<small>/${CQM.FRONT.atkMax}</small></span>
+  <span class="cq-me"><small>next in <span class="ft-next">${ftNext()}</span></small>${IC.units}<b>${R.army.length}/${cap()}</b><small>${CQM.flags(S,'me')} with your flag</small></span>
+  <span class="cq-acts"><button class="btn gold" id="cqCamp">Camp${p.sup?` · ${p.sup}`:''}</button><button class="btn" id="cqMenu" aria-label="Menu">☰</button></span>`;
+ $('#cqCamp').onclick=()=>{view='game';mtab='slot';render()};$('#cqMenu').onclick=ftMenu}
+const ftTip=()=>`<div class="cq-tip"><b>Pick a target</b><p>Prepare your army in the camp first. Then tap a pulsing territory next to your faction's ground and attack straight with that army.</p><p>Win and a copy of your army stays to guard it, under your flag, even while you're away. Lose and only the attack is spent.</p><p class="mute">Every 8 hours: one attack and one camp supply. A garrison weakens after 2 days and goes home by day 6, sooner if its faction holds too much ground. The enemy always strikes back.</p></div>`;
+function ftHeld(t){const S=CQ.S,g=S.gar[t],o=S.own[t],k=g?CQM.strength(S,t,ftNow()):1,sh=CQM.shieldLeft(S,t,ftNow());
+ return `<div class="cq-own" style="--cc:${cqCol(o)}">${S.players[o].name}${o===CQ.me?' · your faction':''}${g?'':' · HQ'}</div>${g?`<div class="cq-gl">Guarded by ${ftWho(g.by)} · ${g.army.length} units · ${Math.round(100*k)}% strength${sh?` · protected ${ftTime(sh)}`:''}</div>${cqUnits(g)}`:''}`}
+// the end of an attack: the ground changes hands or it doesn't; the army stays yours either way
+function ftEnd(won,f){const B=cqB(),S=CQ.S,t=R.cq.tgt,T=B.T[t],was=S.own[t],old=S.gar[t]&&S.gar[t].by,tw=R.cq.tw,now=ftNow();
+ if(won)R.credits+=Math.max(0,waveCredits(tw)-(f.paid||0));
+ CQM.resolve(B,S,CQ.me,t,won,won?Object.assign(cqSnap(),{by:{id:'me',n:'You'}}):null,now);
+ cqNews(won?`You took <b>${T.name}</b>${old?` from ${ftWho(old)}`:''}.`:`Your attack on <b>${T.name}</b> failed.`,won?'win':'loss');
+ const tier=won&&was<0?dropTier(tw):null;Object.assign(R.cq,{tgt:null,tw:0,gar:null,prev:{}});R.enemies=[];R.phase='manage';mtab='slot';CQ.flash=t;CQ.flashT=performance.now();cqSel=t;cqSave();
+ const go=()=>{closeModal();view='map';render();if(won)toast(`${T.name} is yours. Your garrison stands guard.`,'#ffd23f')};
+ if(!won)modal(`<h2 style="color:var(--red)">Attack failed</h2><p>${T.name} held. Your army comes home whole; only the attack is spent. ${CQ.me$.att} left.</p><div class="mrow"><button class="btn gold" id="cqOk">Back to the map</button></div>`,m=>m.querySelector('#cqOk').onclick=go);
+ else if(tier)openCache(tier,go);else go()}
 function render(keepModal){
  syncMusic();
  if(view==='home')return renderHome();
  if(view==='map'&&CQ)return renderMap();
- $('#app').innerHTML=`<div class="game tab-${mtab}${R&&R.phase==='battle'?' fighting':''}"><div class="slotcol"></div><div class="centercol">${hudHTML()}<div class="fieldcol"></div></div><nav class="actrail" id="tabs" aria-label="Actions"></nav></div>`;
+ $('#app').innerHTML=`<div class="game tab-${mtab}${R&&R.phase==='battle'?' fighting':''}${R&&R.cq&&CQ&&CQ.front?' infront':''}"><div class="slotcol"></div><div class="centercol">${hudHTML()}<div class="fieldcol"></div></div><nav class="actrail" id="tabs" aria-label="Actions"></nav></div>`;
  $('#app').classList.add('ingame');renderField();renderSlotCol();renderTabs();bindHud();
 }
 // after a slot action: refresh in place (HUD, reels, controls, field) without rebuilding the cabinet
@@ -5992,10 +6078,11 @@ function renderControls(){
 }
 // the icon rail (desktop: right edge; phone: bottom action bar). Keeps #tabs as its id.
 function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle',toField=mtab==='slot',cq=!!R.cq,noTgt=cq&&R.cq.tgt==null;
- t.innerHTML=`${cq?`<button class="rb" id="cqMap" ${b?'disabled':''} title="The conquest map: pick a target">${CQ_MAPIC}<span>Map</span><small id="cqClock3">${cqClock(CQM.timeLeft(CQ.S,Date.now()))}</small></button>`:''}<button class="rb cx-open" id="hudCodex" aria-label="Open codex">${IC.codex}<span>Codex</span><span data-codex-badge hidden></span></button>
+ t.innerHTML=`${cq?`<button class="rb" id="cqMap" ${b?'disabled':''} title="The conquest map: pick a target">${CQ_MAPIC}<span>Map</span>${CQ.front?`<small>${CQ.me$.att} atk</small>`:`<small id="cqClock3">${cqClock(CQM.timeLeft(CQ.S,Date.now()))}</small>`}</button>`:''}<button class="rb cx-open" id="hudCodex" aria-label="Open codex">${IC.codex}<span>Codex</span><span data-codex-badge hidden></span></button>
   <button class="rb" id="shop" ${b||busy?'disabled':''} title="Black Market: spend credits on items">${IC.shop}<span>Shop</span><small>${R.credits}c</small></button>
   <button class="rb" id="parts" title="Kit: items, slot cores and installed parts">${IC.parts}<span>Kit</span><small>${R.items.length}/${slotsMax()}</small></button>
-  <button class="rb" id="spd" title="Battle speed">${IC.speed}<span>Speed</span><small>${speed}x</small></button>
+  ${cq&&CQ.front&&!b?`<button class="rb ft-sup${CQ.me$.sup?' on':''}" id="ftSup" ${busy?'disabled':''} title="Camp supply: a turn's energy, spins, nudges and shop. One every 8 hours">${IC.energy}<span>Supply</span><small>${CQ.me$.sup?'×'+CQ.me$.sup:`<span class="ft-next">${ftNext()}</span>`}</small></button>`
+   :`<button class="rb" id="spd" title="Battle speed">${IC.speed}<span>Speed</span><small>${speed}x</small></button>`}
   ${b?`<button class="rb pzb${PAUSE?' on':''}" id="pause" aria-pressed="${PAUSE}" title="Pause the fight and tap units to read them (Space or P)">${pauseBtnHTML()}</button>`:''}
   <button class="rb rb-mode${b?' gone':''}" id="mode" data-m="${toField?'field':'slot'}" ${b?'disabled':''} aria-label="${toField?'Show the battlefield':'Show the Summoner'}">${toField?IC.field:IC.slot}<span>${toField?'Field':'Summon'}</span><small>${toField?army().length+'/'+cap():(spinCap()-R.spinsUsed)+' spins'}</small></button>
   <span class="rspacer"></span>
@@ -6003,7 +6090,8 @@ function renderTabs(){const t=$('#tabs');if(!t)return;const b=R.phase==='battle'
  if(cq&&!b)$('#cqMap').onclick=()=>{view='map';cqSel=R.cq.tgt??-1;render()};
  $('#hudCodex').onclick=()=>Codex.open();Codex.badge();
  $('#shop').onclick=openShop;$('#parts').onclick=openParts;$('#fight2').onclick=startBattle;
- $('#spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('#spd small').textContent=speed+'x'};
+ if($('#ftSup'))$('#ftSup').onclick=ftSupply;
+ if($('#spd'))$('#spd').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('#spd small').textContent=speed+'x'};
  if($('#pause'))$('#pause').onclick=()=>setPause(!PAUSE);
  $('#mode').onclick=()=>{mtab=$('#mode').dataset.m;const g=$('.game');g.classList.remove('tab-slot','tab-field');g.classList.add('tab-'+mtab);renderTabs()};
 }
@@ -6077,18 +6165,19 @@ function trackHTML(battle){if(R.cq)return cqTrack(battle);const N=R.depth,w=R.wa
 // DEPLOY asks which game (owner 2026-12-04: "que sean modos distintos… darle a deploy y que te salgan las dos opciones").
 // Campaign runs the picks on this screen (level, depth, tutorial) with your base upgrades; Multiplayer is Conquest,
 // where none of those count.
-function modeChooser(){const sv=cqSaved(),th=theme(pickLevel);
+function modeChooser(){const sv=cqSaved(),fv=ftSaved(),th=theme(pickLevel);
  modal(`<h2>Choose your war</h2><div class="modes">
   <section class="mode"><div class="mode-ic">${IC.swords}</div><h3>Campaign</h3><p>Hold the line against ${pickDepth} waves of the ${th.n}. Your base upgrades count.</p>
    <small>Level ${pickLevel} · ${pickDepth} waves${Tut.pending?' · tutorial on':''}</small>
    <div class="mode-btns"><button class="btn gold" id="mCamp">Deploy</button></div></section>
-  <section class="mode mp"><div class="mode-ic">${CQ_MAPIC}</div><h3>Multiplayer</h3><p>Conquest 1v1: take the War Table territory by territory and beat the army holding what your rival took. Everyone starts equal.</p>
-   ${sv?`<small>In progress: ${sv.cq.S.players.map(p=>p.name).join(' vs ')} · ${cqClock(Math.max(0,sv.cq.S.ends-Date.now()))} left</small><div class="mode-btns"><button class="btn red" id="mRes">Resume</button><button class="btn" id="mNew">New match</button></div>`
-     :`<small>Against a bot for now · 30 to 90 minutes</small><div class="mode-btns"><button class="btn red" id="mNew">Start a match</button></div>`}</section>
+  <section class="mode mp"><div class="mode-ic">${CQ_MAPIC}</div><h3>The Front</h3><p>A map that never stops. Prepare your army in the camp, then attack the enemy or the armies other commanders left on guard. Base upgrades don't count.</p>
+   <small>${fv?`Your map · season ends in ${ftTime(fv.cq.S.ends-Date.now()-fv.cq.skew)}`:'Trial on this device · the other commanders are bots for now'}</small><div class="mode-btns"><button class="btn red" id="mFront">${fv?'Return to the map':'Enter the map'}</button></div>
+   <div class="ft-duel"><small>Quick match: Conquest 1v1 against a bot${sv?` · ${cqClock(Math.max(0,sv.cq.S.ends-Date.now()))} left`:''}</small><div class="mode-btns">${sv?'<button class="btn" id="mRes">Resume</button>':''}<button class="btn" id="mNew">New match</button></div></div></section>
  </div><div class="mrow"><button class="btn" id="mX">Back</button></div>`,m=>{
   m.classList.add('modepick');
   m.querySelector('#mX').onclick=closeModal;
   m.querySelector('#mCamp').onclick=()=>{closeModal();newRun(pickLevel,pickDepth)};
+  m.querySelector('#mFront').onclick=()=>{closeModal();fv?ftResume():ftStart()};
   m.querySelector('#mNew').onclick=()=>{closeModal();cqSetup()};
   const r=m.querySelector('#mRes');if(r)r.onclick=()=>{closeModal();cqResume()};
   m.querySelector('#mCamp').focus()})}
@@ -6131,7 +6220,8 @@ Promise.all([sheetsReady,Ground.ready]).then(()=>{render();
  // Forced grids are built with Math.random and labelled RIGGED (DEBUG) on the tape.
  // ?cq=<faction 0-2>[&bot=rookie|veteran][&min=60]: start a Conquest match at once (tests); window.dwCq: its state and hooks
  if(q.get('cq')!=null)newConquest({fi:+q.get('cq')||0,bot:q.get('bot')||'rookie',minutes:+(q.get('min')||60)});
- window.dwCq={get CQ(){return CQ},get R(){return R},get view(){return view},get F(){return F},play:()=>{const k=Object.assign({},SIM);SIM.novice=false;SIM.ap=2;try{simManage()}finally{Object.assign(SIM,k)}render();return R.army.length},get M(){return CQM},board:()=>cqB(),bot:()=>{cqBotTurn();cqDraw()},aim:t=>cqAim(t),sel:t=>{cqSel=t;cqDraw()},finish:()=>cqFinish(),save:()=>cqSave()};
+ if(q.get('front')!=null)(ftSaved()&&q.get('front')!=='new'?ftResume():ftStart()); // ?front=1 (resume or start) | new
+ window.dwCq={ftRun,ftTick,ftSupply,ftCatch,get CQ(){return CQ},get R(){return R},get view(){return view},get F(){return F},play:()=>{const k=Object.assign({},SIM);SIM.novice=false;SIM.ap=2;try{simManage()}finally{Object.assign(SIM,k)}render();return R.army.length},get M(){return CQM},board:()=>cqB(),bot:()=>{cqBotTurn();cqDraw()},aim:t=>cqAim(t),sel:t=>{cqSel=t;cqDraw()},finish:()=>cqFinish(),save:()=>cqSave()};
  const st=q.get('slottest');
  if(st){newRun(1);R.energy=150;R.nudges=3;R.blasts=3;if(q.get('gear'))R.items.push('gear');
   if(st==='dry'){R.energy=5;R.nudges=0;R.blasts=0}

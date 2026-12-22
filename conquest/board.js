@@ -111,6 +111,9 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/', inset
   }
 
   // ------------------------------------------------ live layers
+  const flagMark = (c, x, y) => { // The Front: a gold pennant on the ground your own army guards
+    c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + 0.62); c.lineTo(x, y - 0.2); stroke(c, '#1a130d', 0.16); stroke(c, '#fff1c8', 0.07);
+    c.beginPath(); c.moveTo(x, y - 0.2); c.lineTo(x + 0.56, y); c.lineTo(x, y + 0.22); c.closePath(); c.fillStyle = '#ffd23f'; c.fill(); stroke(c, '#1a130d', 0.06); };
   const toW = (sx, sy) => [(sx - W / 2) / cam.z + cam.x, (sy - H / 2) / cam.z + cam.y];
   function pickTerr(sx, sy) {
     const [x, y] = toW(sx, sy), q = (2 / 3) * x, r = (-1 / 3) * x + (S3 / 3) * y;
@@ -172,7 +175,7 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/', inset
   function marker(c, r, z) {
     const t = T[r.hx], x = t.x, y = t.y, f = facOf(r.id);
     if (r.kind === 'hq') { piece(c, x, y, f >= 0 ? f : -1, 1.15, f >= 0 ? FACTIONS[f].id : '?', view.own[r.id] === view.me); if (f < 0) waveTag(c, x + 0.62, y - 0.5, r); }
-    else if (f >= 0) { piece(c, x, y, f, 0.72, view.gar[r.id] ? String(view.gar[r.id]) : '', view.own[r.id] === view.me); }
+    else if (f >= 0) { piece(c, x, y, f, 0.72, view.gar[r.id] ? String(view.gar[r.id]) : '', view.own[r.id] === view.me); if (view.flag && view.flag[r.id]) flagMark(c, x + 0.42, y - 0.62); }
     else if (r.kind === 'lair') { lairIcon(c, x, y, r.biome); waveTag(c, x + 0.5, y - 0.5, r); }
     else if (r.kind === 'exchange') { disc(c, x, y + 0.05, 0.5, '#2b241c', P.brass); c.fillStyle = '#e6c47e'; txt(c, '$', x, y + 0.06, 0.3, 'bold {}px Impact,"Arial Black",sans-serif', 'middle'); waveTag(c, x + 0.55, y - 0.45, r); }
     else if (r.kind === 'lmk') { disc(c, x, y, 0.42, '#2b241c', P.brass); c.fillStyle = '#e6c47e'; txt(c, '★', x, y + 0.02, 0.34, 'bold {}px Impact,"Arial Black",sans-serif', 'middle'); waveTag(c, x + 0.5, y - 0.45, r); }
@@ -211,6 +214,7 @@ export function createBoard(cv, B, { onTap = () => {}, base = 'conquest/', inset
     const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
     // what a tag must not cover: every piece, and the wave tag (E15, B20) beside lairs, landmarks, the Exchange and a neutral HQ
     const boxes = [];
+    if (view.flag) for (const r of B.T) if (view.flag[r.id]) { const t = T[r.hx]; boxes.push({ x0: t.x + 0.36, x1: t.x + 1, y0: t.y - 0.86, y1: t.y }); } // your own pennants
     for (const r of B.T) {
       const t = T[r.hx], f = facOf(r.id), tall = r.kind === 'hq' || f >= 0, rad = r.kind === 'lair' || r.kind === 'exchange' ? 0.52 : 0.42;
       boxes.push({ x0: t.x - rad, x1: t.x + rad, y0: t.y - (tall ? 0.85 : rad), y1: t.y + rad });

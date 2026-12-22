@@ -155,3 +155,47 @@ export function income(S, pi) { const n = count(S, pi) - 1; return { energy: Mat
 export const timeLeft = (S, now) => Math.max(0, S.ends - now);
 export const over = (S, now) => now >= S.ends;
 export function winner(B, S) { const s = score(B, S), top = Math.max(...s), w = s.filter((x) => x === top); return w.length > 1 ? -1 : s.indexOf(top); }
+
+// ------------------------------------------------------------------ The Front: the persistent map (owner, 2026-12-22)
+// One shared map, three factions, a season of days. S.players are the FACTIONS here (index = faction); who holds a territory is in
+// its garrison's `by` {id, n, bot}. You keep one army, prepared beforehand, and attack straight with it. Attacks and camp supplies
+// arrive with the clock, the same for everyone. Built on the match rules above; still pure (callers pass `now`).
+const H = 3600e3;
+export const FRONT = {
+  days: 14,            // a season
+  tick: 8 * H,         // every tick: one attack and one camp supply (a turn's energy, nudges and shop), so 3 a day
+  atkStart: 3, atkMax: 6,
+  shield: 8 * H,       // a territory just taken can't be attacked
+  fresh: 48 * H, gone: 144 * H, low: .4, // a garrison fights at full strength for 2 days, fades to 40%, leaves on day 6
+  wide: .4,            // a faction holding more than this share of the map is stretched thin: its garrisons age faster
+  wild: .2, wildAge: 24 * H, // the enemy always keeps this share: below it, it overruns the oldest garrisons (never one under a day old)
+  seats: 4,            // commanders per faction; bots fill the empty seats
+};
+export function newFront({ seed, now, names }) {
+  const S = newMatch({ seed, players: names.map((name, fi) => ({ fi, name })), minutes: FRONT.days * 1440, now });
+  S.front = 1; return S;
+}
+// a commander's purse {att, sup, t}: what the clock has brought since t
+export function accrue(p, now) { const n = Math.max(0, Math.floor((now - p.t) / FRONT.tick)); p.t += n * FRONT.tick; p.att = Math.min(FRONT.atkMax, p.att + n); p.sup += n; return n; }
+export const shieldLeft = (S, t, now) => (S.own[t] >= 0 && S.gar[t] ? Math.max(0, S.took[t] + FRONT.shield - now) : 0);
+// how fast a faction's garrisons age: 1 up to FRONT.wide of the map, then in step with its share
+export function pace(S, pi) { const n = S.own.length - S.players.length; return Math.max(1, (count(S, pi) - 1) / n / FRONT.wide); }
+export function strength(S, t, now) { const a = (now - S.took[t]) * pace(S, S.own[t]); return a <= FRONT.fresh ? 1 : Math.max(FRONT.low, 1 - (1 - FRONT.low) * (a - FRONT.fresh) / (FRONT.gone - FRONT.fresh)); }
+// garrisons past their time go home and the enemy takes the ground back; returns [{t, from, by}]
+export function expire(S, now) {
+  const out = [], drop = (t, why) => { out.push({ t, from: S.own[t], by: S.gar[t].by, why }); S.own[t] = -1; S.gar[t] = null; };
+  const pc = S.players.map((_, pi) => pace(S, pi)), held = (t) => S.own[t] >= 0 && S.gar[t];
+  S.own.forEach((o, t) => { if (held(t) && (now - S.took[t]) * pc[o] >= FRONT.gone) drop(t, 'gone'); });
+  let want = Math.ceil((S.own.length - S.players.length) * FRONT.wild) - S.own.filter((o) => o < 0).length;
+  if (want > 0) for (const t of S.own.map((_, t) => t).filter((t) => held(t) && now - S.took[t] >= FRONT.wildAge).sort((a, b) => S.took[a] - S.took[b])) { if (want-- <= 0) break; drop(t, 'overrun'); }
+  return out;
+}
+export function canAttackFront(B, S, pi, t, now, att) {
+  if (S.own[t] === pi) return { ok: false, why: 'Your faction holds it.' };
+  if (isHomeOfPlayer(S, t)) return { ok: false, why: 'A faction HQ cannot be attacked.' };
+  const c = canAttack(B, S, pi, t); if (!c.ok) return { ok: false, why: 'No road to it: your faction must hold a territory next to it.' };
+  if (shieldLeft(S, t, now) > 0) return { ok: false, why: 'Just taken: it is protected for now.', shield: shieldLeft(S, t, now) };
+  if (att < 1) return { ok: false, why: 'No attacks left. The next one is on its way.' };
+  return { ok: true };
+}
+export const flags = (S, id) => S.gar.filter((g) => g && g.by && g.by.id === id).length;
