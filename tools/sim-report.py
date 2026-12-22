@@ -25,6 +25,8 @@ ap.add_argument('--chunk', type=int, default=50)
 ap.add_argument('--tabs', type=int, default=24)
 ap.add_argument('--fac', choices=['auto', 'on', 'off'], default='auto', help="pick 2★ classes by faction; auto: the expert does, the others don't")
 ap.add_argument('--pin', choices=['on', 'off'], default='on')
+ap.add_argument('--up', default=None, help='JSON: base upgrades, e.g. \'{"cap":3,"energy":3,"spins":1,"start":1,"slots":1}\' (about the owner\'s base). Default none: clears come out far lower')
+ap.add_argument('--no-shop', action='store_true', help='nobody buys items')
 ap.add_argument('--bal', default=None, help='JSON: BAL overrides for dwSim.run')
 ap.add_argument('--foes', default=None, help='JSON: enemy overrides for dwSim.run')
 ap.add_argument('--json', default=None)
@@ -34,6 +36,8 @@ def job(L, sk, n):
     j = {'level': L, 'depth': a.depth, 'n': n, 'skill': sk}
     if a.fac != 'auto': j['fac'] = a.fac == 'on'
     if a.pin == 'off': j['pin'] = False
+    if a.up: j['up'] = json.loads(a.up)
+    if a.no_shop: j['shop'] = False
     if a.bal: j['bal'] = json.loads(a.bal)
     if a.foes: j['foes'] = json.loads(a.foes)
     return j
@@ -62,7 +66,7 @@ for (L, sk), r in zip(keys, out):
 
 marks = [w for w in (5, 10, 15, 20, 25, 30) if w <= a.depth]
 for L in a.levels:
-    print(f"\nLevel {L}, depth {a.depth}, factions {a.fac}, Pin {a.pin}" + (f", bal {a.bal}" if a.bal else '') + (f", foes {a.foes}" if a.foes else ''))
+    print(f"\nLevel {L}, depth {a.depth}, factions {a.fac}, Pin {a.pin}, base upgrades {a.up or 'none'}, items {'off' if a.no_shop else 'on'}" + (f", bal {a.bal}" if a.bal else '') + (f", foes {a.foes}" if a.foes else ''))
     print(f"{'profile':8s} {'runs':>5s} {'clear':>6s}  " + ' '.join(f"{'w'+str(w)+' win':>8s}" for w in marks) + '   ' + ' '.join(f"{'reach w'+str(w):>9s}" for w in (10, 20, 30) if w <= a.depth))
     for sk in a.skills:
         t = tot[(L, sk)]; n = t['n']

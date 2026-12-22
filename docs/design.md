@@ -2095,6 +2095,45 @@ Levels 2 and 3 are as even as level 1: a novice with items wins wave 20 78-80% a
 
 **Results.** Replays of the owner's armies (60 a wave): the unlucky run's wave 6 goes from 53% to 98% and wave 7 from 56% to 100%; the morning run's wave 15 from 92% to 100%, ending with 59% HP. Depth-30 clears on level 1, with hearts (120 runs a profile): novice with items 73%, without items 23%, no base upgrades 22%. The novice with items was 38% on v10b, so this is easier for players who buy items. Odds at wave 30: 75 / 24 / 23% (were 42 / 15 / 62%: with no base upgrades the late waves are harder than before, since the threat cut only helps an upgraded base).
 
+## Difficulty v12: lower peaks, a climb towards each (2026-12-22)
+
+**Trigger.** The 10 factions replaced the clans and the Sponsor (4799dc0) and nothing was retuned. The owner asked for a pass against their logs. They have not yet sent a log played on v11 or with the factions, so this is measured on scripted players and on replays of their older armies.
+
+**Why earlier numbers disagreed.** A novice with items cleared 73% in v11's note and 27% in a later check. Both are right: the first has the owner's base upgrades (about 9 levels), the second none, which is the default of `tools/sim-report.py`. Measured again on v11 (400 runs): 69% with the upgrades, 25% without. The report now takes `--up` and `--no-shop`, and prints both.
+
+**Measured before the change** (level 1, base about 9 levels):
+- An army without items lost half its clears to the faction change: novice 25% → 11%, expert 93% → 74%. A novice's random classes got no measurable gain from the 10 factions (11% with or without them); the old clans plus Sponsor were worth about 9 points.
+- The game was decided at waves 15, 20 and 30 only. Normal waves from 11 on were won 95-100% by the novice and the expert, so only 4-16% of novice runs ever lost a heart.
+- Levels 2 and 3 had a wall at wave 10: an item-less novice won it 63-69% there against 88% on level 1. v11's ×1.35 peak had been checked on level 1 only.
+
+**Changes:**
+- `BAL.shape`: the peaks at 15 / 20 / 30 go 1.18 / 1.25 / 1.3 → 1.08 / 1.15 / 1.18. The waves before a peak climb more: 12-14 are 1.05 / 1.12 / 1.16 (were 1 / 1.05 / 1.08), 17-19 are 1.12 / 1.2 / 1.26 (1.05 / 1.1 / 1.14), 22-24 are 1.18 / 1.23 / 1.26 (1.1 / 1.13 / 1.16). Waves 1-11, 16, 21 and 25-29 are as in v11, so the breather after each peak stays.
+- `BAL.boss`, wave 10: level 2 .75 → .66, level 3 .65 → .57. Level 1 keeps .5.
+
+**Results.** Fresh runs, 600 per cell and build, depth 30, base about 9 levels; 95% interval at most ±4 points.
+
+| Share of runs that clear | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Novice with items | 55% → 68% | 47% → 66% | 41% → 60% |
+| Novice, no items | 13% → 23% | 13% → 24% | 10% → 17% |
+| Expert with items | 99% → 100% | 98% → 99% | 98% → 99% |
+| Expert, no items | 71% → 83% | 62% → 77% | 56% → 72% |
+
+- Level 1 is back near v11 before the factions (69 / 25 / 100 / 93%).
+- Novice without items, level 1: wave 15 76% → 87%, wave 20 67% → 78%, wave 30 33% → 49%. Normal waves got harder: wave 14 96% → 90%, wave 19 97% → 91%. Runs that lose a heart: 13% → 28%.
+- Wave 10 for the same player: level 2 63% → 74%, level 3 69% → 81%.
+- No base upgrades, level 1: novice with items 13% → 19%, without 5% → 9%. A rookie still almost never clears, and waves 12-14 and 17-19 are harder for them (wave 14 with upgrades 64% → 48%).
+
+**The owner's own armies, replayed** (200 fights each, logged HP / damage / speed, today's class effects and factions). Against the enemies in the log, the method agreed with the real result in 148 of 152 fights. The good run of 12-04 used to end wave 14 with 45% HP and then win wave 15 only 35% of the time, with 6% left; now it is 33% and then 96%, with 18% left. The run of 12-21 wins waves 10-15 every time, ending with 61-94% HP. The weak run of 12-04 loses more: wave 12 95% → 78%, wave 13 51% → 2%.
+
+**Left alone:** waves 1-9, hits, spins, help, items and faction numbers. Hits hold up: 5-17 to drop a regular, about 1% one-shots after wave 4, and an enemy hit takes 12-21% of a 1★ troop on normal waves (35% at wave 30) and 5-9% of a 2-3★ one. Spins a turn: 3.2-3.6 on that base, 4.2 for an expert with a money build.
+
+**Open:**
+- An expert with items still clears almost always.
+- Items are worth about 45 points to a novice, a lot for something "helpful but not required".
+- A strong start is still nearly free until wave 14.
+- Neutral territories in Conquest use the same wave numbers, so theirs move too; not measured.
+
 ## Absorbing and getting stronger: effects in three steps (owner, 2026-12-22)
 The owner asked for sound and effects when a troop absorbs another, gets better or evolves. Each step is bigger than the one before:
 - **Absorb** (`absorbFx`, 0.44 s): the donor turns white, swells and comes apart into energy in its imprint's colour (`FX.motes`), which is sucked into the receiver. Sound `absorb`.

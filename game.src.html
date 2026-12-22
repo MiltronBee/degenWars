@@ -2138,7 +2138,8 @@ const BAL={
                                                    // v5: Alien and Machine wave 2 were the hardest of their run (.68/1.75, .45/1.55; novice 41-56%)
                                                    // v7: Zombie waves 2 and 4 1.9 -> 1.7 and 3.7 -> 3.2: two or three big enemies hit a 2-4 unit army harder than five small ones
  theme:[1,.58,.49],                                // Zombie Horde, Alien Swarm, Rogue Machines
- boss:[[.5,.72,.75],[.75,.85,.78],[.65,.78,.75]], // boss-wave spike per theme at waves 10/20/30. v10 (2026-12-21, was [.44,.9,1],[.75,1,.9],[.65,.9,.85]):
+ boss:[[.5,.72,.75],[.66,.85,.78],[.57,.78,.75]], // boss-wave spike per theme at waves 10/20/30. v12 (2026-12-22): wave 10 on levels 2 and 3 .75 -> .66 and .65 -> .57 (v11's ×1.35
+                                                   // peak had been checked on level 1 only: an item-less novice won it 88% there, ~65% on 2 and 3). v10 (2026-12-21, was [.44,.9,1],[.75,1,.9],[.65,.9,.85]):
                                                    // with the higher ease the wave-10 boss rose to .5, and the wave-20/30 bosses came down from walls to tests
                                                    // (level 1 novice with items: wave 20 50% -> 85%, wave 30 2% -> ~45%). v9 (2026-12-14): Zombie wave 10 .66 -> .44: the owner's
                                                    // own wave-9 army (9 units, two 2★) won 0% against Mother Rot; now ~20%, ~40% with a sturdier one. v6: Zombie wave 10 .95 -> .8 with Mother Rot's
@@ -2153,7 +2154,10 @@ const BAL={
  hard:{elite:1.15,boss:1.2},                       // v8 (2026-12-08): every enemy of an elite wave (5/15/25) and a boss wave (10/20/30), adds included, × these on HP
                                                    // AND damage, applied after the tilt so both rise by exactly this much (raising boss/eliteWave instead would
                                                    // move s, which the tilt splits into ~+21% HP / +9% damage). Normal waves 1-9 keep their curve.
- shape:[1,1,1,1,1.05,.95,.97,1,1,1.35, .95,1,1.05,1.08,1.18,1,1.05,1.1,1.14,1.25, 1.06,1.1,1.13,1.16,1.22,1.12,1.16,1.2,1.24,1.3],
+ shape:[1,1,1,1,1.05,.95,.97,1,1,1.35, .95,1.05,1.12,1.16,1.08,1,1.12,1.2,1.26,1.15, 1.06,1.18,1.23,1.26,1.22,1.12,1.16,1.2,1.24,1.18],
+                                                   // v12 (2026-12-22): lower peaks at 15/20/30 (were 1.18, 1.25, 1.3) and a climb towards each (12-14, 17-19, 22-24 were 1-1.08, 1.05-1.14,
+                                                   // 1.1-1.16). Normal waves were ~100% for every profile and the run was decided at 15/20/30 alone; the 10 factions had also
+                                                   // cost an item-less army half its clears. Peaks and the breather after them stay (docs/design.md "Difficulty v12")
                                                    // v11 (2026-12-21, owner: "imitate Slotbound"): × each wave's strength. Bosses (10/20/30) and elite waves are peaks
                                                    // and the wave after each is a breather, as in Slotbound's Open Forest; until then wave 11 had more HP than the wave-10 boss
  help:{need:[1,3,4,5,6,8,9,11,12]},                // v11: hidden help for unlucky reels, waves 1-9 (behind()): with fewer units gained than this, a dry spin gets a
