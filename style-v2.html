@@ -2509,7 +2509,9 @@ function randSym(rng=Math.random){let r=rng()*wSum();for(const t of TYPES){r-=wO
 // again after every paying line; owner 2026-12-04: "not always the 3rd; random which one, and the player must not know").
 // Dry spins before it get a second roll from the 3rd on. Nothing on screen tells a lucky or sure spin apart.
 const dryAt=()=>R.dryAt||(R.dryAt=2+rnd(3));
-const luck=()=>{const d=R.dry||0;return !R.runPaid&&R.spinRun<=3?(d>=2?2:d>=1?1:0):(d>=dryAt()?2:d>=2?1:0)}; // 0 none · 1 second roll · 2 sure line
+// behind: the units this run has gained so far (each Absorb LV counts as one) are under BAL.help.need for the wave
+const behind=()=>{const H=BAL.help;return !!H&&!R.cq&&R.wave<=H.need.length&&R.army.reduce((a,u)=>a+1+(u.ax||0),0)<H.need[R.wave-1]};
+const luck=()=>{const d=R.dry||0;if(behind())return d>=2?2:1;return !R.runPaid&&R.spinRun<=3?(d>=2?2:d>=1?1:0):(d>=dryAt()?2:d>=2?1:0)}; // 0 none · 1 second roll · 2 sure line
 // roll a grid at luck level lk. When luck steps in, it prefers lines of the type the army has fewest of (a rescue brings something new).
 function pickGrid(roll,lk){let g=roll();if(!lk||linesOf(g).length)return g;
  const pay=[];for(let k=0;k<(lk===2?5000:1)&&pay.length<(lk===2?3:1);k++){const x=roll();if(linesOf(x).length)pay.push(x)}
@@ -2622,6 +2624,11 @@ const BAL={
  hard:{elite:1.15,boss:1.2},                       // v8 (2026-12-08): every enemy of an elite wave (5/15/25) and a boss wave (10/20/30), adds included, × these on HP
                                                    // AND damage, applied after the tilt so both rise by exactly this much (raising boss/eliteWave instead would
                                                    // move s, which the tilt splits into ~+21% HP / +9% damage). Normal waves 1-9 keep their curve.
+ shape:[1,1,1,1,1.05,.95,.97,1,1,1.35, .95,1,1.05,1.08,1.18,1,1.05,1.1,1.14,1.25, 1.06,1.1,1.13,1.16,1.22,1.12,1.16,1.2,1.24,1.3],
+                                                   // v11 (2026-12-21, owner: "imitate Slotbound"): × each wave's strength. Bosses (10/20/30) and elite waves are peaks
+                                                   // and the wave after each is a breather, as in Slotbound's Open Forest; until then wave 11 had more HP than the wave-10 boss
+ help:{need:[1,3,4,5,6,8,9,11,12]},                // v11: hidden help for unlucky reels, waves 1-9 (behind()): with fewer units gained than this, a dry spin gets a
+                                                   // second roll and the 3rd dry spin in a row pays. The owner's run of that day got 6 troops from 17 spins and died at 6-7
  lvlStep:1.08,
  ehp:1, eatk:1,
  tilt:.4,                                         // v7 (owner 2026-12-04, option A): an enemy's HP × tiltK(s) and its attack ÷ tiltK(s), tiltK = s^tilt (s = the wave's stat
@@ -2653,7 +2660,7 @@ const BAL={
                                                    // so a wave pays the same energy however many enemies it brings
  fightMax:90000,                                    // v7: a fight still going after this many ms is lost (was 60 s; sturdier enemies make longer fights)
  lives:3,                                           // hearts per run: a lost normal wave costs one and the run goes on; elite and boss waves are all or nothing
- threat:.017, tw:.09,
+ threat:0, tw:.09,                                // v11: base upgrades no longer strengthen enemies (was .017 a level, +26% at wave 9 for the owner's base), as in Slotbound
  n0:1, nPer:.5, nMax:10,                           // v7 (owner 2026-12-04, option A: fewer, sturdier enemies, and less lag): was .8 / 18 (v5), .55 / 9 before
  elite:{hp:1.8,atk:1.3},                           // an elite vs a regular of the same wave
  bossUnit:{hp:3,atk:.85,minus:2},                 // the boss vs a regular of the same wave; escorts = count − minus. Was hp 2.2, atk 1.6:
@@ -2685,7 +2692,7 @@ function waveMul(L,w){
   curve=w<=BAL.early[t].length?BAL.early[t][w-1]:(BAL.a+BAL.b*w+BAL.c*w*w)*BAL.theme[t]*ez,
   spike=isBoss(w)?BAL.boss[t][Math.min(2,w/10-1)]:isElite(w)?BAL.eliteWave[k]:1;
  const lv=Math.pow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)));
- return curve*spike*(1+(lv-1)*rampK(w))}
+ return curve*spike*((BAL.shape||[])[w-1]??1)*(1+(lv-1)*rampK(w))}
 // the wave's enemy count, and each enemy's stat scale: v5, more enemies and each weaker in proportion to the old count (drop.ref)
 const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
 const tiltK=s=>Math.pow(Math.max(1,s),BAL.tilt||0); // BAL.tilt: an enemy's power moves from its attack to its HP as the waves grow
@@ -6049,14 +6056,14 @@ function renderHome(){
   <h3 style="font-size:16px">Incursion depth</h3><div class="levels depths">${[10,20,30].map(d=>`<button class="lvl dep ${d===pickDepth?'on':''}" data-d="${d}"><b>${d} waves</b><small>${d/10} boss${d>10?'es':''} · ${d===10?'raid':d===20?'push':'deep strike'}</small></button>`).join('')}</div>
   <h3 style="font-size:16px">Sponsor</h3><div class="levels spons">${Object.keys(SPONSOR).map(k=>`<button class="lvl spn ${k===pickSponsor?'on':''}" data-s="${k}" style="--cc:${CLANS[k].c}"><b>${CLANS[k].n}</b><small>${sponsorTxt(k)}</small></button>`).join('')}</div>
   <label class="tog" style="margin:0 2px 12px"><input type="checkbox" id="homeTut" ${Tut.pending?'checked':''}><span>Tutorial: General Kessel walks you through the run</span></label>
-  <div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>
+  ${BAL.threat?`<div class="threat ${baseLevels()?'':'zero'}" title="A bonus to enemy HP and attack from your base upgrades. It reads only your permanent base, never how the current run is going."><span class="th-k">Threat</span><b>+${threatPct(BAL.ramp)}%</b><small>${baseLevels()?`Enemies rise to meet your base: none at wave 1, +${threatPct(BAL.ramp)}% by wave ${BAL.ramp}, +${threatPct(pickDepth)}% by wave ${pickDepth}.`:'Every base upgrade you buy makes the enemy a little tougher.'}</small></div>`:''}
   <button class="btn gold spinbtn" id="go" style="width:100%">DEPLOY${cqSaved()?'<small class="go-sub">Campaign · Multiplayer (match in progress)</small>':'<small class="go-sub">Campaign · Multiplayer</small>'}</button>
   <button class="btn cx-open" id="homeCodex" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">CODEX <small id="cxPct" style="font-family:var(--f-ui);font-size:13px;color:var(--mute)"></small><span data-codex-badge hidden></span></button>
   <button class="btn" id="homeSet" style="width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px">SETTINGS</button>
-  <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 50% more. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Absorb</b> one unit into another to gain stars. At 2★ it picks a class, and the class sets its <b>clan</b>: different classes of one clan switch on its bonus. Your <b>Sponsor</b> counts as one.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
+  <ul class="how"><li><b>Spin</b> costs energy and each spin in a turn costs 8 more than the last. Unspent energy carries over.</li><li><b>3 in a row</b> on any of 8 lines summons that unit. Lines pay again after a nudge or blast.</li><li><b>Nudge</b> drops a reel one step. <b>Blast</b> clears a symbol and new ones fall in.</li><li><b>Absorb</b> one unit into another to gain stars. At 2★ it picks a class, and the class sets its <b>clan</b>: different classes of one clan switch on its bonus. Your <b>Sponsor</b> counts as one.</li><li>An <b>incursion</b> pushes 10, 20 or 30 waves deep. Bosses guard every 10th wave, elites every 5th. You won't see the enemy until you hit <b>Battle!</b> You have 3 hearts: losing a normal wave costs one and the run goes on. Losing an elite or boss wave ends the run.</li></ul></div>
   <div class="panel parts"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="font-size:22px">Upgrades</h2><span class="stat"><span class="dot" style="background:var(--blue)"></span>${meta.chips} <i>chips</i></span></div>
   <div class="opts">${UPS.map(u=>{const n=meta.up[u.id],max=u.costs.length,c=u.costs[n];return `<button class="opt" data-u="${u.id}" ${n<max&&meta.chips>=c?'':'disabled'}><span class="grow"><b>${u.n}</b><span class="pips">${u.costs.map((_,k)=>`<i class="${k<n?'f':''}"></i>`).join('')}</span><small>${u.d}</small></span><span class="price">${n<max?c+' chips':'MAX'}</span></button>`}).join('')}</div>
-  <p style="color:var(--mute);font-size:13px;margin:12px 0 0">Army ${cap()} units · ${BAL.econ.spins+meta.up.spins} spins/turn · ${25+5*meta.up.energy} energy/turn · ${2+meta.up.slots} item slots · ${1+meta.up.cores} core socket${meta.up.cores?'s':''} · each upgrade level adds ${(BAL.threat*100).toFixed(1)}% threat</p></div></div>`;
+  <p style="color:var(--mute);font-size:13px;margin:12px 0 0">Army ${cap()} units · ${BAL.econ.spins+meta.up.spins} spins/turn · ${25+5*meta.up.energy} energy/turn · ${2+meta.up.slots} item slots · ${1+meta.up.cores} core socket${meta.up.cores?'s':''}${BAL.threat?` · each upgrade level adds ${(BAL.threat*100).toFixed(1)}% threat`:''}</p></div></div>`;
  document.querySelectorAll('.lvl[data-l]').forEach(b=>b.onclick=()=>{pickLevel=+b.dataset.l;renderHome()});
  document.querySelectorAll('.lvl[data-d]').forEach(b=>b.onclick=()=>{pickDepth=+b.dataset.d;renderHome()});
  document.querySelectorAll('.lvl[data-s]').forEach(b=>b.onclick=()=>{pickSponsor=b.dataset.s;renderHome()});

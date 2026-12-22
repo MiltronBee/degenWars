@@ -2082,6 +2082,19 @@ Levels 2 and 3 are as even as level 1: a novice with items wins wave 20 78-80% a
 
 **The owner's own armies, replayed (200 fights each):** waves 1-14 are still won 100%. Waves 6-10 end with 96-100% HP left, against 94-100% under v9: the owner's real armies are far stronger than the owner sim profile (that profile is 52-79% on waves 6-14). Wave 15 goes from 54% to ~64%. Their next runs will have fewer spins, so smaller armies at waves 6-10. If waves 1-12 still feel free, the next step is the early and mid curve; it would cost newer players.
 
+## Difficulty v11: Slotbound's shape, and help for unlucky reels (owner, 2026-12-21)
+
+**Trigger.** Log `degenwars-battles-20261221-1826.json`, run `mxxyigjr` (v10b, level 1, Bastion): 17 spins gave 6 troops by wave 6 (wave 2: three dry spins), all 1★, and waves 6 and 7 were lost with every troop down. The same morning's run, with 7-8 troops by then, lost nobody until wave 15. The owner asked to study Slotbound and imitate it.
+
+**Slotbound, Open Forest Hard** (wave HP totals from wikily.gg line-ups × slotbound.net stats): 485 at wave 5, ~830 at 9, **1,900 at the wave-10 boss, ~1,260 at 11**, 1,730 at 15, 5,900 at 20 (boss), 4,780 at 25, 14,000 at 30 (boss). Bosses are peaks with a breather after. Enemy stats are fixed and base upgrades don't raise them. Ours had 1,358 at the wave-10 boss and 2,029 at 11, and grew 3.6× from 9 to 15 against their 2.1×.
+
+**Changes:**
+- `BAL.shape`: a multiplier per wave. Peaks at 10/20/30 and 5/15/25, a breather after each. Boss wave 10 now has more HP than 11 (2,069 against 1,907).
+- `BAL.threat` 0 (was .017 a level). The home screen's Threat box hides while it is 0.
+- `BAL.help.need` and `behind()`: on waves 1-9, with fewer units gained than [1,3,4,5,6,8,9,11,12] (each Absorb LV counts as one), a dry spin gets a second roll and the third dry spin in a row pays. Hidden, like the rest of the luck; not in Conquest.
+
+**Results.** Replays of the owner's armies (60 a wave): the unlucky run's wave 6 goes from 53% to 98% and wave 7 from 56% to 100%; the morning run's wave 15 from 92% to 100%, ending with 59% HP. Depth-30 clears on level 1, with hearts (120 runs a profile): novice with items 73%, without items 23%, no base upgrades 22%. The novice with items was 38% on v10b, so this is easier for players who buy items. Odds at wave 30: 75 / 24 / 23% (were 42 / 15 / 62%: with no base upgrades the late waves are harder than before, since the threat cut only helps an upgraded base).
+
 ## Battlefield camera: pan and zoom by phase (owner, 2026-12-10)
 On a phone the arena was cut at both sides: rear units (a Longshot, a Wasp) stood off screen and could not be dragged or absorbed. On a 16:10 desktop the field (about 1000×740) also cropped world x 0..12 on the left. Cause: `field-tall.webp`'s ground ran 2.2× wider than the screen at the front row (front-row x 8 / 13 / 20 drew at −42% / −31% / −16% of the screen), and the wide painting, cover-fitted, crops whatever does not fit the box.
 

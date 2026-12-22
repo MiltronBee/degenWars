@@ -621,7 +621,7 @@ Waves 20 and 30 used to scale the wave-10 boss's numbers only. Now, from the wav
 
 ### How difficulty is set
 
-Every enemy's HP and damage are multiplied by one number per wave, built from five parts: a curve over the wave number, a spike on elite and boss waves (plus the v8 bonus of ×1.15 / ×1.2), +8% per level, a threat bonus for base upgrades bought, and a learning ramp that starts the curve lower and reaches full strength by wave 30. Each level opens gently and reaches its full level step at wave 10.
+Every enemy's HP and damage are multiplied by one number per wave, built from five parts: a curve over the wave number, a spike on elite and boss waves (plus the v8 bonus of ×1.15 / ×1.2), +8% per level, a learning ramp that starts the curve lower, and since v11 (21 Dec) a shape per wave: boss and elite waves are peaks and the wave after each is a breather. Base upgrades no longer strengthen the enemy (v11). Each level opens gently and reaches its full level step at wave 10.
 
 Balance is measured two ways. A headless simulator plays whole runs with the live rules, using four scripted players: an expert, a novice, a rookie who rarely absorbs, and since 4 Dec an "owner" profile copied from the owner's own logged habits. And since 4 Dec F1 keeps a battle log of every real fight (hits to kill both ways, hit sizes as a share of HP, troops lost, seconds, the army and the foes), which the owner downloads and sends; the simulator replays those logged armies, and its replays match what happened in the owner's games.
 
