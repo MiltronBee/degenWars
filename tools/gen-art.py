@@ -58,6 +58,13 @@ def emblem(desc, key='g'):
                 'thick dark outline brushwork, chipped enamel and worn metal edges, warm light from the upper left. Same style as a matching set of army insignia. '
                 + desc + chroma(key) + NOTXT, ar='1:1', kind='sprite', key=key, max=192)
 
+def imp(desc, col, key='g'):
+    return dict(prompt=STYLE + 'A small painted ability icon for a robot army game, centred, exactly one single bold object or symbol with a chunky simple silhouette that fills the frame, '
+                'instantly readable at 20 pixels, very thick shapes, no thin lines, no small details, very strong light-dark value contrast, bright against a dark panel, '
+                f'thick dark outline brushwork, warm light from the upper left, dominant colour {col}. No badge, no plate, no circle behind it. Same style as a matching set of icons. '
+                + desc + chroma(key) + NOTXT, ar='1:1', kind='sprite', key=key, max=112)
+RARE, EPIC, LEG, PRIS = 'pale teal-cyan (#8fd0c8) with steel', 'soft violet-orchid (#d2a6d6) with dark iron', 'bright gold (#f6d987) with ivory', 'hot pink (#ff7ad9) crystal with pale iridescent facets'
+
 # ---- UI art (buttons, menus, icons): see docs/style.md "Art" ----
 TEX = ('A flat, straight-on, evenly lit surface texture filling the entire frame edge to edge, abstract, no objects, no perspective, no vignette, '
        'no central focal point: the middle of the frame is calm, quiet and low in contrast so text can sit on top of it; '
@@ -176,6 +183,42 @@ JOBS = {
  'b-nudge': item('a chunky electric motor with copper windings driving one large slot reel drum with blank ivory cells, copper and ivory dominant.'),
  'b-start': item('a wooden supply crate with rope straps hanging under a full ivory and red striped parachute, ivory dominant.'),
  'b-cores': item('a round brass socket mount bolted to a steel plate, empty glowing teal ring inside, heavy bayonet clamps, brass and teal dominant.', 'm'),
+ # ---- imprints (IMPRINT in game.src.html), in their colour there: Common each its own, then one per grade ----
+ 'm-grit': imp('A thick riveted armoured robot heart, solid and heavy.', 'fresh leaf green (#8fd14f)', 'm'),
+ 'm-plating': imp('A broad heavy steel shield with one thick horizontal band.', 'warm amber yellow (#ffc23d)'),
+ 'm-overdrive': imp('One fat jagged lightning bolt.', 'bright orange (#ff9d3c)'),
+ 'm-deadeye': imp('A thick round crosshair ring with four short bars and a solid dot in the centre.', 'sky blue (#53d1ff)', 'm'),
+ 'm-evasion': imp('A robot boot with two thick swept-back metal wings.', 'aqua mint (#5fe0c8)', 'm'),
+ 'm-nanites': imp('One big glossy drop of liquid with a thick plus cross inside.', 'rose pink (#ff6bc4)'),
+ 'm-valor': imp('Two thick military chevrons stacked, pointing up.', 'violet (#b78cff)'),
+ 'm-doubletap': imp('Two fat bullets side by side flying to the right.', RARE, 'm'),
+ 'm-shieldbash': imp('A heavy shield tilted forward with a big star-shaped impact burst at its front edge.', RARE, 'm'),
+ 'm-piercing': imp('One long pointed armour-piercing shell punching through a thick broken steel plate.', RARE, 'm'),
+ 'm-relentless': imp('Three fat arrowheads in a row pointing right, each bigger than the last.', RARE, 'm'),
+ 'm-toxin': imp('A round glass flask with a bubbling poison liquid and a simple skull shape on it.', RARE, 'm'),
+ 'm-jamrounds': imp('A heavy cog wheel jammed by a thick bent bullet stuck between its teeth.', RARE, 'm'),
+ 'm-cleave': imp('A broad curved blade with a wide crescent slash arc behind it.', RARE, 'm'),
+ 'm-scuttle': imp('A round naval mine bomb with a few thick spikes and a glowing crack.', EPIC),
+ 'm-reactive': imp('A steel shield covered in thick outward-pointing spikes.', EPIC),
+ 'm-executioner': imp('A heavy single-bladed executioner axe, diagonal.', EPIC),
+ 'm-frenzy': imp('A robot hand with three long thick curved claws, cut out with nothing behind it.', EPIC),
+ 'm-chainspark': imp('Three fat glowing balls joined in a zigzag by thick lightning.', EPIC),
+ 'm-regrowth': imp('A thick metal wrench with two broad leaves sprouting from it.', EPIC),
+ 'm-inspire': imp('A wide tattered war banner on a thick pole.', EPIC),
+ 'm-barrage': imp('A cluster of three fat rockets with fins bundled together, noses pointing down, cut out with nothing behind them, the gaps around them show the plain background.', LEG),
+ 'm-unbreakable': imp('A robot fist rising up, wrapped by one thick circular arrow.', LEG),
+ 'm-stasis': imp('A big thick six-armed ice snowflake with a bullet at its centre.', LEG),
+ 'm-drillstorm': imp('A fat spiral drill cone pointing down with a thick whirlwind swirl around it.', LEG),
+ 'm-staticfield': imp('A short thick tesla coil with a big ball top throwing four fat lightning arcs.', LEG),
+ 'm-shielddome': imp('A thick glassy half-dome energy shield covering a small robot helmet.', LEG),
+ 'm-dread': imp('A menacing horned robot skull with glowing eyes.', LEG),
+ 'm-suppress': imp('A thick crystal hand held up in a stop gesture.', PRIS),
+ 'm-aegis': imp('A tall faceted crystal shield with thick crystal wings on both sides.', PRIS),
+ 'm-scan': imp('A big faceted crystal eye with a slit pupil between two thick corner brackets.', PRIS),
+ 'm-blitz': imp('A fat crystal lightning bolt with two thick arrowheads beside it pointing right.', PRIS),
+ 'm-corrode': imp('A fat crystal beetle seen from above with a droplet of acid.', PRIS),
+ 'm-backup': imp('A cube-shaped crystal core with a thick plus cross on its front.', PRIS),
+ 'm-command': imp('A heavy crystal crown with three thick points.', PRIS),
  # ---- faction insignia (CLANS in game.src.html; the enamel is each faction's colour there) ----
  'f-bastion': emblem('Shape: a broad fortress shield. Symbol: a crenellated castle tower. Mustard-gold enamel (#e0b04a) and dark iron.'),
  'f-gang': emblem('Shape: a jagged circular saw blade. Symbol: a snarling junk-metal skull with a bolt for one eye. Burnt orange-red enamel (#e8704a) and rusty iron.'),

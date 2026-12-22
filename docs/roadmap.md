@@ -34,7 +34,7 @@ Orden propuesto el 22 de diciembre de 2026. 🔹 = no lo pidió Hugo, es un huec
 - [ ] Voz del General (faltan los audios)
 - [ ] Escenario de los muelles dentro del juego (decidir cuándo sale)
 - [ ] 🔹 Sonido de los golpes cuerpo a cuerpo
-- [x] 🔹 Iconos de los objetos y cores nuevos (22 dic; también emblemas de facción y mejoras de la base)
+- [x] 🔹 Iconos de los objetos y cores nuevos (22 dic; también emblemas de facción y mejoras de la base e imprints)
 - [ ] 🔹 Tropas más grandes en las peleas en celular
 
 ## 8. Multijugador (Conquest)
