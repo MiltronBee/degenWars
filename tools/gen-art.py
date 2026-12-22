@@ -52,6 +52,12 @@ def core(desc, glow, key='g'):
                 + desc + ' Bold simple shapes readable at 48 pixels, strong dark outline brushwork, heavy painterly texture.' + chroma(key) + NOTXT,
                 ar='1:1', kind='sprite', key=key, max=256)
 
+def emblem(desc, key='g'):
+    return dict(prompt=STYLE + 'A painted military faction insignia, centred, seen straight on: one heavy cast-metal badge with a simple distinctive outer silhouette, '
+                'one single bold symbol in thick raised relief filling most of it, flat enamel colour fields, readable at 24 pixels, very strong light-dark value contrast, '
+                'thick dark outline brushwork, chipped enamel and worn metal edges, warm light from the upper left. Same style as a matching set of army insignia. '
+                + desc + chroma(key) + NOTXT, ar='1:1', kind='sprite', key=key, max=192)
+
 # ---- UI art (buttons, menus, icons): see docs/style.md "Art" ----
 TEX = ('A flat, straight-on, evenly lit surface texture filling the entire frame edge to edge, abstract, no objects, no perspective, no vignette, '
        'no central focal point: the middle of the frame is calm, quiet and low in contrast so text can sit on top of it; '
@@ -138,6 +144,9 @@ JOBS = {
  'c-orderbook': core('an open ledger book with an all-seeing eye glowing above it.', 'deep violet-plum'),
  'c-fullboard': core('a 3 by 3 grid of nine identical glowing symbols.', 'rich molten gold'),
  'c-gilded': core('a stamping press minting a gleaming gold coin.', 'rich molten gold'),
+ 'c-merc': core('a small armoured robot soldier helmet above a signed paper contract.', 'oxidised teal-green'),
+ 'c-flywheel': core('a heavy spoked iron flywheel with a curved motion arrow around it.', 'oxidised teal-green'),
+ 'c-hopper': core('three thick square blocks falling down through a wide funnel.', 'rich molten gold'),
  # ---- item cartridges (plugged into the cabinet sockets) ----
  'i-cell': item('a glowing cylindrical power cell battery with brass end caps and a sickly green-yellow glowing core.'),
  'i-gear': item('a heavy iron cog gear with a curved reverse arrow painted on it, gunmetal and brass.'),
@@ -148,6 +157,36 @@ JOBS = {
  'i-charge': item('a bundle of three red dynamite sticks with a lit fuse, red dominant.'),
  'i-recruit': item('a rolled paper conscription scroll tied with a red ribbon and a wax seal, aged ivory paper dominant.'),
  'i-battery': item('a chunky military field battery pack with two brass terminals and a lightning bolt stencil, teal-grey dominant.', 'm'),
+ 'i-salvage': item('a three-fingered steel crane claw gripping one brass coin, rusty orange-painted hydraulic arm, rust orange dominant.'),
+ 'i-optics': item('a stubby brass and black telescopic gun sight with one big glowing cyan glass lens facing the viewer, cyan lens dominant.', 'm'),
+ 'i-servo': item('a bent mechanical robot elbow joint with a thick chrome piston and a mustard-yellow painted housing, mustard yellow dominant.'),
+ 'i-flak': item('three overlapping thick riveted steel armour plates like fish scales, dented by shrapnel, cold steel-blue dominant.', 'm'),
+ 'i-gyro': item('a brass gyroscope with two crossed rings around a spinning steel disc, polished brass and ivory dominant.'),
+ 'i-ticker': item('an old brass stock ticker machine under a glass dome with a long curl of blank ivory paper tape coming out, ivory and brass dominant.'),
+ 'i-nanites': item('a corked glass vial full of glowing rose-red fluid with a few tiny round metal beetle robots crawling on it, rose-red dominant.', 'g'),
+ 'i-fusion': item('two half-spheres of dark metal pressed together by a brass clamp with a blazing violet energy seam between them, violet dominant.', 'g'),
+ 'i-reactor': item('a small ring-shaped reactor of dark iron and gold with a blazing golden sun-like core in the middle, gold dominant.', 'm'),
+ 'i-uplink': item('a military field radio backpack with a round dish antenna and a tall whip aerial, one red lamp, olive and gold dominant.', 'm'),
+ 'i-heart': item('a mechanical heart-shaped engine of red enamelled metal with brass pipes and rivets, a warm glow in a round window, cadmium red dominant.', 'g'),
+ # ---- base upgrades (UPS in game.src.html) ----
+ 'b-cap': item('a squat half-round corrugated steel army barracks hut with a sandbag front and a warm lit doorway, olive green dominant.', 'm'),
+ 'b-energy': item('a tall round power reactor tower with thick pipes and a glowing sickly yellow-green round window, yellow-green and iron dominant.'),
+ 'b-spins': item('a heavy polished steel slot-machine lever arm with a big glossy red ball knob on a round brass hub, red and steel dominant.', 'g'),
+ 'b-slots': item('a wooden and steel equipment shelf rack with three thick shelves holding a shell, a gas mask and a tool box, ochre brown dominant.'),
+ 'b-nudge': item('a chunky electric motor with copper windings driving one large slot reel drum with blank ivory cells, copper and ivory dominant.'),
+ 'b-start': item('a wooden supply crate with rope straps hanging under a full ivory and red striped parachute, ivory dominant.'),
+ 'b-cores': item('a round brass socket mount bolted to a steel plate, empty glowing teal ring inside, heavy bayonet clamps, brass and teal dominant.', 'm'),
+ # ---- faction insignia (CLANS in game.src.html; the enamel is each faction's colour there) ----
+ 'f-bastion': emblem('Shape: a broad fortress shield. Symbol: a crenellated castle tower. Mustard-gold enamel (#e0b04a) and dark iron.'),
+ 'f-gang': emblem('Shape: a jagged circular saw blade. Symbol: a snarling junk-metal skull with a bolt for one eye. Burnt orange-red enamel (#e8704a) and rusty iron.'),
+ 'f-signal': emblem('Shape: a pointed hexagon. Symbol: a radio mast with three thick lightning bolts bursting from it. Sky-blue enamel (#5cc0e8) and steel.', 'm'),
+ 'f-reserve': emblem('Shape: a wide rounded shield with two small wings. Symbol: a thick upward double chevron above a steel helmet. Sea-teal enamel (#3fc9a0) and ivory.', 'm'),
+ 'f-arc': emblem('Shape: a round porthole with four small prongs. Symbol: a glowing electric arc between two electrode balls. Pink-rose enamel (#f07ad0) and dark copper.'),
+ 'f-blacklist': emblem('Shape: a narrow downward-pointing dagger-like kite. Symbol: a hooded eye crossed by one diagonal slash. Crimson enamel (#e2506e) and black iron.'),
+ 'f-reclaim': emblem('Shape: a cog gear. Symbol: a robot hand reaching up out of the ground. Pale moss-lime enamel (#9bd36a) and dark tarnished bronze.', 'm'),
+ 'f-relief': emblem('Shape: a round medal with a scalloped edge. Symbol: a thick plain wrench crossed over a lit oil lamp. Aged ivory enamel (#efe6c8) and brass.'),
+ 'f-foundry': emblem('Shape: a squat anvil-topped square plate. Symbol: a hammer striking a glowing ingot with sparks. Pale steel blue-grey enamel (#b9c6d8), one small orange glow.', 'm'),
+ 'f-blackbox': emblem('Shape: a tilted cube-like hexagon. Symbol: a sealed black cube with a glowing violet power ring on its face. Violet enamel (#b78cff) and black iron.', 'g'),
  # ---- cabinet ----
  'cabinet-steel': dict(kind='bg', ar='3:4', w=800, prompt=STYLE +
    'A flat front-facing panel texture of a battered military slot machine cabinet body made of dark gunmetal and charcoal-grey steel plates: '

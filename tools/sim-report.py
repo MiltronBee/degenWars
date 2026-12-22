@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Win rates of the scripted players over many runs, per profile and level, through the headless sim (?sim=1, tools/sim-run.mjs).
 #
-#   python3 tools/sim-report.py                      # 1000 runs each of expert, novice and rookie, level 1, depth 30, Sponsor Iron Bastion
+#   python3 tools/sim-report.py                      # 1000 runs each of expert, novice and rookie, level 1, depth 30
 #   python3 tools/sim-report.py --levels 1 2 3       # every theme: level 1 Mother Rot, 2 the Overlord, 3 the Juggernaut
 #   python3 tools/sim-report.py --page old.html      # another build (keep it in the project root: the page loads its scripts and art by relative path)
 #   python3 tools/sim-report.py --pin off            # the scripted players never use the Pin (to measure it)
@@ -23,7 +23,7 @@ ap.add_argument('--n', type=int, default=1000)
 ap.add_argument('--depth', type=int, default=30)
 ap.add_argument('--chunk', type=int, default=50)
 ap.add_argument('--tabs', type=int, default=24)
-ap.add_argument('--sponsor', default='bastion', help="the home screen's default; 'none' for no Sponsor")
+ap.add_argument('--fac', choices=['auto', 'on', 'off'], default='auto', help="pick 2★ classes by faction; auto: the expert does, the others don't")
 ap.add_argument('--pin', choices=['on', 'off'], default='on')
 ap.add_argument('--bal', default=None, help='JSON: BAL overrides for dwSim.run')
 ap.add_argument('--foes', default=None, help='JSON: enemy overrides for dwSim.run')
@@ -31,7 +31,8 @@ ap.add_argument('--json', default=None)
 a = ap.parse_args()
 
 def job(L, sk, n):
-    j = {'level': L, 'depth': a.depth, 'n': n, 'skill': sk, 'sponsor': None if a.sponsor == 'none' else a.sponsor}
+    j = {'level': L, 'depth': a.depth, 'n': n, 'skill': sk}
+    if a.fac != 'auto': j['fac'] = a.fac == 'on'
     if a.pin == 'off': j['pin'] = False
     if a.bal: j['bal'] = json.loads(a.bal)
     if a.foes: j['foes'] = json.loads(a.foes)
@@ -61,7 +62,7 @@ for (L, sk), r in zip(keys, out):
 
 marks = [w for w in (5, 10, 15, 20, 25, 30) if w <= a.depth]
 for L in a.levels:
-    print(f"\nLevel {L}, depth {a.depth}, Sponsor {a.sponsor}, Pin {a.pin}" + (f", bal {a.bal}" if a.bal else '') + (f", foes {a.foes}" if a.foes else ''))
+    print(f"\nLevel {L}, depth {a.depth}, factions {a.fac}, Pin {a.pin}" + (f", bal {a.bal}" if a.bal else '') + (f", foes {a.foes}" if a.foes else ''))
     print(f"{'profile':8s} {'runs':>5s} {'clear':>6s}  " + ' '.join(f"{'w'+str(w)+' win':>8s}" for w in marks) + '   ' + ' '.join(f"{'reach w'+str(w):>9s}" for w in (10, 20, 30) if w <= a.depth))
     for sk in a.skills:
         t = tot[(L, sk)]; n = t['n']

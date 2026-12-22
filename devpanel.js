@@ -105,7 +105,7 @@
       cur = null; const R = D.R; if (!LOG.on || !R) return;
       const st = new Map(); for (const f of [...F.P, ...F.E]) st.set(f, { ai: 0, sw: 0, hi: 0, hd: 0, ho: 0, dd: 0, k: 0, die: null, first: null });
       const mode = R.cq ? (F.pvp ? 'pvp' : 'conquest') : 'story', w = R.cq && R.cq.tw || R.wave; // Conquest: the territory's wave (R.wave counts turns there)
-      cur = { F, st, mode, test: test || !!R.sandbox, at: Date.now(), run: runId(R), lvl: R.level, depth: R.depth, wave: w, turn: R.turn, sponsor: R.sponsor || null,
+      cur = { F, st, mode, test: test || !!R.sandbox, at: Date.now(), run: runId(R), lvl: R.level, depth: R.depth, wave: w, turn: R.turn,
         kind: D.isBoss(w) ? 'boss' : D.isElite(w) ? 'elite' : 'normal', lives: R.lives, assist: +(+F.assist || 1).toFixed(2),
         energy: R.energy, credits: R.credits, items: (R.items || []).map(id => id + (R.ilv && R.ilv[id] > 1 ? ':' + R.ilv[id] : '')), cores: (R.cores || []).slice(),
         did: turn, eh: {}, ph: {}, bh: {}, kh: [], ke: [], ka: [], eAim: 0, eHit: 0, pAim: 0, pHit: 0, lost: 0, oneShotP: 0 };
