@@ -1290,9 +1290,9 @@ b.imp .ii{margin-right:4px}
 .btgt{font-size:12px;color:#9c8a6e}.btgt b{color:#e9dcc0}
 .tgem{display:inline-block;width:11px;height:11px;flex:none;margin:0 4px;transform:rotate(45deg);border-radius:2px;background:var(--ic);box-shadow:0 0 7px var(--ic)}
 .owntag .tgem{width:8px;height:8px;margin:0 6px 0 2px;vertical-align:0}
-.islot.own{min-height:38px;padding:4px 10px;border-color:color-mix(in srgb,var(--ic) 40%,#4d3c29)}.islot.own .ii{width:28px;height:28px}.islot.own.lock{min-height:30px;border-color:#3a2d20}
+.islot.own{min-height:38px;padding:4px 10px;border-color:color-mix(in srgb,var(--ic) 40%,#4d3c29)}.islot.own .ii{width:32px;height:32px;object-fit:contain}.islot.own.lock{min-height:30px;border-color:#3a2d20}
 .itile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:8px 4px;border-radius:10px;background:#1d1611;border:1px solid #4d3c29;color:var(--ink);font:inherit;cursor:help;text-align:center}
-.itile .ii{width:26px;height:26px}.itile .lk{width:20px;height:20px;color:#7d6c55}
+.itile .ii{width:36px;height:36px;object-fit:contain}.itile .lk{width:20px;height:20px;color:#7d6c55}
 .itile .dot{width:16px;height:16px;border-radius:50%;background:var(--ic);box-shadow:0 0 8px var(--ic)}.itile .dot.sig{background:#ffd23f;box-shadow:0 0 10px #ffb43f}
 .itile b{font-size:13px;line-height:1.15}.itile small{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
 .itile.own{border:2px solid var(--ic);background:linear-gradient(color-mix(in srgb,var(--ic) 16%,#1d1611),#1d1611)}.itile.own b{color:var(--ic)}
@@ -1309,7 +1309,7 @@ b.imp .ii{margin-right:4px}
 .givecard .impg{font:700 13.5px/1.2 'Chakra Petch',sans-serif;color:var(--ic)}
 .owntag{position:absolute;left:calc(var(--fx) * 100%);top:calc(var(--hy) * 100% - 4px);transform:translate(-50%,-100%);z-index:6;pointer-events:none;white-space:nowrap;width:max-content;
  padding:2px 8px;border-radius:999px;background:rgba(16,12,9,.88);border:1px solid var(--ic);color:var(--ic);font:700 12px/1.3 'Chakra Petch',sans-serif;animation:owntag 2.2s ease-out both;animation-delay:var(--od,0ms)}
-.owntag .ii{width:13px;height:13px;margin-right:3px;vertical-align:-2px}
+.owntag .ii{width:18px;height:18px;object-fit:contain;margin-right:4px;vertical-align:-4px}
 @keyframes owntag{0%{opacity:0;transform:translate(-50%,-80%)}12%{opacity:1;transform:translate(-50%,-100%)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-120%)}}
 @media(prefers-reduced-motion:reduce){.owntag{animation:none}}
 .info .imps{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:3px}
@@ -1681,6 +1681,9 @@ const hasTrait=(u,id)=>traits(u).some(x=>x.id===id);
 const impLine=k=>`<svg class="ii" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IMPRINT[k].ico}</svg>`; // line icon: nameplates (10 px), and the fallback
 const impIcon=k=>`<img class="ii" src="art/m-${k}.webp" alt="" draggable="false" data-k="${k}" onerror="this.outerHTML=dwImpLine(this.dataset.k)">`; // painted (tools/gen-art.py m-*)
 window.dwImpLine=impLine;
+// painted trait (t-*) and ability (a-<troop>, a-sig: signature) icons, all cut from one sheet (tools/gen-art.py --sheet); fallback: the gem or dot
+const traitIcon=id=>`<img class="ii" src="art/t-${id}.webp" alt="" draggable="false" onerror="this.outerHTML='<i class=tgem></i>'">`;
+const abIcon=k=>`<img class="ii" src="art/a-${k}.webp" alt="" draggable="false" onerror="this.outerHTML='<i class=dot></i>'">`;
 const CRIT_MUL=2; // a crit's damage (Deadeye imprint)
 const ROMAN=['','I','II','III','IV','V'];
 // Absorb LV (u.ax): one level per point a donor gives, no diminishing (see BAL.absorb)
@@ -3619,15 +3622,15 @@ function inspBody(u){const P=pathOf(u),n=impSlots(u),ks=Object.keys(u.imp||{});
  const slot=i=>{const k=ks[i];if(!k)return `<div class="islot empty"><span>Empty slot · absorb a unit to fill it</span></div>`;
   return impSlotHTML(k,u.imp[k])};
  const ts=traits(u),own=i=>{const x=ts[i];if(!x)return `<div class="islot own lock">${LOCK}<span>Locked · a new trait at ${'★'.repeat(i+1)}</span></div>`;
-  const T=TRAIT[x.id];return `<div class="islot own" style="--ic:${TCOL[T.t]}"><i class="tgem"></i><div class="grow"><b>${T.n}${T.t?` <em>${TNAME[T.t]}</em>`:''}</b><small>${tdesc(x,u)}</small></div>${T.v?`<span class="pips" title="value roll ${x.r+1} of 5">${[0,1,2,3,4].map(j=>`<i class="${j<=x.r?'on':''}"></i>`).join('')}</span>`:''}</div>`};
+  const T=TRAIT[x.id];return `<div class="islot own" style="--ic:${TCOL[T.t]}">${traitIcon(x.id)}<div class="grow"><b>${T.n}${T.t?` <em>${TNAME[T.t]}</em>`:''}</b><small>${tdesc(x,u)}</small></div>${T.v?`<span class="pips" title="value roll ${x.r+1} of 5">${[0,1,2,3,4].map(j=>`<i class="${j<=x.r?'on':''}"></i>`).join('')}</span>`:''}</div>`};
  const B=BASEAB[u.type],t3=P?P.t3:null;
  return `<div class="plabel"><span>Absorbed imprints</span><span>${ks.length}/${n} in use · ${GRADE[u.g||0]} ${n} slot${n>1?'s':''}</span></div><div class="insp-slots">${Array.from({length:Math.max(n,ks.length)},(_,i)=>slot(i)).join('')}</div>
   <div class="plabel"><span>Traits</span><span>${ts.length}/3</span></div><div class="insp-slots">${own(0)}${own(1)}${own(2)}</div>
   <div class="plabel"><span>Abilities</span></div><div class="insp-own">
-  ${TREES[u.type]&&TREES[u.type].trait?`<button class="itile" style="--ic:${UNITS[u.type].c};grid-column:1/-1"><i class="dot"></i><b>${B.n}</b><small>Troop trait · every star</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>`:''}
-  ${TREES[u.type]&&TREES[u.type].base?(P?`<button class="itile" style="--ic:${UNITS[u.type].c}"><i class="dot"></i><b>${P.n}</b><small>Class ability</small><span class="tip"><b>${P.n}</b>: ${P.d}</span></button>`:`<button class="itile locked">${LOCK}<b>No ability</b><small>Class ability · at ★★</small><span class="tip">Abilities start at 2★: pick a class.</span></button>`)
-   :`<button class="itile" style="--ic:${UNITS[u.type].c}"><i class="dot"></i><b>${B.n}</b><small>Base ability</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>`}
-  <button class="itile ${u.lvl<3?'locked':''}">${u.lvl<3?LOCK:'<i class="dot sig"></i>'}<b>${t3||'Signature'}</b><small>${u.lvl<3?'Signature · at ★★★':'Class signature'}</small><span class="tip">${t3?`<b>${t3}</b>: ${SIG[t3]}`:'Its 2★ class decides its 3★ form and signature.'}</span></button></div>
+  ${TREES[u.type]&&TREES[u.type].trait?`<button class="itile" style="--ic:${UNITS[u.type].c};grid-column:1/-1">${abIcon(u.type)}<b>${B.n}</b><small>Troop trait · every star</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>`:''}
+  ${TREES[u.type]&&TREES[u.type].base?(P?`<button class="itile" style="--ic:${UNITS[u.type].c}">${abIcon(u.type)}<b>${P.n}</b><small>Class ability</small><span class="tip"><b>${P.n}</b>: ${P.d}</span></button>`:`<button class="itile locked">${LOCK}<b>No ability</b><small>Class ability · at ★★</small><span class="tip">Abilities start at 2★: pick a class.</span></button>`)
+   :`<button class="itile" style="--ic:${UNITS[u.type].c}">${abIcon(u.type)}<b>${B.n}</b><small>Base ability</small><span class="tip"><b>${B.n}</b>: ${B.d}</span></button>`}
+  <button class="itile ${u.lvl<3?'locked':''}">${u.lvl<3?LOCK:abIcon('sig')}<b>${t3||'Signature'}</b><small>${u.lvl<3?'Signature · at ★★★':'Class signature'}</small><span class="tip">${t3?`<b>${t3}</b>: ${SIG[t3]}`:'Its 2★ class decides its 3★ form and signature.'}</span></button></div>
   ${TREES[u.type]?`<div class="plabel"><span>Evolution</span><span>${treeName(u.type,u.g)} tree</span></div>${evoTree(u.type,u.g,{p:u.lvl>=2&&u.p[0]!=null?u.p[0]:null,lv:u.lvl})}`:''}`}
 function renderInspect(u){const sc=$('.slotcol'),box=$('#insp');if(!sc||!box)return;const on=!!u;
  sc.classList.toggle('inspecting',on);$('.game')?.classList.toggle('inspecting',on);
@@ -3664,7 +3667,7 @@ function giveCard(u,html){const fl=$('#field');let c=fl&&fl.querySelector(':scop
 const OT={};
 function applyOwnTags(){const now=performance.now();for(const id in OT){const dt=now-OT[id];if(dt>2200){delete OT[id];continue}
  const u=R.army.find(x=>x.id===+id),el=unitEl(id);if(!u||!el||el.querySelector('.owntag'))continue;const x=traits(u)[0];if(!x)continue;const T=TRAIT[x.id];
- el.insertAdjacentHTML('beforeend',`<div class="owntag" style="--ic:${TCOL[T.t]};--od:${-Math.round(dt)}ms">${u.g?`<b style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()} ${UNITS[u.type].n.toUpperCase()}</b> · `:''}<i class="tgem"></i>${T.n}</div>`);
+ el.insertAdjacentHTML('beforeend',`<div class="owntag" style="--ic:${TCOL[T.t]};--od:${-Math.round(dt)}ms">${u.g?`<b style="color:${GLIT[u.g]}">${GRADE[u.g].toUpperCase()} ${UNITS[u.type].n.toUpperCase()}</b> · `:''}${traitIcon(x.id)}${T.n}</div>`);
  setTimeout(()=>unitEl(id)?.querySelector('.owntag')?.remove(),2200-dt)}}
 // a troop takes a new form (its class at 2★, its 3★ form): the owner (2026-12-21) saw the model change with no effect at all.
 // It waits (1.5 s at most) for the new form's sheet, then plays on its spot; renderField re-applies it, like the beams.

@@ -254,6 +254,52 @@ JOBS = {
    'a round tarnished brass hub mount at the bottom, topped with a big glossy blood-red ball knob. Tall and thin, vertical.' + chroma('m') + NOTXT),
 }
 
+# ---- one image, many icons: a grid the script cuts into art/<name>.webp (owner 2026-12-22: one generation, not one per icon) ----
+# traits t-* in their tier's colour, a-<troop> its ability, a-sig the 3-star signature. Cells in reading order.
+SHEET = [
+ ('t-opening', 'one big ivory artillery shell with a brass tip'), ('t-cleanup', 'an ivory push broom head sweeping'), ('t-failsafe', 'an ivory heart-shaped steel plate with a crack bolted shut'),
+ ('t-spare', 'one ivory gear with a wrench across it'), ('t-combatlog', 'an ivory open notebook with bold tally marks'), ('t-opportunist', 'an ivory dagger pointing down into a crack'),
+ ('t-bounty', 'one ivory and brass coin with a bullet hole'), ('t-killhaste', 'a teal skull with speed streaks behind it'), ('t-overclock', 'a teal pressure gauge with its needle in the red'),
+ ('t-dmgctl', 'a teal broken shield with a flame rising from it'), ('t-warmup', 'a teal thermometer bulb with a small flame'), ('t-avenger', 'a teal broken sword planted upright in a small mound'),
+ ('t-fieldrepair', 'a teal thick medical cross made of riveted steel'), ('t-lucky', 'a teal four-leaf clover made of metal'), ('t-lone', 'one single teal wolf head in profile'),
+ ('t-hunter', 'a teal crosshair ring with a claw mark in it'), ('t-rapidfire', 'three teal bullets side by side'), ('t-siege', 'a teal squat mortar cannon on two braced legs'),
+ ('t-adaptive', 'a gold shield split in two halves, one bright and one dark'), ('t-elitehunter', 'a gold trophy horned demon skull'), ('t-bosskiller', 'a gold crown pierced by a sword'),
+ ('t-versatile', 'a gold sword crossed with a gold rifle'), ('a-soldier', 'an olive-green army helmet seen from the side'), ('a-lancer', 'a steel-blue tower shield with a lance behind it'),
+ ('a-sniper', 'a dark violet rifle scope with a glowing lens'), ('a-hacker', 'a glowing cyan energy orb held in a brass claw'), ('a-drone', 'an orange mechanical wasp seen from above'),
+ ('a-commander', 'a red officer cap with a brass star'), ('a-outrider', 'a rust-red spiked motorcycle wheel'), ('a-sig', 'one big bright golden five-pointed star medal'),
+]
+COLS, ROWS = 6, 5
+SHEET_JOB = dict(ar='5:4', prompt=STYLE + f'A sheet of exactly {COLS * ROWS} separate small painted game icons in a strict even grid of {COLS} columns and {ROWS} rows, '
+    'every icon the same size, centred in its own invisible cell, with a wide empty gap of background between neighbours; icons never touch or overlap and no lines are drawn between them. '
+    'Each icon is one single bold object with a chunky simple silhouette, readable at 24 pixels, very thick shapes, no small details, strong light-dark contrast, bright against a dark panel, '
+    'thick dark outline brushwork, warm light from the upper left, no plate or circle behind it, all in one matching style. In reading order, left to right, row by row: '
+    + ' '.join(f'Row {r + 1}: ' + '; '.join(f'({c + 1}) {SHEET[r * COLS + c][1]}' for c in range(COLS)) + '.' for r in range(ROWS))
+    + chroma('m').replace('The subject is isolated, centred, fully inside the frame', 'Every icon is isolated, fully inside the frame') + NOTXT)
+
+def cut_sheet():
+    # each connected shape goes to the cell its centre falls in, so an icon a little off its cell isn't clipped
+    im = Image.open(SRC / 'traits-sheet.png').convert('RGB'); full = key_full(im, 'm'); a = np.asarray(full).copy()
+    q, H, W = 4, *a.shape[:2]  # shapes are found on a mask 4 times smaller (plain flood fill: scipy doesn't load on this machine)
+    h, w = -(-H // q), -(-W // q); pad = np.zeros((h * q, w * q), bool); pad[:H, :W] = a[..., 3] > 40
+    m = pad.reshape(h, q, w, q).any((1, 3)); lab = np.zeros((h, w), int); cell = [-1]
+    for y0, x0 in zip(*np.nonzero(m)):
+        if lab[y0, x0]: continue
+        n = len(cell); lab[y0, x0] = n; pts = [(y0, x0)]
+        for y, x in pts:
+            for v in range(max(0, y - 1), min(h, y + 2)):
+                for u in range(max(0, x - 1), min(w, x + 2)):
+                    if m[v, u] and not lab[v, u]: lab[v, u] = n; pts.append((v, u))
+        y, x = np.mean(pts, 0)
+        cell.append(int(y * ROWS / h) * COLS + int(x * COLS / w) if len(pts) > 4 else -1)
+        if len(pts) > 1.2 * w * h / COLS / ROWS: print('WARNING: icons touch near', int(x * q), int(y * q))
+    lab = np.kron(lab, np.ones((q, q), int))[:H, :W]; cell = np.array(cell)
+    own = cell[lab]
+    for i, (name, _) in enumerate(SHEET):
+        b = a.copy(); b[own != i, 3] = 0; ic = Image.fromarray(b); box = ic.getchannel('A').getbbox()
+        if not box: print('EMPTY', name); continue
+        ic = ic.crop(box); ic.thumbnail((112, 112), Image.LANCZOS); ic.save(ART / f'{name}.webp', quality=82, method=6)
+        print('cut', name, ic.size, flush=True)
+
 def gen(name, job, key):
     raw = SRC / f'{name}.png'
     body = {'contents': [{'role': 'user', 'parts': [{'text': job['prompt']}]}],
@@ -271,7 +317,8 @@ def gen(name, job, key):
         time.sleep(6 * (attempt + 1))
     print('FAILED', name, flush=True); return False
 
-def key_out(im, key):
+def key_out(im, key): return key_full(im, key, True)
+def key_full(im, key, crop=False):
     a = np.asarray(im.convert('RGB')).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     # sample actual bg colour from the border
@@ -294,6 +341,7 @@ def key_out(im, key):
     al = Image.fromarray((alpha * 255).astype(np.uint8))
     al = al.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))  # shave fringe, soften edge
     out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA'); out.putalpha(al)
+    if not crop: return out
     # drop speckle: zero alpha outside the bbox of significant mass
     A = np.asarray(al) > 40
     rows, cols = np.where(A.any(1))[0], np.where(A.any(0))[0]
@@ -344,6 +392,9 @@ def arg(flag):
     return set()
 
 if __name__ == '__main__':
+    if '--sheet' in sys.argv:  # python3 tools/gen-art.py --sheet : paints it only if tools/.src/traits-sheet.png is missing, then cuts
+        if (SRC / 'traits-sheet.png').exists() or gen('traits-sheet', SHEET_JOB, env('~/solSoccer/.env', 'ALT')): cut_sheet()
+        sys.exit()
     force, only = arg('--force'), arg('--only')
     names = [n for n in JOBS if not only or n in only]
     for n in force: (SRC / f'{n}.png').unlink(missing_ok=True)
