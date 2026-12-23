@@ -99,5 +99,19 @@ last two map rules. Those two came from simulated seasons: without them the enem
 The map's ☰ menu skips 8 hours or 1 day, or starts a new map. `?front=1` enters at once, `?front=new` starts over. Saved under
 `degenWars.front.v1`. All of it is `ft*` in game.src.html, on Conquest's map, camp and fights.
 
+## Repeatable fights (step 2, built 2026-12-23)
+The same fight always ends the same way: on any browser, at any frame rate or game speed, and in Node, where the server will run.
+- **Card:** `fightCard(seed)` holds everything a fight depends on as plain data: both armies (or the wave), items, cores, garrison
+  strength and a seed. `playCard(card)` fights it with no screen and returns `{won, t, sum}`; `sum` is a fingerprint of every fighter's
+  final HP and place. Both are on `window.dwFight`; `dwFight.last` is the last fight played on screen.
+- **What had to change:** the fight draws its chance from the seed (effects and sounds keep `Math.random`); it moves in fixed steps of 40 ms,
+  and the screen glides between steps; its sine, cosine, powers and distances are the game's own, because browsers round theirs differently;
+  a unit's traits are rolled before the card is taken, not inside the fight.
+- **In Node:** `tools/fight-engine.mjs` loads index.html's own script, so the server runs exactly the code the players run.
+- **Test:** `node tools/fight-test.mjs` (Node, Chrome, Firefox, and real fights on screen at 1x, 2x and 3x). Run it after touching a fight
+  rule, and bump `FIGHT_V`. Safari is not covered: it doesn't run on this machine.
+- **Log:** F1's battle log now keeps the card of the last 40 fights, so a fight in a log can be played again blow by blow.
+- **Difficulty:** the fixed step changes nothing measurable (level 1, novice without items: 22% at 16.7, 33, 40 and 50 ms).
+
 ## Next (not built)
-Repeatable fights (same seed, same result on server and browser), then the server with 5 to 10 invited people.
+The server, with 5 to 10 invited people.

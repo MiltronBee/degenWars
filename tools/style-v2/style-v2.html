@@ -2547,8 +2547,8 @@ function stats(u){
  for(const x of traits(u)){const m=TRAIT[x.id].s&&TRAIT[x.id].s(tv(x),u,tv(x,'v2'));if(!m)continue; // its traits
   if(m.hp)hp*=m.hp;if(m.atk)atk*=m.atk;if(m.cd)cd*=m.cd;if(m.dr)f.dr=1-(1-(f.dr||0))*(1-m.dr);if(m.f)Object.assign(f,m.f)}
  const ab=abBonus(u);if(ab){hp*=1+BAL.absorb.lv*ab;atk*=1+BAL.absorb.lv*ab} // Absorb LV past the star
- const ip=BAL.absorb.ip,IL=impLevels(u);for(const k in IL){const I=IMPRINT[k],l=IL[k]*ip;if(I.hp)hp*=1+I.hp*l;if(I.atk)atk*=1+I.atk*l;if(I.cd)cd*=Math.pow(I.cd,l);
-  if(I.dr)f.dr=1-(1-(f.dr||0))*Math.pow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l;
+ const ip=BAL.absorb.ip,IL=impLevels(u);for(const k in IL){const I=IMPRINT[k],l=IL[k]*ip;if(I.hp)hp*=1+I.hp*l;if(I.atk)atk*=1+I.atk*l;if(I.cd)cd*=pPow(I.cd,l);
+  if(I.dr)f.dr=1-(1-(f.dr||0))*pPow(1-I.dr,l);if(I.dodge)f.dodge=1-(1-(f.dodge||0))*(1-I.dodge*l);if(I.leech)f.leech=(f.leech||0)+I.leech*l;if(I.crit)f.crit=(f.crit||0)+I.crit*l;
   if(I.fx){f[I.fx]=ival(I,IL[k]);if(I.cnt)f[I.fx+'N']=cntOf(IL[k])}} // the graded imprints, by level
  if(u.lvl>=3&&P){f.sg=P.t3; // its 3★ class signature (SIG; read in battle as f.sg)
   if(f.sg==='Iron Wall')f.thorns=(f.thorns||0)+.15;if(f.sg==='Railmaster'){f.pierce=Math.max(f.pierce||0,.6);f.pierceN=(f.pierceN||0)+1}
@@ -2705,11 +2705,11 @@ function waveMul(L,w){
  const t=(L-1)%3,k=Math.min(2,Math.floor(w/10)),k0=L>1?BAL.ease.k2:BAL.ease.k,ez=k0+((BAL.ease.end??1)-k0)*Math.min(1,Math.max(0,(w-1)/(BAL.ease.until-1))),
   curve=w<=BAL.early[t].length?BAL.early[t][w-1]:(BAL.a+BAL.b*w+BAL.c*w*w)*BAL.theme[t]*ez,
   spike=isBoss(w)?BAL.boss[t][Math.min(2,w/10-1)]:isElite(w)?BAL.eliteWave[k]:1;
- const lv=Math.pow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)));
+ const lv=pPow(BAL.lvlStep,L-1)*(1+BAL.threat*baseLevels()*(1+BAL.tw*(w-1)));
  return curve*spike*((BAL.shape||[])[w-1]??1)*(1+(lv-1)*rampK(w))}
 // the wave's enemy count, and each enemy's stat scale: v5, more enemies and each weaker in proportion to the old count (drop.ref)
 const waveN=w=>Math.min(BAL.nMax,BAL.n0+Math.ceil(w*BAL.nPer));
-const tiltK=s=>Math.pow(Math.max(1,s),BAL.tilt||0); // BAL.tilt: an enemy's power moves from its attack to its HP as the waves grow
+const tiltK=s=>pPow(Math.max(1,s),BAL.tilt||0); // BAL.tilt: an enemy's power moves from its attack to its HP as the waves grow
 // v9 (2026-12-14): the wave's total follows the old count smoothly (R0[0] + w·R0[1], no ceil). With both counts rounded up, waves
 // 2, 4, 6 and 8 gave every enemy ×1.5, ×1.33, ×1.25 and ×1.2 (the old count stepped up there and the new one didn't): 4 of the owner's
 // 6 losses on 2026-12-14 were even waves, and wave 8 was the wall. Now the wave's total climbs evenly and an enemy moves ~±10% from wave to wave
@@ -4560,8 +4560,40 @@ function buy(k){const o=R.offers[k];if(!o||offerState(o)!=='ok')return;const p=o
 
 // ---------- BATTLE ----------
 let F=null;
+// ---- repeatable fights (2026-12-23, for the multiplayer server): the same card (armies, enemies, seed) always gives the same fight,
+// on any browser, screen or game speed, and in Node. Three rules keep it so, for everything from battleSetup to wallBreak and separate():
+//   1. chance comes from fRand/fRnd/fRr (the fight's seed), never Math.random; effects and sounds keep Math.random, never these
+//   2. the fight moves in steps of TICK ms; the screen draws in between (startBattle, drawFighters)
+//   3. no Math.sin/cos/pow/hypot/exp/log or **: browsers may round them differently. hyp, pSin, pCos and pPow use only + - * / and sqrt
+// tools/fight-test.mjs checks it. Change a fight rule: bump FIGHT_V, since older cards then play out differently.
+const TICK=40,FIGHT_V=1;
+let fRand=Math.random;
+const fRnd=n=>Math.floor(fRand()*n),fRr=(a,b)=>a+fRand()*(b-a),newSeed=()=>Math.floor(Math.random()*4294967296);
+const hyp=(x,y)=>Math.sqrt(x*x+y*y);
+function pSin(x){const T=6.283185307179586;x-=T*Math.round(x/T);if(x>1.5707963267948966)x=3.141592653589793-x;else if(x<-1.5707963267948966)x=-3.141592653589793-x;
+ const y=x*x;return x*(1-y/6*(1-y/20*(1-y/42*(1-y/72*(1-y/110*(1-y/156*(1-y/210*(1-y/272))))))))}
+const pCos=x=>pSin(x+1.5707963267948966);
+function pPow(a,b){if(b===0||a===1)return 1;if(a<=0)return 0; // the game only raises positive numbers
+ if(b===Math.floor(b)&&b>0&&b<64){let r=1;for(let i=0;i<b;i++)r*=a;return r}
+ let k=0;while(a>1.4142135623730951){a/=2;k++}while(a<.7071067811865476){a*=2;k--}
+ const u=(a-1)/(a+1),v=u*u;let L=0;for(let n=25;n>0;n-=2)L=L*v+1/n;L=(2*u*L+k*.6931471805599453)*b; // b × ln a
+ const m=Math.round(L/.6931471805599453),r=L-m*.6931471805599453;let e=1;for(let n=16;n>0;n--)e=1+e*r/n;
+ for(let i=0;i<m;i++)e*=2;for(let i=0;i>m;i--)e/=2;return e}
+// everything a fight depends on, as plain data, taken before it starts; playCard fights it with no screen; fightSum is its fingerprint
+// (a unit's traits are rolled the first time anyone reads them: read them here, or the fight itself would roll them)
+const fightCard=seed=>[...R.army,...(R.cq&&R.cq.gar&&R.cq.gar.army||[])].forEach(traits)||JSON.parse(JSON.stringify({v:FIGHT_V,seed,level:R.level,wave:R.wave,turn:R.turn,army:R.army,items:R.items,ilv:R.ilv||{},cores:R.cores,enemies:R.enemies,
+ cq:R.cq?{gar:R.cq.gar||null,gk:R.cq.gk||1,tw:R.cq.tw||0}:null}));
+const fightSum=f=>cyrb53([f.t,...[...f.P,...f.E].map(x=>x.hp+','+x.x+','+x.y)].join(';')).map(n=>n.toString(16).padStart(8,'0')).join('');
+function playCard(c){const keep={R,F,fRand};
+ try{const d=JSON.parse(JSON.stringify(c));R=Object.assign(freshRun(d.level,999),d);if(!d.cq)delete R.cq;F=battleSetup(d.seed);F.sim=1;let r=0;while(!(r=battleTick(TICK)));
+  return {won:r>0,t:F.t,sum:fightSum(F)}}
+ finally{R=keep.R;F=keep.F;fRand=keep.fRand}}
+let LASTF=null; // the last fight played on screen: its card and how it ended
+window.dwFight={card:fightCard,play:playCard,get last(){return LASTF},TICK,V:FIGHT_V,maths:{hyp,pSin,pCos,pPow}};
 // battleSetup/battleTick hold the fight rules with no DOM: startBattle draws them, the ?sim=1 balance sim runs them headless.
-function battleSetup(){
+// seed: the fight's chance (none: a fresh one). null: go on with the one running (a garrison built inside another setup)
+function battleSetup(seed=newSeed()){
+ if(seed!==null)fRand=mulberry(seed);
  const P=R.army.map(u=>Object.assign({u,k:skin(u),side:'P',x:u.x,y:u.y,immortal:!!(u.dev&&u.dev.immortal||UNITS[u.type].immortal),harmless:!!(u.dev&&u.dev.harmless),still:UNITS[u.type].still},stats(u),UMOVE[u.type]));
  for(const f of P)if(f.tSiege)f.rng*=f.tSiege; // Siege Mode
  // factions: Iron Bastion shield (below), Scrapper Gang, Arc Institute, Blacklist and Reserve Guard (hurt), Signal Corps and
@@ -4587,11 +4619,11 @@ function battleSetup(){
  if(scan)for(const e of E)e.maxHp=Math.max(1,Math.round(e.maxHp*(1-scan)));
  const P0=P.filter(f=>!f.orb),q=lanch(P0)/Math.max(1e-9,lanch(E)),k=assistK(q);
  if(k<1)for(const e of E){e.maxHp=Math.max(1,Math.round(e.maxHp*k));e.atk=e.atk&&Math.max(1,Math.round(e.atk*k));e.s*=k;if(e.heal)e.heal=Math.max(1,Math.round(e.heal*k))}
- for(const f of [...P,...E]){f.hp=f.maxHp;f.tm=Math.random()*f.cd*.5}
+ for(const f of [...P,...E]){f.hp=f.maxHp;f.tm=fRand()*f.cd*.5}
  for(const f of P)if(f.sh0)f.shd=Math.round(f.maxHp*f.sh0); // Iron Bastion
  for(const a of P)if(a.sg==='Architect')P.filter(x=>x!==a&&!x.orb).sort((x,y)=>dist(a,x)-dist(a,y)).slice(0,2).forEach(x=>x.shd=(x.shd||0)+Math.round(x.maxHp*.15)); // Architect (3★ signature)
  for(const e of E){if(e.warp){e.hid=1;e.x=FW+60}if(e.spawn)e.sp=e.spawn.first||e.spawn.every} // Lurkers wait out of sight; spawners start their clocks
- const o={P,E,t:0,q,assist:k,falls:0,miracle:CB.blackbox||0,relief:CB.relief||0,blitz:best('blitz'),scan};
+ const o={P,E,t:0,rand:fRand,q,assist:k,falls:0,miracle:CB.blackbox||0,relief:CB.relief||0,blitz:best('blitz'),scan};
  o.ts={P:o,E:{}}; // team state per side: the player's is F itself; a garrison's (Conquest PvP) gets its own
  if(R.cq&&R.cq.gar)cqArm(o); // Conquest: the territory's garrison takes the enemy side
  return o;
@@ -4605,9 +4637,9 @@ const healK=f=>1+(tsd(f.side).relief||0); // Relief Corps: every heal its army r
 // never below min; in full up to wave full, gone from wave fade (6: waves 1-5 only). A strong army (any expert) never triggers it. Not shown in the UI.
 const lanch=l=>l.reduce((s,f)=>s+f.maxHp,0)*l.reduce((s,f)=>s+(f.atk+(f.heal||0)*.5)/f.cd,0);
 function assistK(q){const A=BAL.assist;if(!A||SIM.probe||R.cq||R.level>1||R.wave>=A.fade||q>=A.q)return 1;
- const t=R.wave<=A.full?1:1-(R.wave-A.full)/(A.fade-A.full);return 1-t*(1-Math.max(A.min,Math.pow(q/A.q,A.pow)))}
+ const t=R.wave<=A.full?1:1-(R.wave-A.full)/(A.fade-A.full);return 1-t*(1-Math.max(A.min,pPow(q/A.q,A.pow)))}
 // one fixed step of the fight: 1 = player won, -1 = player lost (army down or BAL.fightMax timeout), 0 = still fighting
-function battleTick(dt){F.t+=dt;teamFx(dt);if(F.fog||F.empT)arenaTick();
+function battleTick(dt){fRand=F.rand;F.t+=dt;teamFx(dt);if(F.fog||F.empT)arenaTick();
  for(const f of [...F.P,...F.E])if(f.hp>0)step(f,dt);
  separate(F.P);separate(F.E);
  for(const sd of ['P','E']){const T=tsd(sd);if(T.miracle&&!T.mirUsed){const U=team(sd).filter(f=>!f.orb),up=U.filter(f=>f.hp>0);if(up.length===1&&U.length>1&&team(opp(sd)).some(f=>f.hp>0)){T.mirUsed=1;blackBox(U,T)}}}
@@ -4621,21 +4653,24 @@ function startBattle(){
  R.phase='battle';R.sel=null;R.blast=false;R.absorb=false;holdEnd();stopAttract();bus.emit('turn_end',{turn:R.turn});
  if(hasCore('oilcan')&&R.nudges>0){const e=Math.max(0,Math.min(4*R.nudges,bankCap()-R.energy));R.energy+=e;shownEnergy=R.energy;coreFire('oilcan',`${R.nudges} unused nudge${R.nudges>1?'s':''} · +${e} energy`)}
  R.sel=null;INSP=null;giveCard(null);PAUSE=false;BI=null;toastClear(); // the unit panel gives the Summoner back for the fight; BATTLE! clears the notices
- F=battleSetup();if(BLOG)BLOG.start(F,!!TEST);const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev&&e.enemy)Codex.unlock('encounter',e.t)});
+ const card=fightCard(newSeed());F=battleSetup(card.seed);F.card=card;if(BLOG)BLOG.start(F,!!TEST);const {P,E}=F;if(F.assist<1)bus.emit('assist',{k:+F.assist.toFixed(2),q:+F.q.toFixed(2)});mtab='field';render();scrollTo(0,0);E.forEach(e=>{if(!e.dev&&e.enemy)Codex.unlock('encounter',e.t)});
  for(const f of P){const t=f.u&&f.u.type;
   if(t==='commander'){play(sheetOf(f),'rally',{once:1});setTimeout(()=>floatTxt(f,'RALLY!','#b78cff'),250)}
   if(t==='hacker')play(sheetOf(f),'deploy',{once:1})}
- let last=performance.now();crShown=R.credits;shownEnergy=R.energy; // the HUD counters count up from here as coins and cells land
+ let last=performance.now(),acc=0;crShown=R.credits;shownEnergy=R.energy; // the HUD counters count up from here as coins and cells land
  const loop=now=>{if(!F)return;if(now<HS.until||PAUSE){last=now;if(F._cv!==CAM.v){F._cv=CAM.v;drawFighters()}return requestAnimationFrame(loop)} // hitstop or the tactical pause: the fight holds (the camera may still ease or snap: fighters follow it)
-  const dt=Math.min(50,now-last)*speed;last=now;
-  if(!RCS)snapRects();let res;try{res=battleTick(dt);camFollow(now);drawFighters()}finally{RCS=null} // positions read once, up front (tick); the camera keeps every fighter in view
+  acc+=Math.min(50,now-last)*speed;last=now; // time owed to the fight: paid in whole TICKs, so frame rate and speed never change it
+  if(!RCS)snapRects();let res=0;try{while(!res&&acc>=TICK){acc-=TICK;res=tickDrawn();if(HS.until>now)break}F.al=res?1:Math.min(1,acc/TICK);camFollow(now);drawFighters()}finally{RCS=null} // positions read once, up front (tick); the camera keeps every fighter in view
   if(BI&&now-BIt>250){BIt=now;biLive()} // the battle panel's live block, 4 times a second (it writes outside the field)
   if(res>0)return endWave(true);if(res<0)return endWave(false);
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
 }
+// a step of the fight on screen: where everyone stood before it, so drawFighters can glide between steps (a blink or a reel-in jumps)
+function tickDrawn(){const L=[...F.P,...F.E];for(const f of L){f.x0d=f.x;f.y0d=f.y}const r=battleTick(TICK);
+ for(const f of L)if(Math.abs(f.x-f.x0d)+Math.abs(f.y-f.y0d)>6){f.x0d=f.x;f.y0d=f.y}return r}
 const alive=a=>a.filter(f=>f.hp>0);
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const dist=(a,b)=>hyp(a.x-b.x,a.y-b.y);
 const closest=(f,l)=>l.reduce((b,x)=>!b||dist(f,x)<dist(f,b)?x:b,null);
 function step(f,dt){
  if(f.still&&f.side==='P'){f.moving=0;return} // your Training Dummy (dev panel) only stands there
@@ -4655,11 +4690,11 @@ if(f.enemy&&eAct(f,dt))return; // enemy abilities: warp, spawn, orbit; stationar
  f.tm=Math.min(f.cd,f.tm+dt*(f.sig?1+f.sig*(tsd(f.side).sigDown?.5:1):1)*sl*hs*teamHaste(f)); // Signal Corps: faster, and half of it once one of its units has fallen
  let tgt=null,heal=false;
  if(f.orb==='patch'){const h=friends.filter(a=>!a.orb&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
-  if(h.length){tgt=h[0];heal=true}else{const o=f.owner,d=Math.hypot(o.x+3-f.x,o.y-4-f.y);f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(o.x+3-f.x)/d*m;f.y+=(o.y-4-f.y)/d*m}return}}
+  if(h.length){tgt=h[0];heal=true}else{const o=f.owner,d=hyp(o.x+3-f.x,o.y-4-f.y);f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(o.x+3-f.x)/d*m;f.y+=(o.y-4-f.y)/d*m}return}}
  if(f.role==='heal'){const h=friends.filter(a=>a!==f&&!a.hid&&a.hp<a.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);if(h.length){tgt=h[0];heal=true}}
  // a healer with no weapon (Repair Bot) and nobody to mend keeps just behind its own front line
  if(!tgt&&f.heal&&!f.atk){const o=friends.filter(a=>a!==f&&!a.hid&&!a.still);if(!o.length){f.moving=0;return}
-  const fr=f.side==='E'?o.reduce((a,b)=>b.x<a.x?b:a):o.reduce((a,b)=>b.x>a.x?b:a),gx=fr.x+(f.side==='E'?10:-10),gy=fr.y,d=Math.hypot(gx-f.x,gy-f.y);
+  const fr=f.side==='E'?o.reduce((a,b)=>b.x<a.x?b:a):o.reduce((a,b)=>b.x>a.x?b:a),gx=fr.x+(f.side==='E'?10:-10),gy=fr.y,d=hyp(gx-f.x,gy-f.y);
   f.moving=d>1.5;if(d>1.5){const m=Math.min(d,f.spd*dt/1000);f.x+=(gx-f.x)/d*m;f.y+=(gy-f.y)/d*m}return}
  if(!tgt&&f.leap&&!f.leapt){if(!(f.lk&&f.lk.hp>0&&!f.lk.hid))f.lk=foes.reduce((m,a)=>!m||(f.side==='P'?a.x>m.x:a.x<m.x)?a:m,null);tgt=f.lk} // Valkyrie: the rearmost enemy, at a leap
  if(!tgt&&(f.enemy||F.pvp)&&!f.notaunt){const tz=foes.filter(a=>a.taunt);if(tz.length)tgt=closest(f,tz)}
@@ -4678,7 +4713,7 @@ if(f.tm<f.cd)return;f.tm=0;
  // damage bonuses: Outrider charge (first blow), heavy every 4th blow, Commander aura nearby
  // big = the game's "critical" blows (charge and heavy): they get hitstop, camera shake and a big number
  let mul=1,big=0;const t=f.u&&f.u.type;
- if(f.sureCrit||f.crit&&Math.random()<f.crit||f.sg==='Collector'&&tgt.hp<tgt.maxHp*.5||f.crit3&&f.na%3===0){f.sureCrit=0;mul*=CRIT_MUL;big=2} // + Collector: a sure crit on a target under half HP // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
+ if(f.sureCrit||f.crit&&fRand()<f.crit||f.sg==='Collector'&&tgt.hp<tgt.maxHp*.5||f.crit3&&f.na%3===0){f.sureCrit=0;mul*=CRIT_MUL;big=2} // + Collector: a sure crit on a target under half HP // Deadeye imprint: a crit (big 2: the crit number and sound, no hitstop or shake)
  if(f.charge&&!f.charged){f.charged=1;mul*=f.charge;big=1;floatTxt(f,'CHARGE!','#ff8a4c')}
  else if((t==='outrider'||t==='commander')&&!f.noHeavy&&f.na%4===0){mul*=1.6;big=1}
  else if(f.heavy4&&f.na%4===0){mul*=f.heavy4;big=1} // Steamhammer
@@ -4742,7 +4777,7 @@ function procs(f,tgt,foes,A){
  if(f.sg==='Meteor'&&!f.metDone){f.metDone=1;floatTxt(tgt,'METEOR',BURN_C);ringAt(tgt,BURN_C,100);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)hurt(a,a===tgt?A:A*2,sd,f,0)} // Meteor: its first blow, 200% to all within 8 m
  if(f.sg==='Skyfall'&&f.na%5===0){floatTxt(tgt,'SKYFALL',CLANS.blackbox.c);ringAt(tgt,CLANS.blackbox.c,90);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)hurt(a,A*1.2,sd,f,0)} // Skyfall: every 5th blow
  if(f.sg==='Tempest'&&f.na%5===0){floatTxt(f,'TEMPEST',CLANS.blackbox.c);ringAt(f,CLANS.blackbox.c,90);for(const a of foes)if(a.hp>0&&dist(a,f)<=8)hurt(a,A,sd,f,0)} // Tempest: every 5th blow
- if(f.sg==='Comet'&&!f.cmDone&&f.cx0!=null){f.cmDone=1;const dx=tgt.x-f.cx0,dy=tgt.y-f.cy0,L=Math.hypot(dx,dy)||1;floatTxt(f,'COMET TRAIL',GLIT[4]); // Comet: its run in leaves a crystal trail
+ if(f.sg==='Comet'&&!f.cmDone&&f.cx0!=null){f.cmDone=1;const dx=tgt.x-f.cx0,dy=tgt.y-f.cy0,L=hyp(dx,dy)||1;floatTxt(f,'COMET TRAIL',GLIT[4]); // Comet: its run in leaves a crystal trail
   for(const a of foes)if(a.hp>0){const u=((a.x-f.cx0)*dx+(a.y-f.cy0)*dy)/L;if(u>=0&&u<=L+4&&Math.abs((a.x-f.cx0)*dy-(a.y-f.cy0)*dx)/L<=5){ringAt(a,GLIT[4],40);hurt(a,A*.6,sd,f,0)}}}
  if(f.steam&&f.na%4===0){floatTxt(tgt,'STEAM','#d8e2ea');ringAt(tgt,'#d8e2ea',60);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=6){hurt(a,A*f.steam,sd,f,0);if(a.hp>0)a.blindT=Math.max(a.blindT||0,F.t+1000)}} // Steamknight: every 4th blow
  if(f.crush&&f.na%4===0&&tgt.hp>0&&!tgt.boss)stun(tgt,f.crush,'STUN'); // Crusher: its heavy blow stuns
@@ -4751,16 +4786,16 @@ function procs(f,tgt,foes,A){
  if(f.gemHp>0&&tgt.hp>0)hurt(tgt,A*f.gemini,sd,f,0); // Gemini: its reflection strikes with it
  if(f.sg==='Condor'&&f.na%3===0&&tgt.hp>0&&!tgt.boss)stun(tgt,1000,'MAGNET'); // Condor: every 3rd shot
  if(f.sg==='Leviathan'&&f.na%4===0){floatTxt(tgt,'BOMB RAIN','#e0e070');ringAt(tgt,'#e0e070',85);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)hurt(a,A*.6,sd,f,0)} // Leviathan: every 4th shot
- if(f.sg==='Thunderbolt'&&f.na%5===0){floatTxt(f,'MISSILES',GLIT[3]);const L=foes.filter(a=>a.hp>0&&!a.hid);for(let i=0;i<6&&L.length;i++){const a=L[rnd(L.length)];shot(f,a);hurt(a,A*.6,sd,f,0)}} // Thunderbolt: every 5th shot, 6 missiles
+ if(f.sg==='Thunderbolt'&&f.na%5===0){floatTxt(f,'MISSILES',GLIT[3]);const L=foes.filter(a=>a.hp>0&&!a.hid);for(let i=0;i<6&&L.length;i++){const a=L[fRnd(L.length)];shot(f,a);hurt(a,A*.6,sd,f,0)}} // Thunderbolt: every 5th shot, 6 missiles
  if(f.bounce){const o=foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt))[0];if(o){chainFx(tgt,o);hurt(o,A*f.bounce,sd,f,0)}} // Dragonfly: its shot refracts
  if(f.sg==='Starburst'&&f.na%4===0){floatTxt(f,'STARBURST',GLIT[4]);for(const a of foes.filter(a=>a.hp>0&&!a.hid).sort((a,b)=>dist(a,f)-dist(b,f)).slice(0,4)){chainFx(f,a);hurt(a,A*.7,sd,f,0)}} // Starburst: every 4th shot
- if(f.medusa&&tgt.hp>0&&!tgt.boss&&Math.random()<f.medusa)stun(tgt,600,'PARALYSED'); // Medusa
+ if(f.medusa&&tgt.hp>0&&!tgt.boss&&fRand()<f.medusa)stun(tgt,600,'PARALYSED'); // Medusa
  if(f.sg==='Howitzer'&&f.na%3===0){floatTxt(tgt,'CONCUSSION','#ffb347');ringAt(tgt,'#ffb347',60);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=6&&!a.boss)stun(a,600)} // Howitzer: every 3rd shot
  if(f.sg==='Kiln'&&f.na%4===0){floatTxt(tgt,'MOLTEN',BURN_C);ringAt(tgt,BURN_C,80);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8){hurt(a,A,sd,f,0);if(a.hp>0)ignite(a,A*.25,f)}} // Kiln: every 4th shot
  if(f.sg==='Whaler'&&f.na%3===0&&tgt.hp>0&&!tgt.boss){const fr=alive(team(sd)).filter(a=>!a.orb&&!a.fly);if(fr.length){const L=sd==='P'?fr.reduce((a,b)=>b.x>a.x?b:a):fr.reduce((a,b)=>b.x<a.x?b:a),gx=L.x+(sd==='P'?5:-5);
   if(sd==='P'?tgt.x>gx:tgt.x<gx){tgt.x=sd==='P'?Math.max(gx,tgt.x-14):Math.min(gx,tgt.x+14);stun(tgt,500,'REELED IN')}}} // Whaler: every 3rd shot reels the target toward our front line
  if(f.sg==='Stormcaller'&&f.na%4===0){floatTxt(tgt,'STORM',GLIT[3]);ringAt(tgt,GLIT[3],90);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=10){chainFx(tgt,a);hurt(a,A*.6,sd,f,0)}} // Stormcaller: every 4th shot
- if(f.sg==='Eclipse'&&f.na%5===0){const dx=tgt.x-f.x,dy=tgt.y-f.y,L=Math.hypot(dx,dy)||1;floatTxt(tgt,'ECLIPSE',GLIT[4]); // Eclipse: every 5th shot, a beam down the whole line
+ if(f.sg==='Eclipse'&&f.na%5===0){const dx=tgt.x-f.x,dy=tgt.y-f.y,L=hyp(dx,dy)||1;floatTxt(tgt,'ECLIPSE',GLIT[4]); // Eclipse: every 5th shot, a beam down the whole line
   for(const a of foes)if(a.hp>0){const u=((a.x-f.x)*dx+(a.y-f.y)*dy)/L;if(u>0&&Math.abs((a.x-f.x)*dy-(a.y-f.y)*dx)/L<=4){ringAt(a,GLIT[4],40);hurt(a,A*1.5,sd,f,0)}}}
  if(f.sg==='Aurora'&&f.na%4===0){ringAt(f,'#3ddc97',90);for(const a of alive(team(sd)))if(!a.orb&&a.hp<a.maxHp&&dist(a,f)<=10){const v=Math.min(a.maxHp-a.hp,Math.round(a.maxHp*.1*healK(a)));if(v>0){a.hp+=v;floatTxt(a,'+'+v,'#3ddc97')}}} // Aurora: every 4th shot heals
  if(f.split)for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=12).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,2)){chainFx(tgt,a);hurt(a,A*f.split,sd,f,0)} // Lumen: its beam splits
@@ -4768,20 +4803,20 @@ function procs(f,tgt,foes,A){
  if(f.pierce){const d0=dist(f,tgt);for(const a of foes.filter(a=>a!==tgt&&a.hp>0&&dist(f,a)>d0&&dist(a,tgt)<=14).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,f.pierceN))hurt(a,A*f.pierce,sd,f,0)} // Piercing Round
  if(f.chain){let fr=tgt;const hit=new Set([tgt]);for(let i=0;i<f.chainN;i++){const nx=foes.filter(a=>!hit.has(a)&&a.hp>0&&dist(a,fr)<=14).sort((a,b)=>dist(a,fr)-dist(b,fr))[0];
   if(!nx)break;hit.add(nx);chainFx(fr,nx);hurt(nx,A*f.chain,sd,f,0);fr=nx}} // Chain Spark
- if(f.barrage&&Math.random()<.12){floatTxt(tgt,'BARRAGE',GLIT[3]); // Barrage: the target and up to 3 enemies near it
+ if(f.barrage&&fRand()<.12){floatTxt(tgt,'BARRAGE',GLIT[3]); // Barrage: the target and up to 3 enemies near it
   for(const a of [tgt,...foes.filter(a=>a!==tgt&&a.hp>0&&dist(a,tgt)<=10).sort((a,b)=>dist(a,tgt)-dist(b,tgt)).slice(0,3)]){ringAt(a,GLIT[3],45);hurt(a,A*f.barrage,sd,f,0)}}
- if(f.dstorm&&Math.random()<.12){floatTxt(f,'DRILL STORM',GLIT[3]);ringAt(f,GLIT[3],110);for(const a of foes)if(a.hp>0&&dist(a,f)<=10)hurt(a,A*f.dstorm,sd,f,0)} // Drill Storm
+ if(f.dstorm&&fRand()<.12){floatTxt(f,'DRILL STORM',GLIT[3]);ringAt(f,GLIT[3],110);for(const a of foes)if(a.hp>0&&dist(a,f)<=10)hurt(a,A*f.dstorm,sd,f,0)} // Drill Storm
  if(tgt.hp<=0)return;
  if(f.sg==='Reaver'&&!(tgt.slowT>F.t&&tgt.slowK>.15)){tgt.slowK=.15;tgt.slowT=F.t+2000} // Reaver: what it hits attacks 15% slower
- if(f.bash&&Math.random()<.18)stun(tgt,f.bash*1000,'STUN'); // Shield Bash
- if(f.stasis&&Math.random()<.15){ringAt(tgt,'#9fe8ff',70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)stun(a,f.stasis*1000,a===tgt?'FROZEN':'')} // Stasis Round
- if(f.toxin&&Math.random()<.25){tgt.psn={until:F.t+3050,next:F.t+1000,dps:f.atk*f.toxin,src:f};floatTxt(tgt,'POISON','#9be04a')} // Toxin
- if(f.jamr&&Math.random()<.25){tgt.slowK=tgt.slowT>F.t?Math.max(tgt.slowK,f.jamr):f.jamr;tgt.slowT=F.t+3000;floatTxt(tgt,'SLOWED',GLIT[1])}} // Jam Rounds
+ if(f.bash&&fRand()<.18)stun(tgt,f.bash*1000,'STUN'); // Shield Bash
+ if(f.stasis&&fRand()<.15){ringAt(tgt,'#9fe8ff',70);for(const a of foes)if(a.hp>0&&dist(a,tgt)<=8)stun(a,f.stasis*1000,a===tgt?'FROZEN':'')} // Stasis Round
+ if(f.toxin&&fRand()<.25){tgt.psn={until:F.t+3050,next:F.t+1000,dps:f.atk*f.toxin,src:f};floatTxt(tgt,'POISON','#9be04a')} // Toxin
+ if(f.jamr&&fRand()<.25){tgt.slowK=tgt.slowT>F.t?Math.max(tgt.slowK,f.jamr):f.jamr;tgt.slowT=F.t+3000;floatTxt(tgt,'SLOWED',GLIT[1])}} // Jam Rounds
 // traits that act on a kill: Kill Haste, Field Repair (3 a battle), Bounty Chip; every kill counts for Combat Log
 function traitKill(f){if(f.u)f.u.kills=(f.u.kills||0)+1;
  if(f.tKH)f.khT=F.t+5000;
  if(f.tFR&&(f.frN||0)<3&&f.hp>0){f.frN=(f.frN||0)+1;const v=Math.min(f.maxHp-f.hp,Math.round(f.maxHp*f.tFR*healK(f)));if(v>0){f.hp+=v;floatTxt(f,'+'+v,'#3ddc97')}}
- if(f.tBounty&&f.side==='P'&&Math.random()<f.tBounty){R.credits++;floatTxt(f,'+1 CREDIT','#ffd23f')}}
+ if(f.tBounty&&f.side==='P'&&fRand()<f.tBounty){R.credits++;floatTxt(f,'+1 CREDIT','#ffd23f')}}
 // traits that change an attack's damage
 function traitMul(f,tgt,foes){let m=1;
  if(f.tOpen&&!f.opened){f.opened=1;m*=1+f.tOpen;floatTxt(f,'OPENING SALVO',TCOL[0])} // Opening Salvo
@@ -4815,8 +4850,8 @@ function teamFx1(dt,sd){const P=alive(team(sd)).filter(f=>!f.orb),T=tsd(sd);
   if(f.sg==='Enigma'&&F.t>=(f.enT??3000)){f.enT=F.t+15000;const E=alive(team(opp(sd))).filter(e=>!e.hid&&!e.boss&&!e.orb);if(E.length){const e=E.reduce((m,x)=>x.maxHp*(x.atk||1)>m.maxHp*(m.atk||1)?x:m);e.cfT=F.t+ENIGMA;chainFx(f,e);floatTxt(e,'HACKED',CLANS.blackbox.c)}} // Enigma: every 15 s
   if(f.sg==='Beacon'&&F.t>=(f.bcT??0)){f.bcT=F.t+12000;floatTxt(f,'BEACON',GLIT[4]);ringAt(f,GLIT[4],90);for(const x of P)if(dist(x,f)<=12)x.shd=Math.min(Math.round(x.maxHp*.3),(x.shd||0)+Math.round(x.maxHp*BEACON))} // Beacon: at the start, then every 12 s
   if(f.sg==='Constellation'&&F.t>=(f.csT??2000)){f.csT=F.t+1000;const O=alive(team(sd)).filter(x=>x.orb&&x.owner===f&&x.out&&!x.turret),E=alive(team(opp(sd))).filter(e=>!e.hid); // Constellation: beams between its orbs, every second
-   for(let i=0;i+1<O.length;i++){const a=O[i],b=O[i+1],L2=(b.x-a.x)**2+(b.y-a.y)**2||1;if(i<3)chainFx(a,b);
-    for(const e of E){const u=Math.max(0,Math.min(1,((e.x-a.x)*(b.x-a.x)+(e.y-a.y)*(b.y-a.y))/L2));if(Math.hypot(a.x+u*(b.x-a.x)-e.x,a.y+u*(b.y-a.y)-e.y)<=4)hurt(e,f.atk*CONSTELLATION,sd,f,0,{dot:1,col:GLIT[4]})}}}}
+   for(let i=0;i+1<O.length;i++){const a=O[i],b=O[i+1],L2=(b.x-a.x)*(b.x-a.x)+(b.y-a.y)*(b.y-a.y)||1;if(i<3)chainFx(a,b);
+    for(const e of E){const u=Math.max(0,Math.min(1,((e.x-a.x)*(b.x-a.x)+(e.y-a.y)*(b.y-a.y))/L2));if(hyp(a.x+u*(b.x-a.x)-e.x,a.y+u*(b.y-a.y)-e.y)<=4)hurt(e,f.atk*CONSTELLATION,sd,f,0,{dot:1,col:GLIT[4]})}}}}
  for(const f of P)if(f.sg==='Mirage'&&!f.mirUsed){f.mirUsed=1;f.mir=2;f.tauntW=f.taunt||0;f.taunt=1;floatTxt(f,'MIRAGE',GLIT[4]);ringAt(f,GLIT[4],60)} // Mirage: 2 reflections that draw fire, each takes one blow // Aegis standing (hurt: allies within 10 m take 10% less)
  const cap=(x,k)=>{x.shd=Math.min(Math.round(x.maxHp*.3),(x.shd||0)+Math.round(x.maxHp*k))}; // crystal shields hold at most 30% of max HP
  for(const f of P){if(f.shard&&F.t>=(f.swT||0)){f.swT=F.t+10000;const w=P.reduce((m,x)=>!m||x.hp/x.maxHp<m.hp/m.maxHp?x:m,null);if(w){cap(w,f.shard);floatTxt(w,'CRYSTAL SHIELD',GLIT[4])}} // Shardwarden
@@ -4850,13 +4885,13 @@ function atkAnim(f){const s=sheetOf(f);f.na=(f.na||0)+1;f.engaged=1;if(!s)return
 // o.dot: damage over time or a blast (poison, Static Field, Scuttle Charge, Reactive Armor): no dodge, no on-hit effects, light
 // feedback unless it kills. o.col: its number's colour
 function hurt(a,raw,side,src,big,o={}){
- if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[rnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
+ if(a.guards){const g=a.guards.filter(x=>x.hp>0);if(g.length)a=g[fRnd(g.length)]} // Overlord phase 2: an orbiting Saucer takes the hit
  if(BLOG)BLOG.aim(a,src,o); // battle log (F1): every blow aimed, before dodges and shields
  if(a.grudge&&!o.dot&&src&&src.side!==a.side&&!src.orb){if(!(src.grT>F.t))floatTxt(src,'BLACKLISTED',CLANS.blacklist.c);src.grT=F.t+5000} // Blacklist: whoever attacks one of them (a dodge or a shield doesn't matter)
  if(a.invT>F.t)return; // Failsafe: 1 s at 1 HP, untouchable
  if(a.mir>0&&!o.dot&&src&&src.side!==a.side){a.mir--;if(!a.mir)a.taunt=a.tauntW||0;floatTxt(a,a.mir?'REFLECTION':'SHATTERED',GLIT[4]);return} // Mirage: a reflection takes the blow
- if(!o.dot&&a.dodge&&Math.random()<a.dodge){if(a.sg==='Phantom')a.sureCrit=1;floatTxt(a,'MISS','#53d1ff');if(a.riposte&&a.hp>0&&src&&src.hp>0&&src.side!==a.side&&dist(a,src)<=12)hurt(src,a.atk*a.riposte,a.side,a,0,{dot:1,col:GLIT[4]});return} // + Flicker: a riposte // Phantom: its next shot crits
- if(!o.dot&&src&&src.blindT>F.t&&src.side!==a.side&&Math.random()<.3){floatTxt(a,'MISS','#53d1ff');return} // Glint: a blinded attacker misses
+ if(!o.dot&&a.dodge&&fRand()<a.dodge){if(a.sg==='Phantom')a.sureCrit=1;floatTxt(a,'MISS','#53d1ff');if(a.riposte&&a.hp>0&&src&&src.hp>0&&src.side!==a.side&&dist(a,src)<=12)hurt(src,a.atk*a.riposte,a.side,a,0,{dot:1,col:GLIT[4]});return} // + Flicker: a riposte // Phantom: its next shot crits
+ if(!o.dot&&src&&src.blindT>F.t&&src.side!==a.side&&fRand()<.3){floatTxt(a,'MISS','#53d1ff');return} // Glint: a blinded attacker misses
  if(a.markT>F.t)raw*=1.3;
  if(a.hrT>F.t)raw*=1.2; // a Harpooner's harpoon
  if(a.dmT>F.t)raw*=1.15; // a Demolisher's mark
@@ -4883,7 +4918,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(src&&src.harmless)return; // dev panel: "no attack" (it swings and shoots, nothing lands)
  if(a.gemHp>0&&!o.dot){const t=Math.min(a.gemHp,raw);a.gemHp-=t;raw-=t;if(a.gemHp<=0){if(a.sg==='Kaleidoscope'&&!a.kalUsed){a.kalUsed=1;a.gemHp=Math.round(a.maxHp*a.gemini);floatTxt(a,'SPLIT',GLIT[4]);ringAt(a,GLIT[4],60)}else floatTxt(a,'SHATTERED',GLIT[4])}if(raw<.5)return} // Gemini's reflection takes the blow; Kaleidoscope: it splits in two once
  if(a.shd>0){const t=Math.min(a.shd,raw);a.shd-=t;raw-=t;if(raw<.5){floatTxt(a,'SHIELD','#9fd8ff');return}} // shields: Iron Bastion, Shield Dome, Architect (shd: `sh` is the fighter's cached sprite sheet)
- const was=a.hp;let dmg=Math.max(1,Math.round(raw*(.9+Math.random()*.2))),ex=0;
+ const was=a.hp;let dmg=Math.max(1,Math.round(raw*(.9+fRand()*.2))),ex=0;
  if(!o.dot&&src&&src.exe&&a.side!==src.side&&!a.boss&&was>dmg&&was-dmg<=a.maxHp*src.exe){dmg=was;ex=1} // Executioner
  a.hp=Math.max(0,a.hp-dmg);
  if(a.immortal){a.dmgIn=(a.dmgIn||0)+dmg;a.hp=a.maxHp} // dev panel: "infinite HP" (the hit shows, the bar stays full)
@@ -4901,7 +4936,7 @@ function hurt(a,raw,side,src,big,o={}){
  if(a.boss&&was>0)eArena(a); // v8: the wave-20/30 boss phases
  if(a.sig&&was>0&&a.hp<=0&&!aT.sigDown){aT.sigDown=1;floatTxt(a,'SIGNAL LOST','#5cc0e8')}
  if(!o.dot&&a.thorns&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12)hurt(src,dmg*a.thorns,a.side,a,0,{dot:1,col:GLIT[2]}); // Reactive Armor
- if(!o.dot&&a.sg==='Anvil'&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12&&!src.boss&&Math.random()<.2)stun(src,500,'STUN'); // Anvil
+ if(!o.dot&&a.sg==='Anvil'&&src&&src.hp>0&&src.side!==a.side&&src.rng<=12&&!src.boss&&fRand()<.2)stun(src,500,'STUN'); // Anvil
  const kill=was>0&&a.hp<=0;if(ex&&kill)floatTxt(a,'EXECUTED',GLIT[2]);
  if(BLOG)BLOG.hit(a,dmg,was,src,o,kill); // battle log (F1): what landed
  if(kill&&!a.orb)F.falls=(F.falls||0)+1; // Reclaimers count every fall
@@ -4943,17 +4978,17 @@ function eAct(f,dt){
  // a spawner casts (owner: Mother Rot should stop, do a spawning animation with ground effects, drop her Walkers, then walk on):
  // CAST.len ms standing still (no step, no blow), the adds come out at CAST.at; the clock for the next one runs meanwhile
  if(f.cast){f.cast.t+=dt;if(!f.cast.done&&f.cast.t>=CAST.at){f.cast.done=1;const S=f.spawn,k=Math.min(S.n,S.max-F.E.filter(x=>x.hp>0&&x.mom===f).length);
-   for(let i=0;i<k;i++)spawnE(f,S.t,f.x+rr(-1,4),f.y+(i%2?1:-1)*(3+3*(i>>1))+rr(-1,1));if(k>0)eFx(f,'hatch')}
+   for(let i=0;i<k;i++)spawnE(f,S.t,f.x+fRr(-1,4),f.y+(i%2?1:-1)*(3+3*(i>>1))+fRr(-1,1));if(k>0)eFx(f,'hatch')}
   if(f.cast.t<CAST.len){f.moving=0;return true}f.cast=null}
  if(f.spawn&&(f.sp-=dt)<=0){const S=f.spawn;f.sp+=S.every;if(S.n>0&&F.E.filter(x=>x.hp>0&&x.mom===f).length<S.max){f.cast={t:0};f.moving=0;eFx(f,'brood');return true}}
- if(f.orbit){const c=f.orbit.c;if(c.hp>0){f.orbit.a+=dt*.0015;f.x=c.x+Math.cos(f.orbit.a)*9;f.y=c.y+Math.sin(f.orbit.a)*6}else f.orbit=null}
+ if(f.orbit){const c=f.orbit.c;if(c.hp>0){f.orbit.a+=dt*.0015;f.x=c.x+pCos(f.orbit.a)*9;f.y=c.y+pSin(f.orbit.a)*6}else f.orbit=null}
  if(f.still){f.moving=0;return true}
  return false}
 // a Lurker blinks in beside your rearmost unit (a second Lurker takes the next one forward). Not behind it: on most layouts
 // the ground left of your backline is off the edge of the field
 function warpIn(f){f.hid=0;const P=alive(F.P).filter(a=>!a.orb).sort((a,b)=>a.x-b.x);if(!P.length){f.x=FW-5;return}
  const r=P[Math.min(P.length-1,F.E.filter(e=>e.warp&&!e.hid&&e!==f).length)];
- const up=r.y>(YMIN+YMAX)/2?-1:1;f.x=r.x+rr(2,5);f.y=Math.max(YMIN,Math.min(YMAX,r.y+up*rr(5,7)));f.tm=f.cd*.4;
+ const up=r.y>(YMIN+YMAX)/2?-1:1;f.x=r.x+fRr(2,5);f.y=Math.max(YMIN,Math.min(YMAX,r.y+up*fRr(5,7)));f.tm=f.cd*.4;
  if(f.el&&!F.sim){place(f.el,f.x,f.y,null);floatTxt(f,'BLINK','#e070ff');eFx(f,'warp')}}
 // a mid-fight enemy (an add): a regular of type t at its spawner's wave scale, unless o says otherwise
 function spawnE(src,t,x,y,o={}){const d=ENEMY[t],s=src.s||1,hk=src.hk||1; // hk: the elite/boss wave bonus of its spawner (v8)
@@ -4967,7 +5002,7 @@ function mountE(e){const fl=$('#field');if(!fl)return;e.k=eKey(e.t);fl.insertAdj
 // boss phases, checked on every hit: Rotlings burst out of Mother Rot at half HP and she fights on (they come even when the blow kills her outright), the Overlord raises
 // its Saucer shield, the Juggernaut sheds its plate
 function ePhase(a){const P=a.split||a.guard||a.plate;if(!P||a.p2||a.hp>a.maxHp*P.at||a.hp<=0&&!a.split)return;a.p2=1;
- if(a.split){const S=a.split;for(let i=0;i<S.n;i++){const g=(i/S.n+.08)*Math.PI*2;spawnE(a,S.t,a.x+Math.cos(g)*5,a.y+Math.sin(g)*7,{maxHp:Math.max(1,Math.round(a.maxHp*S.hp)),atk:Math.round(a.atk*S.atk),part:1})}
+ if(a.split){const S=a.split;for(let i=0;i<S.n;i++){const g=(i/S.n+.08)*Math.PI*2;spawnE(a,S.t,a.x+pCos(g)*5,a.y+pSin(g)*7,{maxHp:Math.max(1,Math.round(a.maxHp*S.hp)),atk:Math.round(a.atk*S.atk),part:1})}
   eFx(a,'splat');callout(`${a.n} births her brood`,'#9be04a')} // and fights on (owner 2026-12-04: she used to die here, at half HP)
  else if(a.guard){const S=a.guard;a.guards=Array.from({length:S.n},(_,i)=>spawnE(a,S.t,a.x,a.y,{orbit:{c:a,a:i/S.n*Math.PI*2}}));eFx(a,'warp');callout('Saucer shield','#ff6bd6')}
  else{a.armor=0;a.spd*=a.plate.spd;a.cd*=a.plate.cd;if(a.el)a.el.classList.add('plateoff');eFx(a,'plate');callout('Plate off','#ffb347')}}
@@ -4979,7 +5014,7 @@ function eArena(a){if(!a.boss||a.hp<=0)return;const A=a.arena,C=a.call;
   else if(A.k==='emp'){F.empT=F.t+A.ms;F.empK=A.v;for(const p of alive(F.P))ringAt(p,'#7fc8ff',40);if(!F.sim)$('#field')?.classList.add('emp');eFx(a,'warp');callout(`EMP · your army ${Math.round(A.v*100)}% slower`,'#7fc8ff')}
   else if(A.k==='wall'){a.wall=Math.round(a.maxHp*A.hp);a.wallK=A.v;if(a.el)a.el.classList.add('wallup');eFx(a,'plate');callout('Shield wall · ranged fire halved','#ffb347')}}
  if(C&&a.tier>=2&&!a.p4&&a.hp<=a.maxHp*C.at){a.p4=1;const s=a.s||1,hk=a.hk||1;
-  C.t.forEach((t,i)=>{const d=ENEMY[t];spawnE(a,t,a.x+rr(3,6),a.y+(i%2?7:-7),{elite:1,n:'Elite '+d.n,
+  C.t.forEach((t,i)=>{const d=ENEMY[t];spawnE(a,t,a.x+fRr(3,6),a.y+(i%2?7:-7),{elite:1,n:'Elite '+d.n,
    maxHp:Math.max(1,Math.round(d.hp*s*tiltK(s)*BAL.elite.hp*BAL.ehp*hk*(1-(F.scan||0)))),atk:Math.round(d.atk*s/tiltK(s)*BAL.elite.atk*BAL.eatk*hk)})}); // an elite of the wave, as on waves 5/15/25
   eFx(a,'hatch');callout(`${a.n} calls its elite guard`,'#ff6b6b')}}
 // the v8 arena modifiers' clocks, once per step: the toxic cloud's tick (dps × max HP to every unit of yours inside it) and the EMP's end
@@ -5240,7 +5275,7 @@ function showCredits(c){const h=$('#hudCredits b'),a=$('#shop small'),b=$('#shop
 // front rank instead of flowing round the target; and a melee enemy never ends up behind (left of) what it is hitting
 // (owner: in a crowd they shoved each other round and hit the dummy from the far side)
 function separate(arr){const l=alive(arr).filter(f=>!f.orb||f.out);
- for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(!a.fly!==!b.fly)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+ for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(!a.fly!==!b.fly)continue;let dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);
   if(d<5.5){if(d<.01){dx=0;dy=1;d=1}const p=(5.5-d)/2,c=a.enemy?BAL.crowd.queue:0,q=b.x>a.x?1-c:1+c;
    a.x-=dx/d*p*q;a.y-=dy/d*p;b.x+=dx/d*p*(2-q);b.y+=dy/d*p}}
  if(BAL.crowd.front)for(const a of l)if(a.enemy&&a.rng<=12&&a.tgt&&a.tgt.hp>0)a.x=Math.max(a.x,a.tgt.x-BAL.crowd.front);
@@ -5250,7 +5285,8 @@ const pos=(x,y)=>`left:${x}%;top:${y/FH*100}%;z-index:${Math.round(y)}`;
 function drawFighters(){const G=gframe();for(const f of [...F.P,...F.E]){const e=f.el;if(!e)continue;
  if(e._b0===undefined){if(!e._lw)place(e,f.x,f.y,f.k,G);e._b0=e.classList.contains('sp')&&e._lw?e._lw:null; // its own GPU layer from here on (see place)
   if(e._b0){e.style.transformOrigin='0 0';e.style.willChange='transform'}}
- if(e._px!==f.x||e._py!==f.y||e._pg!==G){e._px=f.x;e._py=f.y;e._pg=G;place(e,f.x,f.y,f.k,G)}
+ const al=f.x0d==null?1:F.al??1,x=al<1?f.x0d+(f.x-f.x0d)*al:f.x,y=al<1?f.y0d+(f.y-f.y0d)*al:f.y; // between the last two steps
+ if(e._px!==x||e._py!==y||e._pg!==G){e._px=x;e._py=y;e._pg=G;place(e,x,y,f.k,G)}
  const hw=(100*f.hp/f.maxHp)+'%';if(e._hw!==hw){e._hw=hw;(e._hp||(e._hp=e.querySelector('.hp i'))).style.width=hw}
  e.classList.toggle('walk',!!f.moving&&f.hp>0);
  const sh=f.hp>0&&sheetOf(f);if(sh){sh._base=baseClip(f);const a=sh._a;
@@ -5347,7 +5383,7 @@ function shot(a,b,kind){if(F&&F.sim)return;kind=kind||shotKind(a);
 function endWave(won){
  if(PAUSE)setPause(false);inspectFighter(null);
  $('#field')?.classList.remove('emp');$('#field .fogz')?.remove(); // v8 arena modifiers end with the fight
- const f=F,fin=SLO.on;F=null;if(BLOG)BLOG.end(f,won);
+ const f=F,fin=SLO.on;LASTF=f.card?{card:f.card,won:!!won,t:f.t,sum:fightSum(f)}:null;F=null;if(BLOG)BLOG.end(f,won,LASTF);
  if(TEST)return testEnd(won,f,fin);
  // the fight is over: back to the prep music, where it left off, and the survivors cheer (after the final kill's slow motion, if any)
  sloAfter(()=>{syncMusic();if(won)f.P.forEach(p=>{if(p.hp>0&&!p.orb)play(sheetOf(p),'win',{hold:1})})});
@@ -5773,7 +5809,7 @@ const cqSnap=()=>JSON.parse(JSON.stringify({army:R.army.map(u=>Object.assign({},
 // a garrison's fighters, built under its own run (its items, cores and clans) and mirrored onto the enemy side: it walks in
 // from the right like any enemy, in the formation it was given
 function cqGhost(g){const keep=R;let D=null;
- try{R=Object.assign(freshRun(1,999),JSON.parse(JSON.stringify(g)),{cq:{},enemies:[]});D=battleSetup()}finally{R=keep}
+ try{R=Object.assign(freshRun(1,999),JSON.parse(JSON.stringify(g)),{cq:{},enemies:[]});D=battleSetup(null)}finally{R=keep}
  return D}
 function cqArm(o){const D=cqGhost(R.cq.gar);if(!D)return;const X=FW+35;
  const wk=R.cq.gk||1; // The Front: an old garrison is weaker

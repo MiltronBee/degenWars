@@ -129,7 +129,7 @@
         if (kill) { s.die = Math.round(D.F.t); cur.lost++ }
       }
     },
-    end(F, won) {
+    end(F, won, last) {
       if (!cur || cur.F !== F) return; const c = cur, R = D.R; cur = null;
       const P = F.P.filter(f => !f.orb), r1 = x => Math.round(x * 10) / 10;
       const army = P.map(f => { const u = f.u || {}, s = c.st.get(f) || {};
@@ -147,7 +147,9 @@
         boss: boss ? { t: boss.t, hp: boss.maxHp, atk: boss.atk, hitsIn: bs.hi, died: bs.die, left: r1(Math.max(0, boss.hp) / boss.maxHp), swings: bs.sw, landed: bs.ho } : null,
         armyHpLeft: r1(sum(P.map(f => Math.max(0, f.hp))) / Math.max(1, sum(P.map(f => f.maxHp)))),
         runOver: R && c.mode === 'story' ? (won ? R.wave >= R.depth : !(R.lives > 1 && c.kind === 'normal')) : null });
-      LOG.fights.push(c); if (LOG.fights.length > LOG_MAX) LOG.fights.splice(0, LOG.fights.length - LOG_MAX); lsave();
+      if (last) { c.sum = last.sum; c.card = last.card } // the fight itself: dwFight.play(card) plays it again, blow by blow
+      LOG.fights.push(c); for (const f of LOG.fights.slice(0, -40)) delete f.card; // cards are big: only the last 40 fights keep theirs
+      if (LOG.fights.length > LOG_MAX) LOG.fights.splice(0, LOG.fights.length - LOG_MAX); lsave();
       if (!el.hidden && tab === 'log') draw();
     } };
   D.blog = BLOG;

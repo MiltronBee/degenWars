@@ -12,19 +12,19 @@ Orden propuesto el 22 de diciembre de 2026. 🔹 = no lo pidió Hugo, es un huec
 
 ## 3. Facciones como Slotbound
 - [x] Quitar el Sponsor (elección al inicio, 30% extra en la ruleta, clase gratis del clan)
-- [ ] Decidir: 10 facciones o mejorar las 6 actuales
-- [ ] Decidir: todas abiertas o por desbloquear
-- [ ] Hugo aprueba la tabla de qué evolución va en cada facción ([facciones.md](facciones.md))
-- [ ] Programar los bonos y volver a medir la dificultad
+- [x] 10 facciones, todas abiertas; Hugo aprobó el reparto el 22 dic ([facciones.md](facciones.md))
+- [x] Bonos programados y dificultad medida de nuevo
 
 ## 4. Cerrar la dificultad (después de las facciones)
-- [ ] Log de Hugo con la v11 y ajuste
+- [x] Balance v12 con los logs de Hugo (22 dic)
+- [ ] Log de Hugo con la v12 y las facciones
 - [ ] Probar jugando las oleadas 15 a 30
 - [ ] 🔹 Que el tutorial enseñe la tienda
 
-## 5. Terminar las tropas (hacen falta créditos de Meshy; quedaban 0 el 15 dic)
-- [ ] Commander: 11 formas, unos 70 créditos
-- [ ] Deployer: 20 formas, unos 400 créditos
+## 5. Terminar las tropas (Meshy: quedan 575 créditos el 23 dic)
+- [x] Commander: las 11 formas que faltaban (23 dic)
+- [x] Deployer: sus 20 formas (23 dic)
+- [ ] 🔹 El báculo del Glimmer (se perdió en el modelo 3D)
 
 ## 6. Enemigos de los niveles 2 y 3
 - [ ] 🔹 Alien Swarm: Saucer, Grey, Lurker, Spore Pod, Overlord
@@ -37,7 +37,13 @@ Orden propuesto el 22 de diciembre de 2026. 🔹 = no lo pidió Hugo, es un huec
 - [x] 🔹 Iconos de los objetos y cores nuevos (22 dic; también emblemas de facción y mejoras de la base e imprints)
 - [ ] 🔹 Tropas más grandes en las peleas en celular
 
-## 8. Multijugador (Conquest)
+## 8. Multijugador
+- [x] The Front: mapa persistente de prueba en un dispositivo, con bots (22 dic)
+- [x] Peleas repetibles: misma pelea, mismo resultado (23 dic)
+- [ ] Hugo prueba The Front y confirma las reglas
+- [ ] Servidor para The Front, con 5 a 10 invitados
+
+Conquest 1v1:
 - [ ] Revisar el balance y decidir cómo se gana
 - [ ] 🔹 Pasivas de las 3 facciones del mapa
 - [ ] Servidor para 1v1 entre personas
