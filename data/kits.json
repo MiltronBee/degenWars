@@ -291,6 +291,16 @@
    {"at": "back", "shape": "torus", "r": 0.3, "r2": 0.03, "off": [0, -0.14, 0.12], "mat": "brass", "axis": [0, 1, 0], "teeth": 16, "tooth": [0.05, 0.05, 0.05], "teeth_mat": "brass", "teeth_mat2": "stripe"},
    {"at": "back", "shape": "torus", "r": 0.25, "r2": 0.012, "off": [0, -0.14, 0.12], "mat": "stripe", "axis": [0, 1, 0]},
    {"at": "back", "shape": "sphere", "r": 0.035, "off": [0, -0.14, 0.53], "mat": "lamp"}
+  ]},
+  "warlord-banner": {"clan": "bastion", "note": "the Warlord FORM's banner (Meshy dropped it from the model); not a star kit", "pieces": [
+   {"at": "back", "shape": "box", "size": [0.09, 0.06, 0.12], "off": [-0.1, -0.03, 0.06], "mat": "gun"},
+   {"at": "back", "shape": "cyl", "r": 0.011, "len": 0.72, "off": [-0.1, -0.05, 0.36], "mat": "gun", "axis": [0, 0, 1]},
+   {"at": "back", "shape": "cone", "r1": 0.022, "r2": 0.002, "len": 0.06, "off": [-0.1, -0.05, 0.75], "mat": "brass", "axis": [0, 0, 1]},
+   {"at": "back", "shape": "box", "size": [0.13, 0.008, 0.19], "off": [-0.175, -0.05, 0.605], "mat": "stripe", "rot": [0, 3, 0]},
+   {"at": "back", "shape": "box", "size": [0.11, 0.008, 0.165], "off": [-0.29, -0.05, 0.595], "mat": "stripe", "rot": [0, -5, 0]},
+   {"at": "back", "shape": "box", "size": [0.09, 0.008, 0.12], "off": [-0.385, -0.05, 0.6], "mat": "stripe", "rot": [0, 6, 0]},
+   {"at": "back", "shape": "box", "size": [0.06, 0.008, 0.05], "off": [-0.455, -0.05, 0.615], "mat": "stripe", "rot": [0, -10, 0]},
+   {"at": "back", "shape": "box", "size": [0.4, 0.0095, 0.016], "off": [-0.28, -0.05, 0.54], "mat": "stripe2", "rot": [0, 2, 0]}
   ]}
  },
  "drone": {

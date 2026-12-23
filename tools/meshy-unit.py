@@ -14,7 +14,7 @@ Status  data/concepts-status.json  -> <unit>.model / .rig = true
 Key: `meshy=` line in ~/memeHunter/.env, read at runtime, never printed.
 Tasks are resumable: a re-run picks up the stored task id instead of paying again.
 """
-import base64, json, pathlib, re, sys, time
+import base64, fcntl, json, os, pathlib, re, sys, time
 import requests
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -56,9 +56,11 @@ def task(state, sfile, key, endpoint, payload):
 def fetch(url, path):
     path.write_bytes(requests.get(url, timeout=300).content)
 
-def mark(unit, **kv):
-    st = json.loads(STATUS.read_text()); st[unit].update(kv); st[unit]['updated'] = int(time.time())
-    STATUS.write_text(json.dumps(st, indent=1))
+def mark(unit, **kv):   # under the same lock file as tools/forms-pipeline.py jlock: several forms run at once
+    with open(str(STATUS) + '.lock', 'w') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        st = json.loads(STATUS.read_text()); st[unit].update(kv); st[unit]['updated'] = int(time.time())
+        tmp = STATUS.with_name(STATUS.name + f'.{os.getpid()}.tmp'); tmp.write_text(json.dumps(st, indent=1)); os.replace(tmp, STATUS)
 
 def main():
     if sys.argv[1] == 'balance':
@@ -86,7 +88,13 @@ def main():
         st_all = json.loads(STATUS.read_text())[unit]
         if not st_all.get('model_approved'):
             sys.exit(f'{unit}: the 3D model has not been approved by the owner yet')
-        t = task(state, sfile, 'rig', 'v1/rigging', {'input_task_id': state['model'], 'height_meters': st_all.get('height', 2.6)})
+        pay = {'height_meters': st_all.get('height', 2.6)}
+        try: t = task(state, sfile, 'rig', 'v1/rigging', {'input_task_id': state['model'], **pay})
+        except SystemExit as e:   # Meshy forgets a model's task after some days: send the model file itself
+            if 'task not found' not in str(e): raise
+            print('model task expired at Meshy: sending model.glb', flush=True)
+            glb = base64.b64encode((out / 'model.glb').read_bytes()).decode()
+            t = task(state, sfile, 'rig', 'v1/rigging', {'model_url': f'data:application/octet-stream;base64,{glb}', **pay})
         res = t['result']
         fetch(res['rigged_character_glb_url'], out / 'rigged.glb')
         ba = res.get('basic_animations') or {}

@@ -19125,5 +19125,3724 @@
   },
   "tex_sat": 1.6,
   "form_of": "drone-g1"
+ },
+ "commander_common_warlord": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     186,
+     22
+    ],
+    [
+     328,
+     236,
+     22
+    ],
+    [
+     442,
+     236,
+     22
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "commander",
+  "kit": "warlord-banner",
+  "grade_of": "commander"
+ },
+ "commander_epic_crusher": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     383,
+     329,
+     24
+    ],
+    [
+     335,
+     397,
+     24
+    ],
+    [
+     427,
+     397,
+     24
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "commander-g2"
+ },
+ "commander_epic_earthshaker": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1,
+    "recolor": {
+     "olive": [
+      0.2,
+      0.12,
+      0.08
+     ],
+     "oxide": [
+      0.45,
+      0.45,
+      0.43
+     ]
+    }
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     227,
+     24
+    ],
+    [
+     325,
+     287,
+     24
+    ],
+    [
+     428,
+     287,
+     24
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "commander-g2"
+ },
+ "commander_legendary_regent": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     310,
+     22
+    ],
+    [
+     340,
+     356,
+     22
+    ],
+    [
+     428,
+     356,
+     22
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "commander-g3"
+ },
+ "commander_legendary_emperor": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     449,
+     348,
+     20
+    ],
+    [
+     414,
+     396,
+     20
+    ],
+    [
+     482,
+     396,
+     20
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "commander-g3"
+ },
+ "commander_legendary_swordsaint": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     296,
+     18
+    ],
+    [
+     337,
+     340,
+     18
+    ],
+    [
+     421,
+     341,
+     18
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "commander-g3"
+ },
+ "commander_legendary_bladestorm": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g3.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     371,
+     199,
+     17
+    ],
+    [
+     332,
+     251,
+     17
+    ],
+    [
+     408,
+     250,
+     17
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "commander-g3"
+ },
+ "commander_prismatic_diadem": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     374,
+     484,
+     18
+    ],
+    [
+     330,
+     541,
+     18
+    ],
+    [
+     416,
+     541,
+     18
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "commander-g4"
+ },
+ "commander_prismatic_solaris": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     383,
+     233,
+     24
+    ],
+    [
+     317,
+     299,
+     24
+    ],
+    [
+     451,
+     296,
+     24
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "commander-g4"
+ },
+ "commander_prismatic_gemini": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     157,
+     22
+    ],
+    [
+     324,
+     206,
+     22
+    ],
+    [
+     436,
+     208,
+     22
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "commander-g4"
+ },
+ "commander_prismatic_kaleidoscope": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 6,
+   "arm_forward": 0
+  },
+  "span": 1.7,
+  "frame": 322,
+  "props": [
+   {
+    "file": "~/degenWars/assets/props/sword-g4.glb",
+    "bone": "RightHand",
+    "from": "RightForeArm",
+    "parent": "RightHand",
+    "pose": "idle",
+    "length": 0.42,
+    "forward": 0.55,
+    "roll": 0,
+    "flip": 1
+   }
+  ],
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Formal_Loop",
+   "attack1": "Sword_Attack_Standing",
+   "attack2": "Melee_Hook+Melee_Hook_Rec",
+   "heavy": "Sword_Heavy_Combo@52-100",
+   "rally": "Idle_Rail_Call",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Shoulder_L",
+   "death": "Death02",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "attack1",
+    10,
+    false
+   ],
+   [
+    "attack2",
+    8,
+    false
+   ],
+   [
+    "heavy",
+    12,
+    false
+   ],
+   [
+    "rally",
+    10,
+    false
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    5,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 10,
+   "attack1": 14,
+   "attack2": 14,
+   "heavy": 12,
+   "rally": 10,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     119,
+     19
+    ],
+    [
+     336,
+     178,
+     19
+    ],
+    [
+     428,
+     182,
+     19
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "commander",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "commander-g4"
+ },
+ "deployer_common_swarmer": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     662,
+     35
+    ],
+    [
+     292,
+     754,
+     35
+    ],
+    [
+     480,
+     754,
+     35
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "hacker"
+ },
+ "deployer_common_hivemind": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     376,
+     285,
+     38
+    ],
+    [
+     280,
+     381,
+     38
+    ],
+    [
+     472,
+     381,
+     38
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "hacker"
+ },
+ "deployer_common_overseer": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     396,
+     754,
+     38
+    ],
+    [
+     334,
+     846,
+     31
+    ],
+    [
+     461,
+     846,
+     31
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "hacker"
+ },
+ "deployer_common_architect": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     342,
+     719,
+     27
+    ],
+    [
+     303,
+     792,
+     23
+    ],
+    [
+     380,
+     792,
+     23
+    ]
+   ],
+   "color": [
+    1.0,
+    0.32,
+    0.04
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "common form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "form_of": "hacker"
+ },
+ "deployer_rare_tinker": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     392,
+     369,
+     42
+    ],
+    [
+     265,
+     492,
+     42
+    ],
+    [
+     519,
+     496,
+     42
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g1"
+ },
+ "deployer_rare_patchwork": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     304,
+     35
+    ],
+    [
+     284,
+     423,
+     35
+    ],
+    [
+     484,
+     423,
+     35
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g1"
+ },
+ "deployer_rare_kettle": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     496,
+     35
+    ],
+    [
+     288,
+     627,
+     35
+    ],
+    [
+     476,
+     627,
+     35
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g1"
+ },
+ "deployer_rare_cauldron": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     146,
+     46
+    ],
+    [
+     261,
+     288,
+     38
+    ],
+    [
+     503,
+     285,
+     38
+    ]
+   ],
+   "color": [
+    0.15,
+    0.85,
+    0.95
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "rare form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g1"
+ },
+ "deployer_epic_beekeeper": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     300,
+     35
+    ],
+    [
+     307,
+     396,
+     35
+    ],
+    [
+     476,
+     392,
+     35
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g2"
+ },
+ "deployer_epic_broodmother": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     512,
+     35
+    ],
+    [
+     288,
+     612,
+     35
+    ],
+    [
+     476,
+     612,
+     35
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g2"
+ },
+ "deployer_epic_rivet": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     369,
+     42
+    ],
+    [
+     326,
+     496,
+     38
+    ],
+    [
+     446,
+     496,
+     38
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g2"
+ },
+ "deployer_epic_foreman": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     338,
+     35
+    ],
+    [
+     296,
+     500,
+     23
+    ],
+    [
+     461,
+     500,
+     23
+    ],
+    [
+     380,
+     546,
+     35
+    ]
+   ],
+   "color": [
+    0.62,
+    0.28,
+    1.0
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "epic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.6,
+  "form_of": "hacker-g2"
+ },
+ "deployer_legendary_conductor": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     769,
+     50
+    ],
+    [
+     265,
+     881,
+     38
+    ],
+    [
+     496,
+     881,
+     38
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "hacker-g3"
+ },
+ "deployer_legendary_maestro": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     527,
+     35
+    ],
+    [
+     322,
+     615,
+     35
+    ],
+    [
+     446,
+     615,
+     35
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "hacker-g3"
+ },
+ "deployer_legendary_cipher": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     604,
+     38
+    ],
+    [
+     249,
+     669,
+     35
+    ],
+    [
+     511,
+     669,
+     35
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "hacker-g3"
+ },
+ "deployer_legendary_enigma": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     262,
+     35
+    ],
+    [
+     284,
+     377,
+     35
+    ],
+    [
+     476,
+     377,
+     35
+    ]
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.18
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "legendary form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 1.3,
+  "form_of": "hacker-g3"
+ },
+ "deployer_prismatic_glimmer": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     204,
+     42
+    ],
+    [
+     269,
+     296,
+     31
+    ],
+    [
+     496,
+     296,
+     31
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "hacker-g4"
+ },
+ "deployer_prismatic_beacon": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     608,
+     50
+    ],
+    [
+     257,
+     715,
+     42
+    ],
+    [
+     507,
+     715,
+     42
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "hacker-g4"
+ },
+ "deployer_prismatic_orrery": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     384,
+     715,
+     31
+    ],
+    [
+     292,
+     835,
+     31
+    ],
+    [
+     476,
+     835,
+     31
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "hacker-g4"
+ },
+ "deployer_prismatic_constellation": {
+  "yaw": 55,
+  "elev": 12,
+  "retarget": {
+   "align": "arms",
+   "arm_spread": 10,
+   "arm_forward": 0
+  },
+  "span": 1.5,
+  "frame": 288,
+  "clipmap": {
+   "idle": "Idle_Loop",
+   "walk": "Walk_Loop",
+   "deploy": "Spell_Simple_Shoot",
+   "hack": "Spell_Double_Shoot_Loop",
+   "hit1": "Hit_Chest",
+   "hit2": "Hit_Stomach",
+   "death": "Death01",
+   "win": "Celebration"
+  },
+  "clips": [
+   [
+    "idle",
+    8,
+    true
+   ],
+   [
+    "walk",
+    10,
+    true
+   ],
+   [
+    "deploy",
+    8,
+    false
+   ],
+   [
+    "hack",
+    8,
+    true
+   ],
+   [
+    "hit1",
+    4,
+    false
+   ],
+   [
+    "hit2",
+    6,
+    false
+   ],
+   [
+    "death",
+    8,
+    false
+   ],
+   [
+    "win",
+    8,
+    false
+   ]
+  ],
+  "fps": {
+   "idle": 8,
+   "walk": 12,
+   "deploy": 14,
+   "hack": 12,
+   "hit1": 12,
+   "hit2": 12,
+   "death": 10,
+   "win": 8
+  },
+  "eyes": {
+   "front": [
+    [
+     380,
+     715,
+     46
+    ],
+    [
+     261,
+     827,
+     42
+    ],
+    [
+     496,
+     827,
+     42
+    ]
+   ],
+   "color": [
+    1.0,
+    0.2,
+    0.75
+   ],
+   "disc_strength": 0.45,
+   "disc_scale": 0.9,
+   "note": "prismatic form: the grade model's optics colour; picks on tools/find-lenses.py render"
+  },
+  "grade_of": "hacker",
+  "field_look": {
+   "albedo": [
+    0.64,
+    0.63,
+    0.61
+   ],
+   "grime": 0.4
+  },
+  "tex_sat": 2.3,
+  "form_of": "hacker-g4"
  }
 }

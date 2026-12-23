@@ -1578,37 +1578,37 @@
    "n-common-swarmer": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. SWARMER, the Deployer's 2-star evolution (Signal Corps): a small busy robot with a tall honeycomb rack on its back holding many small orb drones, three orbs already hovering in the air around it, a whip antenna, signal blue (#5CC0E8) and white stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-hivemind": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. HIVEMIND, the Swarmer's 3-star form (Signal Corps): about 10% taller: a big glass dome head full of glowing circuitry like a brain, a ring of orb drones orbiting it linked by thin blue light lines, a honeycomb rack on its back, signal blue (#5CC0E8) and white stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-overseer": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. OVERSEER, the Deployer's 2-star evolution (Iron Bastion): a sturdy squat robot with a tall rangefinder periscope rising from its back, one big heavy armoured orb held in its claw, a thick armoured skirt, mustard-yellow (#E0B04A) and black hazard stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-common-architect": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. ARCHITECT, the Overseer's 3-star form (Iron Bastion): about 10% taller: a construction robot with a small crane arm on its back holding a glowing shield-orb, a hard-hat dome with a warning beacon, folded shield-projector plates on its shoulders, mustard-yellow (#E0B04A) and black hazard stripes. Worn olive and dirty khaki paint with scuffs, three amber optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-tinker": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. TINKER, the Rare Deployer's 2-star evolution (Reclaimers): a little scavenger-mechanic robot with a huge backpack of salvaged parts, a welding-torch arm and a magnifier lens over one optic, patched-together scrap orbs hanging from its belt, acid-green (#9BD36A) marks. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-patchwork": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. PATCHWORK, the Tinker's 3-star form (Reclaimers): about 10% taller: a robot built of mismatched patched plates, a small crane arm on its back lifting a big repair orb with a green cross light, coils of cable, acid-green (#9BD36A) marks. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-kettle": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. KETTLE, the Rare Deployer's 2-star evolution (Foundry): a pot-bellied little boiler robot shaped like a kettle with a spout on its head, a pressure gauge on its chest, a rack of glowing hot-iron orbs (#FF8A3C) on its back, pale steel-blue (#B9C6D8) Foundry stripes. No steam, no smoke. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-cauldron": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. CAULDRON, the Kettle's 3-star form (Foundry): about 10% taller: a round cauldron-bodied robot with a glowing molten (#FF8A3C) opening at the top of its body, a ladle arm, molten orbs bubbling up out of it, pale steel-blue (#B9C6D8) Foundry stripes. No smoke. The WHOLE robot painted slate blue-grey (#56697A, #6E8494) with a cream (#E4DCC4) stencil band, NOT olive, light wear, three cool cyan (#8FD0C8) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
@@ -1618,7 +1618,7 @@
    "n-epic-beekeeper": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. BEEKEEPER, the Epic Deployer's 2-star evolution (Reclaimers): a robot wearing a beekeeper's mesh veil hood over its dome head, a hive box on its back with a swarm of tiny scrap micro-drones flying out of it, a smoker can on its belt (no smoke), acid-green (#9BD36A) marks. The WHOLE robot in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) plates, NOT olive, NOT khaki, with bare steel rivets and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-broodmother": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. BROODMOTHER, the Beekeeper's 3-star form (Reclaimers): a little round robot only slightly bigger than the Beekeeper, carrying on its back a hive of hexagonal metal cells taller than itself full of glowing egg-pods, tiny micro-drones crawling over it and flying around it, acid-green (#9BD36A) marks. The WHOLE robot in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) plates, NOT olive, NOT khaki, with bare steel rivets and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
@@ -1633,12 +1633,12 @@
    "n-epic-foreman": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. FOREMAN, the Rivet's 3-star form (Foundry): about 10% taller: a robust site-foreman robot with a hard-hat dome and a warning beacon, two small automatic turrets mounted on its shoulders, a tablet arm, pale steel-blue (#B9C6D8) Foundry stripes. The WHOLE robot in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) plates, NOT olive, NOT khaki, with bare steel rivets and blue-brown heat discolouration, three violet-lilac (#D2A6D6) optics. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-conductor": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. CONDUCTOR, the Legendary Deployer's 2-star evolution (Black Box): an elegant slim robot raising a thin baton-antenna like an orchestra conductor, a ring of six small orbs orbiting around it on a violet ring of light, a tailcoat-like back panel. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-maestro": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. MAESTRO, the Conductor's 3-star form (Black Box): a little round egg-shaped robot only slightly bigger than the Conductor, with a tall brass crest on its domed head, a baton in each hand, a double ring of orbs orbiting it, a back panel like organ pipes glowing violet. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
@@ -1648,7 +1648,7 @@
    "n-legendary-cipher": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. CIPHER, the Legendary Deployer's 2-star evolution (Black Box): a sleek robot with a flat screen face showing scrolling violet code above the three optics, long thin fingers, a single hacking orb spinning above its open hand trailing violet data glyphs. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-enigma": {
     "desc": "A SMALL, SHORT, ROUND robot, NOT a tall mech and NOT a soldier: only about one metre tall, the size of a large dog standing upright, with stubby child-like proportions: a barrel- or egg-shaped body, a big domed or round head, two short stubby legs and two thin nimble arms. ENIGMA, the Cipher's 3-star form (Black Box): about 10% taller: a hooded robot with a faceless black glass visor holding the three optics, a floating cube of violet light hovering over its shoulder, bundles of cables trailing down its back like a cloak. The WHOLE robot in aged cream-ivory (#D9CCAA) paint, NOT olive, NOT khaki, with polished brass fittings and a small brass crest, black stencils, three molten-gold (#F6D987) optics, thin glowing violet (#B78CFF) Black Box lines. It keeps the Deployer line's mark: three small round optics in a cluster, a SMALL robot only about one metre tall with stubby proportions (much smaller than a soldier mech), round orb drones it launches and steers, and NO gun: it carries no firearm and no weapon. A completely different robot from the plain Deployer and from every other form, with its own silhouette. No banner, no shield.",
@@ -1683,32 +1683,32 @@
    "n-epic-rivet-b": {
     "desc": "Repaint the WHOLE robot, every plate, dome, limb, leg and part, in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) instead of olive and khaki, with bare steel rivets; the three optics glow violet-lilac (#D2A6D6). Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-legendary-enigma-b": {
     "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, in aged cream-ivory (#D9CCAA) instead of olive and khaki, with polished brass fittings; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines and the violet cube. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-glimmer-b": {
     "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-beacon-b": {
     "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-orrery-b": {
     "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-prismatic-constellation-b": {
     "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, instead of olive and khaki: bare steel heat-tinted in iridescent bands of blue, violet and straw-gold like tempered metal, with a glossy ceramic-white dome and brass fittings; the three optics glow prismatic magenta-pink (#FF7AD9); keep the clear magenta-tinted crystals and the violet glow lines. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-broodmother-b": {
     "desc": "Repaint the WHOLE robot, every plate, dome, limb, leg and part, in riveted oxide-red and rust-brown (#864F3B, #6B3F2E) instead of olive and khaki, with bare steel rivets; the three optics glow violet-lilac (#D2A6D6). Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
@@ -1718,21 +1718,21 @@
    "n-legendary-maestro-b": {
     "desc": "Repaint the WHOLE robot, every plate, limb, leg and part, in aged cream-ivory (#D9CCAA) instead of olive and khaki, with polished brass fittings; the three optics glow molten gold (#F6D987); keep the thin violet (#B78CFF) glow lines and the violet cube. Keep the exact same small round robot: the same silhouette, proportions, pose, head, props, orbs, crystals, glowing parts and coloured clan marks, everything about the design exactly as it is; change only the paint.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-epic-broodmother-c": {
     "desc": "Turn this little robot into its 3-star evolution, BROODMOTHER: keep the same small round rust-red body, the same beekeeper veil hood over its dome head, the three violet optics and the same stubby proportions, only about 10% bigger. Replace the small hive box on its back with a huge hive of hexagonal metal cells taller than the robot itself, with glowing amber egg-pods in some cells, and many tiny scrap micro-drones crawling over the hive and flying around it. Keep the acid-green clan marks, the rust-red paint and the same painterly style.",
     "png": true,
-    "meshy": false
+    "meshy": true
    },
    "n-rare-cauldron-c": {
     "desc": "Repaint the legs, feet, arms and hands of the robot in slate blue-grey (#56697A, #6E8494), the same as its body, instead of olive and khaki: there must be no olive or khaki anywhere. Keep the exact same robot, the molten cauldron, the ladle, the head and everything else as it is.",
     "png": true,
-    "meshy": false
+    "meshy": true
    }
   },
   "approved": "v2",
-  "updated": 1797355858,
+  "updated": 1798038115,
   "model": true,
   "model_approved": true,
   "height": 1.4,
@@ -3841,11 +3841,13 @@
   "grade": 0,
   "form": "warlord",
   "star": 2,
-  "updated": 1797358708,
+  "updated": 1798038166,
   "model": true,
   "height": 3.07,
   "body_share": 0.978,
-  "head_target": 2.85
+  "head_target": 2.85,
+  "model_approved": true,
+  "rig": true
  },
  "commander_common_warmaster": {
   "name": "Commander warmaster (common form)",
@@ -3999,11 +4001,13 @@
   "grade": 2,
   "form": "crusher",
   "star": 2,
-  "updated": 1797358754,
+  "updated": 1798038130,
   "model": true,
   "height": 3.23,
   "body_share": 0.968,
-  "head_target": 2.97
+  "head_target": 2.97,
+  "model_approved": true,
+  "rig": true
  },
  "commander_epic_earthshaker": {
   "name": "Commander earthshaker (epic form)",
@@ -4013,11 +4017,13 @@
   "grade": 2,
   "form": "earthshaker",
   "star": 3,
-  "updated": 1797358759,
+  "updated": 1798038162,
   "model": true,
   "height": 3.46,
   "body_share": 0.959,
-  "head_target": 3.15
+  "head_target": 3.15,
+  "model_approved": true,
+  "rig": true
  },
  "commander_legendary_regent": {
   "name": "Commander regent (legendary form)",
@@ -4027,11 +4033,13 @@
   "grade": 3,
   "form": "regent",
   "star": 2,
-  "updated": 1797358764,
+  "updated": 1798038169,
   "model": true,
   "height": 3.31,
   "body_share": 1.0,
-  "head_target": 3.14
+  "head_target": 3.14,
+  "model_approved": true,
+  "rig": true
  },
  "commander_legendary_emperor": {
   "name": "Commander emperor (legendary form)",
@@ -4041,11 +4049,13 @@
   "grade": 3,
   "form": "emperor",
   "star": 3,
-  "updated": 1797358769,
+  "updated": 1798038173,
   "model": true,
   "height": 3.55,
   "body_share": 0.989,
-  "head_target": 3.33
+  "head_target": 3.33,
+  "model_approved": true,
+  "rig": true
  },
  "commander_legendary_swordsaint": {
   "name": "Commander swordsaint (legendary form)",
@@ -4055,11 +4065,13 @@
   "grade": 3,
   "form": "swordsaint",
   "star": 2,
-  "updated": 1797358775,
+  "updated": 1798038185,
   "model": true,
   "height": 3.31,
   "body_share": 0.998,
-  "head_target": 3.14
+  "head_target": 3.14,
+  "model_approved": true,
+  "rig": true
  },
  "commander_legendary_bladestorm": {
   "name": "Commander bladestorm (legendary form)",
@@ -4069,11 +4081,13 @@
   "grade": 3,
   "form": "bladestorm",
   "star": 3,
-  "updated": 1797358780,
+  "updated": 1798038188,
   "model": true,
   "height": 3.51,
   "body_share": 1.0,
-  "head_target": 3.33
+  "head_target": 3.33,
+  "model_approved": true,
+  "rig": true
  },
  "commander_prismatic_diadem": {
   "name": "Commander diadem (prismatic form)",
@@ -4083,11 +4097,13 @@
   "grade": 4,
   "form": "diadem",
   "star": 2,
-  "updated": 1797358785,
+  "updated": 1798038204,
   "model": true,
   "height": 3.35,
   "body_share": 0.995,
-  "head_target": 3.16
+  "head_target": 3.16,
+  "model_approved": true,
+  "rig": true
  },
  "commander_prismatic_solaris": {
   "name": "Commander solaris (prismatic form)",
@@ -4097,11 +4113,13 @@
   "grade": 4,
   "form": "solaris",
   "star": 3,
-  "updated": 1797358790,
+  "updated": 1798038196,
   "model": true,
   "height": 3.53,
   "body_share": 1.0,
-  "head_target": 3.35
+  "head_target": 3.35,
+  "model_approved": true,
+  "rig": true
  },
  "commander_prismatic_gemini": {
   "name": "Commander gemini (prismatic form)",
@@ -4111,11 +4129,13 @@
   "grade": 4,
   "form": "gemini",
   "star": 2,
-  "updated": 1797358795,
+  "updated": 1798038217,
   "model": true,
   "height": 3.33,
   "body_share": 1.0,
-  "head_target": 3.16
+  "head_target": 3.16,
+  "model_approved": true,
+  "rig": true
  },
  "commander_prismatic_kaleidoscope": {
   "name": "Commander kaleidoscope (prismatic form)",
@@ -4125,10 +4145,332 @@
   "grade": 4,
   "form": "kaleidoscope",
   "star": 3,
-  "updated": 1797358800,
+  "updated": 1798038217,
   "model": true,
   "height": 3.54,
   "body_share": 0.997,
-  "head_target": 3.35
+  "head_target": 3.35,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_common_swarmer": {
+  "name": "Deployer swarmer (common form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-common-swarmer",
+  "grade": 0,
+  "form": "swarmer",
+  "star": 2,
+  "updated": 1798038705,
+  "model": true,
+  "height": 1.49,
+  "body_share": 0.939,
+  "head_target": 1.38,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_common_hivemind": {
+  "name": "Deployer hivemind (common form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-common-hivemind",
+  "grade": 0,
+  "form": "hivemind",
+  "star": 3,
+  "updated": 1798038709,
+  "model": true,
+  "height": 1.49,
+  "body_share": 1.0,
+  "head_target": 1.47,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_common_overseer": {
+  "name": "Deployer overseer (common form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-common-overseer",
+  "grade": 0,
+  "form": "overseer",
+  "star": 2,
+  "updated": 1798038713,
+  "model": true,
+  "height": 1.67,
+  "body_share": 0.837,
+  "head_target": 1.38,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_common_architect": {
+  "name": "Deployer architect (common form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-common-architect",
+  "grade": 0,
+  "form": "architect",
+  "star": 3,
+  "updated": 1798038711,
+  "model": true,
+  "height": 1.56,
+  "body_share": 0.954,
+  "head_target": 1.47,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_rare_tinker": {
+  "name": "Deployer tinker (rare form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-rare-tinker",
+  "grade": 1,
+  "form": "tinker",
+  "star": 2,
+  "updated": 1798038727,
+  "model": true,
+  "height": 1.4,
+  "body_share": 1.0,
+  "head_target": 1.38,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_rare_patchwork": {
+  "name": "Deployer patchwork (rare form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-rare-patchwork",
+  "grade": 1,
+  "form": "patchwork",
+  "star": 3,
+  "updated": 1798038731,
+  "model": true,
+  "height": 1.55,
+  "body_share": 0.963,
+  "head_target": 1.47,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_rare_kettle": {
+  "name": "Deployer kettle (rare form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-rare-kettle",
+  "grade": 1,
+  "form": "kettle",
+  "star": 2,
+  "updated": 1798038733,
+  "model": true,
+  "height": 1.4,
+  "body_share": 1.0,
+  "head_target": 1.38,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_rare_cauldron": {
+  "name": "Deployer cauldron (rare form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-rare-cauldron-c",
+  "grade": 1,
+  "form": "cauldron",
+  "star": 3,
+  "updated": 1798038736,
+  "model": true,
+  "height": 1.49,
+  "body_share": 1.0,
+  "head_target": 1.47,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_epic_beekeeper": {
+  "name": "Deployer beekeeper (epic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-epic-beekeeper",
+  "grade": 2,
+  "form": "beekeeper",
+  "star": 2,
+  "updated": 1798038747,
+  "model": true,
+  "height": 1.43,
+  "body_share": 0.998,
+  "head_target": 1.41,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_epic_broodmother": {
+  "name": "Deployer broodmother (epic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-epic-broodmother-c",
+  "grade": 2,
+  "form": "broodmother",
+  "star": 3,
+  "updated": 1798038759,
+  "model": true,
+  "height": 1.52,
+  "body_share": 1.0,
+  "head_target": 1.5,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_epic_rivet": {
+  "name": "Deployer rivet (epic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-epic-rivet-b",
+  "grade": 2,
+  "form": "rivet",
+  "star": 2,
+  "updated": 1798038752,
+  "model": true,
+  "height": 1.43,
+  "body_share": 1.0,
+  "head_target": 1.41,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_epic_foreman": {
+  "name": "Deployer foreman (epic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-epic-foreman",
+  "grade": 2,
+  "form": "foreman",
+  "star": 3,
+  "updated": 1798038756,
+  "model": true,
+  "height": 1.52,
+  "body_share": 1.0,
+  "head_target": 1.5,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_legendary_conductor": {
+  "name": "Deployer conductor (legendary form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-legendary-conductor",
+  "grade": 3,
+  "form": "conductor",
+  "star": 2,
+  "updated": 1798038768,
+  "model": true,
+  "height": 1.5,
+  "body_share": 0.944,
+  "head_target": 1.4,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_legendary_maestro": {
+  "name": "Deployer maestro (legendary form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-legendary-maestro-b",
+  "grade": 3,
+  "form": "maestro",
+  "star": 3,
+  "updated": 1798038772,
+  "model": true,
+  "height": 1.51,
+  "body_share": 1.0,
+  "head_target": 1.49,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_legendary_cipher": {
+  "name": "Deployer cipher (legendary form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-legendary-cipher",
+  "grade": 3,
+  "form": "cipher",
+  "star": 2,
+  "updated": 1798038778,
+  "model": true,
+  "height": 1.42,
+  "body_share": 1.0,
+  "head_target": 1.4,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_legendary_enigma": {
+  "name": "Deployer enigma (legendary form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-legendary-enigma-b",
+  "grade": 3,
+  "form": "enigma",
+  "star": 3,
+  "updated": 1798038779,
+  "model": true,
+  "height": 1.51,
+  "body_share": 1.0,
+  "head_target": 1.49,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_prismatic_glimmer": {
+  "name": "Deployer glimmer (prismatic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-prismatic-glimmer-b",
+  "grade": 4,
+  "form": "glimmer",
+  "star": 2,
+  "updated": 1798038788,
+  "model": true,
+  "height": 1.55,
+  "body_share": 0.998,
+  "head_target": 1.53,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_prismatic_beacon": {
+  "name": "Deployer beacon (prismatic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-prismatic-beacon-b",
+  "grade": 4,
+  "form": "beacon",
+  "star": 3,
+  "updated": 1798038795,
+  "model": true,
+  "height": 1.64,
+  "body_share": 1.0,
+  "head_target": 1.62,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_prismatic_orrery": {
+  "name": "Deployer orrery (prismatic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-prismatic-orrery-b",
+  "grade": 4,
+  "form": "orrery",
+  "star": 2,
+  "updated": 1798038801,
+  "model": true,
+  "height": 1.55,
+  "body_share": 1.0,
+  "head_target": 1.53,
+  "model_approved": true,
+  "rig": true
+ },
+ "deployer_prismatic_constellation": {
+  "name": "Deployer constellation (prismatic form)",
+  "tier": "mech",
+  "source": "hacker",
+  "approved": "n-prismatic-constellation-b",
+  "grade": 4,
+  "form": "constellation",
+  "star": 3,
+  "updated": 1798038799,
+  "model": true,
+  "height": 1.65,
+  "body_share": 0.997,
+  "head_target": 1.62,
+  "model_approved": true,
+  "rig": true
  }
 }

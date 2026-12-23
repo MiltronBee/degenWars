@@ -96,9 +96,9 @@ def info(unit):
     return dict(troop=troop, type=t, g=g, grade=grade, form=form, star=star, variant=v, src=src, model=model, dir=ROOT / 'assets/units' / unit)
 
 
-def run(cmd, log=None, tries=1):
+def run(cmd, log=None, tries=1, env=None):
     for k in range(tries):
-        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, env={**os.environ, **(env or {})})
         out = (r.stdout + r.stderr)
         if log: pathlib.Path(log).write_text(out)
         if r.returncode == 0 and 'FAILED' not in out: return out
@@ -228,7 +228,8 @@ def stage(name, unit):
             run(['blender', '-b', '--python', 'tools/bake-hover.py', '--', unit, '--out', 'frames-v2'], log=f'{HEAD_DIR}/bake-{unit}.log')
             return 'baked (hover)'
         if not jload(ROOT / 'data/bake.json')[unit].get('eyes', {}).get('front'): return 'no lens picks yet'
-        out = run(['blender', '-b', '--python', 'tools/bake-unit.py', '--', unit, '--look', 'field', '--out', 'frames-v2'], log=f'{HEAD_DIR}/bake-{unit}.log')
+        out = run(['blender', '-b', '--python', 'tools/bake-unit.py', '--', unit, '--look', 'field', '--out', 'frames-v2'], log=f'{HEAD_DIR}/bake-{unit}.log',
+                  env={'KIT': jload(ROOT / 'data/bake.json')[unit]['kit']} if jload(ROOT / 'data/bake.json')[unit].get('kit') else None)   # kit: a piece Meshy dropped (the Warlord's banner)
         return [l for l in out.splitlines() if 'LENS' in l][-1:] or 'baked'
     if name == 'pack':   # a flying form's nameplate sits over its idle's top (no head to measure), the grade models' way
         hover = bool(jload(ROOT / 'data/bake.json')[unit].get('hover'))
